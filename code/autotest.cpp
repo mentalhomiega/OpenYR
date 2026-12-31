@@ -14049,7 +14049,7 @@ void Run(StepType const & step)
 	DebugString("AUTOTEST frame %d: %s %s\n", Frame, step.Command.c_str(), step.Argument.c_str());
 
 	// A network game with no other player, such as one the lansession step makes, cannot fall out of sync.
-	bool const has_peers = Network_Game() && Session.Players.Count() > 1;
+	bool const has_peers = Network_Game() && Session.Has_Peers() && Session.Players.Count() > 1;
 	if (AutoTest_Step_Refused(step.Command, has_peers, Peers_Harness_Agreed())) {
 		DebugString("AUTOTEST refused %s: it can change or show this copy only, and not every player of this network game runs the harness\n", step.Command.c_str());
 		return;

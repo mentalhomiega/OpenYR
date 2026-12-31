@@ -46,6 +46,7 @@ struct UICnCNetGameRow
 	std::string Hover;          // The whole row in words, for the hover tip: the columns cut long names short.
 	std::vector<UICnCNetGlyph> Glyphs;  // A padlock for a locked game, a key for a password, a play mark for one in progress, a warning for another version.
 	bool Joinable = false;
+	bool Watchable = false;     // A running match of a room that can have late spectators.
 	bool Selected = false;
 };
 
@@ -109,6 +110,7 @@ struct UICnCNetLobbyState
 	bool CanClose = false;
 	bool CanIgnore = false;
 	std::string IgnoreLabel = "Ignore";     // "Unignore" while the player picked is ignored.
+	bool JoinWatches = false;               // The game picked is a running match that lets people watch, so Join reads "Watch".
 	std::string JoinTip;
 	std::string HostTip;
 };
@@ -118,7 +120,8 @@ enum class UICnCNetLobbyChoice
 {
 	NONE,
 	JOIN,
-	HOST
+	HOST,
+	WATCH
 };
 
 
@@ -136,7 +139,7 @@ class UICnCNetLobbyPresenterClass : public UIPresenterClass
 		// Bumped whenever the rows change, so the view rebuilds lists only then.
 		uint64_t Generation = 0;
 
-		// What closed the screen: a game to join (its room channel, host and
+		// What closed the screen: a game to join or to watch (its room channel, host and
 		// password) or a game to host with the password typed.
 		UICnCNetLobbyChoice Choice = UICnCNetLobbyChoice::NONE;
 		std::string JoinChannel;

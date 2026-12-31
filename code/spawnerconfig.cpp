@@ -49,7 +49,7 @@ char const * const READ_SETTINGS[] = {
 	"FrameSendRate", "MaxAhead", "Protocol", "HostTiming", "MeasuredMaxAhead", "StartRoundTrip", "QuickMatch", "SkipScoreScreen", "DifficultyBasedAINames",
 	"CoachMode", "AutoSurrender", "AttackNeutralUnits", "ScrapMetal", "ParallelPaths", "PlayMoviesInMultiplayer",
 	"CustomLoadScreen", "DifficultyName", "SyncLog", "CustomLoadScreenPos", "Name", "Color", "ColorRGB", "Side",
-	"IsSpectator", "Ip", "AutoSaveKeep", "ComputerAI", "ComputerAINames", "PeopleHere",
+	"IsSpectator", "Ip", "AutoSaveKeep", "ComputerAI", "ComputerAINames", "PeopleHere", "LateSpectatorPort",
 };
 
 

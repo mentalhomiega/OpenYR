@@ -199,6 +199,41 @@ void UI_Net_Fill_Teams_Starts(UINetLobbyState & state, int team, int start)
 }
 
 
+static std::string Late_Spectator_Tip(char const * people)
+{
+	NetGlobal::LateSpectators const choice = Watch_Live_Choice();
+	int const delay = choice.Delay;
+	char behind[32];
+	if (delay % 60 == 0) {
+		std::snprintf(behind, sizeof(behind), delay == 60 ? "%d minute" : "%d minutes", delay / 60);
+	} else {
+		std::snprintf(behind, sizeof(behind), "%d seconds", delay);
+	}
+	return(std::string(people) + " can watch the match once it runs, " + behind + " behind. They cannot give orders."
+		+ (choice.Unlimited ? "" : " At most " + std::to_string(WatchStream::WATCHER_LIMIT) + " can watch at a time."));
+}
+
+
+static std::string Unlimited_Spectator_Tip(void)
+{
+	std::string const tip = "Lets more than " + std::to_string(WatchStream::WATCHER_LIMIT) + " late spectators watch at a time. The game itself serves at most "
+		+ std::to_string(WatchStream::WATCHER_CEILING) + ". Each takes a part of the network speed of the host.";
+	return(Watch_Live_Choice().Allowed ? tip : tip + " Needs Late Spectators.");
+}
+
+
+void UI_Net_Fill_Late_Spectators(UINetLobbyState & state, char const * people, bool may_lift_limit)
+{
+	NetGlobal::LateSpectators const late = Watch_Live_Choice();
+	state.LateRow = true;
+	state.LateSpectators = late.Allowed;
+	state.LateTip = Late_Spectator_Tip(people);
+	state.UnlimitedRow = may_lift_limit;
+	state.UnlimitedSpectators = late.Unlimited;
+	state.UnlimitedTip = Unlimited_Spectator_Tip();
+}
+
+
 void UI_Net_Fill_Options(UINetLobbyState & state, int credits_min)
 {
 	UI_Room_Read_Session(state, credits_min, 100);
@@ -399,29 +434,6 @@ static std::string Host_Start_Problem(std::string const & note, int starts, Seat
 }
 
 
-static std::string Late_Spectator_Tip(void)
-{
-	NetGlobal::LateSpectators const choice = Watch_Live_Choice();
-	int const delay = choice.Delay;
-	char behind[32];
-	if (delay % 60 == 0) {
-		std::snprintf(behind, sizeof(behind), delay == 60 ? "%d minute" : "%d minutes", delay / 60);
-	} else {
-		std::snprintf(behind, sizeof(behind), "%d seconds", delay);
-	}
-	return(std::string("People on your network can watch the match once it runs, ") + behind + " behind. They cannot give orders."
-		+ (choice.Unlimited ? "" : " At most " + std::to_string(WatchStream::WATCHER_LIMIT) + " can watch at a time."));
-}
-
-
-static std::string Unlimited_Spectator_Tip(void)
-{
-	std::string const tip = "Lets more than " + std::to_string(WatchStream::WATCHER_LIMIT) + " late spectators watch at a time. The game itself serves at most "
-		+ std::to_string(WatchStream::WATCHER_CEILING) + ". Each takes a part of the network speed of the host.";
-	return(Watch_Live_Choice().Allowed ? tip : tip + " Needs Late Spectators.");
-}
-
-
 void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 {
 	state.Kind = Kind_Of(Net2LobbyPhase);
@@ -460,12 +472,8 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	state.JoinTip = watch ? "This match is running. Watch it with a delay."
 		: running ? "This match is running, so nobody can join it. Its host does not offer it to spectators."
 		: state.CanJoin ? "Join the picked game." : "Pick a game from the list first.";
+	UI_Net_Fill_Late_Spectators(state, "People on your network", true);
 	state.LateRow = state.Kind == UI_NET_LOBBY_HOST || state.Kind == UI_NET_LOBBY_GUEST;
-	NetGlobal::LateSpectators const late = Watch_Live_Choice();
-	state.LateSpectators = late.Allowed;
-	state.LateTip = Late_Spectator_Tip();
-	state.UnlimitedSpectators = late.Unlimited;
-	state.UnlimitedTip = Unlimited_Spectator_Tip();
 
 	UI_Fill_Stock_Colors(state.Colors, UI_Stock_Color_Count());
 	state.Players.clear();

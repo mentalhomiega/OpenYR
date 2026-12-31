@@ -175,7 +175,41 @@ A stopped or broken connection ends the view at the last frame that can run, and
 
 A match that is taken back to a save, such as a timed save after the players fell out of sync, ends its recording there. Spectators see it up to that point, and the match cannot be watched from then on.
 
-Matches of the CnCNet room are not served. That would need a relay, because the players' machines cannot be reached from outside, and a key for each match so that the relay gives the stream only to those the room lets in.
+### In the CnCNet lobby
+
+The host of a CnCNet room has the same Late Spectators switch, without Unlimited. While the match runs, the game stays in the lobby's list, and its Join button reads Watch. A spectator types the room's password, as a player does. The delay, the limit of four and what the spectator sees are those of a LAN match.
+
+The players' machines cannot be reached from outside, so the stream goes through the tunnel of the match:
+
+| Part | Where |
+| --- | --- |
+| The messages over the chat network, and the mark on a room that can be watched | `code/cncnet/watchrequest.*` |
+| The way through the tunnel, at the host's and the spectator's end | `code/cncnet/watchrelay.*` |
+| A stream of bytes over datagrams that may be lost, doubled or reordered | `code/cncnet/relaylink.*` |
+| Deflating the stream piece by piece | `code/cncnet/streampack.*` |
+| The host's side in the room, and the spectator's | `uicncnetroomdlg.cpp`, `uicncnetwatch.cpp` |
+
+1. **In the list.** A room is normally announced as closed when its match starts. With the switch on, the host goes on announcing it, as a locked game with the same fields as before. Other CnCNet clients and older versions of OpenYR show a locked game that nobody can join. The game list has no field for more, so the room's channel tells our versions that a match can be watched: its name ends in ten digits instead of seven, of which the last three follow from the others (`CnCNet_Watch_Room_Digits`).
+2. **The request.** The spectator's lobby sends the host a private message with the room's channel, a number for the tunnel, a number drawn for this request and a proof that the sender knows the password. The proof is a SHA-1 over these, the sender's name and the password, so it works for no other person or request, and the password itself is not sent.
+3. **The answer.** The host's lobby runs on while its match does, in another process. It answers with the tunnel's address and its own number there, or with the reason not: a wrong password, no room, a spectator the host removed, or a player of the match. It answers one request in three seconds, and one with a wrong password in six, so that nobody can fill its queue of messages. A spectator asks again every 6 seconds and gives up after 20. The spectator's lobby takes only a tunnel that is on the CnCNet tunnel list, as a guest's does.
+4. **The stream.** The match serves its recording on a port of the host's machine that only that machine can reach (`LateSpectatorPort` in `SPAWN.INI`). The host's lobby carries each connection through the tunnel to the spectator's lobby, which offers it to a second copy of the game (`-WATCH=<port>,<name>`). To both games it is a connection as on a LAN, with the same checks.
+
+Every datagram has the tunnel's envelope and then:
+
+| Bytes | Content |
+| --- | --- |
+| 8 | The key of this spectator, which both sides work out from the request and the password. It is never sent over the chat network. A datagram without it is dropped |
+| 1 | Revision, 1 |
+| 1 | Data or an acknowledgement |
+| rest | Data: the number of the segment, whether it is the last, and up to 960 bytes. An acknowledgement: the next segment expected, the room left, and which later ones are here |
+
+- **Rates.** All spectators of a match together get at most 64 KB a second from the host, whatever their number, and a link sends less when datagrams get lost. The stream is deflated first. A datagram has at most 985 bytes with the envelope; the tunnel takes 1024.
+- **The match goes first.** Its own datagrams use another socket, thread and tunnel number, and wait for nothing here.
+- **Silence.** A side that hears nothing for 20 seconds gives up. Each side sends something at least every 5 seconds, so the tunnel keeps the number.
+- **The end.** A match that was decided hands the rest to the host's lobby before its process closes, in at most 5 seconds, and the lobby goes on sending while the room is open. When the host leaves before that, the view ends with what has arrived.
+- **Removing.** Remove in the Players window works as on a LAN. All connections come from the host's own machine, so the name is refused in place of the address, and somebody who comes back under another name is not recognized. The window shows no address.
+
+`tests/watchrelay` tests the stream with lost, doubled and reordered datagrams and with nonsense, the messages, and the whole way with a tunnel of its own on this machine. `tests/autotest/cncnet-late-*.txt` plays and watches a match with the local stand-ins; the header of the host's script shows how. None of this has run against the real CnCNet servers yet: how many clients and how much data a public tunnel allows, and how other clients show the game that stays in the list, are open.
 
 ## Out-of-sync matches
 

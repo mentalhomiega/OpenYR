@@ -37,7 +37,7 @@ void Replay_Request_Playback(char const * path);
 
 // Asks for the match that runs on another machine to be watched. Replay_Launch_Text connects to it. The launch itself is
 // requested by the caller.
-void Replay_Request_Live(std::string const & host, std::uint16_t port);
+void Replay_Request_Live(std::string const & host, std::uint16_t port, std::string const & name = std::string());
 
 // True while the next skirmish or multiplayer match will be recorded.
 bool Replay_Is_Recording_Enabled(void);

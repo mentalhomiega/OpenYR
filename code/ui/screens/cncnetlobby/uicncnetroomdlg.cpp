@@ -10,6 +10,7 @@
 #include "always.h"
 
 #include "ui/screens/cncnetlobby/uicncnetroom.h"
+#include "ui/screens/cncnetlobby/uicncnetmatch.h"
 
 #include "_rules.h"
 #include "_ui.h"
@@ -20,6 +21,7 @@
 #include "ccfile.h"
 #include "cncnet/cncnetgame.h"
 #include "cncnet/cncnetlobby.h"
+#include "cncnet/cncnetnative.h"
 #include "cncnet/cncnetroom.h"
 #include "cncnet/cncnetsession.h"
 #include "cncnet/cncnetsha1.h"
@@ -27,6 +29,10 @@
 #include "cncnet/cncnettext.h"
 #include "cncnet/cncnettunnel.h"
 #include "cncnet/cncnettunnelchoice.h"
+#include "cncnet/cncnettunnellist.h"
+#include "cncnet/tcpstream.h"
+#include "cncnet/watchrelay.h"
+#include "cncnet/watchrequest.h"
 #include "conquer.h"
 #include "data.h"
 #include "diff.hh"
@@ -49,6 +55,7 @@
 #include "roomcomputers.h"
 #include "rules.h"
 #include "sdl/sdlwindow.h"
+#include "spawner.h"
 #include "spectators.h"
 #include "session.h"
 #include "shellmap.h"
@@ -65,6 +72,7 @@
 #include "ui/uishell.h"
 #include "ui/uiview.h"
 #include "version.h"
+#include "watchlive.h"
 #include "win.h"
 
 #include <algorithm>
@@ -509,6 +517,9 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		std::string Force_Block(void) const;
 		std::string Map_Block(void) const;
 		bool Seats_Fit(void) const;
+		void Serve_Watchers(std::string const & relay_address, CnCNetMatchType const & match);
+		bool Take_Watch_Request(IRCEventType const & event, uint64_t now);
+		CnCNetWatchVerdict Judge_Watch_Request(std::string const & nick);
 		bool Spectators_Open(void) const { return(Spectators_Allowed(DeploymentConfig.LobbySpectators, SpectatorsHost)); }
 #if defined(_WIN32)
 		std::string Run_Child(CnCNetTunnelBridgeClass & bridge, CnCNetMatchType const & match);
@@ -517,6 +528,18 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		CnCNetSessionClass & Network;
 		CnCNetRoomClass TheRoom;
 		UICnCNetRoomSetupType Setup;
+
+		// The match that late spectators may ask to watch, while it runs here: its tunnel as they are told it and our number there.
+		struct ServedMatchType
+		{
+			CnCNetWatchAnswerType Place;
+			std::vector<std::string> Players;
+		};
+		std::optional<ServedMatchType> ServedMatch;
+		WatchRelayHostClass WatchRelay;
+		uint16_t WatchPort = 0;
+		uint64_t NextWatchAnswer = 0;
+		uint64_t NextWatchRefusal = 0;
 		CnCNetLobbyClass Lobby;
 		uint64_t LobbyRevision = 0;
 		uint64_t OptionsRevision = 0;
@@ -533,8 +556,7 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		// The map, mode and fixed seats the room's limits were last made from.
 		std::string SeatLayout;
 		std::string ClosedReason;
-		std::string VerifiedRelay;
-		std::chrono::steady_clock::time_point NextRelayLookup;
+		CnCNetRelayCheckClass RelayCheck;
 		std::string PreviewMap;
 		int StartLimit = -1;
 		int PlayerLimit = -1;
@@ -571,7 +593,9 @@ bool CnCNetRoomServiceClass::Service(void)
 {
 	uint64_t const now = CnCNet_Clock();
 	for (IRCEventType const & event : Network.Take_Room_Messages()) {
-		TheRoom.Apply(event, now);
+		if (!Take_Watch_Request(event, now)) {
+			TheRoom.Apply(event, now);
+		}
 	}
 	TheRoom.Tick(now);
 
@@ -602,7 +626,8 @@ bool CnCNetRoomServiceClass::Service(void)
 		Publish();
 	}
 
-	if (TheRoom.Is_Host() && TheRoom.Status() == CnCNetRoomStatus::IN_ROOM && now >= NextBroadcast) {
+	// A match that late spectators may watch stays in the list, as a locked game.
+	if (TheRoom.Is_Host() && (TheRoom.Status() == CnCNetRoomStatus::IN_ROOM || ServedMatch.has_value()) && now >= NextBroadcast) {
 		NextBroadcast = now + CNCNET_GAME_BROADCAST_INTERVAL * 1000ull;
 		Broadcast(false);
 	}
@@ -674,7 +699,7 @@ void CnCNetRoomServiceClass::Broadcast(bool closed)
 	listing.RoomChannel = TheRoom.Channel();
 	listing.RoomName = Setup.RoomName;
 	listing.CustomPassword = true;
-	listing.Locked = TheRoom.Locked();
+	listing.Locked = TheRoom.Locked() || TheRoom.Status() == CnCNetRoomStatus::STARTING;
 	listing.Closed = closed;
 	for (CnCNetRoomPlayerType const & player : TheRoom.Players()) {
 		listing.Players.push_back(player.Name);
@@ -795,6 +820,12 @@ void CnCNetRoomServiceClass::Take_Options(std::map<std::string, std::string> con
 			LobbyProblem.empty() ? "" : "; problem: ", LobbyProblem.c_str());
 	}
 
+	NetGlobal::LateSpectators late;
+	auto const watch = values.find(CNCNET_OPTION_LATE_SPECTATORS);
+	if (watch == values.end() || NetGlobal::Read_Late_Spectator_Text(watch->second.c_str(), late)) {
+		Watch_Live_Hear(late);
+	}
+
 	NetTiming::HostNetworkOptions const network = CnCNet_Network_Options(values);
 	if (!(network == NetworkOptions)) {
 		NetworkOptions = network;
@@ -891,6 +922,9 @@ void CnCNetRoomServiceClass::Publish(void)
 		for (auto const & entry : CnCNet_Network_Option_Values(NetworkOptions)) {
 			options[entry.first] = entry.second;
 		}
+		if (Watch_Live_Choice().Allowed) {
+			options[CNCNET_OPTION_LATE_SPECTATORS] = NetGlobal::Late_Spectator_Text(Watch_Live_Choice());
+		}
 		int const autosave = AutosaveClass::Match_Interval(Options.AutoSaveMinutes, NetTiming::Game_Speed_Frame_Rate(Session.Options.GameSpeed));
 		if (autosave != 0) {
 			options[CNCNET_OPTION_AUTOSAVE] = std::to_string(autosave);
@@ -930,6 +964,7 @@ void CnCNetRoomServiceClass::Read(UINetLobbyState & state)
 	bool const map_ready = Fill_Map_Status(state);
 	Fill_Lobby(state);
 	UI_Net_Fill_Options(state, CNCNET_MIN_CREDITS);
+	UI_Net_Fill_Late_Spectators(state, "People who know the password", false);
 	std::vector<int> const & starts = Map_Starts(Session.ScenarioFileName);
 	UI_Net_Fill_Seats(state, Seats(), starts.empty() ? -1 : static_cast<int>(starts.size()), Playing_Count());
 	state.SeatFree = state.SeatFree && !TheRoom.Locked();
@@ -1328,6 +1363,9 @@ void CnCNetRoomServiceClass::Set_Options(UIRoomOptions const & options)
 	if (TheRoom.Is_Host()) {
 		UI_Room_Write_Session(options);
 		Session.ExtraSeats = options.ExtraSeats;
+		if (Watch_Live_Choice().Allowed != options.LateSpectators) {
+			Watch_Live_Allow(options.LateSpectators);
+		}
 		Publish();
 	}
 }
@@ -1541,54 +1579,11 @@ bool CnCNetRoomServiceClass::Can_Start(void)
 }
 
 
-/// <summary>
-/// Why this machine will not play through the relay host:port, in plain words, or empty when it will. A relay is
-/// accepted when the CnCNet tunnel list holds it, or when it is the loopback relay this machine's own settings
-/// name, which is how the local test setups run. A relay named by a host name is looked up once; the address
-/// found is kept in VerifiedRelay for Play_Match, and further lookups wait 15 seconds so a host cannot keep the
-/// window busy with names.
-/// </summary>
+// Why this machine will not play through the relay host:port, in plain words, or empty when it will.
 std::string CnCNetRoomServiceClass::Relay_Refusal(std::string const & host, uint16_t port, bool own)
 {
-	VerifiedRelay.clear();
-	if (CnCNet_Is_Local_Relay(Setup.Tunnel, host, port)) {
-		return(std::string());
-	}
-	std::string const subject = own ? "Your relay" : "The host's relay";
-	CnCNetTunnelListType const list = Setup.Choice != nullptr ? Setup.Choice->List() : CnCNetTunnelListType();
-	if (Setup.Choice != nullptr && !list.Ready) {
-		return(std::string("The CnCNet tunnel list is still loading, so the match did not start.")
-			+ (own ? " Try again in a moment." : " Ask the host to start again in a moment."));
-	}
-
-	auto const begin = std::chrono::steady_clock::now();
-	bool const may_look_up = begin >= NextRelayLookup;
-	bool looked_up = false;
-	CnCNetTunnelCheckType const check = CnCNet_Check_Tunnel(list.Tunnels, host, port,
-		[&](std::string const & name) -> std::optional<uint32_t> {
-			auto const spent = Monotonic_Elapsed_Milliseconds(begin);
-			if (!may_look_up || spent >= 3000) {
-				return(std::nullopt);
-			}
-			looked_up = true;
-			return(CnCNet_Resolve_IPv4(name, static_cast<int>(3000 - spent)));
-		});
-	if (looked_up) {
-		NextRelayLookup = std::chrono::steady_clock::now() + std::chrono::seconds(15);
-	}
-
-	switch (check.Result) {
-		case CnCNetTunnelListing::LISTED:
-			VerifiedRelay = check.Address;
-			return(std::string());
-		case CnCNetTunnelListing::NO_LIST:
-			return("The CnCNet tunnel list could not be loaded, so the match did not start.");
-		case CnCNetTunnelListing::UNRESOLVED:
-			return(subject + " name " + host.substr(0, 60) + " could not be looked up, so the match did not start.");
-		default:
-			break;
-	}
-	return(subject + " " + host.substr(0, 60) + ":" + std::to_string(port) + " is not on the CnCNet tunnel list, so the match did not start.");
+	std::string const problem = RelayCheck.Refusal(Setup, host, port, own ? "Your relay" : "The host's relay");
+	return(problem.empty() ? problem : problem + ", so the match did not start.");
 }
 
 
@@ -1650,8 +1645,99 @@ bool CnCNetRoomServiceClass::Begin_Match(std::string & error, std::vector<std::s
 		}
 		return(false);
 	}
-	Broadcast(true);
+	Broadcast(!Watch_Live_Choice().Allowed);
 	Flush();
+	return(true);
+}
+
+
+// A port of this machine that nothing uses now, for the match that is about to start.
+uint16_t Free_Local_Port(void)
+{
+	TCPListenerClass probe;
+	return(probe.Open(htonl(INADDR_LOOPBACK), 0, 1) ? probe.Port() : 0);
+}
+
+
+/// <summary>
+/// Lets people watch the match that starts, through its own tunnel. The match serves them on a port of this machine, and the
+/// relay carries that to them. They get in one by one, with Take_Watch_Request.
+/// </summary>
+void CnCNetRoomServiceClass::Serve_Watchers(std::string const & relay_address, CnCNetMatchType const & match)
+{
+	// The number must differ from those of the players, whose upper half comes from the seed.
+	CnCNetWatchAnswerType place;
+	place.TunnelHost = match.TunnelHost;
+	place.TunnelPort = match.TunnelPort;
+	place.TunnelId = std::random_device{}() | 1u;
+	std::optional<uint32_t> const address = CnCNet_Resolve_IPv4(relay_address, 3000);
+	if (WatchPort == 0 || !address || !WatchRelay.Start(Address_Text(*address), place.TunnelPort, place.TunnelId, WatchPort)) {
+		DebugString("[CnCNet] The match cannot be watched: no way to the tunnel %s.\n", relay_address.c_str());
+		Broadcast(true);
+		return;
+	}
+	ServedMatch.emplace();
+	ServedMatch->Place = place;
+	for (CnCNetMatchSeatType const & seat : match.Seats) {
+		ServedMatch->Players.push_back(seat.Name);
+	}
+	NextBroadcast = CnCNet_Clock() + CNCNET_GAME_BROADCAST_INTERVAL * 1000ull;
+	DebugString("[CnCNet] Late spectators can watch: tunnel id %08x, match port %u.\n", place.TunnelId, static_cast<unsigned>(WatchPort));
+}
+
+
+// What somebody who knows the password is told.
+CnCNetWatchVerdict CnCNetRoomServiceClass::Judge_Watch_Request(std::string const & nick)
+{
+	auto const is_nick = [&nick](std::string const & name) { return(CnCNetLobbyClass::Same_Nick(name, nick)); };
+	if (!ServedMatch) {
+		return(CnCNetWatchVerdict::NOT_SERVED);
+	}
+	if (std::any_of(ServedMatch->Players.begin(), ServedMatch->Players.end(), is_nick)) {
+		return(CnCNetWatchVerdict::IN_MATCH);
+	}
+	if (WatchRelay.Was_Removed(nick)) {
+		return(CnCNetWatchVerdict::REMOVED);
+	}
+	std::vector<std::string> const watching = WatchRelay.Watching();
+	if (std::none_of(watching.begin(), watching.end(), is_nick) && watching.size() >= WatchStream::WATCHER_LIMIT) {
+		return(CnCNetWatchVerdict::FULL);
+	}
+	return(CnCNetWatchVerdict::WELCOME);
+}
+
+
+/// <summary>
+/// Answers somebody who asks to watch. One request in three seconds is answered, whoever sends it, so that nobody can fill
+/// the queue of our own lines; a spectator asks again. Those who do not know the password cannot keep out those who do.
+/// </summary>
+/// <returns>bool; Was the message such a request?</returns>
+bool CnCNetRoomServiceClass::Take_Watch_Request(IRCEventType const & event, uint64_t now)
+{
+	if (event.Kind != IRCEventKind::CTCP || event.Command != CNCNET_WATCH_REQUEST || event.Channel.starts_with('#')) {
+		return(false);
+	}
+	std::optional<CnCNetWatchRequestType> const request = CnCNet_Parse_Watch_Request(event.Text);
+	if (!TheRoom.Is_Host() || !request || !CnCNetLobbyClass::Same_Nick(request->Channel, TheRoom.Channel()) ) {
+		return(true);
+	}
+	bool const knows_password = request->Proof == CnCNet_Watch_Proof(*request, event.Nick, TheRoom.Key());
+	uint64_t & next = knows_password ? NextWatchAnswer : NextWatchRefusal;
+	if (now < next) {
+		return(true);
+	}
+	next = now + (knows_password ? 3000 : 6000);
+
+	CnCNetWatchAnswerType answer;
+	answer.Verdict = knows_password ? Judge_Watch_Request(event.Nick) : CnCNetWatchVerdict::WRONG_PASSWORD;
+	if (answer.Verdict == CnCNetWatchVerdict::WELCOME) {
+		answer = ServedMatch->Place;
+		answer.Verdict = CnCNetWatchVerdict::WELCOME;
+		WatchRelay.Admit(request->TunnelId, CnCNet_Watch_Key(*request, TheRoom.Key()), event.Nick);
+	}
+	answer.Nonce = request->Nonce;
+	DebugString("[CnCNet] %s asks to watch: verdict %d.\n", event.Nick.c_str(), static_cast<int>(answer.Verdict));
+	Network.Send_CTCP(event.Nick, CNCNET_WATCH_ANSWER, CnCNet_Format_Watch_Answer(answer), 60, "watch:" + event.Nick);
 	return(true);
 }
 
@@ -1669,15 +1755,6 @@ void CnCNetRoomServiceClass::Return_To_Room(std::string const & outcome)
 }
 
 
-std::string Without_Separator(std::string path)
-{
-	while (!path.empty() && (path.back() == '\\' || path.back() == '/')) {
-		path.pop_back();
-	}
-	return(path);
-}
-
-
 static_assert(CNCNET_MAX_SEAT_NAME < MPLAYER_NAME_MAX, "a start message may hold a name the match cannot keep");
 
 
@@ -1686,30 +1763,6 @@ bool Write_Spawn_Ini(std::string const & path, std::string const & ini)
 {
 	return(Write_Disk_File(path, ini));
 }
-
-
-#if defined(_WIN32)
-std::string Match_Command_Line(std::string const & exe, std::string const & match_arguments)
-{
-	std::string command = "\"" + exe + "\" -SPAWN -MULTIINSTANCE";
-	if (!Data_Directory().empty()) {
-		command += " \"-DATADIR=" + Without_Separator(Data_Directory()) + "\"";
-	}
-	if (!User_Directory().empty()) {
-		command += " \"-USERDIR=" + Without_Separator(User_Directory()) + "\"";
-	}
-	for (std::string const & mod : Command_Line_Mods()) {
-		command += " \"-MOD=" + mod + "\"";
-	}
-	if (WindowedMode) {
-		command += " -WIN";
-	}
-	if (!match_arguments.empty()) {
-		command += " " + match_arguments;
-	}
-	return(command);
-}
-#endif
 
 
 /// <summary>
@@ -1760,7 +1813,7 @@ std::string CnCNetRoomServiceClass::Play_Match(void)
 	CnCNetTunnelBridgeClass bridge;
 	std::string error;
 	// A guest plays through the address its check found, not through a second lookup of the host's name.
-	std::string const relay_host = !TheRoom.Is_Host() && !VerifiedRelay.empty() ? VerifiedRelay : match.TunnelHost;
+	std::string const relay_host = !TheRoom.Is_Host() && !RelayCheck.Address().empty() ? RelayCheck.Address() : match.TunnelHost;
 	if (!bridge.Start(relay_host, match.TunnelPort, own_id, peers, error)) {
 		return(fail(error));
 	}
@@ -1772,9 +1825,15 @@ std::string CnCNetRoomServiceClass::Play_Match(void)
 	ConfigINI.Get_String("CnCNet", "TimingPolicy", "Adaptive", policy, sizeof(policy));
 	bool const adaptive = _stricmp(policy, "Gamemd") != 0;
 	CnCNetRuleLimitsType const limits{Lobby_Rules().MPMaxMoney, MPLAYER_BUILD_LEVEL_MAX};
-	CnCNetLobbyLaunchType const lobby = Lobby_Launch(options, match);
+	CnCNetLobbyLaunchType lobby = Lobby_Launch(options, match);
 	if (!lobby.Mode.empty()) {
 		DebugString("[CnCNet] Match in the declared game mode %s with %d launch keys.\n", lobby.Mode.c_str(), static_cast<int>(lobby.Keys.size()));
+	}
+	bool const serves = TheRoom.Is_Host() && Watch_Live_Choice().Allowed;
+	WatchRelay.Stop();
+	if (serves) {
+		WatchPort = Free_Local_Port();
+		lobby.Keys.emplace_back(Spawner_Late_Spectator_Key(), std::to_string(WatchPort));
 	}
 	std::string const ini = CnCNet_Spawn_Ini(match, options, Setup.Nick, bridge.Game_Port(), limits, adaptive, lobby);
 	std::string const spawn_path = User_Directory() + "SPAWN.INI";
@@ -1783,6 +1842,9 @@ std::string CnCNetRoomServiceClass::Play_Match(void)
 	}
 
 #if defined(_WIN32)
+	if (serves) {
+		Serve_Watchers(relay_host, match);
+	}
 	return(Run_Child(bridge, match));
 #else
 	bridge.Stop();
@@ -1794,60 +1856,24 @@ std::string CnCNetRoomServiceClass::Play_Match(void)
 #if defined(_WIN32)
 std::string CnCNetRoomServiceClass::Run_Child(CnCNetTunnelBridgeClass & bridge, CnCNetMatchType const & match)
 {
-	bool truncated = false;
-	std::string const exe = Executable_Path(&truncated);
-	if (exe.empty() || truncated) {
-		return("The game's own path could not be read.");
-	}
-	std::string const command = Match_Command_Line(exe, Setup.MatchArguments);
-	std::vector<char> line(command.begin(), command.end());
-	line.push_back('\0');
-
-	STARTUPINFOA startup{};
-	startup.cb = sizeof(startup);
-	PROCESS_INFORMATION process{};
-	if (!CreateProcessA(exe.c_str(), line.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &startup, &process)) {
-		std::string const reason = "The match could not start (error " + std::to_string(GetLastError()) + ").";
+	// The match runs in its own process. The room keeps its connection served until it ends.
+	bool relay_failed = false;
+	bool cancelled = false;
+	CnCNetGameCopyType const copy = CnCNet_Run_Game_Copy("-SPAWN", Setup.MatchArguments, [&](void) {
+		Service();
+		relay_failed = relay_failed || bridge.Relay_Failed();
+		// A player who cannot play the match cancels it for everybody while it is young (see CnCNetRoomClass::Match_Aborted).
+		cancelled = cancelled || TheRoom.Match_Aborted();
+		return(!relay_failed && !cancelled);
+	});
+	WatchRelay.End_Match();
+	ServedMatch.reset();
+	if (!copy.Started) {
+		std::string const reason = "The match could not start (error " + std::to_string(copy.Code) + ").";
 		TheRoom.Decline_Start(reason);
 		return(reason);
 	}
-	CloseHandle(process.hThread);
-
-	// The match runs in its own process. Until it ends, the lobby hides its window and pauses its menu
-	// battle and music, so the match gets the processor; the room keeps its connection served.
-	bool relay_failed = false;
-	bool cancelled = false;
-	uint64_t const frames_at_start = Shellmap_Frame_Count();
-	Shellmap_Pause();
-	Theme.Pause();
-	Main_Window_Set_Shown(false);
-	for (;;) {
-		// Wakes for a window message or after 150 ms. Returns when the match process has ended or the wait fails.
-		DWORD const wait = MsgWaitForMultipleObjects(1, &process.hProcess, FALSE, 150, QS_ALLINPUT);
-		if (wait != WAIT_OBJECT_0 + 1 && wait != WAIT_TIMEOUT) {
-			break;
-		}
-		Main_Window_Pump_Events();
-		Service();
-		if (bridge.Relay_Failed()) {
-			relay_failed = true;
-			TerminateProcess(process.hProcess, 1);
-		}
-		// A player who cannot play the match cancels it for everybody while it is young (see CnCNetRoomClass::Match_Aborted).
-		if (!cancelled && TheRoom.Match_Aborted()) {
-			cancelled = true;
-			TerminateProcess(process.hProcess, 1);
-		}
-	}
-	DWORD code = 0;
-	GetExitCodeProcess(process.hProcess, &code);
-	CloseHandle(process.hProcess);
-	Main_Window_Set_Shown(true);
-	Theme.Resume();
-	Shellmap_Resume();
-	DebugString("[CnCNet] Menu battle frames during the match: %llu at start, %llu at end.\n",
-		static_cast<unsigned long long>(frames_at_start), static_cast<unsigned long long>(Shellmap_Frame_Count()));
-	DebugString("[CnCNet] Match ended with code %lu; the bridge sent %llu and received %llu datagrams.\n", static_cast<unsigned long>(code),
+	DebugString("[CnCNet] Match ended with code %lu; the bridge sent %llu and received %llu datagrams.\n", copy.Code,
 		static_cast<unsigned long long>(bridge.Sent()), static_cast<unsigned long long>(bridge.Received()));
 	bridge.Stop();
 	if (cancelled) {
@@ -1856,7 +1882,7 @@ std::string CnCNetRoomServiceClass::Run_Child(CnCNetTunnelBridgeClass & bridge, 
 	if (relay_failed) {
 		return("The tunnel " + match.TunnelHost + " could not be found.");
 	}
-	return(code == 0 ? "The match has ended." : "The match closed because of an error.");
+	return(copy.Code == 0 ? "The match has ended." : "The match closed because of an error.");
 }
 #endif
 
@@ -1929,6 +1955,8 @@ UICnCNetRoomResult UI_CnCNet_Room_Dialog(CnCNetSessionClass & session, UICnCNetR
 	if (setup.Host) {
 		service.Service();
 	}
+
+	Watch_Live_Allow(false);
 
 	// The outer screen's service keeps the window answering messages while the room runs.
 	UIServiceCallback const * outer = UIShell.Running_Service();

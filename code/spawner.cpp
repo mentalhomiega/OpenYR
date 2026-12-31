@@ -49,6 +49,7 @@
 #include "stimer.h"
 #include "utf8.h"
 #include "ui/uiscript.h"
+#include "watchlive.h"
 
 #include <algorithm>
 #include <cstdarg>
@@ -1048,6 +1049,7 @@ bool Spawner_Prepare(bool & gameloaded)
 	RAMFileClass launch_file(launch_text.data(), static_cast<int>(launch_text.size()));
 	ini.Load(launch_file, false);
 	SpawnConfig.Read_INI(ini);
+	Watch_Live_Serve_Relay(Replay_Is_Playing() ? 0 : static_cast<std::uint16_t>(std::clamp(ini.Get_Int("Settings", Spawner_Late_Spectator_Key(), 0), 0, 65535)));
 	SpawnConfig.PeopleHere = AutoTest_Active() && ini.Get_Bool("Settings", "PeopleHere", false);
 	Spawner_Log_Unread(SpawnConfig);
 

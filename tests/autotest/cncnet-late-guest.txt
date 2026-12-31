@@ -1,0 +1,27 @@
+; The player who joins cncnet-late-host.txt; see that file for how to run the three copies.
+; Manual: needs the matching host script in a second copy of the game.
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui waittext Hosty's game 180
+ui wait 500
+ui choose Hosty's game
+ui wait 1000
+ui press Join
+ui waitfor side0 30
+ui wait 3000
+ui set side0 3
+ui wait 1500
+ui press Accept
+ui wait 3000
+ui shot cncnet-late-guest-room
+ui wait 150000
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

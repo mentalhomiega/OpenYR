@@ -132,6 +132,9 @@ PlaceType Place;
 // A match in progress that arrives from its host while it is watched. LivePort is set until the host was asked.
 std::string LiveHost;
 std::uint16_t LivePort = 0;
+
+// The name the spectator goes by, or empty for the player's own.
+std::string LiveName;
 bool IsLive = false;
 WatchLiveState LiveState = WatchLiveState::OPEN;
 int DecidedFrame = -1;
@@ -1098,13 +1101,14 @@ void Replay_Request_Playback(char const * path)
 }
 
 
-void Replay_Request_Live(std::string const & host, std::uint16_t port)
+void Replay_Request_Live(std::string const & host, std::uint16_t port, std::string const & name)
 {
 	IsRequested = true;
 	IsPlaying = false;
 	IsLive = false;
 	LiveHost = host;
 	LivePort = port;
+	LiveName = name;
 	PlaybackFault.clear();
 
 	// The host may be anybody, and its replay names files.
@@ -1136,7 +1140,7 @@ bool Replay_Launch_Text(std::string & text, std::string & fault)
 		std::uint16_t const port = std::exchange(LivePort, std::uint16_t(0));
 		Playback = ReplayFile::ReplayType();
 		DecidedFrame = -1;
-		if (!Watch_Live_Connect(LiveHost, port, Playback, DecidedFrame, fault)) {
+		if (!Watch_Live_Connect(LiveHost, port, !LiveName.empty() ? LiveName : Session.Handle, Playback, DecidedFrame, fault)) {
 			return(false);
 		}
 		fault = Replay_Playability(Playback.Header);
@@ -1524,6 +1528,7 @@ std::string Replay_Last_Recording(void)
 void Replay_Finish(void)
 {
 	Finish_Recording();
+	Watch_Live_Hand_Over();
 	Give_Verdict();
 }
 

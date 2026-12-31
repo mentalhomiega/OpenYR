@@ -1,0 +1,8 @@
+; The match of cncnet-late-host.txt as the late spectator sees it. A test step is not an order and so not in the recording, so the defeat
+; runs here too.
+; Run: through cncnet-late-watch.txt (MatchArguments names this file).
+; Manual: the copy that cncnet-late-watch.txt starts plays this.
+0 continuelose
+300 log late frame 300
+1200 windowshot cncnet-late-view
+3600 defeat French

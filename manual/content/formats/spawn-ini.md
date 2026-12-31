@@ -271,6 +271,8 @@ A saved game keeps the picture and the bar position. The first restart after the
 
 `ComputerAINames=yes` names each computer player after its AI, with the name the lobby shows for it, and takes precedence over `DifficultyBasedAINames`. Online rooms write it. Computer players who share a name are numbered in [house order](#who-is-playing).
 
+`LateSpectatorPort` is written by the built-in CnCNet lobby. The match then serves [late spectators](/systems/observers/#watching-a-running-match) on that TCP port of the same machine, which nothing outside the machine can reach. Left out or `0`, the match serves nobody this way.
+
 `QuickMatch=yes` shows every player, computer players included, as `Player 1` to `Player 16` instead of by name. This covers the loading screen, the radar's name list, chat, the messages about alliances, defeats, changed settings and players leaving, the reconnect and out-of-sync dialogs, the vote to skip a movie, the score screen, and the [`-MPDEBUG`](/using/command-line/multiplayer-debug/) overlay. A player's number is their seat's place in [house order](#who-is-playing), so it is the same on every machine and does not change when others leave. The real names stay in this file and still appear in the game's log.
 
 ## A game against other machines

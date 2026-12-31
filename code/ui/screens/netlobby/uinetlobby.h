@@ -280,6 +280,8 @@ std::vector<int> const & Map_Starts(char const * name);
 void UI_Net_Fill_Teams_Starts(UINetLobbyState & state, int team, int start);
 // Fills the options, with the least credits the lobby offers, and the computer players from the session.
 void UI_Net_Fill_Options(UINetLobbyState & state, int credits_min);
+// Fills the late spectators' switches from the room's choice. people names who can watch, for the tip.
+void UI_Net_Fill_Late_Spectators(UINetLobbyState & state, char const * people, bool may_lift_limit);
 void UI_Net_Fill_Seats(UINetLobbyState & state, SeatCounts const & seats, int numbered_starts, int people);
 // Appends the mod's random selectors to State.Sides, showing the picked one while the player's country is the one it settled
 // on, and settles a choice of a selector row into a country row (the services' Resolve_Side).

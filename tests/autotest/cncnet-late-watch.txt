@@ -1,0 +1,36 @@
+; Watches the running match of cncnet-late-host.txt from the CnCNet lobby; see that file for how to run the three copies.
+; Expected: before the start the button reads Join, and once the match runs it reads Watch. A wrong password is refused, and the right one
+; opens the match in a second copy, which runs cncnet-late-watch-child.txt.
+; Manual: needs the matching host script in a second copy of the game.
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui waittext Hosty's game 180
+ui wait 500
+ui choose Hosty's game
+ui wait 500
+ui text #join
+ui wait 75000
+ui choose Hosty's game
+ui wait 500
+ui text #join
+ui shot cncnet-late-list
+ui set password wrong
+ui wait 500
+ui click join
+ui wait 12000
+ui shot cncnet-late-refused
+ui set password test
+ui choose Hosty's game
+ui wait 500
+ui click join
+ui wait 8000
+ui shot cncnet-late-after
+ui wait 2000
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

@@ -1,0 +1,9 @@
+; The match of cncnet-late-host.txt on the host's side, with a delay of 20 seconds in place of three minutes.
+; Run: through cncnet-late-host.txt (MatchArguments names this file).
+; Manual: the copy that cncnet-late-host.txt starts plays this.
+0 latespectators 20
+0 continuewin
+40 select AMCV
+60 command DeployObject
+300 log late frame 300
+3600 defeat French
