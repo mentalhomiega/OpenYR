@@ -101,7 +101,7 @@ class JsonWriter
 /*
  * What a client can ask for.
  */
-enum class CommandKind {OBSERVE, STEP, RESET, QUIT, COVERAGE, SAVE, SEAT};
+enum class CommandKind {OBSERVE, STEP, RESET, QUIT, COVERAGE, SAVE, SEAT, SCRIPT};
 
 // One order given through the paths a player's input takes. Which fields apply depends on Type:
 //
@@ -160,6 +160,7 @@ struct Command
 	CoverageRequest Coverage;
 	// The file name a save command writes (letters, digits, - _ and ., at most 64).
 	std::string SaveName;
+	std::string ScriptLine;
 	// The number of the house a seat command turns to.
 	int Seat = 0;
 	// What an observe or a step reply holds beyond the usual: the full trigger inventory, and the

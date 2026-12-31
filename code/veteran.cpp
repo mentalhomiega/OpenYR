@@ -273,6 +273,12 @@ void VeterancyClass::Set_Rank(int rank)
 }
 
 
+void VeterancyClass::Raise_To(VeterancyClass const & other)
+{
+	Experience = std::max(Experience, other.Experience);
+}
+
+
 /// <summary>
 /// Converts the veterancy into a whole number.
 /// This routine is used when the veterancy must be stored somewhere that cannot hold a

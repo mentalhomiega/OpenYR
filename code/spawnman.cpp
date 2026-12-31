@@ -28,6 +28,7 @@
 #include "house.h"
 #include "inline.h"
 #include "map.h"
+#include "phobosrules.h"
 #include "rules.h"
 #include "savestream.h"
 #include "techno.h"
@@ -355,6 +356,14 @@ void SpawnManagerClass::AI(void)
 	// owner (FootClass byte +0x6AD).
 	bool const owner_moving = Owner->Is_Foot() && (((FootClass *)Owner)->Locomotion->Is_Moving() || ((FootClass *)Owner)->Locomotion->Is_Moving_Now());
 	bool const owner_attacked = Owner->IsAttackedByLocomotor;
+
+	if (PhobosRules::Set_Or(Owner->TClass->PromoteIncludeSpawns, Rule->IsPromoteIncludeSpawns)) {
+		for (NodeType & node : Nodes) {
+			if (node.Unit != NULL) {
+				node.Unit->Veterancy.Raise_To(Owner->Veterancy);
+			}
+		}
+	}
 
 	for (int index = 0; index < (int)Nodes.size(); index++) {
 		NodeType & node = Nodes[index];

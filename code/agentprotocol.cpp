@@ -583,6 +583,17 @@ bool Parse_Command(std::string_view line, Command & command, std::string & error
 		command.Kind = CommandKind::SEAT;
 		return(Read_Int(root, "house", command.Seat, error));
 	}
+	if (cmd->String == "script") {
+		command.Kind = CommandKind::SCRIPT;
+		JsonValue const * line = root.Find("line");
+		if (line == nullptr || !line->Is_String() || line->String.empty() || line->String.size() > 500
+			|| line->String.find_first_of("\r\n") != std::string::npos) {
+			error = "script needs a line of 1 to 500 characters";
+			return(false);
+		}
+		command.ScriptLine = line->String;
+		return(true);
+	}
 	if (cmd->String == "save") {
 		command.Kind = CommandKind::SAVE;
 		JsonValue const * name = root.Find("name");
