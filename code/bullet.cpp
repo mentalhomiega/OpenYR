@@ -1585,15 +1585,6 @@ static void Throw_Warhead_Debris(WarheadTypeClass const * warhead, Coord const &
 }
 
 
-// A unit standing on the cell of the Weapons Factory it is still radio-linked to is not lifted (BulletClass::Detonate,
-// 0x469579; the link is the unit's first radio link, at +0xE4).
-static bool Is_On_Own_Weapons_Factory(TechnoClass const * unit)
-{
-	BuildingClass const * factory = Linked_Building_Underfoot(unit);
-	return(factory != NULL && factory->Class->IsWeaponsFactory);
-}
-
-
 // A unit standing in the bunker it is still radio-linked to is not lifted (BulletClass::Detonate; radio contact 0x65AD30,
 // cell building 0x47C520).
 static bool Is_In_Own_Bunker(TechnoClass const * unit)
@@ -1943,6 +1934,7 @@ bool BulletClass::Apply_Warhead_Effect(Coord const & coord, WarheadTypeClass * w
 		TechnoClass * target = dynamic_cast<TechnoClass *>(TarCom);
 		// The firer lets go of what it holds before the target is checked, so a hit that lifts nothing still releases it (BulletClass::Detonate, 0x469210).
 		if (Payback != NULL && Payback->LocomotorTarget != target && Payback->LocomotorSource == NULL && !Payback->IsAttackedByLocomotor) {
+			// A unit standing in the war factory or the bunker it is still radio-linked to is not lifted (BulletClass::Detonate, 0x469579).
 			bool const in_structure = Is_On_Own_Weapons_Factory(target) || Is_In_Own_Bunker(target);
 			Payback->Release_Locomotor(false);
 			// A unit or aircraft is lifted only from the ground layer, when it is not already held or under an Iron

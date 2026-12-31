@@ -13492,6 +13492,16 @@ BuildingClass const * Linked_Building_Underfoot(TechnoClass const * unit)
 
 
 /// <summary>
+/// Whether the object is a vehicle that stands in the war factory it is still radio-linked to.
+/// </summary>
+bool Is_On_Own_Weapons_Factory(TechnoClass const * unit)
+{
+	BuildingClass const * factory = Linked_Building_Underfoot(unit);
+	return(factory != NULL && factory->Class->IsWeaponsFactory);
+}
+
+
+/// <summary>
 /// Finds the nearest repair facility that will take the object.
 /// Only facilities belonging to the specified house and willing to accept the object over
 /// the radio are considered, and only those close enough to be worth the trip.

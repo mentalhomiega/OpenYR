@@ -8286,7 +8286,8 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	}
 
 	// A warping-out object takes no unforced damage, healing included; a forced hit still applies (TechnoClass::ReceiveDamage, 0x701900).
-	if (IsBeingWarpedOut && !forced) {
+	// The same goes for a vehicle still inside the war factory that built it (UnitClass::ReceiveDamage, 0x737CBB).
+	if ((IsBeingWarpedOut || Is_On_Own_Weapons_Factory(this)) && !forced) {
 		damage = 0;
 		return(true);
 	}

@@ -922,6 +922,7 @@ class BuildingClass : public TechnoClass
 void Adjust_House_Power(HouseClass * house);
 BuildingClass * Find_Unit_Repair_Facility(HouseClass * house, TechnoClass * obj);
 BuildingClass const * Linked_Building_Underfoot(TechnoClass const * unit);
+bool Is_On_Own_Weapons_Factory(TechnoClass const * unit);
 void Cloak_Cell_Occupiers(CellClass * cellptr);
 
 
