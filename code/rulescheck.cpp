@@ -47,9 +47,6 @@ static int const MAX_LOGGED_FINDINGS = 200;
 // How long the findings of a file wait for the log.
 static unsigned const LOG_WAIT_MILLISECONDS = 10000;
 
-// The priority of the thread that checks files beside the game.
-static int const CHECK_PRIORITY = THREAD_PRIORITY_LOWEST;
-
 static char const * const CATALOG_FILE = "inicheck-catalog.tsv";
 
 // The outcome of each check is kept in a file in the player's folder, with a signature of everything the check
@@ -218,11 +215,7 @@ class FileCheckerClass
 			}
 			text += start + std::to_string(report.Findings.size()) + " findings, " + std::to_string(report.UncheckedSections.size()) + " sections not checked.\n";
 
-			// The game waits for the log while the lines are written, so a thread of low priority must not be held up here.
-			int const priority = GetThreadPriority(GetCurrentThread());
-			SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_NORMAL);
 			Debug_Log_Block(text.c_str(), LOG_WAIT_MILLISECONDS, false);
-			SetThreadPriority(GetCurrentThread(), priority);
 		}
 
 		std::string CatalogPath;
@@ -240,9 +233,13 @@ class FileCheckerClass
 
 
 /// <summary>
-/// Checks the files on a thread of low priority, in the order they come, so the game does not wait for a check. The
+/// Checks the files on a thread of its own, in the order they come, so the game does not wait for a check. The
 /// program's end stops a check that is under way and waits for the thread, which takes a moment.
 /// </summary>
+/// <remarks>
+/// The thread keeps the normal priority. The check allocates all the time, and on a PC with every processor busy a thread
+/// of low priority is stopped for seconds, also while it holds the heap's lock, which the game then waits for.
+/// </remarks>
 class BackgroundChecksClass
 {
 	public:
@@ -250,15 +247,8 @@ class BackgroundChecksClass
 		void Check_Now(std::vector<FileCheckType> const & files)
 		{
 			std::unique_lock<std::mutex> lock(Lock);
-			if (Thread.joinable()) {
-				// The caller waits for it, so its low priority ends.
-				SetThreadPriority(Thread.native_handle(), THREAD_PRIORITY_NORMAL);
-			}
 			Idle.wait(lock, [this]() {return(Waiting.empty() && !IsBusy);});
 			Prepare();
-			if (Thread.joinable()) {
-				SetThreadPriority(Thread.native_handle(), CHECK_PRIORITY);
-			}
 			for (FileCheckType const & file : files) {
 				Checker.Check(file, std::stop_token());
 			}
@@ -294,7 +284,6 @@ class BackgroundChecksClass
 
 		void Work(std::stop_token const & stop)
 		{
-			SetThreadPriority(GetCurrentThread(), CHECK_PRIORITY);
 			std::unique_lock<std::mutex> lock(Lock);
 			while (Came.wait(lock, stop, [this]() {return(!Waiting.empty());}) && !stop.stop_requested()) {
 				FileCheckType const file = std::move(Waiting.front());

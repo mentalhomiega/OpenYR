@@ -2583,3 +2583,53 @@ ran on the PC, so compare the columns and not the times themselves. The numbers 
 | Skirmish on XMP29U2 with one computer player, whole frame | 11.5 | 1.5 | 1.9 |
 
 The `hash` lines, every 100 frames, were the same in all three.
+
+## Freezes on a busy PC, December 2026
+
+Test runs beside many compilers and other games reported a main thread that stood still for five seconds or more. We
+read 97 reports of 30 and 31 December. 35 come from tests that stall the thread on purpose. Of the other 62:
+
+| What the main thread did | Reports |
+|---|---:|
+| File call, mostly a write to our log, in many games in the same seconds | 31 |
+| Wait for the lock of the process heap, in one of our allocations | 13 |
+| Wait or stop inside the graphics driver | 5 |
+| Another wait without processor time | 5 |
+| Ordinary code, without processor time | 4 |
+| Ordinary code, with processor time | 2 |
+| Report without the data to tell | 2 |
+
+The heap lock is a priority inversion. The NVIDIA driver has 14 to 34 threads of idle priority in our process, and they
+allocate from the process heap, as our C runtime does. While threads of higher priority keep every processor busy, Windows
+gives an idle thread no time for four to five seconds. If it holds the heap's lock just then, the main thread waits as long.
+The reports of that time did not name the holder. In the eight whose minidump we could match, idle threads were using the
+heap or waiting for it, so that a driver thread was the holder is likely but not proved.
+
+A small program has the same threads without a game: a main thread that allocates every 16 ms at below normal priority, six
+threads of idle priority that allocate all the time, and 20 busy threads of an idle process, as our compilers are. Six
+runs of 12 seconds each, in turn:
+
+| | Runs with a wait over 1 s | Longest wait of each run, ms |
+|---|---:|---|
+| Threads left alone | 5 of 6 | 13, 4677, 4714, 4725, 10732, 15149 |
+| Threads raised after 150 ms | 0 of 6 | 62, 225, 251, 251, 253, 267 |
+
+So the hang watchdog raises the process's threads of low priority to normal once the main thread has stood still for
+150 ms, and puts them back at its next beat (`threadlift.h`).
+
+We did not get the freeze to come back in the game itself often enough to compare the two there. In 13 runs with the
+threads left alone and 15 with them raised, with 6 or 20 idle threads of ours that allocate and 18 or 20 busy threads
+beside the game, no run had a wait over 1 s.
+
+In a large battle at 1920x1080 without a frame limit, five runs each, a frame took 1.01 to 1.16 ms (mean 1.06) with the
+threads left alone and 1.05 to 1.14 ms (mean 1.09) with the watchdog allowed to raise them. The difference is within the
+spread of the runs. All ten runs ended in the same game state.
+
+A heap of our own for the C runtime did not end the freezes, and we dropped it. The driver also allocates from the process
+heap on the main thread, inside our draw calls, and three reports of a game with a separate heap were such waits. In
+those games we ran three idle threads of our own that allocate, to stand in for the driver's.
+
+Raising the threads does not help when the main thread itself gets no processor, when a thread at normal priority
+gets none, or when the disk is slow. With a program of normal priority on two processors and the game started on those
+two, the main thread waited up to 5.9 s for a driver thread that is not of low priority, and up to 5.6 s with the others
+raised. `stall.txt` tells the first case and the load of the PC; see the crash reports page of the manual.

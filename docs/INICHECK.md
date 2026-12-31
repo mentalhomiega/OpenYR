@@ -11,7 +11,7 @@ The game checks its rules file (`rulesmd.ini`) and art file
 (`artmd.ini`) each time it loads the rules at startup, and each map's own keys and rule
 overrides when the map loads. It also checks each active mod's rules and art overlays and logs
 their findings under the overlay's path. The files are read at once and checked on a thread of
-low priority, so neither the start nor a map load waits for the check. The findings go to the debug log as `INI check:` lines: the first
+their own, so neither the start nor a map load waits for the check. The findings go to the debug log as `INI check:` lines: the first
 200 for each file, then its totals. The check needs `inicheck-catalog.tsv` beside the
 executable; the build writes it there when Python 3 with PyYAML is installed, and a release
 holds it. Without the catalog the log says once for each file that it was not checked, and the
