@@ -314,10 +314,7 @@ void SpawnManagerClass::Launch(NodeType & node, int index)
 	}
 
 	if (node.IsMissile) {
-		if (NewTarget != NULL) {
-			Set_Ref(Owner, Target, NewTarget);
-			Set_Ref(Owner, NewTarget, NULL);
-		}
+		Take_New_Target();
 		unit->Assign_Mission(MISSION_SLEEP);
 		unit->Locomotion->Move_To(Aim_Coord(*Target));
 		Coord const target_coord = Aim_Coord(*Target);
@@ -326,6 +323,18 @@ void SpawnManagerClass::Launch(NodeType & node, int index)
 		unit->Assign_Destination(&Map[Adjacent_Cell(Owner->Get_Cell(), FACING_N)]);
 		unit->Assign_Mission(MISSION_MOVE);
 		DebugString("Spawn: %s launches %s\n", Owner->TClass->Name(), unit->Class->Name());
+	}
+}
+
+
+/// <summary>
+/// Makes the target the owner was given last the one the spawns attack.
+/// </summary>
+void SpawnManagerClass::Take_New_Target(void)
+{
+	if (NewTarget != NULL) {
+		Set_Ref(Owner, Target, NewTarget);
+		Set_Ref(Owner, NewTarget, NULL);
 	}
 }
 
@@ -371,17 +380,25 @@ void SpawnManagerClass::AI(void)
 				break;
 
 			case NODE_PREPARING:
-				if (!node.IsMissile && Target == NULL && unit != NULL) {
+				if (node.IsMissile) {
+					break;
+				}
+				Take_New_Target();
+				if (unit == NULL) {
+					break;
+				}
+				if (Target == NULL) {
 					Send_Home(unit);
 					node.Status = NODE_RETURNING;
+				} else {
+					// The spawns gather in the cell south of their owner until the last one is out (0x6B7230, status 2).
+					unit->Assign_Destination(&Map[Adjacent_Cell(Owner->Get_Cell(), FACING_S)]);
+					unit->Assign_Mission(MISSION_MOVE);
 				}
 				break;
 
 			case NODE_ATTACKING:
-				if (NewTarget != NULL) {
-					Set_Ref(Owner, Target, NewTarget);
-					Set_Ref(Owner, NewTarget, NULL);
-				}
+				Take_New_Target();
 				if (unit == NULL) {
 					break;
 				}
@@ -395,6 +412,7 @@ void SpawnManagerClass::AI(void)
 				break;
 
 			case NODE_RETURNING: {
+				Take_New_Target();
 				if (unit == NULL) {
 					break;
 				}
@@ -437,10 +455,7 @@ void SpawnManagerClass::AI(void)
 
 	switch (Status) {
 		case STATUS_IDLE:
-			if (NewTarget != NULL) {
-				Set_Ref(Owner, Target, NewTarget);
-				Set_Ref(Owner, NewTarget, NULL);
-			}
+			Take_New_Target();
 			if (Target != NULL) {
 				// The range is that of the weapon the owner selects for the target (IsCloseEnoughToAttack, 0x6F7780).
 				if (!Owner->In_Range(Target, Owner->What_Weapon_Should_I_Use(Target))) {
