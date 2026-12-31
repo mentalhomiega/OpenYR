@@ -318,16 +318,6 @@ void CaptureManagerClass::Free_Unit(TechnoClass * unit, bool silent)
 }
 
 
-/// <summary>
-/// Is the unit one this firer still controls?
-/// </summary>
-/// <returns>bool; Does a node hold the unit?</returns>
-bool CaptureManagerClass::Holds(TechnoClass const * unit) const
-{
-	return(Find_Node(unit) != NULL);
-}
-
-
 CaptureManagerClass::NodeType const * CaptureManagerClass::Find_Node(TechnoClass const * unit) const
 {
 	for (NodeType const & node : Nodes) {
@@ -347,6 +337,22 @@ HouseClass * CaptureManagerClass::Original_Owner_Of(TechnoClass const * unit) co
 {
 	NodeType const * node = Find_Node(unit);
 	return(node != NULL ? node->OriginalOwner : NULL);
+}
+
+
+/// <summary>
+/// Changes the house that gets the unit back when it is freed (0x472330).
+/// </summary>
+/// <returns>bool; Does a node hold the unit?</returns>
+bool CaptureManagerClass::Set_Original_Owner(TechnoClass const * unit, HouseClass * house)
+{
+	for (NodeType & node : Nodes) {
+		if (node.Unit == unit) {
+			node.OriginalOwner = house;
+			return(true);
+		}
+	}
+	return(false);
 }
 
 

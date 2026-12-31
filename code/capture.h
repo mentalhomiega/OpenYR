@@ -44,8 +44,8 @@ class CaptureManagerClass
 		int Max_Nodes(void) const {return(MaxControlNodes);}
 		bool Is_Overload_Pip_Lit(void) const {return(OverloadPipState > 0);}
 		TechnoClass * Controlled(int index) const {return(Nodes[index].Unit);}
-		bool Holds(TechnoClass const * unit) const;
 		HouseClass * Original_Owner_Of(TechnoClass const * unit) const;
+		bool Set_Original_Owner(TechnoClass const * unit, HouseClass * house);
 		bool Is_Link_Shown(int index) const;
 		void Detach(AbstractClass const * target);
 		void Serialize(SaveStreamClass & stream);
