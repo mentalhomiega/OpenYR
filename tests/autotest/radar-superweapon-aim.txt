@@ -1,0 +1,21 @@
+; A super weapon aimed over the radar takes the radar's click, ahead of the view move and of the selected objects (RadarClass::RTacticalClass::Action,
+; 0x653A60). Before, the click only moved the view (or gave the selected units an order) and the weapon stayed armed.
+; The swaim step puts the player in targeting mode, which the click at the middle of the radar then uses.
+; Expected: the shape over the radar is the lightning cursor, the camera line is the same before and after the click, and storm
+; cloud lines follow, around the cell under the click.
+; Regress: capped the radar opens by the clock
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/radar-superweapon-aim.txt -Width 1920 -Height 1080 -Country 0 -Seconds 120 -Filter "AUTOTEST storm cloud|AUTOTEST   (minimap|camera|hudclick|swaim|shape)|Exception"
+10 own GACNST 50 30
+11 own GAPOWR 56 40
+12 own GAAIRC 50 46
+20 view 56 40
+30 reveal
+600 minimap
+605 grant LightningStormSpecial
+610 swaim LightningStormSpecial 60 40
+612 windowmove 1812 98
+616 shape
+617 camera
+620 hudclick radar 60 40
+630 camera
+900 quit
