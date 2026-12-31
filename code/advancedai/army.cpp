@@ -1158,7 +1158,7 @@ void ArmyClass::Stand_By(HouseClass const & house, SoldiersType soldiers, int st
 			continue;
 		}
 		Cell const present = soldier->Get_Cell();
-		bool const is_in_the_way = present != place && soldier->NavCom == NULL && (HomeGround.Is_Lane(present) || Map[present].Tiberium_Value() > 0);
+		bool const is_in_the_way = present != place && soldier->NavCom == NULL && (HomeGround.Is_Lane(present) || HomeGround.Is_Site(present) || Map[present].Tiberium_Value() > 0);
 		if (Cells_Between(present, place) > Elbow_Room(strength) || is_in_the_way) {
 			Go(*soldier, place, true);
 		}
