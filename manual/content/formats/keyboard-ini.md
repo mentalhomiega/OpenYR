@@ -121,6 +121,8 @@ The `[Defaults]` section's `Version=` records the defaults the file was written 
 - Version 2 is read as saved, except that the held modifiers version 3 added are filled in when the file does not name them: `ForceFire` on Control, `ForceMove` on Alt, `SelectModifier` on Shift and `QueueMove` on Q. The grid build modifier and the attack-move chord are filled in when the file does not name them and their key is free. Those keys stay in use, so force fire and force move work as before.
 - Version 1 is upgraded to the current defaults of its scheme in memory, as each earlier build upgraded it. An entry that still has its old default takes the current default, or loses its key if the scheme gives that command none. A key the file binds to a command is kept, and a default that would take that key is dropped. A command the file does not name gets its current default, if that key is free.
 
+A file that holds no key at all, such as one cut off while it was written, gets all the defaults of its scheme, whatever its version.
+
 The upgrade happens in memory. The file keeps its version until the keyboard dialog saves it.
 
 The game binds Delete to [`DeleteWaypoint`](/commands/deletewaypoint/) and Escape to [`Options`](/commands/options/), whatever the file says. If another command holds one of those keys, it takes the key the built-in command had, or loses its key when the built-in command had none. A key the file gives either built-in command is kept, so that command can have two keys.

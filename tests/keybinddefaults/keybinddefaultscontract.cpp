@@ -139,6 +139,11 @@ void Test_Upgrade_File(void)
 	Upgrade_Hotkeys(saved, KEYBOARD_DEFAULTS_VERSION, KEYBOARD_SCHEME_CLASSIC);
 	Check(saved.size() == 1, "a version 2 file gets no defaults for the commands it omits");
 
+	std::vector<HotkeyEntry> none;
+	Upgrade_Hotkeys(none, KEYBOARD_DEFAULTS_VERSION, KEYBOARD_SCHEME_MODERN);
+	Check(none.size() == Modern_Hotkeys().size() && Key_Of(none, "Options") == Key_Of(Modern_Hotkeys(), "Options"),
+		"a current file without a single key gets the defaults of its scheme");
+
 	std::vector<HotkeyEntry> legacy = Legacy_Hotkeys();
 	Upgrade_Hotkeys(legacy, 1, KEYBOARD_SCHEME_CLASSIC);
 	Check(Keys_Distinct(legacy), "the legacy defaults upgrade to a file that binds each key once");

@@ -8502,15 +8502,15 @@ static void Put_Hotkeys(CCINIClass & ini, HotkeyFile const & keys)
 
 /// <summary>
 /// Writes the bindings, the scheme and the timings to the keyboard file with the current defaults
-/// version, so a command the file omits stays unbound when the file is read again.
+/// version, so a command the file omits stays unbound when the file is read again. A save that fails keeps the old file.
 /// </summary>
-void Save_Hotkeys(void)
+/// <returns>bool; Was the file written?</returns>
+bool Save_Hotkeys(void)
 {
 	CCINIClass ini;
 	Put_Hotkeys(ini, { .Scheme = HotkeyScheme, .DoublePressMs = HotkeyDoublePressMs, .HoldMs = HotkeyHoldMs, .Entries = HotkeyBindings });
 
-	CDFileClass file(DeploymentConfig.KeyboardFile.c_str());
-	ini.Save(file, false);
+	return(ini.Save_Replacing(DeploymentConfig.KeyboardFile.c_str(), false));
 }
 
 

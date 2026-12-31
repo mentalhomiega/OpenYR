@@ -38,7 +38,7 @@ bool Allocate_Surfaces(const Rect & hidden_rect, const Rect & composite_rect, co
 Rect Allocate_Tactical_Surfaces(void);
 
 bool Init_Hotkeys(void);
-void Save_Hotkeys(void);
+bool Save_Hotkeys(void);
 bool Export_Hotkeys(char const * path, HotkeyFile const & keys);
 std::string Import_Hotkeys(char const * path, HotkeyFile & keys);
 void Apply_Hotkeys(void);

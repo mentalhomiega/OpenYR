@@ -93,6 +93,7 @@ std::vector<HotkeyEntry> Legacy_Hotkeys(void);
 // Brings the entries of a file of the given version up to the current defaults of its scheme, using
 // Legacy_Hotkeys and Scheme_Hotkeys. A version of KEYBOARD_DEFAULTS_VERSION or later is left unchanged.
 // A file of version 2 to 5 gets only the Held and replay entries that its version predates, so a key the player removed stays removed.
+// A file without a single entry, as one cut off while it was written, gets every default of its scheme.
 void Upgrade_Hotkeys(std::vector<HotkeyEntry> & entries, int version, KeyboardScheme scheme);
 
 // The rule behind Upgrade_Hotkeys with the two tables given. An entry still holding its legacy key takes
