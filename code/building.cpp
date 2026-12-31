@@ -9253,7 +9253,7 @@ void BuildingClass::Factory_AI(void)
 					**	If a suitable object type was selected for production, then start
 					**	producing it now.
 					*/
-					if (techno != NULL) {
+					if (techno != NULL && House->May_Start_Choice(*techno)) {
 						Start_Production_Of(*techno);
 					}
 				}
