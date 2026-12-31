@@ -2,7 +2,8 @@
 ; a pulse on the map, plays 400 frames, in which the pulse ends, loads the save and plays them again.
 ; Expected: "savetrip pulse: 400 frames after the save on frame 60 are the same", and no line with "differs". Without the fix the state differs on
 ; frame 61 (a pulse and 34 entries of the object order are missing) and on frame 460 (the cells under the pulse are still marked).
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/save-emp-and-supers.txt -Seconds 90 -Uncapped -Filter "savetrip [a-z]+:|Exception"
+; Regress: uncut
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/save-emp-and-supers.txt -Seconds 90 -Uncapped -Filter "savetrip [a-z]+:|AUTOTEST quit|Exception"
 1 savetrip pulse 60 400
 1 savetrip quit
 10 command CenterBase
