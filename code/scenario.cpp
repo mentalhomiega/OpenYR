@@ -1330,6 +1330,8 @@ void Post_Load_Game(void)
 	TiberiumClass::Post_Load_Game();
 	VeinholeMonsterClass::Init(Scen->Theater);
 	Rebuild_Grapple_Holders();
+	// A fire particle system swings its stream by these tables, and a newly started game that loads a save has not built them yet.
+	WaveClass::Init_Statics();
 	FootClass::Restore_Sensor_Radii();
 	ObjectClass::Restore_Line_Trails();
 	Gap_Post_Load_Game();
