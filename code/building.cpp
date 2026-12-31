@@ -8037,8 +8037,7 @@ int BuildingClass::Do_MISSION_UNLOAD(void)
 							}
 						} else if (clsid != ClassID_DriveLocomotion) {
 							// A flying or hovering unit heads for the door cell, as gamemd does (BuildingClass::Mission_Unload, 0x44DF65).
-							// The call skips UnitClass::Assign_Destination, which holds orders while the unit is in contact with this factory.
-							unit->FootClass::Assign_Destination(&Map[Get_Cell() + Cell(4, 1)]);
+							unit->Assign_Destination(&Map[Get_Cell() + Cell(4, 1)]);
 						} else {
 							Coord cs;
 							cs.X = coord.X;
