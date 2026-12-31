@@ -8441,7 +8441,6 @@ bool Hotkey_Wheel(int delta, int modifiers)
 }
 
 
-// The sections of a keyboard file.
 static std::vector<HotkeyFileSection> Keyboard_Sections(CCINIClass const & ini)
 {
 	std::vector<HotkeyFileSection> sections;
