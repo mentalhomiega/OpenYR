@@ -5,7 +5,7 @@
 ; Before the MCVs of the allies set off, the force clears the garrisoned Tech Concrete Bunkers and the Tech Cannon Bunkers beside
 ; their road. The garrison shoots the European MCV otherwise, and its loss loses the mission.
 ; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
-; Expected: "Game end: UnitedStates House win" near frame 25600 by trigger 01000469.
+; Expected: "Game end: UnitedStates House win" near frame 25100 by trigger 01000469.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
