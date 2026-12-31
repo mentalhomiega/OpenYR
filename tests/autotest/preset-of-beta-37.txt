@@ -1,0 +1,29 @@
+; A skirmish preset of Beta 37 holds no Computer AI, so it loads with the default one, Classic, whatever AI the lobby has.
+; Manual: needs the LobbyPresets.ini of a Beta 37 build in the test user's folder, with a computer player in the second row of its first preset.
+; Expected: "value computer-ai 1" (Tactician) before the preset is loaded and "value computer-ai 0" (Classic) after it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/preset-of-beta-37.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST value|UISCRIPT|Exception"
+ui waitfor backdrop
+ui wait 2000
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor presetsave 60
+ui wait 1500
+ui click kind1
+ui wait 300
+ui set computer-ai 1
+ui wait 300
+ui value computer-ai
+ui click computer-done
+ui wait 500
+ui click presetload
+ui wait 1200
+ui click kind1
+ui wait 300
+ui value computer-ai
+ui click computer-done
+ui click cancel
+ui wait 800
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

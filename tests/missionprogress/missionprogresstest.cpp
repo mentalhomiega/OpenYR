@@ -72,6 +72,14 @@ void Test_File_Format(std::filesystem::path const & folder)
 	Put_File(path, "[Won]\nmore nonsense\n");
 	std::string const second = UI_User_File_Set_Aside(path);
 	Expect(second == path + ".damaged2" && Get_File(first) == "[Won]\nnonsense\n", "a second damaged file takes the next name and the first stays");
+
+	Put_File(path, "settings without a section\n");
+	std::string const third = UI_User_File_Keep_Unreadable(path);
+	Expect(third == path + ".damaged3" && Get_File(third) == "settings without a section\n", "a file its reader found nothing in is kept under another name");
+	Put_File(path, "");
+	Expect(UI_User_File_Keep_Unreadable(path).empty() && std::filesystem::exists(path), "an empty file stays, as it holds nothing to keep");
+	std::filesystem::remove(path);
+	Expect(UI_User_File_Keep_Unreadable(path).empty(), "a missing file is not set aside");
 }
 
 

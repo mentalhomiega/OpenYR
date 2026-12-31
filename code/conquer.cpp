@@ -381,7 +381,12 @@ static void Report_Start_Failure(void)
 	}
 
 	bool const window = Content_Window_Available();
-	std::string const text = Startup_Failure_Message(Startup_Failure_Missing_File(), folder, Debug_Log_File_Name(), window, Startup_Mods_Pending());
+	// The start-up fails on a file inside an archive; the player can only see that the archive is absent.
+	std::string missing = Startup_Missing_Archive([](char const * name) { return(CCFileClass(name).Is_Available() != 0); });
+	if (missing.empty()) {
+		missing = Startup_Failure_Missing_File();
+	}
+	std::string const text = Startup_Failure_Message(missing, folder, Debug_Log_File_Name(), window, Startup_Mods_Pending());
 	DebugString("%s\n", text.c_str());
 	if (!window) {
 		Main_Window_Error_Box("OpenYR", text.c_str());

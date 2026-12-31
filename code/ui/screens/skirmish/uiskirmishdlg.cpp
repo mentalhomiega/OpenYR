@@ -871,6 +871,10 @@ static bool Load_Preset(std::string const & name, UISkirmishState & state)
 			option.Restore(state, value);
 		}
 	}
+	// A preset from before the lobby had a choice of AI does not take the one the lobby happens to have.
+	if (saved.ComputerAI < 0) {
+		state.ComputerAI = static_cast<int>(Lobby_Rules().MPComputerAI);
+	}
 
 	// A preset without a mode of the game's own was saved from a lobby that played the first one.
 	if (state.HasModes && !state.Declared) {

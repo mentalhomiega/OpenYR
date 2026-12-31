@@ -162,6 +162,7 @@
 #include "ui/hud/uihud.h"
 #include "ui/uishell.h"
 #include "ui/uitheme.h"
+#include "ui/uiuserini.h"
 #include "unit.h"
 #include "unittype.h"
 #include "vanim.h"
@@ -639,8 +640,7 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 
 		// The player's settings are read before the mods are installed, so that their Mods= is
 		// known and no mod can supply a settings file of its own.
-		CDFileClass *cfile = new CDFileClass(DeploymentConfig.SettingsFile.c_str());
-		ConfigINI.Load(*cfile, false);
+		UI_User_Ini_Load(ConfigINI, DeploymentConfig.SettingsFile.c_str());
 		Init_Player_Mods(ConfigINI.Get_String("Options", "Mods", DeploymentConfig.Mods.c_str()));
 		// A mod with no Type in its mod.ini takes the kind the data files give it, which the campaign lists need.
 		if (std::any_of(Active_Mods().begin(), Active_Mods().end(), [](ModClass const & mod) { return(!mod.Declared); })) {
@@ -658,8 +658,7 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 		// anywhere for a player's files to go. Naming it again settles it where it belongs.
 		Session.RecordFile.Set_Name("RECORD.BIN");
 
-		Options.ScreenWidth = ConfigINI.Get_Int("Video", "ScreenWidth", Options.ScreenWidth);
-		Options.ScreenHeight = ConfigINI.Get_Int("Video", "ScreenHeight", Options.ScreenHeight);
+		Options.Load_Screen_Size();
 		Options.Load_Menu_Style();
 		Options.Load_Interface_Scale();
 		Options.Load_HDR_Output();
@@ -670,8 +669,6 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 		 * before the rest of the settings are read.
 		 */
 		Options.Fullscreen = ConfigINI.Get_Bool("Video", "Fullscreen", Options.Fullscreen);
-		Options.WindowWidth = ConfigINI.Get_Int("Video", "WindowWidth", Options.WindowWidth);
-		Options.WindowHeight = ConfigINI.Get_Int("Video", "WindowHeight", Options.WindowHeight);
 		Options.VSync = ConfigINI.Get_Bool("Video", "VSync", Options.VSync);
 		Settings_Load_Before_Renderer(Option_Settings(), ConfigINI, Options);
 		Options.FrameRateLimit = ConfigINI.Get_Int("Video", "FrameRateLimit", Options.FrameRateLimit);
@@ -803,9 +800,6 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 
 			ConfigINI.Save_Replacing(DeploymentConfig.SettingsFile.c_str(), false);
 		}
-
-		cfile->Close();
-		delete cfile;
 
 		DebugString("Main_Game\n");
 

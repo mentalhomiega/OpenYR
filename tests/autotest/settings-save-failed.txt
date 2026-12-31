@@ -1,0 +1,32 @@
+; Settings and keys that cannot be written: the player is told, and the old files stay. The failsave step makes every save of a file fail until it names that file again.
+; Expected: "text #text This file could not be saved" twice, for the keys and, after OK, for the settings; the pictures show the file names.
+; The second time the page closes without a message, so "text #text" finds nothing.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/settings-save-failed.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST text|UISCRIPT|Could not replace|Exception"
+ui waitfor backdrop
+ui wait 2000
+ui press Options
+ui wait 1500
+ui click tab-keyboard
+ui wait 1500
+ui failsave KEYBOARDMD.INI
+ui failsave RA2MD.INI
+ui click footer-ok
+ui wait 1500
+ui text #text
+ui shot keys-not-saved
+ui press OK
+ui wait 1500
+ui text #text
+ui shot settings-not-saved
+ui press OK
+ui failsave KEYBOARDMD.INI
+ui failsave RA2MD.INI
+ui wait 1500
+ui press Options
+ui wait 1500
+ui click footer-ok
+ui wait 1500
+ui text #text
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

@@ -522,6 +522,10 @@ bool Keyboard_Scheme_From_Name(std::string const & name, KeyboardScheme & scheme
 
 void Upgrade_Hotkeys(std::vector<HotkeyEntry> & entries, int version, KeyboardScheme scheme)
 {
+	if (entries.empty()) {
+		entries = Scheme_Hotkeys(scheme);
+		return;
+	}
 	Upgrade_Hotkey_Entries(entries, version, Legacy_Hotkeys(), Scheme_Hotkeys(scheme));
 }
 

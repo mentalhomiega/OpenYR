@@ -11,9 +11,11 @@
 
 #include "ui/uisettings.h"
 
+#include "_deploymentconfig.h"
 #include "_ui.h"
 
 #include "audio/audioengine.h"
+#include "deploymentconfig.h"
 #include "globals.h"
 #include "goptions.h"
 #include "mainopt.h"
@@ -27,6 +29,7 @@
 #include "ui/screens/sound/uisound.h"
 #include "ui/uienginehost.h"
 #include "ui/uisettingshost.h"
+#include "ui/uiuserini.h"
 
 #include <memory>
 #include <optional>
@@ -232,5 +235,13 @@ void UI_Settings_Run(UISettingsTab first)
 		Apply_Interface_Choice();
 	}
 
-	Options.Save_Settings();
+	UI_Settings_Save();
+}
+
+
+void UI_Settings_Save(void)
+{
+	if (!Options.Save_Settings()) {
+		UI_User_Ini_Tell_Unsaved(DeploymentConfig.SettingsFile.c_str());
+	}
 }

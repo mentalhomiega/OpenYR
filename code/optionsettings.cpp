@@ -480,3 +480,10 @@ std::span<SettingPage const> Option_Setting_Pages(void)
 {
 	return(Pages);
 }
+
+
+int Setting_Screen_Size(int size, int smallest, int fallback)
+{
+	int const largest = 16384;
+	return(size == -1 || (size >= smallest && size <= largest) ? size : fallback);
+}

@@ -69,7 +69,9 @@ folder, next to `gamemd.exe`, and start one of these:
 - `Play mission.bat` starts any campaign mission; see
   [Missions from the zip](#missions-from-the-zip).
 
-The zip gets no in-game updates.
+The zip gets no in-game updates. To move to a newer zip, extract it to its own folder, then copy the
+`user` and `Mods` folders of the old one into it and let Windows replace the files. Do not extract a
+new zip over an old folder: that replaces your settings with the defaults.
 
 ## Start playing
 
