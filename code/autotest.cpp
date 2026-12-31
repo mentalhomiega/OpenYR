@@ -12919,6 +12919,128 @@ static void Perfwindow_Step(StepType const & step)
 }
 
 
+// The units that the crowd steps put on the map, by their ID, and what they were last ordered to do.
+struct CrowdOrder {
+	std::vector<int> Members;
+	Cell Goal = CELL_NONE;
+	int Frame = 0;
+	double PerfMark = 0.0;
+};
+static CrowdOrder _Crowd;
+
+
+static bool Is_In_Crowd(TechnoClass const * techno)
+{
+	return(techno->Is_Foot() && std::find(_Crowd.Members.begin(), _Crowd.Members.end(), techno->Fetch_ID()) != _Crowd.Members.end());
+}
+
+
+// crowd place x y <count> [types]: puts that many of the player's units on the free cells nearest to x,y that lead to it, one to a
+// cell, taking the types of the comma-separated list in turn.
+static void Crowd_Place(StepType const & step)
+{
+	Cell const center(step.X, step.Y);
+	int const count = Number(step.Words, 5, 10);
+	std::string const list = step.Words.size() > 6 ? step.Words[6] : "E1,MTNK,E2,HTNK,DOG,FV";
+	std::vector<TechnoTypeClass const *> types;
+	for (std::size_t at = 0; at <= list.size();) {
+		std::size_t const end = std::min(list.find(',', at), list.size());
+		if (TechnoTypeClass const * type = Find_Type(list.substr(at, end - at))) {
+			types.push_back(type);
+		}
+		at = end + 1;
+	}
+
+	_Crowd.Members.clear();
+	int const MAX_RADIUS = 40;
+	for (int radius = 0; radius <= MAX_RADIUS && !types.empty(); radius++) {
+		for (int y = -radius; y <= radius; y++) {
+			for (int x = -radius; x <= radius; x += abs(y) == radius || radius == 0 ? 1 : 2 * radius) {
+				if ((int)_Crowd.Members.size() >= count) break;
+				Cell const cell(center.X + x, center.Y + y);
+				TechnoTypeClass const * type = types[_Crowd.Members.size() % types.size()];
+				if (!Map.In_Local_Radar(cell) || Map[cell].IsUnderBridge || Map[cell].Cell_Occupier() != NULL
+					|| Ground[Map[cell].Land_Type()].Cost[type->Speed] == 0 || !Map.Is_Same_Cell_Zone(cell, center, type->MZone)) {
+					continue;
+				}
+				TechnoClass * const unit = Place_New(type, PlayerPtr, cell);
+				if (unit != NULL) {
+					unit->Assign_Mission(MISSION_GUARD);
+					_Crowd.Members.push_back(unit->Fetch_ID());
+				}
+			}
+		}
+	}
+	DebugString("AUTOTEST   crowd place at %d,%d: %d of %d units\n", center.X, center.Y, (int)_Crowd.Members.size(), count);
+}
+
+
+// crowd report [radius]: counts the crowd's units that stand within the radius (cells) of the goal, those that move and those that
+// stand elsewhere. crowd left [radius] also writes a line for each unit that has not arrived.
+static void Crowd_Report(StepType const & step)
+{
+	int const radius = Number(step.Words, 3, 6);
+	bool const is_listed = step.Argument == "left";
+	int alive = 0;
+	int arrived = 0;
+	int moving = 0;
+	int close = 0;
+	For_Technos(Is_In_Crowd, [&](TechnoClass * techno) {
+		FootClass * const foot = static_cast<FootClass *>(techno);
+		Cell const cell = foot->Get_Cell();
+		int const distance = std::max(abs(cell.X - _Crowd.Goal.X), abs(cell.Y - _Crowd.Goal.Y));
+		bool const is_moving = foot->NavCom != NULL || foot->Locomotion->Is_Moving();
+		alive++;
+		close += distance <= radius;
+		if (is_moving) {
+			moving++;
+		} else if (distance <= radius) {
+			arrived++;
+		}
+		if (is_listed && (is_moving || distance > radius)) {
+			Cell const nav = foot->NavCom != NULL ? foot->NavCom->Destination_Coord().As_Cell() : CELL_NONE;
+			DebugString("AUTOTEST   crowd left %s at %d,%d distance %d mission %s nav %d,%d moving %d speed %d zone %d next %d retry %d wait %d blocked %d\n",
+				foot->TClass->Name(), cell.X, cell.Y, distance, MissionClass::Mission_Name(foot->Get_Mission()), nav.X, nav.Y,
+				(int)foot->Locomotion->Is_Moving(), (int)(foot->Speed * 100.0), (int)foot->Is_In_Same_Zone(_Crowd.Goal), (int)foot->Path[0],
+				foot->TryTryAgain, (int)foot->PathDelay, (int)foot->IsToPathAroundBlockage);
+		}
+	});
+	DebugString("AUTOTEST   crowd after %d: alive %d of %d, arrived %d, near %d, moving %d, stopped elsewhere %d\n", Frame - _Crowd.Frame, alive,
+		(int)_Crowd.Members.size(), arrived, close, moving, alive - arrived - moving);
+
+	int const frames = Perf_Newest_Since(Perf_Domain_Times(PERF_DOMAIN_FRAME), _Crowd.PerfMark);
+	PerfWindowSummary const path = Perf_Average_Worst(Perf_Phase_History(PERF_FRAME_PATHFIND), frames);
+	DebugString("AUTOTEST   crowdtime frames %d path search average %.3f ms worst %.3f ms\n", frames, path.Average, path.Worst);
+	_Crowd.PerfMark = Monotonic_Nanoseconds() / 1e6;
+}
+
+
+// crowd <place|order|report|left>: moves a large group of units and says how it fares. crowd order x y sends each unit where a click on
+// that cell would.
+static void Crowd_Step(StepType const & step)
+{
+	if (step.Argument == "place") {
+		Crowd_Place(step);
+	} else if (step.Argument == "order") {
+		Perf_Set_User(PERF_USER_WINDOW, true);
+		_Crowd.Goal = Cell(step.X, step.Y);
+		_Crowd.Frame = Frame;
+		_Crowd.PerfMark = Monotonic_Nanoseconds() / 1e6;
+		int orders = 0;
+		For_Technos(Is_In_Crowd, [&](TechnoClass * techno) {
+			Cell const cell = static_cast<FootClass *>(techno)->Move_Order(_Crowd.Goal, false);
+			if (cell != CELL_NONE) {
+				techno->Player_Assign_Mission(MISSION_MOVE, NULL, &Map[cell]);
+				orders++;
+			}
+		});
+		DebugString("AUTOTEST   crowd order to %d,%d: %d orders\n", _Crowd.Goal.X, _Crowd.Goal.Y, orders);
+	} else {
+		Crowd_Report(step);
+	}
+}
+
+
 // gamespeed <0-6>: sets the game speed option, as the options slider does in a solo game. Only the pacing and the animation delay tables read it.
 static void Gamespeed_Step(StepType const & step)
 {
@@ -14342,6 +14464,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"perflog", Perflog_Step},
 		{"perfoverlay", Perfoverlay_Step},
 		{"perfwindow", Perfwindow_Step},
+		{"crowd", Crowd_Step},
 		{"slowdraws", Slowdraws_Step},
 		{"drawstats", Drawstats_Step},
 		{"drawevents", Drawevents_Step},
