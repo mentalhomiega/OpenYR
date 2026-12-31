@@ -7564,6 +7564,10 @@ void HouseClass::Gather_At_Base(void)
 		if (deployed != NULL && deployed->IsConstructionYard) {
 			continue;
 		}
+		// A tunneling unit still in production would dig in inside its factory, and the cell it is taken out of underground would list it for good.
+		if (techno->IsInLimbo && Locomotion_Class_ID(static_cast<FootClass *>(techno)->Locomotion.get()) == ClassID_TunnelLocomotion) {
+			continue;
+		}
 		techno->Assign_Destination(&Map[place]);
 		techno->Assign_Archive_Target(NULL);
 		techno->Assign_Mission(MISSION_MOVE);
