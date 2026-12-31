@@ -421,7 +421,7 @@ void LoadOptionsClass::Gather_Files(void)
 	FileEntryClass * fdata = NULL;  // for adding entries to 'Files'
 	WIN32_FIND_DATAA ff;            // for FindFirstFile
 
-	SaveManager.Finish_Objective_Save();
+	SaveManager.Finish_Automatic_Save();
 
 	/*
 	**	Make sure the list is empty

@@ -1572,6 +1572,8 @@ bool Load_Game(const char *file_name)
 	Log_Sound_Counts(true);
 	DebugString("\nLOADING GAME [%s]\n", file_name);
 
+	SaveManager.Finish_Automatic_Save();
+
 	// The whole file is checked before the running game is torn down, so a damaged
 	// save costs nothing. The listing fields come back with it, so the version this
 	// build will not read is judged on the same read rather than on a second one.
