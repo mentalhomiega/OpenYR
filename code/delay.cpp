@@ -71,6 +71,7 @@ void Vsync(void)
 /// already ended, so an owner may safely query it before ever starting a count.
 /// </summary>
 DelayTimerClass::DelayTimerClass(void) :
+	Duration(0.0),
 	Timer(0),
 	IsActive(false),
 	IsToCountUp(false)
