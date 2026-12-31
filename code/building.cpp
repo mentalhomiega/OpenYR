@@ -4197,7 +4197,13 @@ int BuildingClass::Exit_Structure(TechnoClass * base)
 	}
 
 	Cell cellnum = placementcoord.As_Cell();
-	int const blockage = buildingtype->Flush_For_Placement(cellnum, House);
+	int blockage = buildingtype->Flush_For_Placement(cellnum, House);
+
+	// A unit about to drive onto the place has reserved a cell there. The advanced computer player waits for it, as the finished structure would be lost.
+	bool const can_wait = House->Is_Advanced_AI() && node != NULL && buildingtype->PowersUpBuilding.empty();
+	if (blockage == 0 && can_wait && building->Can_Enter_Cell(&Map[cellnum], FACING_NONE) != MOVE_OK) {
+		blockage = 1;
+	}
 	if (HouseClass::TraceBuilding && blockage != 0) {
 		Trace_Blocked_Placement(*House, *buildingtype, cellnum);
 	}
