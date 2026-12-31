@@ -11656,6 +11656,11 @@ void BuildingClass::Set_Garrison_House(HouseClass * newowner)
 		return;
 	}
 
+	// A structure that leaves the player's house is no longer selected (TechnoClass::SetOwningHouse, 0x7014A0).
+	if (IsSelected && House == PlayerPtr) {
+		Unselect();
+	}
+
 	House->Tracking_Active_Remove(this, false);
 	House->Tracking_Remove(this);
 	newowner->Tracking_Add(this);
