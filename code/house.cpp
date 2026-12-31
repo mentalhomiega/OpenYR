@@ -5913,6 +5913,15 @@ int HouseClass::AI_Building(void)
 
 	BuildingTypeClass * b = BuildingTypes[node->Type];
 
+	// A ring of walls stays open where it would shut a way through the base or lock in what stands behind it.
+	if (Is_Improved_AI() && !Is_Advanced_AI() && b->IsWall && node->CellID != Cell(0, 0)) {
+		AdvancedAISites::Survey(*this);
+		if (AdvancedAISites::Is_In_The_Way(*b, node->CellID)) {
+			Base.Nodes.Delete_Index(Base.Nodes.ID(node));
+			return(1);
+		}
+	}
+
 	/*
 	**	Try to build a power plant if there is insufficient power. A house in a power blackout, or
 	**	one with a power plant being drained, inserts no plant. gamemd does so in every game mode (0x4FE3E0).
@@ -9772,7 +9781,9 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 
 	int const full_spacing = Rule->AIBaseSpacing + ((buildingtype->ProtectWithWall || buildingtype->WantsExtraSpace) ? 1 : 0);
 
-	bool const keeps_lanes = Is_Advanced_AI();
+	// The Improved Computer AI and the advanced one keep the ways through the base open. The Improved one takes a site in the way when there is no other.
+	bool const keeps_lanes = Is_Improved_AI();
+	Cell site_in_the_way(0, 0);
 	if (keeps_lanes) {
 		AdvancedAISites::Survey(*this);
 	}
@@ -9854,9 +9865,13 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 					rect.Height = buildingtype->Height(false) + 2 * spacing;
 
 					if (Map.Is_Area_Available(rect, this) && buildingtype->Legal_Placement(pos, this) &&
-						abs(base_height - Map[pos].Height) < 3 && Can_Build_Here(buildingtype, pos) &&
-						(!keeps_lanes || !AdvancedAISites::Is_In_The_Way(*buildingtype, pos))) {
-						return(pos);
+						abs(base_height - Map[pos].Height) < 3 && Can_Build_Here(buildingtype, pos)) {
+						if (!keeps_lanes || !AdvancedAISites::Is_In_The_Way(*buildingtype, pos)) {
+							return(pos);
+						}
+						if (site_in_the_way == Cell(0, 0) && !Is_Advanced_AI()) {
+							site_in_the_way = pos;
+						}
 					}
 
 					pos += step_offsets[facing];
@@ -9867,7 +9882,11 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 		}
 	}
 
-	return(keeps_lanes ? AdvancedAISites::Tight_Place(*this, *buildingtype, func, context) : Cell(0, 0));
+	if (!keeps_lanes) {
+		return(Cell(0, 0));
+	}
+	Cell const tight = AdvancedAISites::Tight_Place(*this, *buildingtype, func, context);
+	return(tight != Cell(0, 0) ? tight : site_in_the_way);
 }
 
 

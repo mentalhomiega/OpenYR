@@ -1,0 +1,12 @@
+; Three Improved computer players on XMP09T3. The third settles beside a cliff, where its second refinery leaves room for one lane.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/computer-ai-open-lanes.txt -SpawnIni src-agent138/tests/autotest/computer-ai-open-lanes-spawn.ini -Seconds 300 -Uncapped -Filter "aiunits frame|aiunit 3 .* CMIN|Exception"
+; Expected: both CMIN of house 3 travel between the ore and the refineries, each on five cells or more over the seven listings. Before the fix a pillbox and its wall
+; narrowed the lane by the refinery to one cell, and two miners stood head-on at 98,59 and 99,58 from frame 8100 to the end of the match.
+9000 aiunits
+9600 aiunits
+10200 aiunits
+10800 aiunits
+11400 aiunits
+12000 aiunits
+12600 aiunits
+12610 quit
