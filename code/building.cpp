@@ -13418,6 +13418,10 @@ BuildingClass * Find_Unit_Repair_Facility(HouseClass * house, TechnoClass * obj)
 	static int max_dist = int(CELL_LEPTON_DIAG * 20.0);
 
 	for (int i = 0; i < UnitRepairFacilities.Count(); i++) {
+		// The original sends a damaged tank to a naval yard, and it waits there for good. The Improved and the advanced computer player do not.
+		if (house->Is_Improved_AI() && UnitRepairFacilities[i]->Class->IsNaval != obj->TClass->IsNaval && obj->TClass->MZone != MZONE_AMPHIBIOUS) {
+			continue;
+		}
 		if (UnitRepairFacilities[i]->House == house && obj->Transmit_Message(RADIO_CAN_LOAD, UnitRepairFacilities[i]) != RADIO_STATIC) {
 			int dist = (UnitRepairFacilities[i]->Get_Coord() - obj->Get_Coord()).Gamemd_Length();
 			if (dist < best_dist && dist < max_dist) {
