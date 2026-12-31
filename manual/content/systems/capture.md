@@ -186,7 +186,7 @@ Outside a campaign an engineer may damage a non-allied structure instead of taki
 A cooperative map played by several people is not a campaign game here. The cooperative maps of Mental Omega set `EngineerCaptureLevel=100%`, so one engineer captures on them.
 
 :::note[The campaign exemption is our reading]
-Yuri's Revenge skips its own Multi Engineer rule in a campaign, and the missions of Mental Omega supply single engineers for enemy structures at full strength. The Ares pages on these keys do not mention campaigns.
+Yuri's Revenge skips its own Multi Engineer rule in a campaign, and the missions of Mental Omega supply single engineers for enemy structures at full strength. A tester who knows Mental Omega reports the same: one engineer in campaign and cooperative missions, usually three in a skirmish. The Ares pages on these keys do not mention campaigns.
 :::
 
 Under both rules an occupiable structure of a [`MultiplayPassive=yes`](/keys/multiplaypassive/) country is [restored](#restoring-an-allied-structure) and never damaged. Neither rule reads `Capturable`, so an engineer also damages a structure he could never take, although no cursor offers a player that order.
