@@ -131,6 +131,8 @@ class ConnManClass
 			unsigned int maxretries, unsigned int timeout, bool set_external = true) = 0;
 		virtual void Set_External_Timing (unsigned int retrydelta,
 			unsigned int maxretries, unsigned int timeout) = 0;
+		// While set, private connections repeat unacknowledged packets more often.
+		virtual void Set_Match_Waiting(bool waiting) = 0;
 
 		/*.....................................................................
 		Debugging

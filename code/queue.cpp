@@ -1367,6 +1367,20 @@ void Wait_For_End_Of_Queue(void)
  *=========================================================================*/
 static int SyncWaitElapsed;		/// how long Wait_For_Players has been waiting
 
+// Marks the match as waiting for as long as it lives, whichever way the wait ends.
+class MatchWaitClass
+{
+	public:
+		MatchWaitClass(ConnManClass & net, bool waiting) : Net(net) {Net.Set_Match_Waiting(waiting);}
+		~MatchWaitClass(void) {Net.Set_Match_Waiting(false);}
+		MatchWaitClass(MatchWaitClass const &) = delete;
+		MatchWaitClass & operator=(MatchWaitClass const &) = delete;
+
+	private:
+		ConnManClass & Net;
+};
+
+
 static UIReconnectBoxClass ReconnectBox;
 static std::vector<std::string> ReconnectLines;
 static RetcodeType Wait_For_Players(int first_time, ConnManClass *net,
@@ -1415,6 +1429,7 @@ static RetcodeType Wait_For_Players(int first_time, ConnManClass *net,
 	int x,y;            // for map input
 	RetcodeType rc;
 	PacketLogWaitClass wait_log;
+	MatchWaitClass const match_wait(*net, first_time == 0);
 
 	//------------------------------------------------------------------------
 	// Wait to hear from all other players

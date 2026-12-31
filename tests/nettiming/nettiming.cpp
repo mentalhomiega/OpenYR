@@ -294,6 +294,10 @@ namespace
 		Expect("no early copy after the first retry", !Early_Repeat_Is_Due(state, 1500, 0));
 		state = {1000, 0, 400, 0};
 		Expect("no early copy of an unsent packet", !Early_Repeat_Is_Due(state, 2000, 0));
+		Expect("no wait copy of an unsent packet", !Wait_Repeat_Is_Due(state, 2000, 1000));
+		state = {1000, 1400, 800, 2};
+		Expect("no wait copy before its interval", !Wait_Repeat_Is_Due(state, 1500 + WAIT_REPEAT_INTERVAL - 1, 1500));
+		Expect("wait copy at its interval, whatever the RTO", Wait_Repeat_Is_Due(state, 1500 + WAIT_REPEAT_INTERVAL, 1500));
 
 		state = {0xffffff00u, 0xfffffff0u, 100, 1};
 		Expect("retry decision handles clock wrap", Evaluate_Retry(state, 0x00000054u, 800, 2000, true, true).Send);

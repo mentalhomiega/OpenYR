@@ -188,6 +188,13 @@ namespace NetTiming
 	}
 
 
+	/// <summary>Checks whether a packet is due for another copy while the match waits for a player.</summary>
+	bool Wait_Repeat_Is_Due(RetransmitState const & state, Milliseconds now, Milliseconds last_copy)
+	{
+		return(state.TransmissionCount > 0 && Milliseconds_Have_Elapsed(last_copy, now, WAIT_REPEAT_INTERVAL));
+	}
+
+
 	/// <summary>Chooses the next action for one queued packet; a timed-out packet still retries at its capped backoff.</summary>
 	RetryDecision Evaluate_Retry(RetransmitState const & state, Milliseconds now, Milliseconds current_rto, Milliseconds connection_timeout,
 		bool timeout_enabled, bool adaptive)
