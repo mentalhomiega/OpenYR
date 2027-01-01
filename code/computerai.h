@@ -33,6 +33,9 @@ enum class ComputerAIType : int {
 // The first save revision that holds the setting; an earlier save plays Classic.
 constexpr int COMPUTER_AI_REVISION = 191;
 
+// The first save revision that holds the members added with the rest of the Phobos keys.
+constexpr int PHOBOS_KEYS_REVISION = 191;
+
 constexpr int COMPUTER_AI_COUNT = static_cast<int>(ComputerAIType::COUNT);
 
 
