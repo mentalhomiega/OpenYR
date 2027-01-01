@@ -1,0 +1,19 @@
+; A saved game keeps the CustomGS keys and the RevealHouses of a country (Phobos), with the rules of phobos-keys-over-load.ini.
+; Expected: frames of 48 and 16 ms in turn at 50 and 51, before the save, and at 150 to 153, after the load at 90. At 250 the cell beside the E1 of
+;   the Americans, whose country reveals to nobody, is not mapped.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent147 -Script src-agent147/tests/autotest/phobos-keys-over-load.txt -Country 0 -Width 800 -Height 600 -Seconds 90 -StopAfterSteps -Filter "AUTOTEST (pace|load)|AUTOTEST +cell|Exception"
+10 gamespeed 2
+20 rules phobos-keys-over-load.ini
+30 command CenterBase
+50 pace
+51 pace
+80 command QuickSave
+90 command QuickLoad
+150 pace
+151 pace
+152 pace
+153 pace
+160 grantunit E1 60 24
+162 move E1 60 27
+250 cell 60 26
+260 quit

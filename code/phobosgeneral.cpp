@@ -328,6 +328,11 @@ void PhobosGeneralKeys::Serialize(SaveStreamClass & stream)
 	stream.Serialize(VoxelLight);
 	stream.Serialize(IsVoxelLightFixed);
 	stream.Serialize(BannerTypes);
+	stream.Serialize(IsVariablesSavedAtEnd);
+	stream.Serialize(IsCustomSpeed);
+	for (CustomSpeedType & custom : CustomSpeeds) {
+		stream.Serialize(custom);
+	}
 	if (stream.Is_Loading()) {
 		Apply_Voxel_Light();
 	}

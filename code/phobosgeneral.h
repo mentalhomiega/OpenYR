@@ -189,6 +189,14 @@ struct PhobosGeneralKeys
 		int Interval = -1;
 		int Changed = -1;
 		int Default = -1;
+
+		template<typename S>
+		void Serialize(S & stream)
+		{
+			stream.Serialize(Interval);
+			stream.Serialize(Changed);
+			stream.Serialize(Default);
+		}
 	};
 	static constexpr int GAME_SPEEDS = 7;
 	bool IsCustomSpeed = false;

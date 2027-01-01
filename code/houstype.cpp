@@ -581,6 +581,7 @@ void HouseTypeClass::Serialize(SaveStreamClass & stream)
 	ParaDrop.Serialize(stream);
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		stream.Serialize(VeteranDefenses);
+		stream.Serialize(RevealHouses);
 	}
 }
 
