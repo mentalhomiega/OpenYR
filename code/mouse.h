@@ -64,6 +64,7 @@ class MouseClass: public ScrollClass
 		**	Initialization
 		*/
 		virtual void One_Time(void) override;   // One-time inits
+		void Fetch_Shared_Shapes(void);
 		virtual void Init_Clear(void) override; // Clears all to known state
 
 		virtual void AI(KeyNumType &input, Point2D const & xy) override;

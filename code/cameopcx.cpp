@@ -27,11 +27,15 @@
 #include <cstring>
 #include <map>
 #include <memory>
+#include <vector>
 
 
 namespace {
 
 std::map<std::string, std::unique_ptr<Surface>> Cache;
+
+// Pictures of a mission pack no longer in use, which a type may still name.
+std::vector<std::unique_ptr<Surface>> Retired;
 
 
 // A paletted picture becomes hicolor through its own palette; a hicolor one is kept as it is.
@@ -101,6 +105,17 @@ Surface const * PCX_Cameo(std::string const & filename)
 		found = Cache.emplace(key, Load(key)).first;
 	}
 	return(found->second.get());
+}
+
+
+void Forget_PCX_Cameos(void)
+{
+	for (auto & entry : Cache) {
+		if (entry.second != nullptr) {
+			Retired.push_back(std::move(entry.second));
+		}
+	}
+	Cache.clear();
 }
 
 

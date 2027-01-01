@@ -115,6 +115,7 @@
 #include "overlay.h"
 #include "overtype.h"
 #include "ovrlight.h"
+#include "packcontent.h"
 #include "particle.h"
 #include "partsys.h"
 #include "psystype.h"
@@ -643,9 +644,10 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 		UI_User_Ini_Load(ConfigINI, DeploymentConfig.SettingsFile.c_str());
 		Init_Player_Mods(ConfigINI.Get_String("Options", "Mods", DeploymentConfig.Mods.c_str()));
 		// A mod with no Type in its mod.ini takes the kind the data files give it, which the campaign lists need.
-		if (std::any_of(Active_Mods().begin(), Active_Mods().end(), [](ModClass const & mod) { return(!mod.Declared); })) {
-			Apply_Mod_Kinds(Mod_Kinds());
-		}
+		std::vector<ModClass> known = Find_Mods(Data_Directory());
+		known.insert(known.end(), Active_Mods().begin(), Active_Mods().end());
+		bool const declared = std::all_of(known.begin(), known.end(), [](ModClass const & mod) { return(mod.Declared); });
+		Apply_Mod_Kinds(declared ? std::vector<ModKindEntryType>() : Mod_Kinds());
 		Apply_Mod_Files(DeploymentConfig);
 		Hud_Mod_Load();
 		Startup_Mark("settings and mods");
@@ -965,6 +967,7 @@ void __cdecl Prog_End(void)
 
 	Delete_And_Clear(PreviewSurface);
 
+	Delete_Startup_Archives();
 	Delete_And_Clear(MoviesMix);
 	while (MoviesMixLocal.Count() > 0) {
 		delete MoviesMixLocal[0];

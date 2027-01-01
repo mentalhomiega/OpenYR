@@ -44,6 +44,7 @@
 #include "_deploymentconfig.h"
 #include "ccfile.h"
 #include "deploymentconfig.h"
+#include "droppedfile.h"
 #include "ini.h"
 #include "init.h"
 #include "monotonic.h"
@@ -1533,6 +1534,21 @@ bool Step_Modsource(Rml::Context *, UIStepType const & step, long long)
 }
 
 
+// "<path>": a file or folder below the script's folder is dropped on the window. "modsmake clean" removes the
+// mission pack of that name again.
+bool Step_Drop(Rml::Context *, UIStepType const & step, long long)
+{
+	std::error_code error;
+	std::filesystem::path const path = std::filesystem::absolute(AutoTest_Input_Path(step.Argument), error);
+	std::filesystem::path const installed = std::filesystem::path("Mods") / path.stem();
+	if (!std::filesystem::exists(installed, error)) {
+		MadeMods.push_back(installed);
+	}
+	Dropped_File_Set(path.string());
+	return(false);
+}
+
+
 // "<address or path>": the Browse view reads the mod list from there instead of the address in content.ini, and the
 // links it would open are logged. Without an argument the normal address returns.
 bool Step_Modlist(Rml::Context *, UIStepType const & step, long long)
@@ -1742,6 +1758,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"hudtexts", Step_Hudtexts},
 		{"battleview", Step_Battleview},
 		{"battlepan", Step_Battlepan},
+		{"drop", Step_Drop},
 		{"modsource", Step_Modsource},
 		{"modsmake", Step_Modsmake},
 		{"modlist", Step_Modlist},

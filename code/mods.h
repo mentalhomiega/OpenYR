@@ -134,27 +134,29 @@ std::vector<ModChoiceType> Found_Mod_Choices(std::string const & datadirectory);
 void Init_Mods(char const * list);
 
 // Gives the mods in force that have no Type in their mod.ini the kind and parent the data files give (Mod_Kinds in
-// modinstall.h). Active_Mods() carries each mod's Kind and For.
+// modinstall.h), and takes the mission packs out of the mods in force (see Installed_Mission_Packs). Call it after Init_Mods.
 void Apply_Mod_Kinds(std::vector<ModKindEntryType> const & data);
+
+// Looks for the mission packs of the running game again, after one was installed or removed.
+void Find_Mission_Packs(std::vector<ModKindEntryType> const & data);
 void Clear_Mods(void);
 
-// The mods in force, in the order they are read; a later one overrides an earlier one.
+// The mods in force, in the order they are read; a later one overrides an earlier one. A mission pack is among them, as the
+// last, only while its files are in use.
 std::vector<ModClass> const & Active_Mods(void);
 
-// The mods in force whose kind is missions, in the order they are read. A pack's missions have a list of their own, and a
-// pack's battle file, mission list and grouping are read apart from the other mods'.
-std::vector<ModClass> Active_Mission_Packs(void);
+// The mission packs of the running game: those Mods= or the command line names, then every other one in the Mods folders
+// whose For= is an active mod, or that has none while no total conversion runs. A pack's missions have a list of their own,
+// and a pack's battle file, mission list and grouping are read apart from the other mods'.
+std::vector<ModClass> const & Installed_Mission_Packs(void);
 
-// The pack whose folder this is, or nothing when no active mission pack has it.
-ModClass const * Active_Mission_Pack(std::string const & folder);
+// The pack whose folder this is, or nothing when no installed mission pack has it.
+ModClass const * Installed_Mission_Pack(std::string const & folder);
 
-// Makes the files a campaign mission opens come from the pack with this folder first, or, for a main game mission (an empty
-// folder), from the mods other than the packs. The other packs' folders are left out of the search, so two packs that
-// have a map of one name each start their own. Nothing changes while no mission pack is active.
-void Use_Campaign_Files(std::string const & pack_folder);
-
-// Puts the search back as the mods gave it, after Use_Campaign_Files.
-void Restore_Mod_File_Order(void);
+// Makes the pack with this folder the last of the mods in force and its folder the first that is searched, or no pack for an
+// empty folder. Only packcontent.cpp calls it, which changes the archives with it.
+void Use_Mission_Pack(std::string const & folder);
+std::string const & Mission_Pack_In_Use(void);
 
 // The client mission list of the last active mod that has one, other than a mission pack, or an empty string.
 std::string Active_Mission_List_File(void);
@@ -181,6 +183,9 @@ void Apply_Mod_Files(class DeploymentConfigClass & config);
 
 // The mods in force as their folders' own names, comma separated in the order they are read.
 std::string Active_Mod_List(void);
+// The same form of a list, without the installed mission packs. Which of them were installed changes nothing outside a pack's
+// own missions.
+std::string Mod_List_Without_Packs(std::string const & list);
 // The mods in force as the title screen names them, each with its version when its mod.ini gives one; empty when none is.
 std::string Active_Mod_Titles(void);
 

@@ -69,6 +69,7 @@
 #include <fstream>
 #include <functional>
 #include <memory>
+#include <map>
 #include <string>
 #include <thread>
 #include <vector>
@@ -1610,6 +1611,14 @@ class RecordingModsServiceClass : public UIModsServiceClass
 		virtual std::string File_Name(void) override { return("D:\\Users\\Player\\RA2MD.INI"); }
 		virtual bool Open_Content(void) override { ContentOpened++; return(ContentWorks); }
 
+		virtual std::string Dropped_File(void) override { return(std::exchange(Dropped, std::string())); }
+		virtual ModPackResultType Install_Pack(std::string const & path) override { return(Packs[path]); }
+		virtual bool Remove_Pack(std::string const &, std::string const &, std::string & text) override { RemovedPacks++; text = RemovePacks ? "Gone." : ""; return(RemovePacks); }
+		std::string Dropped;
+		std::map<std::string, ModPackResultType> Packs;
+		int RemovedPacks = 0;
+		bool RemovePacks = false;
+
 		virtual std::vector<ModChoiceType> Found(void) override { return(OnDisk); }
 		virtual std::vector<ModOfferType> Offers(void) override { return(Known); }
 		virtual bool Open_Page(std::string const & id) override { Pages.push_back(id); return(true); }
@@ -1827,6 +1836,43 @@ void Test_Mods_Presenter(void)
 		Drive(presenter, "content");
 		Check(presenter.State.Problem && presenter.State.Status.find("could not start") != std::string::npos, "a launcher that cannot start is reported");
 	}
+}
+
+
+void Test_Mods_Packs(void)
+{
+	RecordingModsServiceClass service;
+	ModChoiceType pack;
+	pack.Folder = "Mods\\Pack\\";
+	pack.Entry = "Pack";
+	pack.Name = "The Pack";
+	pack.Kind = ModKindType::MISSIONS;
+	pack.Declared = true;
+	pack.Found = true;
+	service.OnDisk = { pack };
+	service.Packs["pack.zip"] = ModPackResultType{ true, true, "Pack", "The Pack was added." };
+	UIModsPresenterClass presenter(service, Mods_Fixture());
+	UIModsState const & state = presenter.State;
+
+	service.Dropped = "pack.zip";
+	presenter.Refresh();
+	UIModRow const * row = nullptr;
+	for (UIModRow const & each : state.Rows) {
+		row = each.Name == "The Pack" ? &each : row;
+	}
+	Check(row != nullptr && row->Id == state.Selected && row->Pack && row->Note == "In mission list" && row->Place.empty(), "a dropped pack is installed and listed without a check box");
+	Check(state.Status == "The Pack was added." && !presenter.Choice.Is_Changed(), "nothing has to be turned on");
+	int const id = state.Selected;
+	Drive(presenter, "select", id);
+	Check(state.ToggleCaption == "Remove" && state.CanToggle && !state.CanRaise && !state.CanLower && state.Status.find("under Custom") != std::string::npos, "its button removes it, and the line says where its missions are");
+
+	Drive(presenter, "toggle", id);
+	Check(service.RemovedPacks == 0, "the box of a row never removes a pack");
+	Drive(presenter, "act", id);
+	Check(presenter.Choice.Find(id) != nullptr && service.RemovedPacks == 1, "a pack the player keeps stays");
+	service.RemovePacks = true;
+	Drive(presenter, "act", id);
+	Check(presenter.Choice.Find(id) == nullptr && state.Status == "Gone." && !presenter.Choice.Is_Changed(), "a removed pack leaves the list");
 }
 
 
@@ -11003,6 +11049,7 @@ int main(void)
 	Test_Keyboard_Refusals();
 	Test_Keyboard_Reset_Notice();
 	Test_Mods_Presenter();
+	Test_Mods_Packs();
 	Test_Mods_Install();
 	Test_Mods_Browse();
 	Test_Settings_Tabs_Presenter();

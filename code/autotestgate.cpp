@@ -20,7 +20,7 @@ static std::string_view const VIEW_STEPS[] = {
 	"maskcheck", "maskprobe", "gpushadowcount", "gpudrawcount", "gpuatlas", "gpuarena", "gpucullcheck", "gpubatchcheck",
 	"keptdrawcheck", "drawprobe", "hutaction", "weapons", "weaponkeys", "weaponinfo", "weaponrange", "typedump", "shape",
 	"shapechanges", "canbuild", "bridgeoptions", "hotkey", "binding", "scheme", "textcolor", "bind", "camera", "tab", "modes",
-	"sidebarbuttons", "planplaces", "radarscan", "housenames", "placement", "placementmarks", "modsig", "findscenario", "hostmap", "stockcheck", "previewtime",
+	"sidebarbuttons", "planplaces", "radarscan", "housenames", "placement", "placementmarks", "modsig", "findscenario", "hostmap", "stockcheck", "previewtime", "packstate",
 	"psoffset", "particlepalette", "triggerlog", "dumpfile", "mixof", "superbar", "sidecounters", "planning",
 	"planstate", "select", "selectadd", "selectany", "view", "panview", "windowmove", "windowresize", "windowwheel",
 	"shroudhash", "shotlog", "follow", "ini", "speak", "speaknow", "speakas", "stopspeaking", "evalines",

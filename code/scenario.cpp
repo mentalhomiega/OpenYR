@@ -491,10 +491,9 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 		}
 	}
 
-	AutoTest_Require_Files();
-
 	Scen->Campaign = campaign;
-	Use_Campaign_Files_Of(campaign);
+	Use_Campaign_Files_Of(campaign, name);
+	AutoTest_Require_Files();
 	UI_Stats_Match_Started();
 
 	DebugString("\n----- Starting scnenario: %s -----\n", name);

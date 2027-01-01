@@ -48,6 +48,8 @@ needs them.
 | `Mod_Folder_Own_Name(folder)` | `modchoice.h` | The last part of a mod folder's path, with a trailing separator ignored. The mod list and the mod signature name a mod this way, and a submod's `For=` is matched against it. |
 | `Mod_Kind_From_Text(text)`, `Mod_Kind_Word(kind)`, `Mod_Kind_Label(kind)` | `modchoice.h` | The kind of a mod (`total`, `submod`, `missions`, else ordinary): read strictly from `Type=`, written back, and the words the page shows. |
 | `ModChoiceClass::Plan_Toggle(id)`, `Plan_Yuri()`, `Rule_Note(id)`, `Role(mod)`, `Parent_Of(mod)` | `modchoice.h` | The rules of the Mods page (one main game, add-ons bring their game, order, what a change turns off). Put a new rule there, not in the page. |
+| `UI_Pack_Install(path)`, `UI_Pack_Remove(folder, name, text)`, `UI_Packs_Changed()` | `ui/screens/packinstall/uipackinstalldlg.h` | Installs a mission pack from a zip or folder with its window, deletes one after a question, and lists the packs again. |
+| `Dropped_File_Take()` | `droppedfile.h` | The file or folder dropped on the game window since the last call. |
 | `Mod_Kinds()`, `Apply_Mod_Kinds(data)` | `modinstall.h`, `mods.h` | The kind and parent folder content.ini and the mod list give a mod whose `mod.ini` names none, and how the mods in force take them. |
 | `Data_Directory()`, `User_Directory()` | `gamedirs.h` | The directories as applied. Each is empty or ends in a separator. Write nothing to the data directory. |
 | `User_File_Write_Name`, `Saved_Game_Name`, `Screenshot_Name`, `Replay_Name`, `Music_Folder` | `gamedirs.h` | Where a file the game writes belongs. Do not build these paths by hand. |

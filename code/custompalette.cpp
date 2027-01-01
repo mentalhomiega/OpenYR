@@ -296,3 +296,24 @@ ConvertClass * Tinted_Drawer(ConvertClass * drawer, int red, int green, int blue
 	}
 	return(found->second->drawer.get());
 }
+
+
+void Forget_Custom_Palettes(void)
+{
+	// The next scenario makes its own anims and types; until then the last one's may still name these.
+	static std::vector<std::unique_ptr<ConvertClass>> retired;
+	static std::vector<std::unique_ptr<SchemeDrawer>> retired_schemes;
+
+	for (auto & entry : Drawers) {
+		if (entry.second != nullptr) {
+			retired.push_back(std::move(entry.second));
+		}
+	}
+	Drawers.clear();
+	for (auto & entry : PaletteSchemes) {
+		if (entry.second != nullptr) {
+			retired_schemes.push_back(std::move(entry.second));
+		}
+	}
+	PaletteSchemes.clear();
+}
