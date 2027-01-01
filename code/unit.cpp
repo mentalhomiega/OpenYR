@@ -5697,7 +5697,9 @@ int UnitClass::Do_MISSION_GUARD(void)
 	}
 
 	if (needs_dock || (Class->IsToHarvest && House->IsTiberiumShort)) {
-		if (Rule->BuildConst.Is_In_List(Class->DeploysInto) && House->IsBaseBuilding && !House->Is_Human_Player()) {
+		// AIAutoDeployMCV=no (Phobos) leaves the vehicle folded while the house has a yard.
+		bool const is_wanted = Rule->PhobosKeys.IsAIAutoDeployMCV || House->ConYards.Count() == 0;
+		if (Rule->BuildConst.Is_In_List(Class->DeploysInto) && House->IsBaseBuilding && !House->Is_Human_Player() && is_wanted) {
 			Assign_Mission(MISSION_UNLOAD);
 			return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
 		}

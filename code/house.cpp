@@ -5177,6 +5177,41 @@ Coord HouseClass::Starting_Coord_Or_Default(void) const
 }
 
 
+/// <summary>
+/// Moves the center of a computer player's base to the construction yard nearest to its start position, for a house with
+/// more than one (AIBiasSpawnCell, Phobos). A yard 362 cells or further from the start is not considered.
+/// </summary>
+void HouseClass::Center_Base_Near_Start(void)
+{
+	if (Session.Type == GAME_NORMAL || ConYards.Count() <= 1 || SpawnWaypoint < 0) {
+		return;
+	}
+	Cell const start = Scen->Get_Waypoint_Cell(SpawnWaypoint);
+	Cell nearest = start;
+	int shortest = 131072;
+	for (int index = 0; index < ConYards.Count(); index++) {
+		BuildingClass const * const yard = ConYards[index];
+		if (yard == NULL || !yard->IsActive || yard->Strength <= 0 || yard->IsInLimbo) {
+			continue;
+		}
+		Cell const cell = yard->PositionCoord.As_Cell();
+		int const x = cell.X - start.X;
+		int const y = cell.Y - start.Y;
+		if (x * x + y * y < shortest) {
+			shortest = x * x + y * y;
+			nearest = cell;
+		}
+	}
+	if (nearest != start && BaseSpawnCell != nearest) {
+		AUTOTEST_LOG("base center of %s moves to %d,%d frame %d\n", Class->Name(), (int)nearest.X, (int)nearest.Y, Frame);
+	}
+	if (nearest != start) {
+		BaseSpawnCell = nearest;
+		Center = Coord(nearest, 0);
+	}
+}
+
+
 /***********************************************************************************************
  * HouseClass::Expert_AI -- Handles expert AI processing.                                      *
  *                                                                                             *
@@ -5200,6 +5235,10 @@ int HouseClass::Expert_AI(void)
 
 	if (Is_Improved_AI()) {
 		Remember_Enemy_Force(true);
+	}
+
+	if (Rule->PhobosKeys.IsAIBiasSpawnCell) {
+		Center_Base_Near_Start();
 	}
 
 	/*
@@ -5654,6 +5693,11 @@ bool HouseClass::AI_Raise_Money(UrgencyType urgency)
 /// last took damage. The campaign never waits.
 bool HouseClass::Can_Replace_Node(int index) const
 {
+	// With AIForbidConYard (Phobos) a yard that was lost or refused is not tried again.
+	if (Rule->PhobosKeys.IsAIForbidConYard && Base.Nodes[index].Placed && Base.Nodes[index].Type >= STRUCT_FIRST && BuildingTypes[Base.Nodes[index].Type]->IsConstructionYard) {
+		return(false);
+	}
+
 	if (Session.Type == GAME_NORMAL) {
 		return(true);
 	}
@@ -7566,6 +7610,11 @@ bool HouseClass::Place_Scenario_Building(BuildingTypeClass const * type, Cell co
 void HouseClass::Start_Computer_Base(BuildingClass const & yard)
 {
 	if (Is_Human_Player() || !yard.Class->IsConstructionYard || Session.Type == GAME_NORMAL) {
+		return;
+	}
+	// AISetBaseCenter=no (Phobos) leaves the base where it is for a further yard.
+	if (!Rule->PhobosKeys.IsAISetBaseCenter && ConYards.Count() > 1) {
+		AUTOTEST_LOG("base center of %s stays with %d yards frame %d\n", Class->Name(), ConYards.Count(), Frame);
 		return;
 	}
 	Cell center = yard.PositionCoord.As_Cell();

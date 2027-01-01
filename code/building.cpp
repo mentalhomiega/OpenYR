@@ -4141,6 +4141,18 @@ static void Send_Troops_Off_Site(HouseClass const & house, BuildingTypeClass con
 }
 
 
+static bool Is_Beside_Walled_Structure(Cell const & cell)
+{
+	for (FacingType face = FACING_FIRST; face < FACING_COUNT; face++) {
+		BuildingClass const * const neighbour = Map[cell].Adjacent_Cell(face).Cell_Building();
+		if (neighbour != NULL && neighbour->Class->ProtectWithWall) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
 /// <summary>
 /// Places a structure that a computer house built, where its base plan or placement search puts it. A human player
 /// places their own structures, so this returns 0 for them.
@@ -4219,8 +4231,24 @@ int BuildingClass::Exit_Structure(TechnoClass * base)
 			placementcoord.As_Cell().X, placementcoord.As_Cell().Y, node != NULL ? "yes" : "no");
 	}
 
+	// AIForbidConYard (Phobos) lets no computer player put down a construction yard.
+	if (Rule->PhobosKeys.IsAIForbidConYard && buildingtype->IsConstructionYard) {
+		AUTOTEST_LOG("no yard for %s frame %d\n", House->Class->Name(), Frame);
+		if (node != NULL) {
+			node->Placed = true;
+			node->Attempts = 0;
+		}
+		return(0);
+	}
+
 	Cell cellnum = placementcoord.As_Cell();
 	int blockage = buildingtype->Flush_For_Placement(cellnum, House);
+
+	// AICleanWallNode (Phobos) gives up a wall with no ProtectWithWall structure beside it.
+	if (Rule->PhobosKeys.IsAICleanWallNode && buildingtype->IsWall && !Is_Beside_Walled_Structure(cellnum)) {
+		AUTOTEST_LOG("wall of %s at %d,%d given up frame %d\n", House->Class->Name(), (int)cellnum.X, (int)cellnum.Y, Frame);
+		blockage = 2;
+	}
 
 	// A unit about to drive onto the place has reserved a cell there. The advanced computer player waits for it, as the finished structure would be lost.
 	bool const can_wait = House->Is_Advanced_AI() && node != NULL && buildingtype->PowersUpBuilding.empty();

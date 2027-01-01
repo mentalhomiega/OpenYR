@@ -21,6 +21,12 @@ void PhobosGlobalKeys::Read(CCINIClass const & ini)
 
 	AISuperWeaponDelay = ini.Get_Int(GENERAL, "AISuperWeaponDelay", AISuperWeaponDelay);
 	BunkerStateUpdateDelay = ini.Get_Int(GENERAL, "BunkerStateUpdateDelay", BunkerStateUpdateDelay);
+	IsAIAutoDeployMCV = ini.Get_Bool("AI", "AIAutoDeployMCV", IsAIAutoDeployMCV);
+	IsAISetBaseCenter = ini.Get_Bool("AI", "AISetBaseCenter", IsAISetBaseCenter);
+	IsAIBiasSpawnCell = ini.Get_Bool("AI", "AIBiasSpawnCell", IsAIBiasSpawnCell);
+	IsAIForbidConYard = ini.Get_Bool("AI", "AIForbidConYard", IsAIForbidConYard);
+	IsAINodeWallsOnly = ini.Get_Bool("AI", "AINodeWallsOnly", IsAINodeWallsOnly);
+	IsAICleanWallNode = ini.Get_Bool("AI", "AICleanWallNode", IsAICleanWallNode);
 }
 
 
@@ -28,4 +34,10 @@ void PhobosGlobalKeys::Serialize(SaveStreamClass & stream)
 {
 	stream.Serialize(AISuperWeaponDelay);
 	stream.Serialize(BunkerStateUpdateDelay);
+	stream.Serialize(IsAIAutoDeployMCV);
+	stream.Serialize(IsAISetBaseCenter);
+	stream.Serialize(IsAIBiasSpawnCell);
+	stream.Serialize(IsAIForbidConYard);
+	stream.Serialize(IsAINodeWallsOnly);
+	stream.Serialize(IsAICleanWallNode);
 }

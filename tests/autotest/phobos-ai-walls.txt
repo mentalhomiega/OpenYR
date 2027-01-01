@@ -1,0 +1,10 @@
+; AINodeWallsOnly and AICleanWallNode (Phobos): a computer player plans a wall ring around its yard, and a pill box of the player takes one corner.
+; The mod in tests/autotest/phobos-ai-walls/ makes every defense turn roll a ring. Run it with an American computer player.
+; Expected:
+;   "wall of Americans at 50,93 given up": the corner that had to move has no yard beside it. wallcensus GAWALL: loaded 19.
+;   Without AICleanWallNode it is built (loaded 20), and without AINodeWallsOnly it also joins the ring (loaded 21).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-ai-walls.txt -Mods src-agent150/tests/autotest/phobos-ai-walls -AICountries 0 -Seconds 120 -Uncapped -Filter "BUILDTRACE.*WALL|AUTOTEST *wall|Exception"
+10 buildtrace 1
+1500 own GAPILL 55 100
+9000 wallcensus
+9001 quit

@@ -30,4 +30,12 @@ struct PhobosGlobalKeys
 
 	// BunkerStateUpdateDelay: the frames between the steps in which a tank bunker takes a vehicle in.
 	int BunkerStateUpdateDelay = 15;
+
+	// [AI]: how a computer player handles more than one construction yard, and where it puts walls.
+	bool IsAIAutoDeployMCV = true;
+	bool IsAISetBaseCenter = true;
+	bool IsAIBiasSpawnCell = false;
+	bool IsAIForbidConYard = false;
+	bool IsAINodeWallsOnly = false;
+	bool IsAICleanWallNode = false;
 };

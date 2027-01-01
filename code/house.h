@@ -1003,6 +1003,7 @@ class HouseClass : public AbstractClass
 		Coord Find_Build_Location(BuildingClass * building) const;
 		BuildingClass * Find_Building(StructType type, ZoneType zone=ZONE_NONE) const;
 		int Expert_AI(void);
+		void Center_Base_Near_Start(void);
 		void Production_Begun(TechnoClass const * rtti);
 		void Sell_Wall(Cell const & cell, bool quiet = true);
 		// Each reason goes into the debug log with the house and frame.

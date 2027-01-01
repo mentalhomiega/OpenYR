@@ -13643,6 +13643,21 @@ Coord MapClass::Firestorm_On_Path(Coord const & from, Coord const & to, HouseCla
 }
 
 
+// With AINodeWallsOnly (Phobos) a computer player's wall grows only in the directions in which its base plan has the next piece.
+static bool Wall_May_Grow_To(HouseClass const & owner, BuildingTypeClass const & type, Cell const & cell)
+{
+	if (!Rule->PhobosKeys.IsAINodeWallsOnly || owner.Is_Human_Player()) {
+		return(true);
+	}
+	for (int index = 0; index < owner.Base.Nodes.Count(); index++) {
+		if (owner.Base.Nodes[index].CellID == cell && owner.Base.Nodes[index].Type == type.HeapID) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
 /// <summary>
 /// Fills the gap between a new firestorm wall and a nearby friendly one.
 /// This routine is used when a firestorm wall section is built, so that it joins up with any
@@ -13662,6 +13677,9 @@ void MapClass::Place_Firestorm_Wall(Cell const & cell, HouseClass * owner, Build
 
 		for (int distance = 0; distance < radius; distance++) {
 			current_cell = (Cell)Adjacent_Cell(current_cell, dir);
+			if (distance == 0 && !Wall_May_Grow_To(*owner, *type, current_cell)) {
+				break;
+			}
 
 			BuildingClass * building = Map[current_cell].Cell_Building();
 			if (building != NULL && building->Class->IsFirestormWall && building->House == owner) {
@@ -13706,6 +13724,9 @@ void MapClass::Place_Wall(Cell const & cell, HouseClass * owner, BuildingTypeCla
 
 		for (int distance = 0; distance < radius; distance++) {
 			current_cell = (Cell)Adjacent_Cell(current_cell, dir);
+			if (distance == 0 && !Wall_May_Grow_To(*owner, *type, current_cell)) {
+				break;
+			}
 
 			OverlayType overlay = Map[current_cell].Overlay;
 			if (overlay != OVERLAY_NONE && overtype->HeapID == overlay && owner->HeapID == Map[current_cell].Owner) {
