@@ -562,6 +562,9 @@ a default and returns it when the section or entry is missing.
 | `PhobosRules::TintRules`, `TintAmount`, `Tint_Of`, `Tint_Combine`, `Tinted_Brightness` | `phobosrules.h` | The Phobos `Tint.*` keys of a type, a tint as palette amounts and brightness, how tints combine, and the brightness after a tint. |
 | `PhobosRules::Cumulative_Anim_Index(count, increment, size)` | `phobosrules.h` | The `CumulativeAnimations` entry for a number of active instances. |
 | `PhobosRules::Stacked(running, added, mode)` | `phobosrules.h` | What a running count becomes when more is added in a `StackingMode`. |
+| `PhobosRules::Keyframe_Value(starts, place, is_linear)` | `phobosrules.h` | The value of a list of keyframes at a place from 0 to 1, stepped or blended. |
+| `Keyframes` | `keyframes.h` | Reads and evaluates a numbered Phobos `Key.KeyframeN.*` list; part of a key table. |
+| `AnimClass::Set_Invoker`, `Copy_Invoker`, `Invoker_House` | `anim.h` | Who caused an animation, for its visibility and its damage. Set it on every animation that a weapon or an object creates. |
 | `Phobos_Tint(owner)`, `Phobos_Tinted_Brightness`, `Phobos_Tint_Visible`, `Phobos_Tint_Changed` | `phobosobject.h` | The tint the local player sees on an object from its shield and attached effects, the brightness after it, and the redraw a structure needs when it changes. |
 | `Warhead_Affects_House`, `Play_Random_Anim`, `Damage_Armor_Multiplier`, `Firer_Damage_Multiplier`, `Phobos_Powered_Online` | `phobosobject.h` | Phobos object helpers: whether a warhead's AffectsAllies, AffectsOwner and AffectsEnemies reach an object, a random animation from a list, an object's armor and firepower multipliers as Phobos counts them, and whether a `Powered` shield or effect works. |
 | `NamedTypeList<T>` | `namedtypes.h` | Types of one kind that a list section declares and keys name by number, held by value: find or add by name, read one name or a list, read every section, save. |

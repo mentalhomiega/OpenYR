@@ -4362,6 +4362,24 @@ AltPalette:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+AltPalette.ApplyLighting:
+  key: AltPalette.ApplyLighting
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimPlaceKeys
+      member: IsAltPaletteLit
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
 AlternateTheaterArt:
   key: AlternateTheaterArt
   scopes:
@@ -4731,6 +4749,60 @@ AnimAux2:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+AnimCraterDestroyTiberium:
+  key: AnimCraterDestroyTiberium
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: AnimGeneralDefaults
+      member: IsTiberiumDestroyed
+      source: code/animkeys.h
+      guard: null
+    level: AnimGeneralDefaults
+AnimDamage.ApplyFirepowerMult:
+  key: AnimDamage.ApplyFirepowerMult
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimCombatDefaults
+      member: IsFirepowerUsed
+      source: code/animkeys.h
+      guard: null
+    level: AnimCombatDefaults
+AnimDamage.DealtByInvoker:
+  key: AnimDamage.DealtByInvoker
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimCombatDefaults
+      member: IsDealtByInvoker
+      source: code/animkeys.h
+      guard: null
+    level: AnimCombatDefaults
 AnimHigh:
   key: AnimHigh
   scopes:
@@ -7068,6 +7140,42 @@ AttachEffects.AttachOnOwnerChange:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AttachFireAnimsToParent:
+  key: AttachFireAnimsToParent
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: IsAttached
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
+AttachedAnimPosition:
+  key: AttachedAnimPosition
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimPlaceKeys
+      member: Attached
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
 AttachedParticleSystem:
   key: AttachedParticleSystem
   scopes:
@@ -7088,6 +7196,20 @@ AttachedParticleSystem:
 AttachedSystem:
   key: AttachedSystem
   scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: AttachedSystem
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
   - applies_to: *id001
     file: rules.ini
     section:
@@ -15202,6 +15324,24 @@ ConsideredVehicle:
       source: code/phobosbuilding.cpp
       guard: null
     level: PhobosBuildingKeys
+ConstrainFireAnimsToCellSpots:
+  key: ConstrainFireAnimsToCellSpots
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: IsOnCellSpots
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
 Construction:
   key: Construction
   scopes:
@@ -16147,6 +16287,24 @@ Crater:
       source: code/smudtype.cpp
       guard: null
     level: SmudgeTypeClass
+Crater.DestroyTiberium:
+  key: Crater.DestroyTiberium
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimImpactKeys
+      member: IsTiberiumDestroyed
+      source: code/animkeys.h
+      guard: null
+    level: AnimImpactKeys
 CraterLevel:
   key: CraterLevel
   scopes:
@@ -18387,6 +18545,60 @@ Damage:
       source: code/tiberium.cpp
       guard: null
     level: TiberiumClass
+Damage.ApplyFirepowerMult:
+  key: Damage.ApplyFirepowerMult
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimDamageKeys
+      member: IsFirepowerUsed
+      source: code/animkeys.h
+      guard: null
+    level: AnimDamageKeys
+Damage.ApplyOncePerLoop:
+  key: Damage.ApplyOncePerLoop
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimDamageKeys
+      member: IsOncePerLoop
+      source: code/animkeys.h
+      guard: null
+    level: AnimDamageKeys
+Damage.DealtByInvoker:
+  key: Damage.DealtByInvoker
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimDamageKeys
+      member: IsDealtByInvoker
+      source: code/animkeys.h
+      guard: null
+    level: AnimDamageKeys
 Damage.Delay:
   key: Damage.Delay
   scopes:
@@ -20736,6 +20948,42 @@ DestroyableCliffs:
       source: code/isotype.cpp
       guard: null
     level: IsometricTileTypeClass
+DetachOnCloak:
+  key: DetachOnCloak
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: AnimVisibilityKeys
+      member: IsDetachedOnCloak
+      source: code/animkeys.h
+      guard: null
+    level: AnimVisibilityKeys
+DetachedReport:
+  key: DetachedReport
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: sound
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimImpactKeys
+      member: DetachedReport
+      source: code/animkeys.h
+      guard: null
+    level: AnimImpactKeys
 DetailBufferZoneWidth:
   key: DetailBufferZoneWidth
   scopes:
@@ -26183,6 +26431,24 @@ ExpireWeapon.UseInvokerAsOwner:
       source: code/effecttype.cpp
       guard: null
     level: EffectTypeClass
+ExplodeOnWater:
+  key: ExplodeOnWater
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimImpactKeys
+      member: IsExplodingOnWater
+      source: code/animkeys.h
+      guard: null
+    level: AnimImpactKeys
 ExplodeTurretIndex:
   key: ExplodeTurretIndex
   scopes:
@@ -26568,6 +26834,24 @@ ExtraPower:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+ExtraShadow:
+  key: ExtraShadow
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: AnimImpactKeys
+      member: IsFlightShadowDrawn
+      source: code/animkeys.h
+      guard: null
+    level: AnimImpactKeys
 ExtraUnitLight:
   key: ExtraUnitLight
   scopes:
@@ -27411,6 +27695,24 @@ FireAngle:
       applies_to: *id003
     precedence: read more than once -- the art.ini value is applied last and overrides the others
     level: TechnoTypeClass
+FireAnimDisallowedLandTypes:
+  key: FireAnimDisallowedLandTypes
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: RefusedLands
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
 FireInTransport:
   key: FireInTransport
   scopes:
@@ -31453,6 +31755,24 @@ HideIfNoOre:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+HideIfNoOre.Threshold:
+  key: HideIfNoOre.Threshold
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: AnimPlaceKeys
+      member: OreThreshold
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
 High:
   key: High
   scopes:
@@ -37602,6 +37922,78 @@ LargeFire:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+LargeFireAnims:
+  key: LargeFireAnims
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: LargeAnims
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
+LargeFireChances:
+  key: LargeFireChances
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: percent list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: LargeChances
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
+LargeFireCount:
+  key: LargeFireCount
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: LargeCount
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
+LargeFireDistances:
+  key: LargeFireDistances
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: percent list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: LargeDistances
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
 LargeSidebarStrips:
   key: LargeSidebarStrips
   scopes:
@@ -37990,6 +38382,24 @@ Layer:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+Layer.UseObjectLayer:
+  key: Layer.UseObjectLayer
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimPlaceKeys
+      member: IsObjectLayer
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
 LeadershipRating:
   key: LeadershipRating
   scopes:
@@ -54768,6 +55178,24 @@ Respawn.Weapon:
       source: code/shieldtype.cpp
       guard: null
     level: ShieldTypeClass
+RestrictVisibilityIfCloaked:
+  key: RestrictVisibilityIfCloaked
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimVisibilityKeys
+      member: IsHiddenWithCloaked
+      source: code/animkeys.h
+      guard: null
+    level: AnimVisibilityKeys
 Retaliate:
   key: Retaliate
   scopes:
@@ -60788,6 +61216,78 @@ SmallFire:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+SmallFireAnims:
+  key: SmallFireAnims
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: SmallAnims
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
+SmallFireChances:
+  key: SmallFireChances
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: percent list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: SmallChances
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
+SmallFireCount:
+  key: SmallFireCount
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: SmallCount
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
+SmallFireDistances:
+  key: SmallFireDistances
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: percent list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: SmallDistances
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
 SmallVisceroid:
   key: SmallVisceroid
   scopes:
@@ -62845,6 +63345,42 @@ SpiralRadius:
       source: code/psystype.cpp
       guard: null
     level: ParticleSystemTypeClass
+SplashAnims:
+  key: SplashAnims
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimImpactKeys
+      member: Splashes
+      source: code/animkeys.h
+      guard: null
+    level: AnimImpactKeys
+SplashAnims.PickRandom:
+  key: SplashAnims.PickRandom
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimImpactKeys
+      member: IsSplashRandom
+      source: code/animkeys.h
+      guard: null
+    level: AnimImpactKeys
 SplashList:
   key: SplashList
   scopes:
@@ -67881,6 +68417,24 @@ Theater:
     note: read twice from the same [Map] entry into the same scenario member, once as the scenario is
       set up and once as the map is read
     level: ScenarioClass
+TheaterPalette:
+  key: TheaterPalette
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimPlaceKeys
+      member: IsTheaterPalette
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
 Theme:
   key: Theme
   scopes:
@@ -68684,6 +69238,42 @@ Tiled:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+Tiled.AlignToCenter:
+  key: Tiled.AlignToCenter
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimPlaceKeys
+      member: IsTiledFromCenter
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
+Tiled.Interval:
+  key: Tiled.Interval
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: AnimPlaceKeys
+      member: TileInterval
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
 TilesInSet:
   key: TilesInSet
   scopes:
@@ -69219,6 +69809,23 @@ Trailer:
       source: code/bullettype.cpp
       guard: null
     level: BulletTypeClass
+Trailer.SpawnDelay:
+  key: Trailer.SpawnDelay
+  scopes:
+  - applies_to: *id024
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: VoxelAnimTypeClass
+      member: TrailerDelay
+      source: code/vanimtype.cpp
+      guard: null
+    level: VoxelAnimTypeClass
 TrailerAnim:
   key: TrailerAnim
   scopes:
@@ -69385,6 +69992,24 @@ Translucency:
       source: code/ptype.cpp
       guard: null
     level: ParticleTypeClass
+Translucency.Cloaked:
+  key: Translucency.Cloaked
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimVisibilityKeys
+      member: CloakedTranslucency
+      source: code/animkeys.h
+      guard: null
+    level: AnimVisibilityKeys
 TranslucencyDetailLevel:
   key: TranslucencyDetailLevel
   scopes:
@@ -72622,6 +73247,42 @@ VisibleLoad:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+VisibleTo:
+  key: VisibleTo
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimVisibilityKeys
+      member: VisibleTo
+      source: code/animkeys.h
+      guard: null
+    level: AnimVisibilityKeys
+VisibleTo.ConsiderInvokerAsOwner:
+  key: VisibleTo.ConsiderInvokerAsOwner
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimVisibilityKeys
+      member: IsInvokerOwner
+      source: code/animkeys.h
+      guard: null
+    level: AnimVisibilityKeys
 VoiceAirstrikeAbort:
   key: VoiceAirstrikeAbort
   scopes:
@@ -73316,6 +73977,24 @@ Wake:
       applies_to: *id117
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
+WakeAnim:
+  key: WakeAnim
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimImpactKeys
+      member: Wakes
+      source: code/animkeys.h
+      guard: null
+    level: AnimImpactKeys
 WalkFrames:
   key: WalkFrames
   scopes:
@@ -73591,6 +74270,24 @@ Warhead:
       source: code/tiberium.cpp
       guard: null
     level: TiberiumClass
+Warhead.Detonate:
+  key: Warhead.Detonate
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimImpactKeys
+      member: IsWarheadDetonated
+      source: code/animkeys.h
+      guard: null
+    level: AnimImpactKeys
 WarheadAnimZAdjust:
   key: WarheadAnimZAdjust
   scopes:
@@ -75494,6 +76191,113 @@ WreckReleasesPassengers:
       source: code/unittype.cpp
       guard: null
     level: UnitTypeClass
+XDrawOffset:
+  key: XDrawOffset
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: AnimPlaceKeys
+      member: XOffset
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
+XDrawOffset.ApplyBracketHeight:
+  key: XDrawOffset.ApplyBracketHeight
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: Place.IsXFromBracket
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+XDrawOffset.ApplyBracketWidth:
+  key: XDrawOffset.ApplyBracketWidth
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimPlaceKeys
+      member: IsXFromBracket
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
+XDrawOffset.BracketAdjust:
+  key: XDrawOffset.BracketAdjust
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: AnimPlaceKeys
+      member: XAdjust
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
+XDrawOffset.BracketAdjust.Buildings:
+  key: XDrawOffset.BracketAdjust.Buildings
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimPlaceKeys
+      member: XAdjustBuildings
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
+XDrawOffset.InvertBracketShift:
+  key: XDrawOffset.InvertBracketShift
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimPlaceKeys
+      member: IsXInverted
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
 XVelocity:
   key: XVelocity
   scopes:
@@ -75545,6 +76349,78 @@ YDrawOffset:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+YDrawOffset.ApplyBracketHeight:
+  key: YDrawOffset.ApplyBracketHeight
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimPlaceKeys
+      member: IsYFromBracket
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
+YDrawOffset.BracketAdjust:
+  key: YDrawOffset.BracketAdjust
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: AnimPlaceKeys
+      member: YAdjust
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
+YDrawOffset.BracketAdjust.Buildings:
+  key: YDrawOffset.BracketAdjust.Buildings
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimPlaceKeys
+      member: YAdjustBuildings
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
+YDrawOffset.InvertBracketShift:
+  key: YDrawOffset.InvertBracketShift
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimPlaceKeys
+      member: IsYInverted
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
 YSortAdjust:
   key: YSortAdjust
   scopes:

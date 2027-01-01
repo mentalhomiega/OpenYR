@@ -1300,6 +1300,13 @@ KEY_TABLES = [
     ("warheadkeys.h", "WarheadHoldKeys", {"group": "WarheadType"}),
     ("warheadkeys.h", "WarheadShotKeys", {"group": "WarheadType"}),
     ("warheadkeys.h", "WarheadVictimKeys", {"group": "TechnoType"}),
+    ("animkeys.h", "AnimVisibilityKeys", {"group": "AnimType", "file": "art.ini"}),
+    ("animkeys.h", "AnimCombatDefaults", {"section": "CombatDamage"}),
+    ("animkeys.h", "AnimGeneralDefaults", {"section": "General"}),
+    ("animkeys.h", "AnimDamageKeys", {"group": "AnimType", "file": "art.ini"}),
+    ("animkeys.h", "AnimImpactKeys", {"group": "AnimType", "file": "art.ini"}),
+    ("animkeys.h", "AnimFireKeys", {"group": "AnimType", "file": "art.ini"}),
+    ("animkeys.h", "AnimPlaceKeys", {"group": "AnimType", "file": "art.ini"}),
 ]
 
 KEY_TABLE_VISIT_RE = re.compile(r'visit\("(?P<key>[^"]+)",\s*self\.(?:\w+\.)?(?P<member>\w+)\)')
@@ -1313,6 +1320,7 @@ KEY_TABLE_TYPES = {
     "Sound": "sound",
     "vector<int>": "list of integers",
     "vector<double>": "percent list",
+    "Keyframes": "integer",
 }
 
 

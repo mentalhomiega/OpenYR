@@ -68,7 +68,7 @@ class Reader:
 
     def reads(self, key):
         low = key.lower()
-        variants = {low, re.sub(r"\d+$", "", low), re.sub(r"\(\w+\)$", "", low)}
+        variants = {low, re.sub(r"\d+$", "", low), re.sub(r"\(\w+\)$", "", low), re.sub(r"\(n\)", "0", low)}
         if variants & self.strings:
             return True
         for prefix in self.prefixes:

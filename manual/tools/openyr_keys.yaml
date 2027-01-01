@@ -469,6 +469,11 @@ records:
   added-phobos-warhead-holds: Phobos
   added-phobos-warhead-shots: Phobos
   added-phobos-warhead-blasts: Phobos
+  added-phobos-anim-visibility: Phobos
+  added-phobos-anim-damage: Phobos
+  added-phobos-anim-impacts: Phobos
+  added-phobos-anim-places: Phobos
+  added-phobos-anim-systems: Phobos
   phobos-more-mo-keys: Phobos
 
 # Records whose keys gamemd reads. The index leaves them out.

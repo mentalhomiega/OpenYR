@@ -67,6 +67,17 @@ PATTERN_SCOPES = [
     ("KillWeapon.OnFirer.Affects", "rules.ini", "*", ["WarheadType"], "string"),
     ("DetonateOnAllMapObjects.AffectHouses", "rules.ini", "*", ["WarheadType"], "string"),
     ("DetonateOnAllMapObjects.AffectTargets", "rules.ini", "*", ["WarheadType"], "string"),
+    # Keyframes::Read: the values that Translucency and Translucency.Cloaked pass through.
+    ("Translucency.Keyframe{0-}.Value", "art.ini", "*", ["AnimType"], "integer"),
+    ("Translucency.Keyframe{0-}.Percentage", "art.ini", "*", ["AnimType"], "floating point"),
+    ("Translucency.Keyframe{0-}.Absolute", "art.ini", "*", ["AnimType"], "integer"),
+    ("Translucency.Keyframe.ResetValues", "art.ini", "*", ["AnimType"], "boolean"),
+    ("Translucency.Interpolation", "art.ini", "*", ["AnimType"], "string"),
+    ("Translucency.Cloaked.Keyframe{0-}.Value", "art.ini", "*", ["AnimType"], "integer"),
+    ("Translucency.Cloaked.Keyframe{0-}.Percentage", "art.ini", "*", ["AnimType"], "floating point"),
+    ("Translucency.Cloaked.Keyframe{0-}.Absolute", "art.ini", "*", ["AnimType"], "integer"),
+    ("Translucency.Cloaked.Keyframe.ResetValues", "art.ini", "*", ["AnimType"], "boolean"),
+    ("Translucency.Cloaked.Interpolation", "art.ini", "*", ["AnimType"], "string"),
     # PhobosBuildingKeys::Read: a facing for each dock, up to NumberOfDocks.
     ("AircraftDockingDir{0-}", "rules.ini", "*", ["BuildingType"], "integer"),
     # TechnoTypeClass::Read_Insignia_INI: a key for each rank.
