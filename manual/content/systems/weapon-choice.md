@@ -60,8 +60,8 @@ These keys go in the section of the object unless the table names another. They 
 |---|---|---|
 | `RateDown.Delay` | `0` | Frames without fire before the weapon starts to slow down. |
 | `RateDown.Reset` | `no` | The weapon is back at its first stage as soon as the object loses or changes its target. |
-| `RateDown.Cover.Value` | `0` | Used in place of `RateDown` while the object has less ammunition than `RateDown.Cover.AmmoBelow`. |
-| `RateDown.Cover.AmmoBelow` | `-2` | See above. |
+| `RateDown.Cover.Value` | `0` | Used in place of `RateDown` while the object has no more ammunition than `RateDown.Cover.AmmoBelow`. |
+| `RateDown.Cover.AmmoBelow` | not set | See above. Unlimited ammunition counts as `-1`. While the key is not set, `RateDown.Cover.Value` is never used. |
 
 ## Reload
 

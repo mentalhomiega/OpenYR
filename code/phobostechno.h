@@ -196,7 +196,7 @@ struct PhobosTechnoKeys
 	int GattlingRateDownDelay = 0;
 	bool IsGattlingResetWithTarget = false;
 	int GattlingCoverValue = 0;
-	int GattlingCoverAmmo = -2;
+	int GattlingCoverAmmo = INT_MIN; // never, unless set: a vehicle a team brings by chronoshift has -2 rounds
 
 	// RecountBurst: does a change of weapon within a burst start a new burst, after the delay of the shots that were fired?
 	std::optional<bool> RecountsBurst;
