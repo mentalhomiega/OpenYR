@@ -11343,6 +11343,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 		if (SpawnOwner == target) {
 			Set_Ref(this, SpawnOwner, NULL);
 		}
+			AUTOTEST_LOG("drain anim of %s ended\n", TClass->Name());
 		if (MindControlledBy == target) {
 			Set_Ref(this, MindControlledBy, NULL);
 		}
@@ -13953,6 +13954,9 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CurrentWeaponNumber);
 	stream.Serialize(CurrentTurretNumber);
 	stream.Serialize(ChargeTurretDelay);
+		if (DrainAnim != NULL) {
+			Track_Anim_Holder(this);
+		}
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		FiringState.Serialize(stream);
 		stream.Serialize(IsDriverKilled);
@@ -15796,6 +15800,7 @@ void TechnoClass::Start_Drain(TechnoClass * target)
 		((FootClass *)this)->Remove_From_Team(false);
 	}
 	DebugString("Drain: %s drains %s\n", TClass->Name(), target->TClass->Name());
+			Track_Anim_Holder(this);
 }
 
 

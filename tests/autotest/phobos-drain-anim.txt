@@ -1,0 +1,10 @@
+; The DrainAnim of a Floating Disc ends before the disc lets go of the power plant, as another effect or a trigger can end it.
+; Expected: "drain of GAPOWR by DISK" and then, as the animation is removed at 260, "drain anim of GAPOWR ended". The disc drains on and the game runs to frame 400.
+; Without the fix the structure keeps a pointer to the removed animation, and the line does not appear.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-drain-anim.txt -Seconds 60 -Uncapped -StopAfterSteps -Filter "drain|AUTOTEST (own|enemy|killanims)|Exception"
+30 reveal
+40 own DISK 60 40
+41 enemy GAPOWR 64 40
+100 strike DISK 64 40
+260 killanims DISKRAY
+400 quit
