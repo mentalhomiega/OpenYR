@@ -92,11 +92,7 @@ static int Hunter_Seeker_Setting(FootClass const * foot, int UnitTypeClass::* se
 	return(ProductionRules::Type_Or_Rule(static_cast<UnitClass const *>(foot)->Class->*setting, rule_value));
 }
 
-/// <summary>
-/// Constructs a flying locomotor.
-/// The aircraft starts out grounded, idle, and with nowhere to be. It will not stir until
-/// the owning object hands it a destination.
-/// </summary>
+// The facing the object lands at.
 static DirType Landing_Facing_Of(FootClass * object, IFlyControl * control)
 {
 	if (object->RTTI == RTTI_AIRCRAFT) {
@@ -106,6 +102,11 @@ static DirType Landing_Facing_Of(FootClass * object, IFlyControl * control)
 }
 
 
+/// <summary>
+/// Constructs a flying locomotor.
+/// The aircraft starts out grounded, idle, and with nowhere to be. It will not stir until
+/// the owning object hands it a destination.
+/// </summary>
 FlyLocomotionClass::FlyLocomotionClass(void) :
 	BASECLASS(),
 	DestinationCoord(COORD_NONE),
