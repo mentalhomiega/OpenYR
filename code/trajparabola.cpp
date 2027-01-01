@@ -18,6 +18,7 @@
 #include "bullettype.h"
 #include "cell.h"
 #include "fnv.h"
+#include "foot.h"
 #include "globals.h"
 #include "house.h"
 #include "overtype.h"

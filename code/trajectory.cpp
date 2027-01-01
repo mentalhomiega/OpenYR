@@ -22,6 +22,7 @@
 #include "crc.h"
 #include "findmake.h"
 #include "fnv.h"
+#include "foot.h"
 #include "globals.h"
 #include "house.h"
 #include "phobostarget.h"
