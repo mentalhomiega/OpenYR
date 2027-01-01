@@ -365,7 +365,7 @@ void CaptureManagerClass::Hand_Over(TechnoClass & from, TechnoClass & to)
 /// </summary>
 void Hand_Over_Mind_Control(TechnoClass & from, TechnoClass & to)
 {
-	if (!Are_Ares_Rules() && !Rule->PhobosGeneral.IsControlledMCVDeployAllowed) {
+	if (!Are_Phobos_Rules() && !Rule->PhobosGeneral.IsControlledMCVDeployAllowed) {
 		return;
 	}
 	if (from.MindControlledBy != NULL && from.MindControlledBy->CaptureManager) {

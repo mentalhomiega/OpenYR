@@ -8619,8 +8619,8 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	 * orders and sets it hunting (TechnoClass::ReceiveDamage, 0x701900).
 	 */
 	if (warhead != NULL && warhead->IsPsychedelic && !forced && !negative) {
-		// Phobos, whose rules come with those of Ares, asks the house that an explosion without an attacker belongs to.
-		HouseClass const * const attacker = source != NULL ? source->House : Are_Ares_Rules() ? sourcehouse : NULL;
+		// With Phobos rules the game asks the house that an explosion without an attacker belongs to.
+		HouseClass const * const attacker = source != NULL ? source->House : Are_Phobos_Rules() ? sourcehouse : NULL;
 		bool const ally = attacker != NULL && House->Is_Ally(attacker) && !Rule->PhobosGeneral.IsBerzerkOnAllies;
 		if (!ally && !Is_Immune_To_Berserk() && RTTI != RTTI_BUILDING) {
 			// Zero frames would never run out.
@@ -8639,7 +8639,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 					((FootClass *)this)->Team->Remove((FootClass *)this);
 				}
 				Assign_Target(NULL);
-				if (Are_Ares_Rules()) {
+				if (Are_Phobos_Rules()) {
 					Assign_Destination(NULL);
 				}
 				Assign_Mission(Rule->PhobosGeneral.BerzerkMission);
@@ -14820,7 +14820,7 @@ int TechnoClass::Level_Brightness(double multiplier, bool over_bridge) const
 bool FootClass::Jumpjet_Brightness(int & brightness) const
 {
 	std::optional<double> const multiplier = Rule->PhobosGeneral.JumpjetLevelLight;
-	if ((!multiplier && !Are_Ares_Rules()) || Locomotion_Class_ID(Locomotion.get()) != ClassID_JumpjetLocomotion) {
+	if ((!multiplier && !Are_Phobos_Rules()) || Locomotion_Class_ID(Locomotion.get()) != ClassID_JumpjetLocomotion) {
 		return(false);
 	}
 	CellClass const & cell = Map[Get_Coord()];

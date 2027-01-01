@@ -2897,7 +2897,7 @@ static void Find_Chrono_Supers(HouseClass const & house, SuperClass * & sphere, 
 
 	auto const of_type = [&house](SuperWeaponType type) {
 		SuperClass * found = house.Find_Super(type);
-		for (int index = house.SuperWeapon.Count() - 1; Are_Ares_Rules() && index >= 0; index--) {
+		for (int index = house.SuperWeapon.Count() - 1; Are_Phobos_Rules() && index >= 0; index--) {
 			if (house.SuperWeapon[index] != NULL && house.SuperWeapon[index]->Class->Type == type) {
 				return(house.SuperWeapon[index]);
 			}
@@ -3445,8 +3445,8 @@ void TeamClass::TMission_DEPLOY(TeamMissionClass * mission, bool)
 						if (!unit->Class->DeploysInto->Legal_Placement(unit->PositionCell, NULL)) {
 							unit->Class->DeploysInto->Flush_For_Placement(unit->PositionCell, unit->House);
 							unit->Mark(MARK_DOWN);
-							// With Phobos, whose maps come with Ares rules, the vehicle looks for a place with room.
-							if (Are_Ares_Rules()) {
+							// With Phobos rules the vehicle looks for a place with room.
+							if (Are_Phobos_Rules()) {
 								unit->Find_Deploy_Spot();
 							}
 						} else {

@@ -2596,8 +2596,8 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 			Map.Flag_To_Redraw();
 		}
 
-		// With Phobos, whose maps come with Ares rules, a structure of the map has none.
-		if (Class->NaturalParticleSystem != NULL && ParticleSystems[ATTACHED_PARTICLE_NATURAL] == NULL && !(IsReadFromMap && Are_Ares_Rules())) {
+		// With Phobos rules a structure of the map has none.
+		if (Class->NaturalParticleSystem != NULL && ParticleSystems[ATTACHED_PARTICLE_NATURAL] == NULL && !(IsReadFromMap && Are_Phobos_Rules())) {
 			Coord sysloc = Class->NaturalParticleLocation;
 			Set_Ref(this, ParticleSystems[ATTACHED_PARTICLE_NATURAL], new ParticleSystemClass(Class->NaturalParticleSystem, sysloc + PositionCoord, &Map[(Coord const &)PositionCoord], NULL));
 		}

@@ -173,6 +173,12 @@ struct PhobosGeneralKeys
 	bool IsArtImageSwapped = false;
 	void Read_Before_Types(CCINIClass const & ini);
 
+	// Notes whether an INI makes the rules Phobos rules (Are_Phobos_Rules). It comes before everything that asks.
+	void Read_Kind(CCINIClass const & ini);
+	bool IsPhobos(void) const {return(PhobosChoice >= 0 ? PhobosChoice != 0 : HasPhobosLists);}
+	bool HasPhobosLists = false;
+	int PhobosChoice = -1;			// PhobosRules, or -1 when no file sets it.
+
 	// SaveVariablesOnScenarioEnd: are the variables of a map written to files when it ends?
 	bool IsVariablesSavedAtEnd = false;
 
@@ -209,3 +215,8 @@ int Sparkle_Places_From_Names(char const * text, int fallback);
 // The locomotor that the Locomotor key of a type or a warhead names with one of the words of Phobos, such as Drive or Jumpjet. Any
 // other text, a class identifier included, gives the fallback.
 ClassID Locomotor_By_Name(CCINIClass const & ini, char const * section, ClassID const & fallback);
+
+
+// Whether the rules are written for Phobos: PhobosRules says so, or they declare one of the lists of types that only Phobos has. What
+// Phobos changes without a key of its own happens only then, so a mod for Ares alone keeps the behaviour of Ares.
+bool Are_Phobos_Rules(void);

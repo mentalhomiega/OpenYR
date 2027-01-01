@@ -3649,7 +3649,7 @@ bool CellClass::Goodie_Check(FootClass * object)
 				**	Possibly force it to be an MCV if there is
 				**	sufficient money and no buildings left.
 				*/
-				if ((Rule->IsFreeMCV || !Are_Ares_Rules()) && object->House->CurBuildings == 0 &&
+				if ((Rule->IsFreeMCV || !Are_Phobos_Rules()) && object->House->CurBuildings == 0 &&
 						object->House->Available_Money() > Rule->PhobosGeneral.FreeMCVCredits &&
 						object->House->Count_Owned(object->House->UQuantity, Rule->BaseUnit) == 0 &&
 						Session.Options.Bases) {

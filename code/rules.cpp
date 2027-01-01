@@ -1319,11 +1319,11 @@ static TypeReadMarks TypeMarks;
 /// <summary>
 /// Whether the INI changes the tiberium type.
 /// gamemd reads a type only from an INI whose [Tiberiums] section lists it (TiberiumClass::Process, 0x721D10), so a map
-/// without that section never changes one. With Phobos, whose maps come with Ares rules, the type's own section is enough.
+/// without that section never changes one. With Phobos rules the type's own section is enough.
 /// </summary>
 static bool Tiberium_Is_Changed(CCINIClass const & ini, TiberiumClass const * tiberium)
 {
-	if (Are_Ares_Rules() && ini.Is_Present(tiberium->Name())) {
+	if (Are_Phobos_Rules() && ini.Is_Present(tiberium->Name())) {
 		return(true);
 	}
 	static char const * const TIBERIUMS = "Tiberiums";
@@ -1424,6 +1424,8 @@ float Read_Rules_Single(CCINIClass const & ini, char const * section, char const
 bool RulesClass::Addition(CCINIClass const & ini)
 {
 	BStart(BENCH_RULES);
+
+	PhobosGeneral.Read_Kind(ini);
 
 	// Declared armor types and shield types come first, so warheads and objects can name them.
 	Read_Armor_Types(ini);

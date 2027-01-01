@@ -17,6 +17,7 @@ version: 1
 records:
   # Our own keys.
   added-usecameosortorder: OpenYR
+  phobos-rules-switch: OpenYR
   added-stockartfixes: OpenYR
   effects-over-buildings: OpenYR
   computer-ai-option: OpenYR

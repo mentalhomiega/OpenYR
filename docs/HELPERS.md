@@ -547,6 +547,7 @@ a default and returns it when the section or entry is missing.
 | `CampaignListRules::List_Height(size, show_summary)`, `Dialog_Height(list_height, summary_room)` | `campaignlistrules.h` | The heights of the campaign list and its dialog for Ares `CampaignListSize` and a summary under the difficulty. |
 | `Find_Armor_Type(name, armor)` | `armortypes.h` | Case-insensitive armor lookup; leaves `armor` alone and returns false for an unknown name. |
 | `Are_Ares_Rules()` | `armortypes.h` | True when the rules declare `[ArmorTypes]`; gates Ares behaviour that would change what stock data does. |
+| `Are_Phobos_Rules()` | `phobosgeneral.h` | True when the rules are written for Phobos (`PhobosRules`, or one of its lists of types); gates what Phobos changes without a key. |
 | `Get_Affected_Targets(ini, section, entry, fallback)`, `Get_Affected_Houses(...)` | `phobostarget.h` | Read a Phobos affected-target list (`land`, `units` and so on) or affected-house list (`owner`, `enemies`, `team` and so on) as `PhobosRules` flags. |
 | `Phobos_Cell_Allowed`, `Phobos_Techno_Allowed`, `Phobos_House_Allowed`, `Phobos_Target_Allowed` | `phobostarget.h` | Whether those flags allow a cell, an object, a house or a whole target, as Phobos tests them. The number-only forms are in `phobosrules.h`. |
 | `Get_Phobos_Choice(ini, section, entry, fallback, names)` | `phobostarget.h` | Read a key that takes one name from a `PhobosRules::FlagName` table, logging an unknown name. |

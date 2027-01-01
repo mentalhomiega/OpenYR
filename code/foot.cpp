@@ -4717,9 +4717,9 @@ bool FootClass::Is_Recruitable(HouseClass const * house) const
 		return(false);
 	}
 
-	// With Phobos, whose maps come with Ares rules, an object that TeamClass::Can_Add would refuse does not count, so the computer
+	// With Phobos rules an object that TeamClass::Can_Add would refuse does not count, so the computer
 	// player builds another one instead of leaving the team short.
-	if (Are_Ares_Rules() && (!IsActive || Strength <= 0 || !IsAutocreateRecruitable || IsToEnterBioReactor || IsToEnterBattleBunker || IsToGarrisonStructure
+	if (Are_Phobos_Rules() && (!IsActive || Strength <= 0 || !IsAutocreateRecruitable || IsToEnterBioReactor || IsToEnterBattleBunker || IsToGarrisonStructure
 		|| DrainTarget != NULL || BunkerLinkedItem != NULL || LocomotorSource != NULL)) {
 		return(false);
 	}
