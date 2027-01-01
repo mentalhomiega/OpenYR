@@ -529,6 +529,9 @@ class AnimTypeClass : public ObjectTypeClass
 		// A PsiWarning=yes animation is shown only to players whose psychic detectors cover its cell (see AnimClass::AI).
 		bool IsPsiWarning;
 
+		// Whose damage the animation deals, and how often (Phobos).
+		AnimDamageKeys DamageKeys;
+
 		// Who sees the animation (Phobos).
 		AnimVisibilityKeys Visibility;
 

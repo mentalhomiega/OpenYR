@@ -48,3 +48,65 @@ struct AnimVisibilityKeys
 	Keyframes Translucency;
 	Keyframes CloakedTranslucency;
 };
+
+
+// [CombatDamage] and [General]
+struct AnimCombatDefaults
+{
+	template<class SELF, class VISIT>
+	static void Each(SELF && self, VISIT && visit)
+	{
+		visit("AnimDamage.DealtByInvoker", self.IsDealtByInvoker);
+		visit("AnimDamage.ApplyFirepowerMult", self.IsFirepowerUsed);
+	}
+
+	bool IsDealtByInvoker = false;
+	bool IsFirepowerUsed = false;
+};
+
+struct AnimGeneralDefaults
+{
+	template<class SELF, class VISIT>
+	static void Each(SELF && self, VISIT && visit)
+	{
+		visit("AnimCraterDestroyTiberium", self.IsTiberiumDestroyed);
+	}
+
+	bool IsTiberiumDestroyed = true;
+};
+
+struct AnimDefaults
+{
+	AnimCombatDefaults Combat;
+	AnimGeneralDefaults General;
+
+	void Read(CCINIClass const & ini)
+	{
+		KeyTable::Read(Combat, ini, "CombatDamage");
+		KeyTable::Read(General, ini, "General");
+	}
+
+	template<class S>
+	void Serialize(S & stream)
+	{
+		KeyTable::Serialize(Combat, stream);
+		KeyTable::Serialize(General, stream);
+	}
+};
+
+
+// Whose damage the animation deals, and how often.
+struct AnimDamageKeys
+{
+	template<class SELF, class VISIT>
+	static void Each(SELF && self, VISIT && visit)
+	{
+		visit("Damage.DealtByInvoker", self.IsDealtByInvoker);
+		visit("Damage.ApplyOncePerLoop", self.IsOncePerLoop);
+		visit("Damage.ApplyFirepowerMult", self.IsFirepowerUsed);
+	}
+
+	std::optional<bool> IsDealtByInvoker;
+	bool IsOncePerLoop = false;
+	std::optional<bool> IsFirepowerUsed;
+};

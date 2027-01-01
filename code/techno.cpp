@@ -6268,6 +6268,28 @@ int TechnoClass::Fire_Damage(WeaponTypeClass const * weapon) const
 
 
 /// <summary>
+/// Returns what the firepower of this object multiplies damage by, for the keys of Phobos that apply it to something other than a shot:
+/// the bonuses of Fire_Damage as one number, of which only one of the garrison, the bunker and the open transport counts.
+/// </summary>
+double TechnoClass::Firepower_Multiplier(void) const
+{
+	double multiplier = House->FirepowerBias * FirepowerBias * AttachedEffects.Firepower_Multiplier();
+	if (Has_Ability(ABILITY_FIREPOWER)) {
+		multiplier *= Rule->VeteranCombat;
+	}
+	if (Is_Firing_Garrison()) {
+		multiplier *= static_cast<BuildingClass const *>(this)->Class->PhobosKeys.OccupyDamageMultiplier.value_or(Rule->OccupyDamageMultiplier);
+	} else if (Is_Bunkered()) {
+		multiplier *= Bunker_Multiplier(*this, &PhobosBuildingKeys::BunkerDamageMultiplier, Rule->BunkerDamageMultiplier);
+	} else if (IsInOpenToppedTransport && Transporter != NULL) {
+		multiplier *= Transporter->TClass->OpenToppedDamageMultiplier.value_or(Rule->OpenToppedDamageMultiplier)
+			* TClass->OpenTransportDamageMultiplier.value_or(Rule->OpenTransportDamageMultiplier);
+	}
+	return(multiplier);
+}
+
+
+/// <summary>
 /// Returns the damage this object's shot with the weapon is estimated to deal to the target,
 /// which is subtracted from the target's EstimatedHealth (TechnoClass::ApplyDamage_Calc, 0x6FDB80).
 /// </summary>

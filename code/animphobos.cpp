@@ -52,7 +52,7 @@ TechnoClass const * AnimClass::CloakingObject = NULL;
 void AnimTypeClass::Note_Invoker_Keys(void)
 {
 	// The default of Damage.DealtByInvoker stands in the rules, which are read before or after the art, so the key alone is looked at.
-	if (Visibility.IsInvokerOwner || Visibility.IsHiddenWithCloaked || Visibility.VisibleTo.Flags != PhobosRules::HOUSE_ALL) {
+	if (Visibility.IsInvokerOwner || Visibility.IsHiddenWithCloaked || Visibility.VisibleTo.Flags != PhobosRules::HOUSE_ALL || DamageKeys.IsDealtByInvoker.value_or(false)) {
 		AreInvokersUsed = true;
 	}
 }
@@ -66,7 +66,7 @@ void AnimTypeClass::Note_Invoker_Keys(void)
 /// <remarks>Nothing is noted while no animation type and no rule asks for an invoker.</remarks>
 void AnimClass::Set_Invoker(TechnoClass * techno, HouseClass const * house)
 {
-	if (Class == NULL || (!AnimTypeClass::AreInvokersUsed)) {
+	if (Class == NULL || (!AnimTypeClass::AreInvokersUsed && !Rule->AnimDefault.Combat.IsDealtByInvoker)) {
 		return;
 	}
 	Set_Ref(this, Invoker, techno);
@@ -147,4 +147,54 @@ bool AnimClass::Is_On_Cloaked(void) const
 	}
 	TechnoClass const * const techno = dynamic_cast<TechnoClass const *>(xObject);
 	return(techno != NULL && (techno->Cloak == CLOAKED || techno->Cloak == CLOAKING));
+}
+
+
+BuildingClass * AnimClass::Owning_Building(void) const
+{
+	if (IsBuildingAnim) {
+		for (int index = 0; index < Buildings.Count(); index++) {
+			BuildingClass * building = Buildings[index];
+			if (std::find(std::begin(building->Anims), std::end(building->Anims), this) != std::end(building->Anims)) {
+				return(building);
+			}
+		}
+	}
+	return(NULL);
+}
+
+
+/// <summary>
+/// Gives the damage of this animation to its invoker when Damage.DealtByInvoker says so (Phobos): the object that made the
+/// animation, else the one it is attached to or the structure it belongs to.
+/// </summary>
+/// <param name="damage">The damage, multiplied with the firepower of the invoker for Damage.ApplyFirepowerMult.</param>
+/// <param name="is_first">Is this the first time in the loop that the animation deals damage? The firepower is taken then and kept.</param>
+/// <param name="house">The house the damage is credited to, changed to that of the invoker.</param>
+/// <returns>The object that deals the damage, or NULL.</returns>
+TechnoClass * AnimClass::Take_Invoker_Damage(int & damage, bool is_first, HouseClass * & house)
+{
+	AnimDamageKeys const & keys = Class->DamageKeys;
+	AnimCombatDefaults const & rules = Rule->AnimDefault.Combat;
+	if (!keys.IsDealtByInvoker.value_or(rules.IsDealtByInvoker)) {
+		return(NULL);
+	}
+
+	TechnoClass * invoker = Invoker;
+	if (invoker == NULL) {
+		invoker = xObject != NULL ? dynamic_cast<TechnoClass *>(xObject) : Owning_Building();
+	}
+	if (Invoker_House() != NULL) {
+		house = Invoker_House();
+	} else if (invoker != NULL) {
+		house = invoker->House;
+	}
+	if (keys.IsFirepowerUsed.value_or(rules.IsFirepowerUsed)) {
+		if (is_first && invoker != NULL) {
+			FirepowerMultiplier = invoker->Firepower_Multiplier();
+		}
+		damage = (int)(damage * FirepowerMultiplier);
+	}
+	AUTOTEST_LOG("animdamage %s by %s of %s damage %d\n", Class->Name(), invoker != NULL ? invoker->TClass->Name() : "nobody", house != NULL ? house->Class->Name() : "nobody", damage);
+	return(invoker);
 }

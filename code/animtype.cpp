@@ -657,6 +657,7 @@ bool AnimTypeClass::Read_INI(CCINIClass const & ini)
 		KeyTable::Read(Visibility, ini, Name());
 		Visibility.Translucency.Read(ini, Name(), "Translucency");
 		Note_Invoker_Keys();
+		KeyTable::Read(DamageKeys, ini, Name());
 		IsEmissiveKeyed = !ini.Get_String(Name(), "Emissive", "").empty();
 		EmissiveStrength = Emissive_Parse_Strength(ini.Get_String(Name(), "Emissive", "").c_str(), std::max(Emissive_Anim_Default(IsTranslucent, IsUseNormalLight, Translucency, IsAnimatedTiberium), Emissive_Anim_Name_Default(Name())));
 
@@ -834,6 +835,7 @@ void AnimTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsEmissiveKeyed);
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		KeyTable::Serialize(Visibility, stream);
+		KeyTable::Serialize(DamageKeys, stream);
 		stream.Serialize(Visibility.Translucency);
 	}
 	Note_Invoker_Keys();
@@ -889,6 +891,7 @@ void AnimTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(SpawnsParticle);
 	crc(NumParticles);
 	crc(IsPsiWarning);
+	KeyTable::Compute_CRC(DamageKeys, crc);
 	KeyTable::Compute_CRC(Visibility, crc);
 }
 

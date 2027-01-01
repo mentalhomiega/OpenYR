@@ -1469,6 +1469,7 @@ bool RulesClass::Addition(CCINIClass const & ini)
 	PhobosKeys.Read(ini);
 	RadiationKinds.Read(ini);
 	WarheadDefault.Read(ini);
+	AnimDefault.Read(ini);
 
 	// A shield type's keys can name animations and weapons, so it is read after the object types and before the late types.
 	Read_Shield_Types(ini);
@@ -4634,6 +4635,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 		stream.Serialize(PhobosKeys);
 		stream.Serialize(RadiationKinds);
 		stream.Serialize(WarheadDefault);
+		stream.Serialize(AnimDefault);
 	}
 }
 

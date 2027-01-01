@@ -34,6 +34,7 @@
 
 #include "advancedai/attackplan.h"
 #include "ccini.h"
+#include "animkeys.h"
 #include "computerai.h"
 #include "face.h"
 #include "flyingtext.h"
@@ -3462,6 +3463,9 @@ class RulesClass
 
 		// The keys in the rules' own sections that Phobos warheads without their own value follow.
 		WarheadDefaults WarheadDefault;
+
+		// The same for the keys of animations.
+		AnimDefaults AnimDefault;
 };
 
 

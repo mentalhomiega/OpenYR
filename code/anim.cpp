@@ -1266,8 +1266,13 @@ void AnimClass::AI(void)
 			**	damaging kind of animation, then do the damage to the other
 			**	object.
 			*/
-			if (Class->Damage > 0 && !IsBouncing && (Class->DamageDelay <= 1 || stage % Class->DamageDelay == 0)) {
-				if (Is_Target_Terrain(xObject)) {
+			// Damage.ApplyOncePerLoop deals the whole Damage once, on the frame that Damage.Delay names (Phobos).
+			bool const is_first = stage == std::max(Class->DamageDelay - 1, 1);
+			bool const is_once = Class->DamageKeys.IsOncePerLoop;
+			if (Class->Damage > 0 && !IsBouncing && (is_once ? is_first : Class->DamageDelay <= 1 || stage % Class->DamageDelay == 0)) {
+				if (is_once) {
+					Accum = (int)(Class->Damage + 0.5) * (Is_Target_Terrain(xObject) ? 5 : 1);
+				} else if (Is_Target_Terrain(xObject)) {
 					Accum += Class->Damage * 5;
 				} else {
 					Accum += Class->Damage;
@@ -1281,13 +1286,16 @@ void AnimClass::AI(void)
 					*/
 					int damage = Accum;
 					Accum -= damage;
+					HouseClass * house = NULL;
+					TechnoClass * const invoker = Take_Invoker_Damage(damage, is_first, house);
 					AUTOTEST_LOG("animdamage %s stage %d damage %d at %d,%d\n", Class->Name(), stage, damage, Center_Coord().X, Center_Coord().Y);
 					if (Class->Weapon != NULL && Class->Weapon->Bullet != NULL) {
 						// A Weapon makes the animation's projectile detonate where it is with the animation's own damage (Ares), owned by the animation's house (Phobos).
-						HouseClass * const owner = Damage_House();
+						HouseClass * const owner = house != NULL ? house : Damage_House();
 						BulletClass * const bullet = Create_Bullet(Class->Weapon->Bullet, &Map[Center_Coord().As_Cell()], NULL, damage, Class->Weapon->WarheadPtr, 0, Class->Weapon->IsBright);
 						if (bullet != NULL) {
 							bullet->Weapon = Class->Weapon;
+							bullet->Set_Payback(invoker);
 							bullet->CreditedHouse = owner;
 							bullet->Detonate_Placed(Center_Coord());
 							delete bullet;
@@ -1301,7 +1309,7 @@ void AnimClass::AI(void)
 						if (warhead == NULL) {
 							warhead = strcmp(Class->IniName, "INVISO") == 0 ? Rule->C4Warhead : Rule->FlameDamage2;
 						}
-						Explosion_Damage(Center_Coord(), damage, NULL, warhead, true, ares ? Damage_House() : NULL, NULL, NULL, ares);
+						Explosion_Damage(Center_Coord(), damage, invoker, warhead, true, house != NULL ? house : (ares ? Damage_House() : NULL), NULL, NULL, ares);
 					}
 					if (!IsActive) {
 						return;
@@ -1907,6 +1915,7 @@ void AnimClass::Serialize(SaveStreamClass & stream)
 		stream.Serialize(Invoker);
 		stream.Serialize(InvokerHouse);
 		stream.Serialize(IsTechnoTrailer);
+		stream.Serialize(FirepowerMultiplier);
 	}
 }
 
@@ -2369,15 +2378,8 @@ HouseClass * AnimClass::Damage_House(void) const
 	if (xObject != NULL) {
 		return(xObject->Owner_HouseClass());
 	}
-	if (IsBuildingAnim) {
-		for (int index = 0; index < Buildings.Count(); index++) {
-			BuildingClass const * building = Buildings[index];
-			if (std::find(std::begin(building->Anims), std::end(building->Anims), this) != std::end(building->Anims)) {
-				return(building->House);
-			}
-		}
-	}
-	return(NULL);
+	BuildingClass const * const building = Owning_Building();
+	return(building != NULL ? building->House : NULL);
 }
 
 

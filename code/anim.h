@@ -42,6 +42,7 @@
 #include "draw.hh"
 #include "layer.hh"
 
+class BuildingClass;
 class BulletClass;
 class ConvertClass;
 struct AnimRenderItem;
@@ -112,6 +113,13 @@ class AnimClass : public ObjectClass, public StageClass
 		void Set_Invoker(TechnoClass * techno, HouseClass const * house = NULL);
 		void Copy_Invoker(AnimClass const & from);
 		HouseClass * Invoker_House(void) const;
+
+		// The structure whose animation this is, or NULL.
+		BuildingClass * Owning_Building(void) const;
+
+		// Gives the damage of the animation to its invoker for Damage.DealtByInvoker (Phobos), with the firepower taken in the first round.
+		TechnoClass * Take_Invoker_Damage(int & damage, bool is_first, HouseClass * & house);
+		double FirepowerMultiplier = 1.0;
 
 		// Does the person at the screen see the animation, by its type's VisibleTo and RestrictVisibilityIfCloaked (Phobos)?
 		bool Is_Shown_To_View(void) const;

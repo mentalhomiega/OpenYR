@@ -1070,6 +1070,7 @@ class TechnoClass :	public RadioClass,
 		virtual bool Restore_Mission(void) override;
 		virtual BulletClass * Fire_At(AbstractClass * target, int which=0);
 		int Fire_Damage(WeaponTypeClass const * weapon) const;
+		double Firepower_Multiplier(void) const;
 		int Estimated_Damage(TechnoClass const * target, WeaponTypeClass const * weapon) const;
 		virtual int Weapon_Range(int which) const override;
 		virtual bool Captured(HouseClass * newowner);
