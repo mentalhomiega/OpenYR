@@ -1721,7 +1721,7 @@ class TechnoTypeClass : public ObjectTypeClass
 		int Time_To_Build_For(HouseClass const & house) const;
 		virtual int Get_Ownable(void) const override;
 		virtual int Max_Pips(void) const override;
-		bool In_Range(Coord const & coord, AbstractClass * target, WeaponTypeClass * weapon, int bonus = 0) const;
+		bool In_Range(Coord const & coord, AbstractClass * target, WeaponTypeClass * weapon, int bonus = 0, int minimum = 0) const;
 		virtual bool Read_INI(CCINIClass const & ini) override;
 
 		WeaponDataStruct const * Get_Weapon(int which) const;

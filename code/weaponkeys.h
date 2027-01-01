@@ -67,6 +67,34 @@ struct WeaponKeys
 	// ROF.RandomDelay: added to the rearm time.
 	std::optional<FrameRange> RearmExtra;
 
+	// ExtraRange.*: leptons added to the range while the target moves, the firer moves, or the firer has begun to fire.
+	std::optional<int> TargetMovingRange;
+	std::optional<int> FirerMovingRange;
+	std::optional<int> PrefiringRange;
+	std::optional<bool> IsPrefiringInBurst;
+	// KeepRange: the distance in leptons kept from the target while reloading. At least this far if positive, at most if negative.
+	int KeepRange = 0;
+	std::optional<bool> IsKeepRangeForAI;
+	std::optional<bool> IsKeepRangeForPlayer;
+	std::optional<int> KeepRangeEarlyStop;
+	// CylinderRangefinding: the range is measured without the height.
+	std::optional<bool> IsCylinderRange;
+	// OmniFire.TurnToTarget: a vehicle turns to its target although an OmniFire weapon does not need it.
+	std::optional<bool> IsOmniFireTurning;
+
+	// Strafing: whether aircraft attack with the weapon in strafing runs. Not set, the projectile decides.
+	std::optional<bool> IsStrafing;
+	// Strafing.SimulateBurst: the shots of a run leave the two sides in turn.
+	std::optional<bool> IsStrafeAlternating;
+	// Strafing.UseAmmoPerShot: each shot of a run takes one point of ammo.
+	std::optional<bool> IsStrafeAmmoPerShot;
+	// Strafing.TargetCell: after the first shot the run goes on against the target's cell.
+	std::optional<bool> IsStrafeOnCell;
+	// Strafing.EndDelay: the frames after the last shot of a run.
+	std::optional<int> StrafeEndDelay;
+	// KickOutPassengers: an aircraft drops its passengers in place of firing.
+	std::optional<bool> IsDroppingPassengers;
+
 	void Read_INI(CCINIClass const & ini, char const * section);
 	void Compute_CRC(CRCEngine & crc) const;
 	void Serialize(SaveStreamClass & stream);
@@ -88,6 +116,22 @@ struct WeaponKeys
 struct WeaponDefaults
 {
 	FrameRange RearmExtra = {0, 2};
+
+	int TargetMovingRange = 0;
+	bool IsTargetMovingRangeForCloseOnly = false;
+	int FirerMovingRange = 0;
+	int PrefiringRange = 0;
+	bool IsPrefiringInBurst = true;
+	bool IsKeepRangeForAI = false;
+	bool IsKeepRangeForPlayer = false;
+	int KeepRangeEarlyStop = 0;
+	bool IsCylinderRange = false;
+	bool IsOmniFireTurning = false;
+
+	bool IsStrafeAlternating = false;
+	bool IsStrafeAmmoPerShot = false;
+	bool IsStrafeOnCell = false;
+	bool IsDroppingPassengers = true;
 
 	void Read_General(CCINIClass const & ini, char const * section);
 	void Serialize(SaveStreamClass & stream);

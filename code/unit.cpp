@@ -969,6 +969,10 @@ void UnitClass::Firing_AI(void)
 		}
 
 
+		if (ok == FIRE_OK && weapon != NULL && weapon->IsOmniFire) {
+			Turn_Body_For_Omni_Fire(*weapon);
+		}
+
 		switch (ok) {
 			case FIRE_ILLEGAL:
 				if (Combat_Damage(primary) < 0) {
@@ -1075,6 +1079,18 @@ void UnitClass::Firing_AI(void)
 			TurretAnimFrame++;
 		}
 	}
+}
+
+
+/// <summary>
+/// Turns the body of a vehicle without a turret toward the target of an OmniFire weapon with OmniFire.TurnToTarget.
+/// </summary>
+void UnitClass::Turn_Body_For_Omni_Fire(WeaponTypeClass const & weapon)
+{
+	if (!weapon.Keys.IsOmniFireTurning.value_or(Rule->WeaponDefault.IsOmniFireTurning) || (Class->IsTurretEquipped && !Class->IsLockTurret) || Class->IsRadarEquipped || CurrentMission == MISSION_UNLOAD || Locomotion->Is_Moving_Now()) {
+		return;
+	}
+	PrimaryFacing.Set_Desired(Direction(TarCom));
 }
 
 

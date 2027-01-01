@@ -2568,7 +2568,7 @@ int TechnoTypeClass::Max_Pips(void) const
  * HISTORY:                                                                                    *
  *   11/14/1994 JLB : Created.                                                                 *
  *=============================================================================================*/
-bool TechnoTypeClass::In_Range(Coord const & coord, AbstractClass * target, WeaponTypeClass * weapon, int bonus) const
+bool TechnoTypeClass::In_Range(Coord const & coord, AbstractClass * target, WeaponTypeClass * weapon, int bonus, int minimum) const
 {
 //	//assert(IsActive);
 
@@ -2584,7 +2584,7 @@ bool TechnoTypeClass::In_Range(Coord const & coord, AbstractClass * target, Weap
 			range += AirRangeBonus;
 		}
 		Coord tcoord = target->Center_Coord();
-		int minrange = weapon->MinimumRange;
+		int minrange = minimum != 0 ? minimum : (int)weapon->MinimumRange;
 
 		if (minrange && (coord - tcoord).Gamemd_Length() < minrange) {
 			return(false);
@@ -2607,7 +2607,7 @@ bool TechnoTypeClass::In_Range(Coord const & coord, AbstractClass * target, Weap
 			}
 
 			int cdist;
-			if (RTTI != RTTI_AIRCRAFTTYPE) {
+			if (RTTI != RTTI_AIRCRAFTTYPE && !weapon->Keys.IsCylinderRange.value_or(Rule->WeaponDefault.IsCylinderRange)) {
 				cdist = (coord - tcoord).Gamemd_Length();
 			} else {
 				cdist = (Coord(Point2D(coord) - Point2D(tcoord), 0)).Gamemd_Length();

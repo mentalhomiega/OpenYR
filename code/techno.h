@@ -1062,6 +1062,7 @@ class TechnoClass :	public RadioClass,
 		int Fire_Damage(WeaponTypeClass const * weapon) const;
 		int Estimated_Damage(TechnoClass const * target, WeaponTypeClass const * weapon) const;
 		virtual int Weapon_Range(int which) const override;
+		int Modified_Weapon_Range(WeaponTypeClass const * weapon) const;
 		virtual bool Captured(HouseClass * newowner);
 		virtual bool Set_Owning_House(HouseClass * newowner, bool announce);
 		void Set_Owner(HouseClass * newowner);

@@ -57,6 +57,8 @@ class UnitClass : public FootClass
 		 */
 		int FiringSyncDelay;
 
+		void Turn_Body_For_Omni_Fire(WeaponTypeClass const & weapon);
+
 		/*
 		**	This points to the static control data that gives 'this' unit its characteristics.
 		*/

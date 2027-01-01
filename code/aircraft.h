@@ -246,6 +246,16 @@ class AircraftClass : public FootClass, public IFlyControl
 		// The shots fired so far in the current strafing run.
 		int StrafeShotsFired;
 
+		// The weapon of the current attack. It stays the same through a strafing run.
+		int AttackWeapon;
+
+		// Strafing.TargetCell: the cell the rest of a strafing run falls on.
+		Cell StrafeCell;
+
+		WeaponTypeClass * Attack_Weapon(void) const;
+		// Whether the aircraft is at the point of an attack where it fires.
+		bool Is_In_Firing_Pass(void) const;
+
 		// How many more times a paradrop plane may come back over its target without dropping anyone.
 		int ParadropPasses;
 

@@ -7,7 +7,7 @@
 ;   Three shots of E1 two frames apart, then a pause of 100 frames or a little more.
 ;   Four shots of LTNK on one frame, and the next four 125 frames later.
 ;   "sequence of SNIPE goes on after its shot".
-;   The Rhino loses 7 points with every shot, 2 after armor.
+;   The Rhino has DamageSelf=yes and loses 7 points with every shot: 386 of 400 are left on frame 230.
 ;   "savetrip wait: 90 frames after the save on frame 150 are the same".
 ; Without the keys no shot waits, and a burst has its pauses.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-delayed-fire.txt -Seconds 60 -Uncapped -Filter "AUTOTEST fire|delayed fire|charge turret|sequence of|savetrip [a-z]+:|differs|Exception|unit HTNK"

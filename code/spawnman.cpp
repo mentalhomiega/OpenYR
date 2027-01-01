@@ -106,6 +106,14 @@ void SpawnManagerClass::Set_Target(AbstractClass * target)
 }
 
 
+bool SpawnManagerClass::Is_Only_Reloading(void) const
+{
+	return(Status == STATUS_COOLDOWN && std::none_of(Nodes.begin(), Nodes.end(), [](NodeType const & node) {
+		return(node.Status == NODE_TAKEOFF || node.Status == NODE_RETURNING);
+	}));
+}
+
+
 /// <summary>
 /// Counts the spawns that have not been destroyed. A docked, launched or rearming spawn counts;
 /// a lost one does not until it is replaced.

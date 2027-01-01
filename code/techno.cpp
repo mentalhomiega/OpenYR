@@ -135,6 +135,7 @@
 #include "playerdisplay.h"
 #include "agentbridge.h"
 #include "techno.h"
+#include "firingreach.h"
 #include "flyingtext.h"
 
 #include "_bench.h"
@@ -2372,7 +2373,12 @@ bool TechnoClass::In_Range(AbstractClass * target, int which) const
 	if (weapon != NULL && weapon->Bullet != NULL && weapon->Bullet->IsSubjectToElevation) {
 		bonus += Elevation_Range_Bonus(target, !weapon->Bullet->IsArcing);
 	}
-	return(TClass->In_Range(coord, target, weapon, bonus));
+
+	FiringReach reach;
+	if (weapon != NULL && !Is_Firing_Garrison()) {
+		reach = Firing_Reach(*this, target, *weapon);
+	}
+	return(TClass->In_Range(coord, target, weapon, bonus + reach.Extra, reach.Minimum));
 }
 
 
@@ -7803,9 +7809,8 @@ int TechnoClass::Weapon_Range(int which) const
 		return(0);
 	}
 
-	// A passenger firing out of a transport with OpenTopped.UseTransportRangeModifiers takes the transport's range modifiers.
-	if (IsInOpenToppedTransport && Transporter != NULL && PhobosRules::Set_Or(Transporter->TClass->OpenToppedUseTransportRangeModifiers, Rule->IsOpenToppedUseTransportRangeModifiers)) {
-		return(Transporter->AttachedEffects.Phobos.Weapon_Range(weapon->Range, weapon));
+	if (IsInOpenToppedTransport) {
+		return(Modified_Weapon_Range(weapon));
 	}
 
 	// As TechnoClass::GetWeaponRange (0x7012C0): an open-topped transport reaches no farther than its passengers' primary
@@ -7820,7 +7825,21 @@ int TechnoClass::Weapon_Range(int which) const
 		});
 		return(AttachedEffects.Phobos.Weapon_Range(range, weapon));
 	}
-	return(AttachedEffects.Phobos.Weapon_Range(weapon->Range, weapon));
+	return(Modified_Weapon_Range(weapon));
+}
+
+
+/// <summary>
+/// The Range of a weapon with what attached effects do to it. A passenger firing out of a transport with
+/// OpenTopped.UseTransportRangeModifiers takes the transport's effects.
+/// </summary>
+int TechnoClass::Modified_Weapon_Range(WeaponTypeClass const * weapon) const
+{
+	TechnoClass const * source = this;
+	if (IsInOpenToppedTransport && Transporter != NULL && PhobosRules::Set_Or(Transporter->TClass->OpenToppedUseTransportRangeModifiers, Rule->IsOpenToppedUseTransportRangeModifiers)) {
+		source = Transporter;
+	}
+	return(source->AttachedEffects.Phobos.Weapon_Range(weapon->Range, weapon));
 }
 
 /***************************************************************************

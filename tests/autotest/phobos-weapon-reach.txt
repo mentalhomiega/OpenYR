@@ -1,0 +1,42 @@
+; The reach of a weapon and strafing runs, with the keys of Phobos in phobos-weapon-reach.ini: ExtraRange.FirerMoving for the Grizzly
+; tank, KeepRange for the Rhino and Lasher tanks, OmniFire.TurnToTarget for the Flak Track, and a strafing bomb for the Harrier.
+; Expected:
+;   The Grizzly fires from about 9 cells away while it drives on to 5 cells, its range.
+;   The Rhino fires from 58,30 and backs off to 54,30 or so. The Lasher fires from 54,34 and drives on to 60,34.
+;   "facing HTK body 125" or near it on frame 200, although its shot on frame 101 left sideways.
+;   Three shots of the Harrier, 10 frames apart: "burst 1" at E1, which dies, then "burst 0" and "burst 1" at the cell.
+;   "savetrip reach: 60 frames after the save on frame 330 are the same".
+; Without the keys the Grizzly stops before it fires, the other tanks stay where they fired, the Flak Track does not turn, and the Harrier
+; drops one bomb.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-weapon-reach.txt -Seconds 60 -Uncapped -Filter "AUTOTEST fire|where (MTNK|HTNK|LTNK|HTK|ORCA)|facing HTK|AUTOTEST   ammo|savetrip [a-z]+:|differs|Exception"
+1 savetrip reach 330 60
+1 savetrip quit
+10 rules phobos-weapon-reach.ini
+12 firelog 1
+30 command CenterBase
+35 reveal
+40 grantunit MTNK 50 38
+41 grantunit HTNK 58 30
+42 grantunit LTNK 50 34
+43 grantunit HTK 54 42
+46 enemy GAPOWR 62 38
+47 enemy GAPOWR 62 30
+48 enemy GAPOWR 62 34
+49 enemy GAPOWR 54 48
+50 enemy E1 70 50
+52 grantunit ORCA 70 38
+100 forceattack MTNK 62 38
+100 forceattack HTNK 62 30
+100 forceattack LTNK 62 34
+100 forceattack HTK 54 48
+110 strike ORCA 70 50
+250 where MTNK
+200 where HTNK
+200 where LTNK
+200 where HTK
+260 where HTNK
+260 where LTNK
+320 where HTNK
+320 where LTNK
+420 where MTNK
+450 quit

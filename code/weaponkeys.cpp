@@ -48,6 +48,21 @@ void Read_Range(CCINIClass const & ini, char const * section, char const * entry
 }
 
 
+// A distance in cells, as leptons.
+int Get_Cells(CCINIClass const & ini, char const * section, char const * entry, int fallback)
+{
+	return(ini.Is_Present(section, entry) ? (int)(ini.Get_Float(section, entry, 0.0) * CELL_LEPTON_W) : fallback);
+}
+
+
+void Read_Cells(CCINIClass const & ini, char const * section, char const * entry, std::optional<int> & value)
+{
+	if (ini.Is_Present(section, entry)) {
+		value = Get_Cells(ini, section, entry, 0);
+	}
+}
+
+
 void Add_Range(CRCEngine & crc, std::optional<FrameRange> const & range)
 {
 	if (range) {
@@ -95,6 +110,23 @@ void WeaponKeys::Read_INI(CCINIClass const & ini, char const * section)
 	IsFireOnceResettingSequence = ini.Get_Bool(section, "FireOnce.ResetSequence", IsFireOnceResettingSequence);
 	ChargeTurretDelays = Get_Int_Vector(ini, section, "ChargeTurret.Delays", ChargeTurretDelays);
 	Read_Range(ini, section, "ROF.RandomDelay", RearmExtra);
+
+	Read_Cells(ini, section, "ExtraRange.TargetMoving", TargetMovingRange);
+	Read_Cells(ini, section, "ExtraRange.FirerMoving", FirerMovingRange);
+	Read_Cells(ini, section, "ExtraRange.Prefiring", PrefiringRange);
+	OptionalKeys::Read(ini, section, "ExtraRange.Prefiring.IncludeBurst", IsPrefiringInBurst);
+	OptionalKeys::Read(ini, section, "KeepRange.AllowAI", IsKeepRangeForAI);
+	OptionalKeys::Read(ini, section, "KeepRange.AllowPlayer", IsKeepRangeForPlayer);
+	OptionalKeys::Read(ini, section, "KeepRange.EarlyStopFrame", KeepRangeEarlyStop);
+	OptionalKeys::Read(ini, section, "CylinderRangefinding", IsCylinderRange);
+	OptionalKeys::Read(ini, section, "OmniFire.TurnToTarget", IsOmniFireTurning);
+	OptionalKeys::Read(ini, section, "Strafing", IsStrafing);
+	OptionalKeys::Read(ini, section, "Strafing.SimulateBurst", IsStrafeAlternating);
+	OptionalKeys::Read(ini, section, "Strafing.UseAmmoPerShot", IsStrafeAmmoPerShot);
+	OptionalKeys::Read(ini, section, "Strafing.TargetCell", IsStrafeOnCell);
+	OptionalKeys::Read(ini, section, "Strafing.EndDelay", StrafeEndDelay);
+	OptionalKeys::Read(ini, section, "KickOutPassengers", IsDroppingPassengers);
+	KeepRange = Get_Cells(ini, section, "KeepRange", KeepRange);
 }
 
 
@@ -110,6 +142,22 @@ void WeaponKeys::Compute_CRC(CRCEngine & crc) const
 	if (FeedbackWeapon != nullptr) crc(FeedbackWeapon->Fetch_ID());
 	if (!IsFireOnceResettingSequence) crc(IsFireOnceResettingSequence);
 	Add_Range(crc, RearmExtra);
+	OptionalKeys::Add(crc, TargetMovingRange);
+	OptionalKeys::Add(crc, FirerMovingRange);
+	OptionalKeys::Add(crc, PrefiringRange);
+	OptionalKeys::Add(crc, IsPrefiringInBurst);
+	OptionalKeys::Add(crc, IsKeepRangeForAI);
+	OptionalKeys::Add(crc, IsKeepRangeForPlayer);
+	OptionalKeys::Add(crc, KeepRangeEarlyStop);
+	OptionalKeys::Add(crc, IsCylinderRange);
+	OptionalKeys::Add(crc, IsOmniFireTurning);
+	OptionalKeys::Add(crc, IsStrafing);
+	OptionalKeys::Add(crc, IsStrafeAlternating);
+	OptionalKeys::Add(crc, IsStrafeAmmoPerShot);
+	OptionalKeys::Add(crc, IsStrafeOnCell);
+	OptionalKeys::Add(crc, StrafeEndDelay);
+	OptionalKeys::Add(crc, IsDroppingPassengers);
+	if (KeepRange != 0) crc(KeepRange);
 }
 
 
@@ -132,6 +180,22 @@ void WeaponKeys::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsFireOnceResettingSequence);
 	stream.Serialize(ChargeTurretDelays);
 	stream.Serialize(RearmExtra);
+	stream.Serialize(TargetMovingRange);
+	stream.Serialize(FirerMovingRange);
+	stream.Serialize(PrefiringRange);
+	stream.Serialize(IsPrefiringInBurst);
+	stream.Serialize(IsKeepRangeForAI);
+	stream.Serialize(IsKeepRangeForPlayer);
+	stream.Serialize(KeepRangeEarlyStop);
+	stream.Serialize(IsCylinderRange);
+	stream.Serialize(IsOmniFireTurning);
+	stream.Serialize(IsStrafing);
+	stream.Serialize(IsStrafeAlternating);
+	stream.Serialize(IsStrafeAmmoPerShot);
+	stream.Serialize(IsStrafeOnCell);
+	stream.Serialize(StrafeEndDelay);
+	stream.Serialize(IsDroppingPassengers);
+	stream.Serialize(KeepRange);
 }
 
 
@@ -144,10 +208,38 @@ int WeaponKeys::Pick_Rearm_Extra(void) const
 void WeaponDefaults::Read_General(CCINIClass const & ini, char const * section)
 {
 	Read_Range(ini, section, "ROF.RandomDelay", RearmExtra);
+	TargetMovingRange = Get_Cells(ini, section, "ExtraRange.TargetMoving", TargetMovingRange);
+	IsTargetMovingRangeForCloseOnly = ini.Get_Bool(section, "ExtraRange.TargetMoving.CloseRangeOnly", IsTargetMovingRangeForCloseOnly);
+	FirerMovingRange = Get_Cells(ini, section, "ExtraRange.FirerMoving", FirerMovingRange);
+	PrefiringRange = Get_Cells(ini, section, "ExtraRange.Prefiring", PrefiringRange);
+	IsPrefiringInBurst = ini.Get_Bool(section, "ExtraRange.Prefiring.IncludeBurst", IsPrefiringInBurst);
+	IsKeepRangeForAI = ini.Get_Bool(section, "KeepRange.AllowAI", IsKeepRangeForAI);
+	IsKeepRangeForPlayer = ini.Get_Bool(section, "KeepRange.AllowPlayer", IsKeepRangeForPlayer);
+	KeepRangeEarlyStop = ini.Get_Int(section, "KeepRange.EarlyStopFrame", KeepRangeEarlyStop);
+	IsCylinderRange = ini.Get_Bool(section, "CylinderRangefinding", IsCylinderRange);
+	IsOmniFireTurning = ini.Get_Bool(section, "OmniFire.TurnToTarget", IsOmniFireTurning);
+	IsStrafeAlternating = ini.Get_Bool(section, "Strafing.SimulateBurst", IsStrafeAlternating);
+	IsStrafeAmmoPerShot = ini.Get_Bool(section, "Strafing.UseAmmoPerShot", IsStrafeAmmoPerShot);
+	IsStrafeOnCell = ini.Get_Bool(section, "Strafing.TargetCell", IsStrafeOnCell);
+	IsDroppingPassengers = ini.Get_Bool(section, "AircraftWeapon.KickOutPassengers", IsDroppingPassengers);
 }
 
 
 void WeaponDefaults::Serialize(SaveStreamClass & stream)
 {
 	stream.Serialize(RearmExtra);
+	stream.Serialize(TargetMovingRange);
+	stream.Serialize(IsTargetMovingRangeForCloseOnly);
+	stream.Serialize(FirerMovingRange);
+	stream.Serialize(PrefiringRange);
+	stream.Serialize(IsPrefiringInBurst);
+	stream.Serialize(IsKeepRangeForAI);
+	stream.Serialize(IsKeepRangeForPlayer);
+	stream.Serialize(KeepRangeEarlyStop);
+	stream.Serialize(IsCylinderRange);
+	stream.Serialize(IsOmniFireTurning);
+	stream.Serialize(IsStrafeAlternating);
+	stream.Serialize(IsStrafeAmmoPerShot);
+	stream.Serialize(IsStrafeOnCell);
+	stream.Serialize(IsDroppingPassengers);
 }
