@@ -44,7 +44,7 @@ site_exclusions:
 
   - path: code/autotest.cpp
     function: Usersettings_Step
-    keys: [ScrollRate]
+    keys: [ScrollRate, GameSpeed]
     classification: excluded
     reason: The test step reads back the settings file it just saved to check where it landed; the key itself is catalogued from the options reader.
 

@@ -629,6 +629,14 @@ launch_options:
     availability: *all
     sites:
       - { file: code/init.cpp, function: Parse_Launch_Option, expression: 'literal:-REPLAY=' }
+  - id: launch:watch
+    title: Live match viewer
+    syntax: -WATCH=<port>,<name>
+    description: Watches a running match that arrives at a port of the same computer, under the given spectator name. The CnCNet lobby starts a second copy of the game with it for Late Spectators.
+    audience: developer
+    availability: *all
+    sites:
+      - { file: code/init.cpp, function: Parse_Launch_Option, expression: 'literal:-WATCH=' }
   - id: launch:tournament-time
     title: Tournament time limit
     syntax: -TIME=<minutes>

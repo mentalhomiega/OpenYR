@@ -3399,6 +3399,18 @@ launch_options:
   _provenance:
     source: code/init.cpp
     guard: null
+- id: launch:watch
+  route_id: watch
+  kind: launch
+  title: Live match viewer
+  description: Watches a running match that arrives at a port of the same computer, under the given spectator
+    name. The CnCNet lobby starts a second copy of the game with it for Late Spectators.
+  audience: developer
+  availability: *id001
+  syntax: -WATCH=<port>,<name>
+  _provenance:
+    source: code/init.cpp
+    guard: null
 - id: launch:tournament-time
   route_id: tournament-time
   kind: launch

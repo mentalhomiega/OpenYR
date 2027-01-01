@@ -1176,7 +1176,7 @@ GLOBAL_UNITS = [
     # is enrolled as its own adapter unit.
     ("session.cpp", "SessionClass", [":User_Map_Info"],
      {"file": "map file (.yrm, .mpr)", "group": "multiplayer maps"}),
-    ("options.cpp", "OptionsClass", ["Load_Settings", "Load_Menu_Style", "Load_Interface_Style", "Load_Interface_Scale", "Load_HDR_Output", "Load_Seen_Movies"],
+    ("options.cpp", "OptionsClass", ["Load_Settings", "Load_Screen_Size", "Load_Menu_Style", "Load_Interface_Style", "Load_Interface_Scale", "Load_HDR_Output", "Load_Seen_Movies"],
      {"group": "client settings"}),
     # Every sound section and [Defaults] go through the same free functions,
     # with the section as a parameter; [General] is read with a literal.

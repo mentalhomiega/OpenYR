@@ -52560,29 +52560,14 @@ ScreenHeight:
       kind: literal
       name: Video
     value_type: integer
-    status: needs_review
+    status: generated
     _provenance:
-      default_candidate: '-1'
+      default_candidate: null
       declared_in: OptionsClass
-      member: ScreenHeight
+      member: null
       source: code/options.cpp
       guard: null
     level: OptionsClass
-  - applies_to:
-    - client settings
-    file: ra2md.ini
-    section:
-      kind: literal
-      name: Video
-    value_type: integer
-    status: needs_review
-    _provenance:
-      default_candidate: null
-      declared_in: Startup
-      member: Options
-      source: code/startup.cpp
-      guard: null
-    level: Startup
 ScreenShake:
   key: ScreenShake
   scopes:
@@ -52611,29 +52596,14 @@ ScreenWidth:
       kind: literal
       name: Video
     value_type: integer
-    status: needs_review
+    status: generated
     _provenance:
-      default_candidate: '-1'
+      default_candidate: null
       declared_in: OptionsClass
-      member: ScreenWidth
+      member: null
       source: code/options.cpp
       guard: null
     level: OptionsClass
-  - applies_to:
-    - client settings
-    file: ra2md.ini
-    section:
-      kind: literal
-      name: Video
-    value_type: integer
-    status: needs_review
-    _provenance:
-      default_candidate: null
-      declared_in: Startup
-      member: Options
-      source: code/startup.cpp
-      guard: null
-    level: Startup
 Script:
   key: Script
   scopes:
@@ -52735,9 +52705,9 @@ ScrollRate:
     value_type: integer
     status: generated
     _provenance:
-      default_candidate: '3'
+      default_candidate: null
       declared_in: OptionsClass
-      member: ScrollRate
+      member: null
       source: code/options.cpp
       guard: null
     level: OptionsClass
@@ -53998,12 +53968,12 @@ ShareSource:
     section:
       kind: identifier
       source: object-type
-    value_type: target
+    value_type: string
     status: generated
     _provenance:
       default_candidate: null
       declared_in: VoxelAnimTypeClass
-      member: ShareSource
+      member: null
       source: code/vanimtype.cpp
       guard: null
     level: VoxelAnimTypeClass
@@ -69836,11 +69806,11 @@ WindowHeight:
     status: generated
     _provenance:
       default_candidate: null
-      declared_in: Startup
-      member: Options
-      source: code/startup.cpp
+      declared_in: OptionsClass
+      member: null
+      source: code/options.cpp
       guard: null
-    level: Startup
+    level: OptionsClass
 WindowWidth:
   key: WindowWidth
   scopes:
@@ -69854,11 +69824,11 @@ WindowWidth:
     status: generated
     _provenance:
       default_candidate: null
-      declared_in: Startup
-      member: Options
-      source: code/startup.cpp
+      declared_in: OptionsClass
+      member: null
+      source: code/options.cpp
       guard: null
-    level: Startup
+    level: OptionsClass
 WobbleDeviation:
   key: WobbleDeviation
   scopes:
