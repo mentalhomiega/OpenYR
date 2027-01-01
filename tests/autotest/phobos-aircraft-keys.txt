@@ -1,0 +1,49 @@
+; The Phobos keys of aircraft, with the rules of phobos-aircraft-keys.ini.
+; Expected:
+;   70: the Osprey (ASW) told to fly onto the tank answers with IntruderAttackCommand, its VoicePickup. 72: on its way to a cell it does not.
+;   302: the Black Eagle (BEAG) has loaner 1, the Harrier (ORCA) loaner 0.
+;   320 to 436: the Harrier fires, and the E1 at 18048,7808 stays where it is. The E1 that the Black Eagle fires at from 330 runs from 18048,6272 before the missile comes.
+;   715: the Harrier has landed with its turret, which has the facing of the picture, at 160. 722: it is off the destroyed Airfield with all its strength.
+;   932: both Hornets in the air are destroyed when the power fails at 930, and the ATESLA has no target at 933.
+; Without the keys the Osprey answers alike both times, no loaner is 1, both E1 run, the Harrier lands at 64 and dies with the Airfield, and the Hornets fly on.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-aircraft-keys.txt -Seconds 60 -Uncapped -Filter "AUTOTEST *(frame|sample frame [34][0-9]6 |where [A-Z]+ |flight (ORCA|BEAG)|facing ORCA)|Voice: |Exception"
+5 rules phobos-aircraft-keys.ini
+30 command CenterBase
+35 reveal
+36 sounds 1
+40 own GAPOWR 50 40
+41 own GAPOWR 50 44
+42 own GAPOWR 50 48
+43 own GAAIRC 58 40
+44 own AMRADR 58 48
+50 grantunit ORCA 64 44
+51 grantunit BEAG 66 44
+52 grantunit ASW 60 54
+53 own MTNK 64 54
+60 enemy E1 70 30
+61 enemy E1 70 24
+70 moveonto ASW 64 54
+72 move ASW 60 58
+80 stop ORCA
+81 stop BEAG
+301 where ORCA
+302 where BEAG
+310 sample E1 2
+320 strike ORCA 70 30
+330 strike BEAG 70 24
+715 where ORCA
+720 kill GAAIRC 1
+722 where ORCA
+730 kill AMRADR 1
+731 where ORCA
+800 own ATESLA 56 54
+801 own GAPOWR 50 52
+802 enemy HTNK 70 60
+830 strike ATESLA 70 60
+900 where HORNET
+920 where ATESLA
+930 blackout 400
+932 where HORNET
+933 where ATESLA
+1000 where HORNET
+1010 quit

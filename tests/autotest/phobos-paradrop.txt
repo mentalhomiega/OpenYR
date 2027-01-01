@@ -1,0 +1,21 @@
+; The Phobos keys of a paradrop: a drop without them, then one with phobos-paradrop.ini.
+; Expected:
+;   First drop: the plane enters at frame 64 on the north edge at its flight level (x 14214, z 1688), the soldiers jump 4 or 8 sample frames apart (five frames), they
+;   are on Guard at 600, and the plane turns home after the last one (facing 29414 to 46894) and is gone at 608.
+;   Second drop: the plane enters 30 cells from the target, from the nearer edge and lower (x 10407, y 5233, z 885), the soldiers jump 20 frames apart, they are on Area Guard at
+;   1100, and the plane keeps the facing 44832 after the last one until it is off the map. It needs two passes, as the longer delay takes it past the target.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-paradrop.txt -Seconds 60 -Uncapped -Filter "AUTOTEST *(frame|sample frame [0-9]*[02468] .*PDPLANE|where [A-Z0-9]+ of)|Exception"
+30 command CenterBase
+35 reveal
+40 grant ParaDropSpecial
+45 sample PDPLANE 4
+46 sample E1 4
+60 fire ParaDropSpecial 64 38
+600 where E1
+610 rules phobos-paradrop.ini
+620 grant ParaDropSpecial
+640 fire ParaDropSpecial 64 38
+1100 where E1
+1200 where PDPLANE
+1600 where PDPLANE
+1610 quit
