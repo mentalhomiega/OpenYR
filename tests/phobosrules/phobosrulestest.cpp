@@ -571,12 +571,25 @@ void Test_Ammo_Limits(void)
 	Check(Ammo_In_Limits(3, 2, 4) && !Ammo_In_Limits(1, 2, 4) && !Ammo_In_Limits(5, 2, 4), "ammunition between two limits");
 }
 
+
+void Test_Either_Of(void)
+{
+	using namespace PhobosRules;
+	int first = 1;
+	int second = 2;
+	int * const none = nullptr;
+	Check(Either_Of(&first, &second, true) == &first && Either_Of(&first, &second, false) == &second, "the wanted one of two");
+	Check(Either_Of(none, &second, true) == &second && Either_Of(&first, none, false) == &first, "the other one when the wanted one is missing");
+	Check(Either_Of(none, none, true) == nullptr, "neither exists");
+}
+
 }
 
 
 int main(void)
 {
 	Test_Ammo_Limits();
+	Test_Either_Of();
 	Test_Burst_Delay();
 	Test_Affected_Lists();
 	Test_Target_Filters();

@@ -534,6 +534,14 @@ namespace PhobosRules
 		return((ratio > 0.0 ? ratio > minimum : ratio >= minimum) && ratio <= maximum);
 	}
 
+	// Takes one of two things, and the other one when that one does not exist.
+	template<class T>
+	constexpr T * Either_Of(T * first, T * second, bool takes_first)
+	{
+		T * const wanted = takes_first ? first : second;
+		return(wanted != nullptr ? wanted : (takes_first ? second : first));
+	}
+
 	// Whether a count of ammunition is within Ammo.AutoConvertMinimumAmount and MaximumAmount; below zero is no limit.
 	constexpr bool Ammo_In_Limits(int ammo, int minimum, int maximum)
 	{
