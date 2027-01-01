@@ -704,7 +704,7 @@ void AnimClass::Draw_It(Point2D const & drawn, Rect const & cliprect) const
 			/*
 			**	Draw the animation shape.
 			*/
-			if (IsBouncing) {
+			if (IsBouncing && Class->Impact.IsFlightShadowDrawn) {
 				Point2D drawpoint(point.X, point.Y + Class->YDrawOffset + TacticalMap->Z_Lepton_To_Pixel(height));
 				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, drawpoint, cliprect, ShapeFlags_Type(SHAPE_DARKEN|SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ZGRAD), NULL, Class->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height));
 			}
@@ -900,7 +900,7 @@ void AnimClass::Draw_Item(AnimRenderItem const & item, Point2D const & drawn, Re
 	ConvertClass & drawer = *item.Drawer;
 
 	BStart(BENCH_ANIMS);
-	if (item.IsBouncing) {
+	if (item.IsBouncing && type.Impact.IsFlightShadowDrawn) {
 		Draw_Shape(*LogicalSurface, drawer, shapefile, frame, Point2D(point.X, picture_point.Y + TacticalMap->Z_Lepton_To_Pixel(item.HeightAboveGround)), cliprect, shadow_flags, NULL, lift);
 	}
 
@@ -1116,7 +1116,9 @@ void AnimClass::AI(void)
 			bool water = Map[(Coord const &)PositionCoord].Land_Type() == LAND_WATER;
 			bool bridge = PositionCoord.Z >= Map.Get_Height_GL(PositionCoord) + BRIDGE_LEPTON_HEIGHT;
 
-			if (water && !bridge) {
+			if (Impact_By_Keys(water && !bridge)) {
+				// Done as the type's own keys say.
+			} else if (water && !bridge) {
 				// Rules may leave Wake or SplashList empty; then nothing is shown.
 				int const splashes = Rule->SplashList.Count();
 				if (Class->IsMeteor) {
@@ -1585,6 +1587,11 @@ void AnimClass::Start(void)
 		StartSoundHandle.Clear();
 		StartSoundVoc = VOC_NONE;
 	}
+	// DetachedReport plays where the animation starts and does not move with it (Phobos).
+	if (!IsInert && Class->Impact.DetachedReport.Voc != VOC_NONE) {
+		Sound_Effect((VocType)Class->Impact.DetachedReport.Voc, Center_Coord());
+		AUTOTEST_LOG("detached report of %s\n", Class->Name());
+	}
 
 	/*
 	**	A Middle frame of 0 is the first frame, so the middle event runs now. Otherwise Update
@@ -1693,7 +1700,9 @@ void AnimClass::Middle(void)
 			/*
 			**	Craters reduce the level of Tiberium in the cell.
 			*/
-			cellptr->Reduce_Tiberium(6);
+			if (Class->Impact.IsTiberiumDestroyed.value_or(Rule->AnimDefault.General.IsTiberiumDestroyed)) {
+				cellptr->Reduce_Tiberium(6);
+			}
 
 			/*
 			**	If there already is a crater in the cell, then just expand the
@@ -1716,7 +1725,10 @@ void AnimClass::Middle(void)
 	**	animations.
 	*/
 	// Yuri's Revenge lights no fire from these animations; AnimationFires=yes enables it.
-	if (Rule->IsAnimationFires && Class->IsFlameThrower) {
+	// So do the fire keys of Phobos.
+	if (Class->Fires.Is_Set()) {
+		Light_Fires();
+	} else if (Rule->IsAnimationFires && Class->IsFlameThrower) {
 		if (Rule->SmallFire != NULL) {
 			new AnimClass(Rule->SmallFire, Map.Closest_Free_Spot(Coord_Scatter(Center_Coord(), CELL_LEPTON / 4), true), 0, Random_Pick(1, 2));
 		}

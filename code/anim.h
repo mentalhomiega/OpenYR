@@ -121,6 +121,14 @@ class AnimClass : public ObjectClass, public StageClass
 		TechnoClass * Take_Invoker_Damage(int & damage, bool is_first, HouseClass * & house);
 		double FirepowerMultiplier = 1.0;
 
+		// Ends the flight of a bouncing piece by the keys of its type (Phobos). Returns false when it has none of them.
+		bool Impact_By_Keys(bool is_wet);
+
+		// Lights the fires of a Flamer or Scorch animation by the fire keys of its type (Phobos).
+		void Light_Fires(void);
+		void Light_Fires(int count, TypeList<AnimTypeClass const *> const & fires, AnimTypeClass const * fallback, std::vector<double> const & chances,
+			std::vector<double> const & distances, std::pair<double, int> first, std::pair<double, int> rest);
+
 		// Does the person at the screen see the animation, by its type's VisibleTo and RestrictVisibilityIfCloaked (Phobos)?
 		bool Is_Shown_To_View(void) const;
 

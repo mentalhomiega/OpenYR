@@ -110,3 +110,72 @@ struct AnimDamageKeys
 	bool IsOncePerLoop = false;
 	std::optional<bool> IsFirepowerUsed;
 };
+
+
+// What a bouncing piece or a meteor does where it comes down, and the crater.
+struct AnimImpactKeys
+{
+	template<class SELF, class VISIT>
+	static void Each(SELF && self, VISIT && visit)
+	{
+		visit("ExplodeOnWater", self.IsExplodingOnWater);
+		visit("Warhead.Detonate", self.IsWarheadDetonated);
+		visit("WakeAnim", self.Wakes);
+		visit("SplashAnims", self.Splashes);
+		visit("SplashAnims.PickRandom", self.IsSplashRandom);
+		visit("ExtraShadow", self.IsFlightShadowDrawn);
+		visit("Crater.DestroyTiberium", self.IsTiberiumDestroyed);
+		visit("DetachedReport", self.DetachedReport);
+	}
+
+	bool IsExplodingOnWater = false;
+	bool IsWarheadDetonated = false;
+	TypeList<AnimTypeClass const *> Wakes;
+	TypeList<AnimTypeClass const *> Splashes;
+	bool IsSplashRandom = false;
+	bool IsFlightShadowDrawn = true;
+	std::optional<bool> IsTiberiumDestroyed;
+	KeyTable::Sound DetachedReport;
+};
+
+
+// The fires that a Flamer or Scorch animation lights. With any of these keys they are lit without [General] AnimationFires as well.
+struct AnimFireKeys
+{
+	// The land types of FireAnimDisallowedLandTypes, a bit for each, and the bit of a key that is left out.
+	static constexpr unsigned LANDS_DEFAULT = 1u << 31;
+	static constexpr PhobosRules::FlagName LAND_NAMES[] = {
+		{"default", LANDS_DEFAULT}, {"none", 0}, {"clear", 1u << 0}, {"road", 1u << 1}, {"water", 1u << 2}, {"rock", 1u << 3}, {"wall", 1u << 4},
+		{"tiberium", 1u << 5}, {"beach", 1u << 6}, {"rough", 1u << 7}, {"ice", 1u << 8}, {"railroad", 1u << 9}, {"tunnel", 1u << 10}, {"weeds", 1u << 11},
+	};
+
+	template<class SELF, class VISIT>
+	static void Each(SELF && self, VISIT && visit)
+	{
+		visit("ConstrainFireAnimsToCellSpots", self.IsOnCellSpots);
+		visit("FireAnimDisallowedLandTypes", self.RefusedLands);
+		visit("AttachFireAnimsToParent", self.IsAttached);
+		visit("SmallFireCount", self.SmallCount);
+		visit("SmallFireAnims", self.SmallAnims);
+		visit("SmallFireChances", self.SmallChances);
+		visit("SmallFireDistances", self.SmallDistances);
+		visit("LargeFireCount", self.LargeCount);
+		visit("LargeFireAnims", self.LargeAnims);
+		visit("LargeFireChances", self.LargeChances);
+		visit("LargeFireDistances", self.LargeDistances);
+	}
+
+	bool Is_Set(void) const;
+
+	std::optional<bool> IsOnCellSpots;
+	KeyTable::Choices<LAND_NAMES> RefusedLands;
+	std::optional<bool> IsAttached;
+	std::optional<int> SmallCount;
+	TypeList<AnimTypeClass const *> SmallAnims;
+	std::vector<double> SmallChances;
+	std::vector<double> SmallDistances;
+	std::optional<int> LargeCount;
+	TypeList<AnimTypeClass const *> LargeAnims;
+	std::vector<double> LargeChances;
+	std::vector<double> LargeDistances;
+};

@@ -87,6 +87,7 @@ namespace KeyTable
 		void operator()(char const * key, HouseFlags & value) const {value.Flags = Get_Affected_Houses(Ini, Section, key, value.Flags);}
 		void operator()(char const * key, Sound & value) const {value.Voc = Ini.Get_VocType(Section, key, (VocType)value.Voc);}
 		void operator()(char const * key, std::vector<int> & value) const {value = Get_Int_Vector(Ini, Section, key, value);}
+		void operator()(char const * key, std::vector<double> & value) const {value = Get_Percent_List(Ini, Section, key, value);}
 
 		template<auto const & NAMES>
 		void operator()(char const * key, Choices<NAMES> & value) const {value.Value = Get_Phobos_Flags(Ini, Section, key, value.Value, NAMES);}

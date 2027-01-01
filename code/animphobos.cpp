@@ -58,6 +58,14 @@ void AnimTypeClass::Note_Invoker_Keys(void)
 }
 
 
+bool AnimFireKeys::Is_Set(void) const
+{
+	return(IsOnCellSpots.has_value() || RefusedLands.Value != LANDS_DEFAULT || IsAttached.has_value()
+		|| SmallCount.has_value() || SmallAnims.Count() > 0 || !SmallChances.empty() || !SmallDistances.empty()
+		|| LargeCount.has_value() || LargeAnims.Count() > 0 || !LargeChances.empty() || !LargeDistances.empty());
+}
+
+
 /// <summary>
 /// Notes the object and the house that made this animation, for the keys that ask for its invoker.
 /// </summary>
@@ -197,4 +205,127 @@ TechnoClass * AnimClass::Take_Invoker_Damage(int & damage, bool is_first, HouseC
 	}
 	AUTOTEST_LOG("animdamage %s by %s of %s damage %d\n", Class->Name(), invoker != NULL ? invoker->TClass->Name() : "nobody", house != NULL ? house->Class->Name() : "nobody", damage);
 	return(invoker);
+}
+
+
+/// <summary>
+/// Ends the flight of a bouncing piece or a meteor in the way of Phobos, for a type with one of its keys for that.
+/// </summary>
+/// <param name="is_wet">Did it come down on water?</param>
+/// <returns>Returns false when the type has none of those keys; nothing is done then.</returns>
+bool AnimClass::Impact_By_Keys(bool is_wet)
+{
+	AnimImpactKeys const & keys = Class->Impact;
+	Coord const where = Bounce.Get_Bounce_Coord();
+
+	if (!is_wet || keys.IsExplodingOnWater) {
+		if (!keys.IsExplodingOnWater && !keys.IsWarheadDetonated) {
+			return(false);
+		}
+		AUTOTEST_LOG("impact %s explodes wet %d warhead %s\n", Class->Name(), is_wet, Class->Warhead != NULL ? Class->Warhead->Name() : "-");
+		if (Class->Warhead != NULL) {
+			if (keys.IsWarheadDetonated) {
+				Detonate_Warhead_At(where, NULL, Class->Warhead, (int)Class->Damage, NULL, NULL, true, Class->Warhead->IsBright);
+			} else {
+				Explosion_Damage(where, (int)Class->Damage, NULL, Class->Warhead, true, Damage_House());
+				Combat_Lighting(where, (int)Class->Damage, Class->Warhead);
+			}
+		}
+		if (Class->ExpireAnim != NULL) {
+			new AnimClass(Class->ExpireAnim, where, 0, 1, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ZGRAD), -30);
+		}
+		if (Class->ExpireSound != VOC_NONE) {
+			Sound_Effect(Class->ExpireSound, Center_Coord());
+		}
+		return(true);
+	}
+
+	TypeList<AnimTypeClass const *> const & splashes = keys.Splashes;
+	if (keys.Wakes.Count() == 0 && splashes.Count() == 0 && !keys.IsSplashRandom) {
+		return(false);
+	}
+	AnimTypeClass const * wake = Class->IsMeteor ? NULL : Rule->Wake;
+	if (keys.Wakes.Count() > 0) {
+		wake = keys.Wakes[Random_Pick(0, keys.Wakes.Count() - 1)];
+	}
+	if (wake != NULL) {
+		new AnimClass(wake, PositionCoord);
+	}
+	int const count = splashes.Count() > 0 ? splashes.Count() : Rule->SplashList.Count();
+	AnimTypeClass const * splash = NULL;
+	if (count > 0) {
+		int const index = keys.IsSplashRandom ? Random_Pick(0, count - 1) : (Class->IsMeteor ? count - 1 : 0);
+		splash = splashes.Count() > 0 ? splashes[index] : Rule->SplashList[index];
+	}
+	if (splash != NULL) {
+		new AnimClass(splash, PositionCoord + Coord(0, 0, 3));
+	}
+	AUTOTEST_LOG("impact %s wake %s splash %s\n", Class->Name(), wake != NULL ? wake->Name() : "-", splash != NULL ? splash->Name() : "-");
+	return(true);
+}
+
+
+/// <summary>
+/// Lights the fires of one size that this animation leaves.
+/// </summary>
+/// <param name="fallback">The fire for an empty list.</param>
+/// <param name="first">The chance and the distance in leptons of the first fire without lists of their own.</param>
+/// <param name="rest">The same of the fires after it.</param>
+void AnimClass::Light_Fires(int count, TypeList<AnimTypeClass const *> const & fires, AnimTypeClass const * fallback, std::vector<double> const & chances,
+	std::vector<double> const & distances, std::pair<double, int> first, std::pair<double, int> rest)
+{
+	AnimFireKeys const & keys = Class->Fires;
+	bool const attached = keys.IsAttached.value_or(Class->IsScorcher) && xObject != NULL;
+	Coord const centre = Center_Coord();
+
+	for (int index = 0; index < count; index++) {
+		std::pair<double, int> const & own = index == 0 ? first : rest;
+		double const chance = PhobosRules::List_Entry<double>(chances, index, own.first);
+		if (chance < Random_Double(0.0, 1.0)) {
+			continue;
+		}
+		AnimTypeClass const * const type = fires.Count() > 0 ? fires[Random_Pick(0, fires.Count() - 1)] : fallback;
+		if (type == NULL) {
+			continue;
+		}
+		int const distance = distances.empty() ? own.second : (int)(PhobosRules::List_Entry<double>(distances, index, 0.0) * CELL_LEPTON_W);
+		Coord where = centre;
+		if (distance > 0) {
+			where = Coord_Scatter(centre, distance);
+			if (keys.IsOnCellSpots.value_or(true)) {
+				where = Map.Closest_Free_Spot(where, true);
+			}
+		}
+		AnimClass * const fire = new AnimClass(type, where, 0, Random_Pick(1, 2));
+		fire->OwnerHouse = OwnerHouse;
+		fire->Copy_Invoker(*this);
+		if (attached) {
+			fire->Attach_To(xObject);
+		}
+		AUTOTEST_LOG("fire %s of %s at %d,%d attached %d\n", type->Name(), Class->Name(), where.X, where.Y, attached);
+	}
+}
+
+
+/// <summary>
+/// Lights the fires of a Flamer or Scorch animation that has one of the fire keys of Phobos.
+/// </summary>
+void AnimClass::Light_Fires(void)
+{
+	AnimFireKeys const & keys = Class->Fires;
+	unsigned refused = keys.RefusedLands.Value;
+	if ((refused & AnimFireKeys::LANDS_DEFAULT) != 0) {
+		refused = Class->IsScorcher ? (1u << LAND_WATER | 1u << LAND_ROCK | 1u << LAND_ICE | 1u << LAND_BEACH) : 0;
+	}
+	LandType const land = Map[Center_Coord()].Land_Type();
+	if (land >= LAND_FIRST && (refused & 1u << land) != 0) {
+		return;
+	}
+	int const count = keys.SmallCount.value_or(Class->IsFlameThrower ? 2 : 1);
+	if (Class->IsFlameThrower) {
+		Light_Fires(count, keys.SmallAnims, Rule->SmallFire, keys.SmallChances, keys.SmallDistances, {0.5, 64}, {1.0, 160});
+		Light_Fires(keys.LargeCount.value_or(1), keys.LargeAnims, Rule->LargeFire, keys.LargeChances, keys.LargeDistances, {0.5, 112}, {0.5, 112});
+	} else if (Class->IsScorcher) {
+		Light_Fires(count, keys.SmallAnims, Rule->SmallFire, keys.SmallChances, keys.SmallDistances, {1.0, 0}, {1.0, 0});
+	}
 }

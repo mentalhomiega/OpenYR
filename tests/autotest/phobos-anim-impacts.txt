@@ -1,0 +1,20 @@
+; The Phobos keys for debris that comes down, for craters and for the fires of animations, with the art of phobos-anim-impacts-art.ini.
+; Expected, by frame:
+;   50: DBRIS1LG (ExplodeOnWater) explodes on the water, DBRIS2LG (Warhead.Detonate) sets off its warhead on land, and DBRIS3LG plays TWLT026 and one
+;       of its two splashes on the water.
+;   150: EXPLOMED (Flamer, 3 small fires and a sure large one) lights FIRE01 or FIRE02 three times and FIRE03 once. EXPLOLRG (Scorch) lights one FIRE02 that
+;       is attached 1 to the MTNK. None is lit on the water by EXPLOLRG at 160. EXPLOSML plays its detached report.
+;   Without the keys there are no impact, fire and report lines.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-anim-impacts.txt -Map XMP08T2.MAP -Seconds 90 -Uncapped -Filter "AUTOTEST *(impact |fire [A-Z]|detached report|blast HE )|Exception"
+10 art phobos-anim-impacts-art.ini
+30 command CenterBase
+35 reveal
+40 own MTNK 60 40
+50 playanim DBRIS1LG 86 70
+50 playanim DBRIS3LG 86 70
+50 playanim DBRIS2LG 52 34
+150 playanim EXPLOMED 64 40
+151 animon EXPLOLRG 60 40
+155 playanim EXPLOSML 56 40
+160 playanim EXPLOLRG 86 70
+260 quit
