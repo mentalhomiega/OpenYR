@@ -5512,6 +5512,9 @@ FireErrorType TechnoClass::Weapon_Target_Refusal(WeaponTypeClass const * weapon,
 	if (IsInOpenToppedTransport && (!weapon->IsFireInTransport || (Transporter != NULL && (Transporter->IsInLimbo || Transporter->IsBeingWarpedOut)))) {
 		return(FIRE_ILLEGAL);
 	}
+	if (Open_Transport_Holds_Fire(*this, weapon)) {
+		return(FIRE_ILLEGAL);
+	}
 
 	// An Ivan bomb weapon does not fire at an object that already carries a bomb (TechnoClass::GetFireError, 0x6FC0B0).
 	if (techno != NULL && weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsIvanBomb && techno->BombDetonateFrame != -1) {
@@ -5835,7 +5838,7 @@ FireErrorType TechnoClass::Can_Fire(AbstractClass * target, int which) const
 	**	If cloaked, then firing is disabled, unless the weapon fires from cloak. This is checked
 	**	before the range, as GetFireError (0x6FC0B0) does, so a cloaked object out of range gets FIRE_CLOAKED.
 	*/
-	if (Cloak != UNCLOAKED && weapon->IsDecloakToFire) {
+	if (Cloak != UNCLOAKED && weapon->IsDecloakToFire && !Passenger_Decloaks_Transport(*this)) {
 		if (RTTI != RTTI_AIRCRAFT || Cloak == CLOAKED) {
 			return(FIRE_CLOAKED);
 		}
@@ -6446,6 +6449,9 @@ AbstractClass * TechnoClass::Area_Fire_Target(WeaponTypeClass const * weapon)
 void TechnoClass::Apply_Shot_Effects(AbstractClass * target, WeaponTypeClass const * weapon)
 {
 	AttachedEffects.Phobos.Note_Fired();
+	if (Passenger_Decloaks_Transport(*this)) {
+		Transporter->Do_Uncloak(true);
+	}
 	if (weapon->EffectAttach.Is_Set() && target->Is_Techno()) {
 		((TechnoClass *)target)->AttachedEffects.Phobos.Apply_Hit((TechnoClass *)target, weapon->EffectAttach, this, House, weapon->WarheadPtr);
 	}
@@ -11337,13 +11343,13 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 			House->RecalcPower = true;
 		}
 		if (DrainAnim == target) {
+			AUTOTEST_LOG("drain anim of %s ended\n", TClass->Name());
 			DrainAnim = NULL;
 		}
 		FiringState.Detach(target);
 		if (SpawnOwner == target) {
 			Set_Ref(this, SpawnOwner, NULL);
 		}
-			AUTOTEST_LOG("drain anim of %s ended\n", TClass->Name());
 		if (MindControlledBy == target) {
 			Set_Ref(this, MindControlledBy, NULL);
 		}
@@ -13948,15 +13954,15 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DrainingMe);
 	stream.Serialize(DrainAnim);
 	if (stream.Is_Loading()) {
+		if (DrainAnim != NULL) {
+			Track_Anim_Holder(this);
+		}
 		DrainsExist = true;
 		AirstrikesExist = true;
 	}
 	stream.Serialize(CurrentWeaponNumber);
 	stream.Serialize(CurrentTurretNumber);
 	stream.Serialize(ChargeTurretDelay);
-		if (DrainAnim != NULL) {
-			Track_Anim_Holder(this);
-		}
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		FiringState.Serialize(stream);
 		stream.Serialize(IsDriverKilled);
@@ -15794,13 +15800,13 @@ void TechnoClass::Start_Drain(TechnoClass * target)
 		DrainAnim = AnimClass::Held(new AnimClass(Rule->DrainAnimationType, Center_Coord()), this);
 		if (DrainAnim != NULL) {
 			DrainAnim->Attach_To(this);
+			Track_Anim_Holder(this);
 		}
 	}
 	if (Is_Foot()) {
 		((FootClass *)this)->Remove_From_Team(false);
 	}
 	DebugString("Drain: %s drains %s\n", TClass->Name(), target->TClass->Name());
-			Track_Anim_Holder(this);
 }
 
 

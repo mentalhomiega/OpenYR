@@ -316,6 +316,7 @@ class UnitClass : public FootClass
 		bool Can_Lose_Driver(double below_percent) const;
 		bool Is_Followed_By(UnitClass const * vehicle) const;
 		bool Set_Follower(UnitClass * follower);
+		void Kill_Operator(TechnoClass * source);
 		bool Take_Driver(HouseClass * owner, bool remove_veterancy, TechnoClass * source = NULL, HouseClass const * source_house = NULL);
 
 	private:

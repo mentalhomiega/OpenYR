@@ -1702,8 +1702,34 @@ bool UnitClass::Can_Lose_Driver(double below_percent) const
 
 
 /// <summary>
-/// Takes the driver: the passengers climb out and the vehicle goes to another house, dropping its rank when asked. It leaves
-/// its team, a mind control over it ends, and so does its own over others.
+/// Kills the passenger that drives a vehicle with an Operator: the first one of the types listed, or any one for _ANY_ (Ares).
+/// </summary>
+/// <param name="source">The object that killed the driver, if there was one.</param>
+void UnitClass::Kill_Operator(TechnoClass * source)
+{
+	FootClass * driver = NULL;
+	if (Class->Needs_Operator()) {
+		Cargo.For_Each_Attached([&](FootClass * passenger) {
+			if (driver == NULL && (Class->IsOperatorAny || Class->Operators.Is_In_List(passenger->TClass))) {
+				driver = passenger;
+			}
+		});
+	}
+	if (driver == NULL) {
+		return;
+	}
+	Cargo.Detach(driver);
+	if (Class->IsGunner && Cargo.How_Many() == 0) {
+		Remove_Gunner(driver);
+	}
+	Kill_Passenger(driver, source);
+}
+
+
+/// <summary>
+/// Takes the driver: a passenger that is the Operator dies, and the others climb out, die or stay by the DriverKilled keys.
+/// The vehicle goes to another house, dropping its rank when asked. It leaves its team, a mind control over it ends, and so
+/// does its own over others.
 /// </summary>
 /// <param name="owner">The house that now owns the empty vehicle.</param>
 /// <param name="remove_veterancy">Does the vehicle go back to rookie?</param>
@@ -1712,7 +1738,21 @@ bool UnitClass::Can_Lose_Driver(double below_percent) const
 /// <returns>bool; Did the vehicle change hands? When false, the passengers are out all the same.</returns>
 bool UnitClass::Take_Driver(HouseClass * owner, bool remove_veterancy, TechnoClass * source, HouseClass const * source_house)
 {
-	Eject_Passengers();
+	bool const empties = owner->Class->IsMultiplayPassive;
+	PhobosTechnoKeys const & keys = *Class->TechnoKeys;
+	Kill_Operator(source);
+	if (!empties || !keys.DriverlessKeepsPassengers.value_or(Rule->TechnoKeys->IsDriverlessKeepingPassengers)) {
+		if (keys.DriverlessKillsPassengers.value_or(Rule->TechnoKeys->IsDriverlessKillingPassengers)) {
+			while (FootClass * const passenger = Cargo.Detach_Object()) {
+				if (Class->IsGunner && Cargo.How_Many() == 0) {
+					Remove_Gunner(passenger);
+				}
+				Kill_Passenger(passenger, NULL);
+			}
+		} else {
+			Eject_Passengers();
+		}
+	}
 	if (MindControlledBy != NULL && MindControlledBy->CaptureManager) {
 		MindControlledBy->CaptureManager->Free_Unit(this, true);
 	}
@@ -1723,7 +1763,8 @@ bool UnitClass::Take_Driver(HouseClass * owner, bool remove_veterancy, TechnoCla
 	if (!Set_Owning_House(owner, false)) {
 		return(false);
 	}
-	IsDriverKilled = true;
+	IsDriverKilled = empties;
+	EnteredByInfType = INFANTRY_NONE;
 	// Nobody is left to aim: in Mental Omega under Ares the vehicle stands on Harmless from the frame of the hit.
 	Assign_Mission(MISSION_HARMLESS);
 	Commence();

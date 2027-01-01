@@ -4,7 +4,8 @@
 ; Expected:
 ;   MTNK and LTNK do not fire before frame 200 and do after it, when their targets are at 40 percent and a veteran.
 ;   HTNK fires at the power plant without an order. HTK fires at the curtained soldier, FV at none.
-;   SREF takes nothing aboard before frame 200, and after the driver of the tank is killed "abducted TRUCKB into SREF" with the owner Special and not the player.
+;   After the driver of TRUCKB is killed "abducted TRUCKB into SREF" with the owner Special and not the player.
+;   TTNK fires at TRUCKA before frame 201, when its driver is killed, and not after it.
 ;   "bomb on ... seen 1" for the player's bomb on SREF and the enemy's TestSecretBomb on LTNK; "seen 0" for the other two.
 ; A "state on frame 263 differs" line that names power.cpp is the redraw flag of the power bar.
 ; Without the keys every object fires at once, except HTNK, and FV fires at the curtained soldier.
@@ -27,19 +28,23 @@
 49 enemy E2 63 24
 49 enemy E2 63 16
 50 enemy TRUCKB 69 30
+50 enemy TRUCKA 70 22
+50 grantunit TTNK 66 22
 51 ironcurtain E2 400
 52 grantunit E1 74 40
 53 grantunit GADEPT 78 44
 54 grantunit DOG 74 44
 100 forceattack MTNK 54 38
 100 forceattack LTNK 54 30
-100 forceattack SREF 69 30
+100 forceattack TTNK 70 22
 200 hurtany GAPOWR 40
 200 rank E1 1
 201 hit TRUCKB:TestDriverWH 1
+201 hit TRUCKA:TestDriverWH 1
 205 forceattack MTNK 54 38
 205 forceattack LTNK 54 30
 210 forceattack SREF 69 30
+212 forceattack TTNK 70 22
 214 where TRUCKB
 214 where SREF
 220 plantbomb SREF

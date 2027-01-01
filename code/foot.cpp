@@ -3956,6 +3956,9 @@ void FootClass::Assign_Destination(AbstractClass * target, bool)
 	if (LocomotorTarget != NULL && target != NULL) {
 		Release_Locomotor(true);
 	}
+	if (target != NULL && TClass->IsOpenTopped && RTTI == RTTI_UNIT && Cargo.Is_Something_Attached()) {
+		Let_Go_Before_Move(*this);
+	}
 
 	Set_Ref(this, NavCom, target);
 

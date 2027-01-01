@@ -1253,7 +1253,7 @@ void EventClass::Execute(void)
 				}
 
 				// As EventClass::Execute (0x4C6CB0): an open-topped transport's passengers take the target it was given.
-				if (techno->TClass->IsOpenTopped && techno->TarCom != NULL) {
+				if (techno->TClass->IsOpenTopped && techno->TarCom != NULL && Passengers_Share_Target(*techno)) {
 					for (FootClass * passenger = techno->Cargo.Attached_Object(); passenger != NULL; passenger = (FootClass *)(ObjectClass *)passenger->Next) {
 						passenger->Assign_Target(techno->TarCom);
 					}

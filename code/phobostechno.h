@@ -28,6 +28,7 @@ class Coord;
 class SaveStreamClass;
 class TechnoClass;
 class TechnoTypeClass;
+class WeaponTypeClass;
 class FootClass;
 class HouseClass;
 
@@ -88,6 +89,20 @@ struct PhobosTechnoKeys
 	std::optional<bool> KeepsIronCurtain;
 	std::optional<bool> KeepsForceShield;
 
+	// OpenTopped and OpenTransport: when the passengers of an open transport fire. An unset DecloakToFire leaves a cloaked
+	// transport cloaked and the passenger's own cloak to decide.
+	std::optional<bool> PassengersFireWhenDeactivated;
+	std::optional<bool> PassengersFireWhenHeld;
+	std::optional<bool> PassengersShareTarget;
+	std::optional<bool> PassengersDecloakTransport;
+	std::optional<bool> PassengersFireOnTheMove;
+	std::optional<bool> PassengersMoveByDestination;
+	std::optional<bool> FiresFromMovingTransport;
+
+	// DriverKilled: what becomes of the passengers of a vehicle that loses its driver. Otherwise they climb out.
+	std::optional<bool> DriverlessKeepsPassengers;
+	std::optional<bool> DriverlessKillsPassengers;
+
 	template<class KEYS, class VISITOR>
 	static void Visit(KEYS & keys, VISITOR && visit);
 };
@@ -117,6 +132,16 @@ struct PhobosTechnoGlobals
 	bool IsAutoDeathSparingRevert = false;
 	bool IsIronCurtainKept = false;
 	bool IsForceShieldKept = false;
+
+	bool IsPassengerFiringWhenDeactivated = true;
+	bool IsPassengerFiringWhenHeld = true;
+	bool IsPassengerSharingTarget = true;
+	std::optional<bool> PassengersDecloakTransport;
+	std::optional<bool> PassengersFireOnTheMove;
+	bool IsPassengerMovingByDestination = false;
+	std::optional<bool> FiresFromMovingTransport;
+	bool IsDriverlessKeepingPassengers = false;
+	bool IsDriverlessKillingPassengers = false;
 
 	template<class KEYS, class VISITOR>
 	static void Visit(KEYS & keys, VISITOR && visit);
@@ -156,6 +181,19 @@ void Reset_Converted_Mind_Control(TechnoClass & object, TechnoTypeClass const & 
 
 // Passes the Iron Curtain or the force shield on to what the object deploys into.
 void Hand_Over_Protection(TechnoClass const & from, TechnoClass & to);
+
+
+// Whether a passenger of an open transport has to hold the weapon's fire for what happens to the transport.
+bool Open_Transport_Holds_Fire(TechnoClass const & passenger, WeaponTypeClass const * weapon);
+
+// Does the shot of a passenger bring its cloaked transport into the open?
+bool Passenger_Decloaks_Transport(TechnoClass const & passenger);
+
+// Do the passengers of the transport take over the target it is given?
+bool Passengers_Share_Target(TechnoClass const & transport);
+
+// Ends what passengers that hold their fire on the move do to another object as their transport gets an order to go somewhere.
+void Let_Go_Before_Move(FootClass & transport);
 
 
 // How far from the carrier its target may be under Spawner.LimitRange, in leptons: the longest range among its Spawner

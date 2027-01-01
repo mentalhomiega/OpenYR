@@ -19,6 +19,8 @@
 #include "ccini.h"
 #include "crc.h"
 #include "optionalkeys.h"
+#include "phobosrules.h"
+#include "phobostarget.h"
 #include "autotest.h"
 #include "capture.h"
 #include "findmake.h"
@@ -33,6 +35,7 @@
 #include "suprkeys.h"
 #include "techno.h"
 #include "techtype.h"
+#include "temporal.h"
 #include "tracker.h"
 #include "typeconvert.h"
 #include "unittype.h"
@@ -148,6 +151,15 @@ void PhobosTechnoKeys::Visit(KEYS & keys, VISITOR && visit)
 	visit(keys.AutoDeathSparesRevert);
 	visit(keys.KeepsIronCurtain);
 	visit(keys.KeepsForceShield);
+	visit(keys.PassengersFireWhenDeactivated);
+	visit(keys.PassengersFireWhenHeld);
+	visit(keys.PassengersShareTarget);
+	visit(keys.PassengersDecloakTransport);
+	visit(keys.PassengersFireOnTheMove);
+	visit(keys.PassengersMoveByDestination);
+	visit(keys.FiresFromMovingTransport);
+	visit(keys.DriverlessKeepsPassengers);
+	visit(keys.DriverlessKillsPassengers);
 }
 
 
@@ -166,6 +178,15 @@ void PhobosTechnoGlobals::Visit(KEYS & keys, VISITOR && visit)
 	visit(keys.IsAutoDeathSparingRevert);
 	visit(keys.IsIronCurtainKept);
 	visit(keys.IsForceShieldKept);
+	visit(keys.IsPassengerFiringWhenDeactivated);
+	visit(keys.IsPassengerFiringWhenHeld);
+	visit(keys.IsPassengerSharingTarget);
+	visit(keys.PassengersDecloakTransport);
+	visit(keys.PassengersFireOnTheMove);
+	visit(keys.IsPassengerMovingByDestination);
+	visit(keys.FiresFromMovingTransport);
+	visit(keys.IsDriverlessKeepingPassengers);
+	visit(keys.IsDriverlessKillingPassengers);
 }
 
 
@@ -201,6 +222,16 @@ void PhobosTechnoKeys::Read(CCINIClass const & ini, char const * section, RTTITy
 	OptionalKeys::Read(ini, section, "AutoDeath.OnOwnerChange.IgnoreRevertOnExit", AutoDeathSparesRevert);
 	OptionalKeys::Read(ini, section, "IronCurtain.KeptOnDeploy", KeepsIronCurtain);
 	OptionalKeys::Read(ini, section, "ForceShield.KeptOnDeploy", KeepsForceShield);
+
+	OptionalKeys::Read(ini, section, "OpenTopped.AllowFiringIfDeactivated", PassengersFireWhenDeactivated);
+	OptionalKeys::Read(ini, section, "OpenTopped.AllowFiringIfAttackedByLocomotor", PassengersFireWhenHeld);
+	OptionalKeys::Read(ini, section, "OpenTopped.ShareTransportTarget", PassengersShareTarget);
+	OptionalKeys::Read(ini, section, "OpenTopped.DecloakToFire", PassengersDecloakTransport);
+	OptionalKeys::Read(ini, section, "OpenTopped.FireWhileMoving", PassengersFireOnTheMove);
+	OptionalKeys::Read(ini, section, "OpenTopped.FireWhileMoving.BasedOnDestination", PassengersMoveByDestination);
+	OptionalKeys::Read(ini, section, "OpenTransport.FireWhileMoving", FiresFromMovingTransport);
+	OptionalKeys::Read(ini, section, "DriverKilled.KeptPassengers", DriverlessKeepsPassengers);
+	OptionalKeys::Read(ini, section, "DriverKilled.KillPassengers", DriverlessKillsPassengers);
 }
 
 
@@ -243,6 +274,15 @@ void PhobosTechnoGlobals::Read(CCINIClass const & ini)
 	IsAutoDeathSparingRevert = ini.Get_Bool(COMBAT, "AutoDeath.OnOwnerChange.IgnoreRevertOnExit", IsAutoDeathSparingRevert);
 	IsIronCurtainKept = ini.Get_Bool(COMBAT, "IronCurtain.KeptOnDeploy", IsIronCurtainKept);
 	IsForceShieldKept = ini.Get_Bool(COMBAT, "ForceShield.KeptOnDeploy", IsForceShieldKept);
+	IsPassengerFiringWhenDeactivated = ini.Get_Bool(GENERAL, "OpenTopped.AllowFiringIfDeactivated", IsPassengerFiringWhenDeactivated);
+	IsPassengerFiringWhenHeld = ini.Get_Bool(GENERAL, "OpenTopped.AllowFiringIfAttackedByLocomotor", IsPassengerFiringWhenHeld);
+	IsPassengerSharingTarget = ini.Get_Bool(GENERAL, "OpenTopped.ShareTransportTarget", IsPassengerSharingTarget);
+	OptionalKeys::Read(ini, GENERAL, "OpenTopped.DecloakToFire", PassengersDecloakTransport);
+	OptionalKeys::Read(ini, GENERAL, "OpenTopped.FireWhileMoving", PassengersFireOnTheMove);
+	IsPassengerMovingByDestination = ini.Get_Bool(GENERAL, "OpenTopped.FireWhileMoving.BasedOnDestination", IsPassengerMovingByDestination);
+	OptionalKeys::Read(ini, GENERAL, "OpenTransport.FireWhileMoving", FiresFromMovingTransport);
+	IsDriverlessKeepingPassengers = ini.Get_Bool(COMBAT, "DriverKilled.KeptPassengers", IsDriverlessKeepingPassengers);
+	IsDriverlessKillingPassengers = ini.Get_Bool(COMBAT, "DriverKilled.KillPassengers", IsDriverlessKillingPassengers);
 }
 
 
@@ -382,6 +422,82 @@ void Hand_Over_Protection(TechnoClass const & from, TechnoClass & to)
 		to.IronTintStage = from.IronTintStage;
 		to.IsForceShielded = from.IsForceShielded;
 	}
+}
+
+
+// Whether the passenger may not fire the weapon from the transport on the move. Rules that set neither FireWhileMoving key let
+// every weapon fire, whatever its own FireWhileMoving says.
+static bool Holds_Fire_On_The_Move(TechnoClass const & transport, TechnoClass const & passenger, WeaponTypeClass const * weapon)
+{
+	std::optional<bool> const & of_transport = transport.TClass->TechnoKeys->PassengersFireOnTheMove;
+	std::optional<bool> const & of_passenger = passenger.TClass->TechnoKeys->FiresFromMovingTransport;
+	PhobosTechnoGlobals const & rules = *Rule->TechnoKeys;
+	if (!of_transport && !of_passenger && !rules.PassengersFireOnTheMove && !rules.FiresFromMovingTransport) {
+		return(false);
+	}
+	return(!of_transport.value_or(rules.PassengersFireOnTheMove.value_or(true))
+		|| !of_passenger.value_or(rules.FiresFromMovingTransport.value_or(true))
+		|| (weapon != NULL && !weapon->IsFireWhileMoving));
+}
+
+
+bool Open_Transport_Holds_Fire(TechnoClass const & passenger, WeaponTypeClass const * weapon)
+{
+	if (!passenger.IsInOpenToppedTransport || passenger.Transporter == NULL) {
+		return(false);
+	}
+	TechnoClass const & transport = *passenger.Transporter;
+	PhobosTechnoKeys const & keys = *transport.TClass->TechnoKeys;
+	PhobosTechnoGlobals const & rules = *Rule->TechnoKeys;
+	if ((transport.IsDeactivated || transport.StunDuration > 0) && !keys.PassengersFireWhenDeactivated.value_or(rules.IsPassengerFiringWhenDeactivated)) {
+		return(true);
+	}
+	if (!transport.Is_Foot()) {
+		return(false);
+	}
+	FootClass const & carrier = static_cast<FootClass const &>(transport);
+	if (carrier.IsAttackedByLocomotor && !keys.PassengersFireWhenHeld.value_or(rules.IsPassengerFiringWhenHeld)) {
+		return(true);
+	}
+	if (!Holds_Fire_On_The_Move(transport, passenger, weapon)) {
+		return(false);
+	}
+	if (!keys.PassengersMoveByDestination.value_or(rules.IsPassengerMovingByDestination)) {
+		return(carrier.Locomotion->Is_Really_Moving_Now());
+	}
+	return(carrier.TClass->IsBalloonHover ? carrier.Locomotion->Is_Moving_Now() : carrier.NavCom != NULL);
+}
+
+
+bool Passenger_Decloaks_Transport(TechnoClass const & passenger)
+{
+	return(passenger.IsInOpenToppedTransport && passenger.Transporter != NULL
+		&& passenger.Transporter->TClass->TechnoKeys->PassengersDecloakTransport.value_or(Rule->TechnoKeys->PassengersDecloakTransport.value_or(false)));
+}
+
+
+bool Passengers_Share_Target(TechnoClass const & transport)
+{
+	return(transport.TClass->TechnoKeys->PassengersShareTarget.value_or(Rule->TechnoKeys->IsPassengerSharingTarget));
+}
+
+
+void Let_Go_Before_Move(FootClass & transport)
+{
+	transport.Cargo.For_Each_Attached([&](FootClass * passenger) {
+		if (passenger->LocomotorTarget != NULL) {
+			WeaponTypeClass const * const weapon = passenger->Get_Class_Weapon_Data(passenger->What_Weapon_Should_I_Use(passenger->LocomotorTarget))->Weapon;
+			if (Holds_Fire_On_The_Move(transport, *passenger, weapon)) {
+				passenger->Release_Locomotor(true);
+			}
+		}
+		if (passenger->TemporalImUsing && passenger->TemporalImUsing->Target != NULL) {
+			WeaponTypeClass const * const weapon = passenger->Get_Class_Weapon_Data(passenger->What_Weapon_Should_I_Use(passenger->TemporalImUsing->Target))->Weapon;
+			if (Holds_Fire_On_The_Move(transport, *passenger, weapon)) {
+				passenger->TemporalImUsing->Let_Go();
+			}
+		}
+	});
 }
 
 

@@ -149,6 +149,10 @@ bool CaptureManagerClass::Can_Capture(TechnoClass const * target) const
 	if (target->Is_Iron_Curtained()) {
 		return(false);
 	}
+	// Nobody is left in the vehicle whose mind could be taken (Ares).
+	if (target->IsDriverKilled) {
+		return(false);
+	}
 	// A full manager may still take the target when it lets go of units to make room (MultiMindControl.ReleaseVictim,
 	// Phobos), but not a target that needs more slots than it has.
 	if (!PhobosRules::Capture_Allowed(Used_Slots(), Control_Size(target), MaxControlNodes, IsInfinite, Releases_Victims())) {
