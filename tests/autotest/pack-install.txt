@@ -1,5 +1,5 @@
 ; Mission packs added from the mission list by dropping zips on the window (pack-install/, all made up, without a mod.ini): a
-; pack in a folder of a folder with files of the original launcher beside it, one whose list is in its archive, one that
+; pack in a folder of a folder with files of the original launcher beside it, one whose list is in its archive and repeats a mission of the game, which is not the pack's, one that
 ; replaces a mission of the game, and loose maps. Nothing is asked. Each ends chosen on the Custom side with its first mission ready. Then a
 ; rename, the same pack again as an update and beside the first, a mission of it, and the removal of them all. Values:
 ;   value pack     Clue Hunt, Old Ways, New Start, Loose Maps, Hunt Two, Hunt Two, Hunt Two (2)

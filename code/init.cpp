@@ -796,6 +796,7 @@ int Init_Game(int , char * [])
 	OwnerDraw::Prepare_Resources();
 	Startup_Mark("commands and owner-draw art");
 	Pack_Content_Ready();
+	Mark_Missions_Of_Game();
 
 	Load_Progress_Step("Preparing the menus...", 0.5);
 	DebugString("Game Init Completed.\n");
@@ -878,6 +879,7 @@ void Init_Campaigns(void)
 
 	Read_YR_Campaigns();
 	Read_RA2_Campaigns();
+	Mark_Missions_Of_Game();
 }
 
 
@@ -966,7 +968,7 @@ bool Campaign_Available(CampaignClass * campaign)
 bool Campaign_Is_Offered(CampaignClass * campaign)
 {
 	// A mod's epilogue is watched from the Movies list, so no campaign list offers it as a mission.
-	return(campaign != NULL && Campaign_Available(campaign) && Campaign_Is_Mission_File(campaign->ScenarioName)
+	return(campaign != NULL && !campaign->IsOfGame && Campaign_Available(campaign) && Campaign_Is_Mission_File(campaign->ScenarioName)
 		&& !Mission_Is_Epilogue(campaign->ScenarioName, campaign->Pack));
 }
 

@@ -81,6 +81,10 @@ class CampaignClass : public AbstractTypeClass
 		// read from the files each time, so it is not serialized.
 		std::string Pack;
 
+		// Set for a mission pack's campaign that starts a mission of the main game: the list of a pack made for the original
+		// launcher repeats the game's own missions (Mark_Missions_Of_Game).
+		bool IsOfGame = false;
+
 		// The name of the campaign's section in its battle file. Empty when it is the campaign's own name, which a mission
 		// pack's campaign is not: it is named with the pack's number, so two packs may use one section name.
 		std::string Section;
@@ -117,6 +121,10 @@ void Use_Campaign_Files_Of(int campaign, char const * map = NULL);
 
 // Takes the mission packs' campaigns out of the list, before Init_Campaigns lists them again for other packs.
 void Forget_Pack_Campaigns(void);
+
+// Marks the campaigns of the mission packs that start a mission the game lists itself, from the very map file the game has. They
+// are the game's missions and not offered as the pack's. A pack with no other mission keeps them all.
+void Mark_Missions_Of_Game(void);
 
 // The key the record of won missions keeps a campaign's mission under: the map file name for the main game, and the pack's
 // folder name before it ("folder/map.map") for a mission pack, so two packs' maps of one name do not share a win.

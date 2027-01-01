@@ -15,10 +15,13 @@
 #include "ccfile.h"
 #include "ccini.h"
 #include "crc.h"
+#include "data.h"
 #include "dbgprint.h"
 #include "_deploymentconfig.h"
 #include "deploymentconfig.h"
 #include "globals.h"
+#include "mixfile.h"
+#include "_mixfile.h"
 #include "modchoice.h"
 #include "mods.h"
 #include "packcontent.h"
@@ -35,6 +38,7 @@
 #include <cassert>
 #include <cstdio>
 #include <string>
+#include <vector>
 
 
 /// <summary>
@@ -371,6 +375,105 @@ void Forget_Pack_Campaigns(void)
 	for (int index = Campaigns.Count() - 1; index >= 0; index--) {
 		if (Campaigns[index] != NULL && !Campaigns[index]->Pack.empty()) {
 			delete Campaigns[index];
+		}
+	}
+}
+
+
+/// <summary>
+/// Where a file name leads with the files in use: a place in an archive, or a loose file.
+/// </summary>
+struct FilePlaceType
+{
+	MixFileClass * Archive = NULL;
+	int Offset = 0;
+	int Size = 0;
+
+	bool operator==(FilePlaceType const &) const = default;
+};
+
+
+static FilePlaceType Place_Of(char const * name)
+{
+	FilePlaceType place;
+	if (!MFCD::Offset(name, NULL, &place.Archive, &place.Offset, &place.Size)) {
+		place = FilePlaceType();
+		CCFileClass file(name);
+		place.Size = file.Is_Available() ? file.Size() : 0;
+	}
+	return(place);
+}
+
+
+static std::vector<unsigned char> Map_Bytes(char const * name)
+{
+	std::vector<unsigned char> bytes;
+	CCFileClass file(name);
+	if (!file.Is_Available() || !Read_File_Bytes(file, bytes)) {
+		bytes.clear();
+	}
+	return(bytes);
+}
+
+
+void Mark_Missions_Of_Game(void)
+{
+	if (!Pack_Content_Is_Ready()) {
+		return;
+	}
+	for (ModClass const & pack : Installed_Mission_Packs()) {
+		std::vector<CampaignClass *> own;
+		std::vector<CampaignClass *> repeated;
+		for (int index = 0; index < Campaigns.Count(); index++) {
+			CampaignClass * const campaign = Campaigns[index];
+			if (campaign == NULL || _stricmp(campaign->Pack.c_str(), pack.Folder.c_str()) != 0 || !Campaign_Is_Mission_File(campaign->ScenarioName)) {
+				continue;
+			}
+			bool listed = false;
+			for (int other = 0; other < Campaigns.Count() && !listed; other++) {
+				listed = Campaigns[other] != NULL && Campaigns[other]->Pack.empty() && stricmp(Campaigns[other]->ScenarioName, campaign->ScenarioName) == 0;
+			}
+			(listed ? repeated : own).push_back(campaign);
+		}
+		if (repeated.empty()) {
+			continue;
+		}
+
+		std::vector<FilePlaceType> places;
+		{
+			PackFilesScope const files{std::string()};
+			for (CampaignClass * campaign : repeated) {
+				places.push_back(Place_Of(campaign->ScenarioName));
+			}
+		}
+
+		// Only a map of the same size from another place has to be read.
+		std::vector<std::vector<unsigned char>> copies(repeated.size());
+		{
+			PackFilesScope const files(pack.Folder);
+			for (int index = 0; index < (int)repeated.size(); index++) {
+				FilePlaceType const place = Place_Of(repeated[index]->ScenarioName);
+				repeated[index]->IsOfGame = place.Archive != NULL && place == places[index];
+				if (!repeated[index]->IsOfGame && place.Size == places[index].Size) {
+					copies[index] = Map_Bytes(repeated[index]->ScenarioName);
+				}
+			}
+		}
+		{
+			PackFilesScope const files{std::string()};
+			for (int index = 0; index < (int)repeated.size(); index++) {
+				if (!copies[index].empty()) {
+					repeated[index]->IsOfGame = copies[index] == Map_Bytes(repeated[index]->ScenarioName);
+				}
+			}
+		}
+
+		int const of_game = (int)std::count_if(repeated.begin(), repeated.end(), [](CampaignClass * campaign) { return(campaign->IsOfGame); });
+		DebugString("[Mods] %s lists %d missions, %d of them the game's own.\n", pack.Name.c_str(), (int)(own.size() + repeated.size()), of_game);
+		if (own.empty() && of_game == (int)repeated.size()) {
+			for (CampaignClass * campaign : repeated) {
+				campaign->IsOfGame = false;
+			}
 		}
 	}
 }
