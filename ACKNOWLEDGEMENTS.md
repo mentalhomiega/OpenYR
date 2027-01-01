@@ -63,6 +63,10 @@ Joshy, CnCVK, Fridge, obsidianus, Nuke, frg2089, weiyongxuan, dh381-1,
 Sovietianqi, 11EJDE11, RAZER and Chang_zhi, with help from tomsons26, CCHyper,
 thomassneddon, the Ares developers and the Phobos testers named in that file.
 
+## World-Altering Editor contributors
+
+<!-- The project lead writes this section by hand. Do not fill it in. -->
+
 ## FFmpeg contributors
 
 OpenYR plays Bink movies with a decoder ported from [FFmpeg](https://ffmpeg.org),
