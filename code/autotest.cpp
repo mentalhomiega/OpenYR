@@ -792,6 +792,11 @@ void Select_Type(std::string const & name)
 // Whether the player can place the building type on the cell now: the cell is on the local radar and passes both placement checks.
 static bool Placement_Legal(BuildingTypeClass const * building, Cell const & cell)
 {
+	// An upgrade goes onto a structure, as the placement click checks it.
+	if (!building->PowersUpBuilding.empty()) {
+		BuildingClass const * const host = Map[cell].Cell_Building();
+		return(host != NULL && host->Can_Upgrade(building, PlayerPtr));
+	}
 	return(Map.In_Local_Radar(cell) && building->Legal_Placement(cell, PlayerPtr)
 		&& Map.Passes_Proximity_Check(building, PlayerPtr->Class->House, building->Occupy_List(true), cell));
 }
@@ -892,7 +897,7 @@ bool Footprint_Free(char const * command, TechnoTypeClass const * type, Cell con
 	if (building->Legal_Placement(cell, house)) return(true);
 	// An upgrade goes onto the structure it powers up, which Unlimbo then installs it in.
 	BuildingClass const * host = Map[cell].Cell_Building();
-	if (!building->PowersUpBuilding.empty() && host != NULL && stricmp(building->PowersUpBuilding, host->Class->IniName) == 0) return(true);
+	if (!building->PowersUpBuilding.empty() && host != NULL && building->Is_Upgrade_For(*host->Class)) return(true);
 	for (Cell const * offset = building->Occupy_List(true); *offset != REFRESH_EOL; offset++) {
 		Cell const covered = cell + *offset;
 		BuildingClass const * other = Map[covered].Cell_Building();

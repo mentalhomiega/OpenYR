@@ -101,6 +101,18 @@ struct PhobosBuildingKeys
 	// weapon with power. Without power that takes both. Below zero the charge never does so.
 	int OverpowerKeepOnline = 2;
 	int OverpowerChargeWeapon = 1;
+
+	// Adjacent: which structures this one may stand near. A disallowed one is no neighbour to build from, and with Prohibit it
+	// keeps this structure out of its reach, which ProhibitDistance sets in place of Adjacent.
+	TypeList<BuildingTypeClass const *> AdjacentAllowed;
+	TypeList<BuildingTypeClass const *> AdjacentDisallowed;
+	bool IsAdjacentProhibited = false;
+	int AdjacentProhibitDistance = 0;
+	bool IsNoBuildAreaOnBuildup = false;
+
+	// PowersUp: the structures this upgrade fits besides the one of PowersUpBuilding, and whose they may be.
+	TypeList<BuildingTypeClass const *> UpgradedBuildings;
+	unsigned UpgradedOwner = PhobosRules::HOUSE_OWNER;
 };
 
 
@@ -126,6 +138,12 @@ RepairStepType Repair_Step_By(BuildingClass const & building, TechnoClass const 
 
 // The multiplier of the bunker that holds the object, which its type sets or else the rules.
 double Bunker_Multiplier(TechnoClass const & bunkered, std::optional<double> PhobosBuildingKeys::* key, double fallback);
+
+// Can the placed structure stand beside this one by the Adjacent.* keys of its type and the other's NoBuildAreaOnBuildup?
+bool Serves_As_Neighbour(BuildingTypeClass const & type, BuildingClass const & neighbour, HouseClass const & house);
+
+// Is one of the house's Adjacent.Disallowed structures too near to the spot for a type with Adjacent.Disallowed.Prohibit?
+bool Is_Kept_Away(BuildingTypeClass const & type, Cell const & cell, HouseClass const & house);
 
 // Does the grinder take the object, by its Grinding.* keys? An ally's object is refused only by Grinding.AllowAllies=no.
 bool Grinder_Takes(BuildingClass const & grinder, FootClass const & object);

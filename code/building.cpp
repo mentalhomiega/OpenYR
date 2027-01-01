@@ -2393,7 +2393,9 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 		if (object != NULL && object->RTTI == RTTI_BUILDING) {
 			BuildingClass * building = (BuildingClass *)object;
 			BuildingTypeClass *btype = Class;
-			if (House == building->House && stricmp(btype->PowersUpBuilding, building->Class->IniName) == 0) {
+			if (Phobos_House_Allowed(btype->PhobosKeys.UpgradedOwner, House, building->House) && btype->Is_Upgrade_For(*building->Class)) {
+				// The upgrade belongs to the owner of the structure it is built on.
+				HouseClass * const owner = building->House;
 				bool ok = false;
 				if (btype->PowersUpToLevel != -1) {
 					if (btype->PowersUpToLevel <= 0 || btype->PowersUpToLevel > BUILDING_UPGRADE_MAX) {
@@ -2408,8 +2410,8 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 					return(false);
 				}
 
-				House->RecalcRadar = true;
-				House->RecalcPower = true;
+				owner->RecalcRadar = true;
+				owner->RecalcPower = true;
 				int levels = Class->PowersUpToLevel;
 				if (levels == -1) {
 					levels = 1;
@@ -2423,11 +2425,11 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 					levels--;
 				}
 				building->Upgrades[building->UpgradeLevel - 1] = Class;
-				Adjust_House_Power(House);
-				House->Enable_Available_Super_Weapons();
-				House->IsRecalcNeeded = true;
+				Adjust_House_Power(owner);
+				owner->Enable_Available_Super_Weapons();
+				owner->IsRecalcNeeded = true;
 				if (Class->IsThreatRatingNode) {
-					House->Activate_Threat_Node();
+					owner->Activate_Threat_Node();
 				}
 				Delete_Me();
 				return(true);
@@ -12033,7 +12035,7 @@ bool BuildingClass::Can_Repair(void) const
 /// <param name="upgrader">The house that wishes to install the upgrade.</param>
 bool BuildingClass::Can_Upgrade(BuildingTypeClass const * upgrade, HouseClass const * upgrader) const
 {
-	if (upgrader != House || stricmp(upgrade->PowersUpBuilding, Class->IniName)) {
+	if (!Phobos_House_Allowed(upgrade->PhobosKeys.UpgradedOwner, upgrader, House) || !upgrade->Is_Upgrade_For(*Class)) {
 		goto failed;
 	}
 

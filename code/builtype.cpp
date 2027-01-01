@@ -2003,6 +2003,10 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 		Read_Building_Art_INI();
 
 		PhobosKeys.Read(ini, Name());
+		// An upgrade that lists only PowersUp.Buildings has the first of them as its PowersUpBuilding.
+		if (PowersUpBuilding.empty() && PhobosKeys.UpgradedBuildings.Count() > 0) {
+			PowersUpBuilding = PhobosKeys.UpgradedBuildings[0]->Name();
+		}
 		PhobosKeys.Read_Art(ArtINI, Graphic_Name());
 
 		/*
@@ -3024,4 +3028,10 @@ bool BuildingTypeClass::Get_Rubble_Image(ShapeSet const * & image, int & frame, 
 	}
 	frame = shadow ? image->Get_Count() / 2 + 3 : 3;
 	return(true);
+}
+
+
+bool BuildingTypeClass::Is_Upgrade_For(BuildingTypeClass const & host) const
+{
+	return(stricmp(PowersUpBuilding, host.IniName) == 0 || PhobosKeys.UpgradedBuildings.Is_In_List(&host));
 }

@@ -144,6 +144,9 @@ class BuildingTypeClass : public TechnoTypeClass
 		 */
 		TStringID<23> PowersUpBuilding;
 
+		// Is this an upgrade for the structure type, by PowersUpBuilding or PowersUp.Buildings (Phobos)?
+		bool Is_Upgrade_For(BuildingTypeClass const & host) const;
+
 		/*
 		 * This is the object given away free when this building is first completed -- the
 		 * harvester a refinery arrives with. Its cost is refunded if it cannot be placed.

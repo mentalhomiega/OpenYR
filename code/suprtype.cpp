@@ -617,7 +617,7 @@ bool SuperWeaponTypeClass::Fires_From(BuildingTypeClass const * type) const
 		}
 		// An upgrade grants the weapon to the structure it is built on.
 		if (!giver->PowersUpBuilding.empty()) {
-			if (stricmp(giver->PowersUpBuilding, type->Name()) == 0) {
+			if (giver->Is_Upgrade_For(*type)) {
 				return(true);
 			}
 			giver = Find_Type<BuildingTypeClass>(BuildingTypes, giver->PowersUpBuilding);

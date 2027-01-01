@@ -5995,7 +5995,7 @@ int HouseClass::AI_Building(void)
 
 		if (existing_building == NULL) {
 			node->CellID = Cell(0, 0);
-		} else if (existing_building->Class != powerup) {
+		} else if (existing_building->Class != powerup && !b->Is_Upgrade_For(*existing_building->Class)) {
 			node->CellID = Cell(0, 0);
 		} else if (existing_building->Class->PowersUpToLevel == -1 && existing_building->UpgradeLevel >= existing_building->Class->Upgrades || existing_building->Class->PowersUpToLevel > 0 && existing_building->UpgradeLevel > 0) {
 			node->CellID = Cell(0, 0);
@@ -9274,7 +9274,7 @@ bool HouseClass::Is_Acted_Tower(BuildingTypeClass const * type) const
 static void Keep_Upgrades_Of(DynamicVectorClass<BuildingTypeClass *> & defenses, BuildingTypeClass const * tower)
 {
 	for (int index = defenses.Count() - 1; index >= 0; index--) {
-		if (stricmp(defenses[index]->PowersUpBuilding, tower->Name()) != 0) {
+		if (!defenses[index]->Is_Upgrade_For(*tower)) {
 			defenses.Delete_Index(index);
 		}
 	}
@@ -10023,19 +10023,13 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 /// none.</returns>
 Cell HouseClass::Where_To_Place_Upgrade(BuildingTypeClass const * upgrade) const
 {
-	StructType upgradee_id = BuildingTypeClass::From_Name(upgrade->PowersUpBuilding);
-	if (upgradee_id == STRUCT_NONE) {
-		return(Cell(0, 0));
-	}
-
-	BuildingTypeClass const * upgradee_type = BuildingTypes[upgradee_id];
 	BuildingClass * upgradee = NULL;
-	int upgrade_level = upgradee_type->Upgrades + 10;
+	int upgrade_level = INT_MAX;
 	bool anyslot = upgrade->PowersUpToLevel == -1;
 
 	for (int i = 0; i < Buildings.Count(); i++) {
 		BuildingClass * b = Buildings[i];
-		if (b->House == this && b->Class == upgradee_type && b->Can_Upgrade(upgrade, this)) {
+		if (b->House == this && b->Can_Upgrade(upgrade, this)) {
 			if (anyslot && upgrade_level > b->UpgradeLevel || !anyslot && b->UpgradeLevel == 0) {
 				upgrade_level = b->UpgradeLevel;
 				upgradee = b;

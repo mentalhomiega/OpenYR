@@ -99,6 +99,13 @@ void PhobosBuildingKeys::Read(CCINIClass const & ini, char const * section)
 	BuildingRepairedSound = ini.Get_VocType(section, "BuildingRepairedSound", BuildingRepairedSound);
 	OverpowerKeepOnline = ini.Get_Int(section, "Overpower.KeepOnline", OverpowerKeepOnline);
 	OverpowerChargeWeapon = ini.Get_Int(section, "Overpower.ChargeWeapon", OverpowerChargeWeapon);
+	SuperKeyParse::Building_List(ini.Get_String(section, "Adjacent.Allowed"), AdjacentAllowed);
+	SuperKeyParse::Building_List(ini.Get_String(section, "Adjacent.Disallowed"), AdjacentDisallowed);
+	IsAdjacentProhibited = ini.Get_Bool(section, "Adjacent.Disallowed.Prohibit", IsAdjacentProhibited);
+	AdjacentProhibitDistance = ini.Get_Int(section, "Adjacent.Disallowed.ProhibitDistance", AdjacentProhibitDistance);
+	IsNoBuildAreaOnBuildup = ini.Get_Bool(section, "NoBuildAreaOnBuildup", IsNoBuildAreaOnBuildup);
+	SuperKeyParse::Building_List(ini.Get_String(section, "PowersUp.Buildings"), UpgradedBuildings);
+	UpgradedOwner = Get_Affected_Houses(ini, section, "PowersUp.Owner", UpgradedOwner);
 }
 
 
@@ -146,6 +153,13 @@ void PhobosBuildingKeys::Serialize(SaveStreamClass & stream)
 	stream.Serialize(BuildingRepairedSound);
 	stream.Serialize(OverpowerKeepOnline);
 	stream.Serialize(OverpowerChargeWeapon);
+	stream.Serialize(AdjacentAllowed);
+	stream.Serialize(AdjacentDisallowed);
+	stream.Serialize(IsAdjacentProhibited);
+	stream.Serialize(AdjacentProhibitDistance);
+	stream.Serialize(IsNoBuildAreaOnBuildup);
+	stream.Serialize(UpgradedBuildings);
+	stream.Serialize(UpgradedOwner);
 }
 
 
@@ -164,6 +178,8 @@ void PhobosBuildingKeys::Compute_CRC(CRCEngine & crc) const
 	crc(IsExcludedFromFactoryBonus);
 	crc(OverpowerKeepOnline);
 	crc(OverpowerChargeWeapon);
+	crc(UpgradedBuildings.Count());
+	crc((int)UpgradedOwner);
 }
 
 
@@ -200,6 +216,38 @@ double Bunker_Multiplier(TechnoClass const & bunkered, std::optional<double> Pho
 bool PhobosBuildingKeys::Makes_Cheaper(TechnoTypeClass const * type) const
 {
 	return((PlantAllowTypes.Count() == 0 || PlantAllowTypes.Is_In_List(type)) && !PlantDisallowTypes.Is_In_List(type));
+}
+
+
+bool Serves_As_Neighbour(BuildingTypeClass const & type, BuildingClass const & neighbour, HouseClass const & house)
+{
+	if (neighbour.Class->PhobosKeys.IsNoBuildAreaOnBuildup && neighbour.CurrentMission == MISSION_CONSTRUCTION) {
+		return(false);
+	}
+	PhobosBuildingKeys const & keys = type.PhobosKeys;
+	if (keys.AdjacentAllowed.Count() > 0 && !keys.AdjacentAllowed.Is_In_List(neighbour.Class)) {
+		return(false);
+	}
+	return(neighbour.House != &house || !keys.AdjacentDisallowed.Is_In_List(neighbour.Class));
+}
+
+
+bool Is_Kept_Away(BuildingTypeClass const & type, Cell const & cell, HouseClass const & house)
+{
+	PhobosBuildingKeys const & keys = type.PhobosKeys;
+	if (!keys.IsAdjacentProhibited || keys.AdjacentDisallowed.Count() == 0) {
+		return(false);
+	}
+	int const reach = (keys.AdjacentProhibitDistance > 0 ? keys.AdjacentProhibitDistance : type.Adjacent) + 1;
+	for (int y = cell.Y - reach; y < cell.Y + type.Height() + reach; y++) {
+		for (int x = cell.X - reach; x < cell.X + type.Width() + reach; x++) {
+			BuildingClass const * const building = Map[Cell(x, y)].Cell_Building();
+			if (building != NULL && building->House == &house && keys.AdjacentDisallowed.Is_In_List(building->Class)) {
+				return(true);
+			}
+		}
+	}
+	return(false);
 }
 
 
