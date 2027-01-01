@@ -1,0 +1,128 @@
+; Mission packs added from the mission list by dropping zips on the window (pack-install/, all made up, without a mod.ini): a
+; pack in a folder of a folder with files of the original launcher beside it, one whose list is in its archive, one that
+; replaces a mission of the game, and loose maps. Nothing is asked. Each ends chosen on the Custom side with its first mission ready. Then a
+; rename, the same pack again as an update and beside the first, a mission of it, and the removal of them all. Values:
+;   value pack     Clue Hunt, Old Ways, New Start, Loose Maps, Hunt Two, Hunt Two, Hunt Two (2)
+;   selected       The First Clue, The Old Road, the first Allied mission, hill2 ("Second Hill")
+;   packstate      Clue Hunt (2) with the text "Clue tank"
+;   last value     No packs
+; Run: scripts/run_autotest.ps1 -Script src-agent125/tests/autotest/pack-install.txt -Build agent125 -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Settings "[Options]`r`nDebugMode=yes" -Seconds 240 -Filter "AUTOTEST (packstate|ui|selected|value)|AUTOTEST text|UISCRIPT (press|click|no)|MODS (mission|looking|no m|Mods)|now those|was added|Exception"
+ui modsmake clean
+ui waitfor backdrop 90
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui press Campaign
+ui waitfor missions 60
+ui wait 1000
+ui press Custom
+ui wait 600
+ui shot pack-none
+ui problems
+ui drop pack-install/Clue Hunt.zip
+ui wait 2500
+ui value pack
+ui selected missions
+ui text #packnote
+ui shot pack-added
+ui problems
+ui press Campaign
+ui wait 400
+ui drop pack-install/Old Ways.zip
+ui wait 2500
+ui value pack
+ui selected missions
+ui text #packnote
+ui drop pack-install/New Start.zip
+ui wait 2500
+ui value pack
+ui selected missions
+ui text #packnote
+ui drop pack-install/Loose_Maps.zip
+ui wait 2500
+ui value pack
+ui selected missions
+ui text #packnote
+ui set pack 1
+ui wait 500
+ui value pack
+ui click renamepack
+ui wait 400
+ui set packname Hunt Two
+ui wait 300
+ui shot pack-rename
+ui problems
+ui click savename
+ui wait 600
+ui shot pack-renamed
+ui drop pack-install/Clue Hunt.zip
+ui wait 1200
+ui shot pack-exists
+ui problems
+ui click choice0
+ui wait 2500
+ui value pack
+ui text #packnote
+ui drop pack-install/Clue Hunt.zip
+ui wait 1200
+ui click choice1
+ui wait 2500
+ui value pack
+ui text #packnote
+ui press Start
+ui briefing
+20 packstate Name:MTNK
+30 command Options
+30 waitgame 100000
+ui waitfor abort 120
+ui wait 700
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui waitfor backdrop 60
+ui wait 2000
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Campaign 60
+ui press Campaign
+ui waitfor missions 60
+ui wait 1000
+ui value pack
+ui click removepack
+ui wait 1000
+ui shot pack-ask
+ui press Delete
+ui wait 1500
+ui text #packnote
+ui set pack 1
+ui wait 500
+ui click removepack
+ui wait 1000
+ui press Delete
+ui wait 1500
+ui text #packnote
+ui set pack 1
+ui wait 500
+ui click removepack
+ui wait 1000
+ui press Delete
+ui wait 1500
+ui text #packnote
+ui set pack 1
+ui wait 500
+ui click removepack
+ui wait 1000
+ui press Delete
+ui wait 1500
+ui text #packnote
+ui click removepack
+ui wait 1000
+ui press Delete
+ui wait 1500
+ui text #packnote
+ui text #packcount
+ui value pack
+ui shot pack-removed
+ui problems
+ui quit

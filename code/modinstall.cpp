@@ -13,19 +13,33 @@
 
 #include "win.h"
 
+#include "_deploymentconfig.h"
+#include "_rules.h"
 #include "autotest.h"
 #include "buildname.h"
+#include "campaign.h"
+#include "ccfile.h"
+#include "ccini.h"
 #include "dbgprint.h"
+#include "deploymentconfig.h"
+#include "data.h"
 #include "gamedirs.h"
+#include "globals.h"
 #include "hangwatch.h"
 #include "launcher_content.h"
 #include "launcher_core.h"
 #include "launcher_modlist.h"
+#include "launcher_pack.h"
 #include "launcher_system.h"
 #include "mods.h"
+#include "packcontent.h"
+#include "setup_files.h"
+#include "setup_log.h"
+#include "strutil.h"
 
 #include <algorithm>
 #include <atomic>
+#include <filesystem>
 #include <memory>
 #include <thread>
 
@@ -322,20 +336,22 @@ bool Read_List_File(std::wstring const & path, content::ModListType & list)
 }
 
 
-// Keeps the online list as the saved copy, through a temporary file so that a failure leaves the old copy.
-void Save_List(std::wstring const & path, std::string const & text)
+// Writes a file through a temporary one, so that a failure leaves the old copy.
+bool Save_Text(std::wstring const & path, std::string const & text)
 {
 	std::wstring const temporary = path + L".tmp";
 	HANDLE const file = CreateFileW(temporary.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
 	if (file == INVALID_HANDLE_VALUE) {
-		return;
+		return(false);
 	}
 	DWORD written = 0;
 	bool const ok = WriteFile(file, text.data(), (DWORD)text.size(), &written, nullptr) && written == text.size();
 	CloseHandle(file);
 	if (!ok || !MoveFileExW(temporary.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING)) {
 		DeleteFileW(temporary.c_str());
+		return(false);
 	}
+	return(true);
 }
 
 
@@ -435,7 +451,7 @@ ModListViewType Mod_List_View(std::string const & search)
 				DebugString("MODS online list %s\n", Wide_To_Utf8(warning).c_str());
 			}
 			if (!Browse.HaveSaved || Browse.Online.Version >= Browse.Saved.Version) {
-				Save_List(Saved_List_Path(), fetch->Body);
+				Save_Text(Saved_List_Path(), fetch->Body);
 				Browse.Saved = Browse.Online;
 				Browse.HaveSaved = true;
 			}
@@ -653,7 +669,7 @@ void Mod_Downloads_Test(std::string const & folder)
 /// Shows the Windows dialog for a zip, or for a folder, over the game window and waits for it.
 /// </summary>
 /// <returns>The chosen path, or an empty string when the player cancels.</returns>
-std::string Mod_Pick_Source(bool folder)
+std::string Mod_Pick_Source(bool folder, bool in_downloads)
 {
 	if (!NextPick.empty()) {
 		std::string const path = NextPick;
@@ -672,6 +688,12 @@ std::string Mod_Pick_Source(bool folder)
 		if (!folder) {
 			COMDLG_FILTERSPEC const types[] = { { L"Zip files", L"*.zip" }, { L"All files", L"*.*" } };
 			dialog->SetFileTypes(2, types);
+		}
+
+		IShellItem * start = nullptr;
+		if (in_downloads && SUCCEEDED(SHCreateItemFromParsingName(Downloads_Folder().c_str(), nullptr, IID_PPV_ARGS(&start)))) {
+			dialog->SetDefaultFolder(start);
+			start->Release();
 		}
 
 		HangWatchDialogScope const waiting;
@@ -795,6 +817,287 @@ bool Mod_Install_Take_Result(ModInstallResultType & result)
 	return(true);
 }
 
+namespace {
+
+// The pack that is being looked at, or that waits for its install. The worker writes Plan and the rest, which are read only
+// after it has finished.
+struct PackJobType
+{
+	std::wstring Path;
+	SetupType Setup;
+	std::vector<content::PackGameType> Games;
+	content::PackPlanType Plan;
+	bool Found = false;
+	bool IsMod = false;
+	bool Taken = false;
+	std::wstring Error;
+	std::unique_ptr<content::WorkerType> Worker;
+};
+
+std::unique_ptr<PackJobType> Pack;
+
+
+// Yuri's Revenge, the total conversions in the Mods folders and those the data file knows.
+std::vector<content::PackGameType> Pack_Games(SetupType const & setup)
+{
+	std::vector<content::PackGameType> games;
+	games.push_back({std::wstring(), L"Yuri's Revenge", content::Pack_Game_Names(std::string()), true});
+
+	std::vector<ModKindEntryType> const kinds = Mod_Kinds();
+	for (ModClass const & mod : Find_Mods(Data_Directory())) {
+		std::string const own = Mod_Folder_Own_Name(mod.Folder);
+		auto const listed = std::find_if(kinds.begin(), kinds.end(), [&own](ModKindEntryType const & entry) { return(Equals_No_Case(entry.Folder, own)); });
+		ModKindType const kind = !mod.Declared && listed != kinds.end() ? listed->Kind : mod.Kind;
+		std::string manifest;
+		if (kind != ModKindType::TOTAL || !launcher::Read_Bytes(launcher::Ansi_To_Wide(mod.Folder) + L"mod.ini", manifest, DataLimit)) {
+			continue;
+		}
+		games.push_back({launcher::Ansi_To_Wide(own), Utf8_To_Wide(mod.Name), content::Pack_Game_Names(manifest + "\n"), true});
+	}
+
+	for (content::ModType const & mod : setup.Data.Mods) {
+		bool const present = std::any_of(games.begin(), games.end(), [&mod](content::PackGameType const & game) { return(_wcsicmp(game.Folder.c_str(), mod.Folder.c_str()) == 0); });
+		if (!present && Mod_Kind_From_Text(Wide_To_Utf8(mod.Type)) == ModKindType::TOTAL) {
+			games.push_back({mod.Folder, mod.Name, content::Pack_Game_Names(mod.Manifest + "\n"), false});
+		}
+	}
+	return(games);
+}
+
+
+PackGameChoiceType Game_Choice(content::PackGameType const & game)
+{
+	return(PackGameChoiceType{Wide_To_Ansi(game.Folder), Wide_To_Utf8(game.Name), game.Installed});
+}
+
+
+// Whether the rules in force have a section for every type. Maps of another game name types of its own.
+bool Rules_Have(std::vector<std::wstring> const & types)
+{
+	return(!types.empty() && std::all_of(types.begin(), types.end(), [](std::wstring const & type) { return(RuleINI->Section_Present(Wide_To_Ansi(type).c_str())); }));
+}
+
+
+// The pack's folder without the separator at its end.
+std::wstring Plain_Folder(std::string const & folder)
+{
+	std::wstring path = launcher::Ansi_To_Wide(folder);
+	while (!path.empty() && (path.back() == L'\\' || path.back() == L'/')) {
+		path.pop_back();
+	}
+	return(path);
+}
+
+
+std::vector<unsigned char> Bytes_Of(char const * name)
+{
+	std::vector<unsigned char> bytes;
+	CCFileClass file(name);
+	if (!file.Is_Available() || !Read_File_Bytes(file, bytes)) {
+		bytes.clear();
+	}
+	return(bytes);
+}
+
+}
+
+
+bool Pack_Look_Begin(std::string const & path)
+{
+	if (Is_Running() || (Pack && Pack->Worker && !Pack->Worker->Finished())) {
+		return(false);
+	}
+	Pack = std::make_unique<PackJobType>();
+	Pack->Path = Utf8_To_Wide(path);
+	Pack->Setup = Read_Setup();
+	Pack->Games = Pack_Games(Pack->Setup);
+	DebugString("MODS looking for a mission pack in %s\n", path.c_str());
+
+	PackJobType * const pack = Pack.get();
+	pack->Worker = std::make_unique<content::WorkerType>([pack](std::function<bool()> const &, content::WorkerType::ProgressSinkType const &) {
+		pack->Found = content::Identify_Pack(pack->Setup.Data, pack->Games, pack->Path, pack->Plan, pack->IsMod, pack->Error);
+	});
+	return(true);
+}
+
+
+bool Pack_Look_Take(PackLookType & look)
+{
+	if (!Pack || Pack->Taken || !Pack->Worker->Finished()) {
+		return(false);
+	}
+	Pack->Taken = true;
+	content::PackPlanType const & plan = Pack->Plan;
+	look = PackLookType();
+	look.Name = Wide_To_Utf8(plan.Mod.Name);
+	if (!Pack->Found) {
+		look.Error = Wide_To_Utf8(Pack->Error);
+		look.IsMod = Pack->IsMod;
+		DebugString("MODS no mission pack: %s\n", look.Error.c_str());
+		return(true);
+	}
+
+	for (content::PackGameType const & game : Pack->Games) {
+		look.Known.push_back(Game_Choice(game));
+	}
+	for (std::wstring const & folder : plan.Games) {
+		auto const known = std::find_if(Pack->Games.begin(), Pack->Games.end(), [&folder](content::PackGameType const & game) { return(_wcsicmp(game.Folder.c_str(), folder.c_str()) == 0); });
+		look.Games.push_back(known != Pack->Games.end() ? Game_Choice(*known) : PackGameChoiceType{Wide_To_Ansi(folder), Wide_To_Utf8(folder), false});
+	}
+	look.Named = plan.GameIsNamed;
+	look.FitsRunning = Rules_Have(plan.Types);
+	look.Exists = content::Is_Folder_Taken(Pack->Setup.Places, plan.Mod.Folder);
+	std::wstring const installed_name = content::Installed_Pack_Name(plan, Pack->Setup.Places);
+	if (look.Exists && !installed_name.empty()) {
+		look.Name = Wide_To_Utf8(installed_name);
+	}
+	look.LeftOut = (int)plan.LeftOut.size();
+	look.Bytes = plan.Bytes;
+
+	std::string games;
+	for (PackGameChoiceType const & game : look.Games) {
+		games += (games.empty() ? "" : ", ") + game.Name;
+	}
+	DebugString("MODS mission pack %s, folder %s, for %s%s: %d mission maps, %s list, %llu bytes, %d files left out\n", look.Name.c_str(), Wide_To_Utf8(plan.Mod.Folder).c_str(),
+		games.empty() ? "a game it does not say" : games.c_str(), look.Named ? " (named)" : "", (int)plan.Maps.size(), plan.HasList ? "a" : "no",
+		(unsigned long long)plan.Bytes, look.LeftOut);
+	return(true);
+}
+
+
+void Pack_Choose_Game(std::string const & folder)
+{
+	if (Pack) {
+		content::Set_Pack_Game(Pack->Plan, launcher::Ansi_To_Wide(folder));
+	}
+}
+
+
+std::string Pack_Keep_Both(void)
+{
+	if (!Pack) {
+		return(std::string());
+	}
+	content::Rename_Pack_Copy(Pack->Plan, Pack->Setup.Places);
+	return(Wide_To_Utf8(Pack->Plan.Mod.Name));
+}
+
+
+std::uint64_t Pack_Free_Space(std::string & disk)
+{
+	std::wstring const mods = Read_Setup().Places.Mods;
+	disk = Wide_To_Utf8(mods.substr(0, 2));
+	return(setup::Free_Space(mods));
+}
+
+
+bool Pack_Unpack_Begin(void)
+{
+	if (!Pack || !Pack->Found || !Pack->Worker->Finished()) {
+		return(false);
+	}
+	content::Keep_Installed_Name(Pack->Plan, Pack->Setup.Places);
+	return(Start(Pack->Plan.Mod, Pack->Setup.Places, Pack->Path));
+}
+
+
+void Pack_Look_End(void)
+{
+	Pack.reset();
+}
+
+
+bool Pack_Is_Ours(std::string const & folder)
+{
+	std::wstring const path = Plain_Folder(folder);
+	std::size_t const slash = path.find_last_of(L"\\/");
+	DWORD const attributes = GetFileAttributesW(path.c_str());
+	if (slash == std::wstring::npos || attributes == INVALID_FILE_ATTRIBUTES || (attributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0) {
+		return(false);
+	}
+	std::error_code error;
+	return(std::filesystem::equivalent(std::filesystem::path(path.substr(0, slash)), Read_Setup().Places.Mods, error));
+}
+
+
+bool Pack_Rename(std::string const & folder, std::string const & name, std::string & error)
+{
+	std::wstring const path = Plain_Folder(folder) + L"\\mod.ini";
+	std::string text;
+	launcher::Read_Bytes(path, text, DataLimit);
+	if (!Pack_Is_Ours(folder) || !Save_Text(path, content::Set_Ini_Value(text, "Mod", "Name", name))) {
+		error = "The name could not be written in " + Wide_To_Utf8(path) + ".";
+		return(false);
+	}
+	return(true);
+}
+
+
+bool Pack_Remove(std::string const & folder, std::string & error)
+{
+	std::wstring const path = Plain_Folder(folder);
+	setup::FileFailureType failure;
+	if (!Pack_Is_Ours(folder) || !setup::Remove_Folder(path, setup::FileRetryMs, failure)) {
+		error = "Not every file in " + Wide_To_Utf8(path) + " could be deleted. " + Wide_To_Utf8(setup::Failure_Text(failure));
+		return(false);
+	}
+	DebugString("MODS removed %s\n", Wide_To_Utf8(path).c_str());
+	return(true);
+}
+
+
+bool Pack_Write_List(std::string const & folder)
+{
+	ModClass const * const pack = Installed_Mission_Pack(folder);
+	if (pack == nullptr || !pack->BattleFile.empty()) {
+		return(pack != nullptr);
+	}
+
+	// What the same names lead to without the pack.
+	std::string const own_name = DeploymentConfig.BattleFile;
+	std::vector<unsigned char> const own_list = Bytes_Of(own_name.c_str());
+	struct MapType
+	{
+		int Campaign;
+		std::vector<unsigned char> Bytes;
+	};
+	std::vector<MapType> maps;
+	for (int index = 0; index < Campaigns.Count(); index++) {
+		if (Campaigns[index] != NULL && Campaigns[index]->Pack.empty() && !Campaigns[index]->DebugOnly) {
+			maps.push_back(MapType{index, Bytes_Of(Campaigns[index]->ScenarioName)});
+		}
+	}
+
+	std::string text;
+	{
+		PackFilesScope const files(folder);
+		std::vector<unsigned char> const list = Bytes_Of(DeploymentConfig.BattleFile.c_str());
+		if (!list.empty() && list != own_list) {
+			text.assign(list.begin(), list.end());
+		} else {
+			std::string battles = "; Written by OpenYR from the missions of the game that the pack replaces.\r\n[Battles]\r\n";
+			std::string sections;
+			int count = 0;
+			for (MapType const & map : maps) {
+				CampaignClass const & campaign = *Campaigns[map.Campaign];
+				std::vector<unsigned char> const bytes = Bytes_Of(campaign.ScenarioName);
+				if (!bytes.empty() && bytes != map.Bytes) {
+					battles += std::to_string(++count) + "=" + campaign.Name() + "\r\n";
+					sections += std::string("\r\n[") + campaign.Name() + "]\r\nScenario=" + campaign.ScenarioName + "\r\nDescription=" + campaign.Description + "\r\n";
+				}
+			}
+			if (count > 0) {
+				text = battles + sections;
+			}
+		}
+	}
+	std::wstring const path = Plain_Folder(folder) + L"\\INI";
+	CreateDirectoryW(path.c_str(), nullptr);
+	bool const written = !text.empty() && Save_Text(path + L"\\Battle.ini", text);
+	DebugString("MODS %s %s a list of its missions\n", folder.c_str(), written ? "was given" : "has nothing for");
+	return(written);
+}
+
 #else
 
 std::vector<ModOfferType> Mod_Offers(void) { return(std::vector<ModOfferType>()); }
@@ -810,7 +1113,7 @@ void Mod_Downloads_Dismiss(std::string const &) {}
 void Mod_List_Test(std::string const &) {}
 void Mod_Downloads_Test(std::string const &) {}
 bool Mod_Open_Page(std::string const &) { return(false); }
-std::string Mod_Pick_Source(bool) { return(std::string()); }
+std::string Mod_Pick_Source(bool, bool) { return(std::string()); }
 void Mod_Pick_Next(std::string const &) {}
 ModSourceType Mod_Identify_Source(std::string const & path, std::string const &)
 {
@@ -824,5 +1127,16 @@ bool Mod_Install_Download(std::string const &) { return(false); }
 void Mod_Install_Cancel(void) {}
 ModInstallStateType Mod_Install_State(void) { return(ModInstallStateType()); }
 bool Mod_Install_Take_Result(ModInstallResultType &) { return(false); }
+bool Pack_Look_Begin(std::string const &) { return(false); }
+bool Pack_Look_Take(PackLookType &) { return(false); }
+void Pack_Choose_Game(std::string const &) {}
+std::string Pack_Keep_Both(void) { return(std::string()); }
+std::uint64_t Pack_Free_Space(std::string &) { return(0); }
+bool Pack_Unpack_Begin(void) { return(false); }
+void Pack_Look_End(void) {}
+bool Pack_Is_Ours(std::string const &) { return(false); }
+bool Pack_Rename(std::string const &, std::string const &, std::string &) { return(false); }
+bool Pack_Remove(std::string const &, std::string &) { return(false); }
+bool Pack_Write_List(std::string const &) { return(false); }
 
 #endif

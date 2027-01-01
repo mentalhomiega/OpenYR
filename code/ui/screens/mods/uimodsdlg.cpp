@@ -16,10 +16,13 @@
 #include "ccfile.h"
 #include "ccini.h"
 #include "deploymentconfig.h"
+#include "droppedfile.h"
 #include "gamedirs.h"
 #include "mods.h"
 #include "msgbox.h"
+#include "ui/screens/missionbrowser/uimissionbrowser.h"
 #include "ui/screens/mods/uimods.h"
+#include "ui/screens/packinstall/uipackinstalldlg.h"
 #include "updatecheck.h"
 #include "ui/uienginehost.h"
 #include "ui/uiview.h"
@@ -62,6 +65,24 @@ class UIModsEngineServiceClass : public UIModsServiceClass
 		virtual std::string Pick_Source(bool folder) override { return(Mod_Pick_Source(folder)); }
 		virtual ModSourceType Identify_Source(std::string const & path, std::string const & preferred) override { return(Mod_Identify_Source(path, preferred)); }
 		virtual bool Install_From(std::string const & path, std::string const & preferred, bool add) override { return(Mod_Install_From(path, preferred, add)); }
+		virtual std::string Dropped_File(void) override { return(Dropped_File_Take()); }
+
+		virtual ModPackResultType Install_Pack(std::string const & path) override
+		{
+			PackAddedType const added = UI_Pack_Install(path, true);
+			ModPackResultType result;
+			result.IsPack = !added.NoPack;
+			result.Installed = added.Installed;
+			result.Folder = Mod_Folder_Own_Name(added.Folder);
+			result.Text = added.Note;
+			if (added.Installed) {
+				result.Text = added.Name + " was added. " + (added.Listed ? "Its missions are in the mission list, under Custom." : "Its missions are listed while its game is the main game.") + (added.Note.empty() ? "" : " " + added.Note);
+				UI_Mission_Browser_Open_Pack(result.Folder);
+			}
+			return(result);
+		}
+
+		virtual bool Remove_Pack(std::string const & folder, std::string const & name, std::string & text) override { return(UI_Pack_Remove(folder, name, text)); }
 		virtual bool Install_Download(std::string const & id) override { return(Mod_Install_Download(id)); }
 		virtual void Cancel_Install(void) override { Mod_Install_Cancel(); }
 		virtual ModInstallStateType Install_State(void) override { return(Mod_Install_State()); }
@@ -110,6 +131,7 @@ static void Offer_Restart(void)
 
 std::unique_ptr<UIModsPresenterClass> UI_Mods_New_Presenter(void)
 {
+	Dropped_File_Take();
 	return(std::make_unique<UIModsPresenterClass>(UI_Mods_Service(), Mod_Choices(Configured_Mod_List(ConfigINI, DeploymentConfig.Mods.c_str()).c_str(), Data_Directory())));
 }
 

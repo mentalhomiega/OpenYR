@@ -1,0 +1,27 @@
+<!--
+	*************************************************************************
+	                              O P E N  T S
+	*************************************************************************
+	SPDX-License-Identifier: GPL-3.0-or-later
+	Copyright 2026 OpenTS contributors
+
+	See LICENSE.md for applicable additional terms and warranty disclaimers.
+-->
+<rml>
+<head>
+	<title>Add pack</title>
+	<link type="text/template" href="dialog.rml"/>
+	<link type="text/rcss" href="packinstall.rcss"/>
+</head>
+<body class="dlg dlg-packinstall" template="dialog" data-model="packinstall">
+	<span class="caption" id="title">{{title}}</span>
+	<div id="text"><p class="sans">{{text}}</p></div>
+	<progress id="bar" max="100" direction="right" data-if="working" data-attr-value="percent"/>
+	<div id="games" data-if="games.size &gt; 0">
+		<button class="game" data-for="game : games" data-attr-id="'game' + game.value" data-event-click="queue('game', game.value)">{{game.label}}</button>
+	</div>
+	<div id="buttons">
+		<button class="big" data-for="choice : choices" data-attr-id="'choice' + choice.value" data-class-primary="choice.primary" data-event-click="queue('button', choice.value)">{{choice.label}}</button>
+	</div>
+</body>
+</rml>

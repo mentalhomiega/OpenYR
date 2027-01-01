@@ -19,6 +19,7 @@
 #include "csf.h"
 #include "data.h"
 #include "dbgprint.h"
+#include "droppedfile.h"
 #include "strutil.h"
 #include "dsurface.h"
 #include "globals.h"
@@ -26,6 +27,7 @@
 #include "gscreen.h"
 #include "init.h"
 #include "missionlist.h"
+#include "modinstall.h"
 #include "mods.h"
 #include "packcontent.h"
 #include "loadscreen.h"
@@ -34,6 +36,7 @@
 #include "pcx.h"
 #include "scenario.h"
 #include "ui/screens/missionbrowser/uimissionbrowser.h"
+#include "ui/screens/packinstall/uipackinstalldlg.h"
 #include "ui/uiclamp.h"
 #include "ui/uienginehost.h"
 #include "ui/uipreview.h"
@@ -391,7 +394,7 @@ void Build_Custom_Side(UIMissionBrowserState & state, CCINIClass const & ra2_mis
 	Hide_Testing_Missions(state);
 	if (packs.empty()) {
 		state.Empty = "No mission packs";
-		state.EmptyNote = "Turn one on in Options, Mods.";
+		state.EmptyNote = "Add pack takes the zip of a mission pack. Dropping the zip on this window adds it too.";
 	} else if (state.Missions.empty()) {
 		state.Empty = "No missions";
 	}
@@ -404,6 +407,9 @@ void Build_Custom_Side(UIMissionBrowserState & state, CCINIClass const & ra2_mis
 /// </summary>
 char const * const PACK_SECTION = "MissionPacks";
 char const * const PACK_CHOSEN = "Shown";
+
+// The pack the list opens on next time, whatever was played last: one added on the Mods screen or for a game started for it.
+char const * const PACK_OPEN = "Open";
 
 
 std::string Pack_Key(std::string const & folder)
@@ -478,6 +484,20 @@ void Show_Remembered_Pack(UIMissionBrowserState & state)
 
 
 /// <summary>
+/// Whether the pack to open on is listed. It is the chosen one by then; the key has done its work and goes.
+/// </summary>
+bool Is_Open_Pack_Listed(UIMissionBrowserState const & state)
+{
+	std::string const open = ConfigINI.Get_String(PACK_SECTION, PACK_OPEN, "");
+	bool const listed = !open.empty() && _stricmp(Mod_Folder_Own_Name(state.PackShown).c_str(), open.c_str()) == 0;
+	if (listed) {
+		ConfigINI.Clear(PACK_SECTION, PACK_OPEN);
+	}
+	return(listed);
+}
+
+
+/// <summary>
 /// Selects the mission chosen last time on a side, and says whether the side holds it. Without it the first mission that can
 /// start is selected.
 /// </summary>
@@ -530,8 +550,10 @@ UIMissionBrowserState Mission_Browser_State(void)
 	Load_Packs(custom);
 	Show_Remembered_Pack(custom);
 
+	bool const on_pack = Is_Open_Pack_Listed(custom);
+
 	// The side on show is the one that holds the remembered mission; the other keeps its own selection for the toggle.
-	return(UI_Mission_Browser_Join_Sides(std::move(campaign), std::move(custom), in_custom && !in_campaign));
+	return(UI_Mission_Browser_Join_Sides(std::move(campaign), std::move(custom), on_pack || (in_custom && !in_campaign)));
 }
 
 
@@ -646,23 +668,78 @@ class UIMissionBrowserEngineServiceClass : public UIMissionBrowserServiceClass
 			}
 			state.HasPreview = state.Preview.Width > 0 && state.Preview.Height > 0;
 		}
+
+		virtual std::string Dropped_File(void) override { return(Dropped_File_Take()); }
+		virtual std::string Pick_Pack(void) override { return(UI_Pack_Pick()); }
+
+		virtual UIPackChange Add_Pack(std::string const & path) override
+		{
+			PackAddedType const added = UI_Pack_Install(path);
+			UIPackChange change;
+			change.Changed = added.Listed;
+			change.Folder = added.Folder;
+			change.More = added.Note;
+			if (added.Installed) {
+				change.Note = added.Name + (added.Listed ? " added" : " was added. Its missions are listed while its game is the main game.");
+				change.Count = added.Listed;
+			}
+			return(change);
+		}
+
+		virtual UIPackChange Remove_Pack(UIBrowserPack const & pack) override
+		{
+			UIPackChange change;
+			change.Changed = UI_Pack_Remove(pack.Folder, pack.Name, change.Note) || !change.Note.empty();
+			return(change);
+		}
+
+		virtual UIPackChange Rename_Pack(UIBrowserPack const & pack, std::string const & name) override
+		{
+			UIPackChange change;
+			if (!Pack_Is_Ours(pack.Folder)) {
+				change.Note = pack.Name + " is not in the Mods folder beside the game, so the game cannot rename it.";
+				return(change);
+			}
+			change.Changed = Pack_Rename(pack.Folder, name, change.Note);
+			change.Folder = pack.Folder;
+			if (change.Changed) {
+				UI_Packs_Changed();
+			}
+			return(change);
+		}
+
+		virtual void Read_Again(UIMissionBrowserState & state) override
+		{
+			Remember_Packs(state);
+			UIMissionBrowserState fresh = Mission_Browser_State();
+			fresh.Difficulty = state.Difficulty;
+			fresh.Preview.Generation = state.Preview.Generation + 1;
+			state = std::move(fresh);
+		}
 };
 
 }
 
 
+void UI_Mission_Browser_Open_Pack(std::string const & folder)
+{
+	if (!folder.empty()) {
+		ConfigINI.Put_String(PACK_SECTION, PACK_CHOSEN, folder.c_str());
+		ConfigINI.Put_String(PACK_SECTION, PACK_OPEN, folder.c_str());
+		Options.Save_Settings();
+	}
+}
+
+
 /// <summary>
 /// Shows the mission browser. Play returns the campaign of the selected mission and sets the difficulty to the one chosen;
-/// Back, Escape, or a list with no mission that can be offered, returns nothing and leaves the difficulty as it was. The
-/// selected mission is remembered either way.
+/// Back and Escape return nothing and leave the difficulty as it was. The selected mission is remembered either way. The
+/// list opens without a mission too, as a mission pack can be added there.
 /// </summary>
 std::optional<int> UI_Mission_Browser_Dialog(void)
 {
 	UIMissionBrowserState state = Mission_Browser_State();
-	if (state.Missions.empty() && state.Other.Missions.empty()) {
-		DebugString("Mission browser: no campaign can be offered\n");
-		return(std::nullopt);
-	}
+	Dropped_File_Take();
 
 	UIMissionBrowserEngineServiceClass service;
 	UIMissionBrowserPresenterClass presenter(service, state);

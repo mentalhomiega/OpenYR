@@ -242,7 +242,7 @@ A long description is one text with paragraphs. The client's `@` is a line break
 
 ### Mission packs
 
-A mod with `Type=missions` is a mission pack. The mission browser has a switch on the line of its *Missions* caption, *Campaign* and *Custom*. *Campaign* lists the missions of the game, as it does with no pack on. *Custom* lists the missions of every installed pack for the running game. Each pack's missions stand under headings that carry the pack's name: "Pack name: Heading", or the pack's name alone when its list has one heading or none. Each side keeps its own selected mission while the screen is open, and the screen opens on the side that holds the mission chosen last. With no pack installed, *Custom* reads "No mission packs" and Play is off. The switch is pressed with the mouse, with Left and Right on one of its parts, or with Ctrl and Left or Right anywhere on the screen.
+A mod with `Type=missions` is a mission pack. The mission browser has a switch on the line of its *Missions* caption, *Campaign* and *Custom*. *Campaign* lists the missions of the game, as it does with no pack on. *Custom* lists the missions of every installed pack for the running game. Each pack's missions stand under headings that carry the pack's name: "Pack name: Heading", or the pack's name alone when its list has one heading or none. Each side keeps its own selected mission while the screen is open, and the screen opens on the side that holds the mission chosen last. With no pack installed, *Custom* reads "No mission packs" and Start is off; **Add pack** [installs one from its zip](/using/mods/#mission-packs). The switch is pressed with the mouse, with Left and Right on one of its parts, or with Ctrl and Left or Right anywhere on the screen.
 
 The campaigns of a pack come from its own battle file, opened from the pack's folder: the file `[Files]` `Battle=` names, or else the pack's mission list when that has a `[Battles]` section, as the client's `INI\Battle.ini` does. Its `Scenario=` names the map. The mission list and the grouping come from the pack's own `[Missions]`, as above. Another mod's `Battle=` is not replaced by the pack's.
 
@@ -253,6 +253,8 @@ Every pack in a `Mods` folder whose `For` names an active mod is listed without 
 A pack's files count only in the pack's own missions. When one of them starts, restarts, goes on to its next map or is loaded from a save, the game reads the pack's rules, art, AI, sounds, music, string tables and archives over those of the game, in the place of a mod that is last in the list: its `Rules`, `Art` and `AI` overlays and its `[Files]`, `[Palettes]` and `[Archives]` keys work as they do for any mod. Back at the main menu, and when a mission of the game or of another pack starts, the game reads its own files again. A skirmish and a multiplayer game never have a pack's files, so players with different packs can play together. The change takes one to two seconds for a large pack and needs no restart.
 
 Two packs may therefore change the same rules, and may use the same map file names, section names and archive names. The record of won missions keeps a pack's win under the pack's folder name before the map, as `PackName/MISSION01.MAP`. A save names its pack and loads whichever other packs are installed.
+
+A pack installed without a `mod.ini` gets one with its `Name`, `Type=missions` and `For`, and an `INI\Battle.ini` when it has no list.
 
 These parts of a pack are not used: a [menu theme](#menu-themes) and fonts of the interface.
 

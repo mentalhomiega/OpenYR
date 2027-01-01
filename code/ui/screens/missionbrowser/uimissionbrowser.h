@@ -195,6 +195,14 @@ struct UIMissionBrowserState
 	// How many missions the chosen pack or all of them have and how many are won, in words.
 	std::string PackCount;
 
+	// What came of the pack added, renamed or removed last; empty when there is nothing to tell.
+	std::string PackNote;
+
+	// Whether one pack is chosen, which Rename and Remove act on, and whether its name is being typed.
+	bool OnePack = false;
+	bool Renaming = false;
+	std::string PackName;
+
 	// The mission the briefing shows, as an index into Missions, or -1 for none.
 	int Selected = -1;
 	int Difficulty = 0;
@@ -241,6 +249,22 @@ struct UIMissionBrowserState
 };
 
 
+// What came of a change to the packs.
+struct UIPackChange
+{
+	// Whether the packs are to be read again.
+	bool Changed = false;
+
+	// The pack to show, by folder; empty keeps the choice.
+	std::string Folder;
+
+	// What to tell. With Count set, the number of the pack's missions stands after it.
+	std::string Note;
+	bool Count = false;
+	std::string More;
+};
+
+
 /// <summary>
 // The engine side of the browser, which reads what a selected mission shows.
 /// </summary>
@@ -253,6 +277,20 @@ class UIMissionBrowserServiceClass
 		// Fills the briefing, the map picture and the map name for the mission at index.
 		/// </summary>
 		virtual void Show_Mission(UIMissionBrowserState & state, int index) = 0;
+
+		// The file dropped on the window since the last call, and the one the player picks; empty for none.
+		virtual std::string Dropped_File(void) { return(std::string()); }
+		virtual std::string Pick_Pack(void) { return(std::string()); }
+
+		// Installs the pack in a file, asking what the file does not say.
+		virtual UIPackChange Add_Pack(std::string const &) { return(UIPackChange()); }
+
+		// Removes a pack once the player has agreed, and writes its name.
+		virtual UIPackChange Remove_Pack(UIBrowserPack const &) { return(UIPackChange()); }
+		virtual UIPackChange Rename_Pack(UIBrowserPack const &, std::string const &) { return(UIPackChange()); }
+
+		// Reads the missions and packs again after such a change, with what the player had chosen.
+		virtual void Read_Again(UIMissionBrowserState &) {}
 };
 
 
@@ -273,8 +311,14 @@ class UIMissionBrowserPresenterClass : public UIPresenterClass
 		void Toggle(int group);
 		void Switch_Side(void);
 		void Show_Pack(int choice);
+		void Apply_Change(UIPackChange const & change);
+		UIBrowserPack const * Chosen_Pack(void) const;
+		void Add_Pack(std::string const & path);
 		void Clear_Mission(void);
 		UIMissionBrowserServiceClass & Service;
+
+		// Set while a window of the service is open over the list.
+		bool Busy = false;
 };
 
 
@@ -377,3 +421,6 @@ std::unique_ptr<UIViewClass> UI_Mission_Browser_View(UIMissionBrowserPresenterCl
 // difficulty and the remembered mission, or nothing when the player backs out.
 /// </summary>
 std::optional<int> UI_Mission_Browser_Dialog(void);
+
+// Opens the list on that pack the next time, by the pack's own folder name.
+void UI_Mission_Browser_Open_Pack(std::string const & folder);

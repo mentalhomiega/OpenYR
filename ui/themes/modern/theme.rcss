@@ -1892,6 +1892,13 @@ body.dlg-message #buttons button, body.dlg-message.net #buttons button, body.dlg
 	margin: 0;
 }
 
+/* The window that installs a mission pack is as tall as what it says. */
+body.dlg-packinstall #content
+{
+	height: auto;
+	padding-bottom: var(--gap-4);
+}
+
 /* The report window: what went wrong, the files of the zip, what they hold, where the report stands, and the buttons.
    A result told later has only the title, the zips, the result and the buttons. */
 body.dlg-report #reveal
@@ -2490,7 +2497,12 @@ body.missionbrowser #missions
 body.missionbrowser #missions.packs
 {
 	margin-top: 4dp;
-	height: 378dp;
+	height: 342dp;
+}
+
+body.missionbrowser #missions.packs.noted
+{
+	height: 286dp;
 }
 
 body.missionbrowser #missions .item.header

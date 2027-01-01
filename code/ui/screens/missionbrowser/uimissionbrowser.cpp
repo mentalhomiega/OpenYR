@@ -302,6 +302,7 @@ UIMissionBrowserState UI_Mission_Browser_Join_Sides(UIMissionBrowserState campai
 	campaign.PackChoices = std::move(custom.PackChoices);
 	campaign.PackChoice = custom.PackChoice;
 	campaign.PackCount = std::move(custom.PackCount);
+	campaign.OnePack = custom.OnePack;
 	campaign.Other.Selected = custom.Selected;
 	campaign.Other.Empty = std::move(custom.Empty);
 	campaign.Other.EmptyNote = std::move(custom.EmptyNote);
@@ -334,6 +335,8 @@ void UI_Mission_Browser_Show_Pack(UIMissionBrowserState & state, std::string con
 			state.PackShown = pack.Folder;
 		}
 	}
+
+	state.OnePack = !state.PackShown.empty();
 
 	int missions = 0;
 	int won = 0;
@@ -521,8 +524,47 @@ void UIMissionBrowserPresenterClass::Execute(UIIntent const & intent)
 	} else if (intent.Name == "pack") {
 		// A list that is filled again sends its own choice, which changes nothing.
 		if (State.Custom && intent.Value != State.PackChoice) {
+			State.PackNote.clear();
+			State.Renaming = false;
 			Show_Pack(intent.Value);
 		}
+	} else if (intent.Name == "addpack") {
+		Busy = true;
+		std::string const path = Service.Pick_Pack();
+		Busy = false;
+		Add_Pack(path);
+	} else if (intent.Name == "removepack") {
+		if (UIBrowserPack const * const pack = Chosen_Pack()) {
+			UIBrowserPack const copy = *pack;
+			State.Renaming = false;
+			Busy = true;
+			UIPackChange const change = Service.Remove_Pack(copy);
+			Busy = false;
+			Apply_Change(change);
+		}
+	} else if (intent.Name == "renamepack") {
+		if (UIBrowserPack const * const pack = Chosen_Pack()) {
+			State.Renaming = true;
+			State.PackName = pack->Name;
+			State.PackNote.clear();
+		}
+	} else if (intent.Name == "packname") {
+		if (State.Renaming) {
+			State.PackName = intent.Text;
+		}
+	} else if (intent.Name == "savename" || (State.Renaming && intent.Name == "ok")) {
+		// Enter in the name's field saves it and does not start the mission.
+		UIBrowserPack const * const pack = Chosen_Pack();
+		std::string const name(Trim_Chars(State.PackName, TRIM_SPACE_TAB_EOL));
+		if (State.Renaming && pack != nullptr && !name.empty()) {
+			UIBrowserPack const copy = *pack;
+			State.Renaming = false;
+			if (name != copy.Name) {
+				Apply_Change(Service.Rename_Pack(copy, name));
+			}
+		}
+	} else if (intent.Name == "keepname" || (State.Renaming && intent.Name == "cancel")) {
+		State.Renaming = false;
 	} else if (intent.Name == "ok") {
 		if (Index_In_Range(State.Selected, State.Missions.size()) && State.Missions[State.Selected].Playable) {
 			Picked = State.Missions[State.Selected].Campaign;
@@ -534,8 +576,62 @@ void UIMissionBrowserPresenterClass::Execute(UIIntent const & intent)
 }
 
 
+/// <summary>
+/// Adds the pack in a file dropped on the window.
+/// </summary>
 void UIMissionBrowserPresenterClass::Refresh(void)
 {
+	if (!Busy) {
+		Add_Pack(Service.Dropped_File());
+	}
+}
+
+
+void UIMissionBrowserPresenterClass::Add_Pack(std::string const & path)
+{
+	if (path.empty()) {
+		return;
+	}
+	State.Renaming = false;
+	State.PackNote.clear();
+	Busy = true;
+	UIPackChange const change = Service.Add_Pack(path);
+	Busy = false;
+	Apply_Change(change);
+}
+
+
+UIBrowserPack const * UIMissionBrowserPresenterClass::Chosen_Pack(void) const
+{
+	auto const pack = std::find_if(State.Packs.begin(), State.Packs.end(), [this](UIBrowserPack const & each) {
+		return(!State.PackShown.empty() && _stricmp(each.Folder.c_str(), State.PackShown.c_str()) == 0);
+	});
+	return(State.Custom && pack != State.Packs.end() ? &*pack : nullptr);
+}
+
+
+/// <summary>
+/// Shows the packs as they are after a change, on the Custom side with the changed pack chosen.
+/// </summary>
+void UIMissionBrowserPresenterClass::Apply_Change(UIPackChange const & change)
+{
+	if (change.Changed) {
+		Service.Read_Again(State);
+		if (!State.Custom) {
+			UI_Mission_Browser_Switch_Side(State);
+		}
+		if (!change.Folder.empty()) {
+			UI_Mission_Browser_Show_Pack(State, change.Folder);
+		}
+		Show_Pack(State.PackChoice);
+	}
+	State.PackNote = change.Note;
+	if (change.Count) {
+		State.PackNote += ": " + State.PackCount.substr(0, State.PackCount.find(',')) + ".";
+	}
+	if (!change.More.empty()) {
+		State.PackNote += " " + change.More;
+	}
 }
 
 
@@ -599,7 +695,7 @@ void UIMissionBrowserPresenterClass::Show_Pack(int choice)
 		return;
 	}
 	// The first entry is "All packs", unless there is one pack only and the choice has nothing to change.
-	int const place = choice - 1;
+	int const place = State.Packs.size() == 1 ? choice : choice - 1;
 	std::string const folder = Index_In_Range(place, State.Packs.size()) ? State.Packs[place].Folder : std::string();
 	UI_Mission_Browser_Show_Pack(State, folder);
 

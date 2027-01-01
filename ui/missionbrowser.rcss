@@ -75,10 +75,12 @@ body.missionbrowser #content
 #empty
 {
 	position: absolute;
-	top: 118dp;
+	top: 166dp;
 	left: 19dp;
 	right: 19dp;
 }
+
+#empty.noted { top: 222dp; }
 
 #empty-title
 {
@@ -114,7 +116,12 @@ body.missionbrowser #content
 /* On the Custom side the pack selector and the line with its count stand above a shorter list. */
 #missions.packs
 {
-	height: 404dp;
+	height: 368dp;
+}
+
+#missions.packs.noted
+{
+	height: 312dp;
 }
 
 #packs
@@ -149,6 +156,39 @@ body.missionbrowser #content
 	display: flex;
 	height: 24dp;
 	line-height: 24dp;
+}
+
+#packbuttons
+{
+	display: flex;
+	height: 36dp;
+}
+
+#packbuttons button
+{
+	flex: 1 1 0;
+	min-width: 0;
+	margin: 0 6dp 0 0;
+	padding-left: 4dp;
+	padding-right: 4dp;
+	white-space: nowrap;
+}
+
+#packs #packname
+{
+	flex: 1 1 0;
+	height: 26dp;
+}
+
+/* What came of adding, renaming or removing a pack: up to three lines. */
+#packnote
+{
+	height: 54dp;
+	margin-bottom: 2dp;
+	line-height: 18dp;
+	font-size: var(--font-small);
+	overflow: hidden;
+	word-break: break-word;
 }
 
 #packcount

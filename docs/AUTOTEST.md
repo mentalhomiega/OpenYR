@@ -754,6 +754,8 @@ The `hudtexts` command, or the menu script step `ui hudtexts`, logs each text of
 
 The menu script step `ui key <name>` presses and releases a key in the menus: `escape`, `return`, `tab`, `space`, the arrows (`up`, `down`, `left`, `right`), `pageup`, `pagedown`, `shift`, `ctrl`, `alt`, `plus`, `minus`, a letter or a digit, after any of the prefixes `ctrl+`, `shift+` and `alt+`, such as `shift+right`. The key goes to the element that has the keyboard.
 
+`ui drop <path>` drops a file or folder, below the script's folder, on the window. The mission list and the Mods page install it. `ui modsmake clean` deletes the mission pack it installed.
+
 The menu script step `ui hudlayout` logs the HUD layout as the `hudlayout` command does, so a settings screen can be checked
 while it is open. `ui drag <id> <dx> <dy> [<fx> <fy>]` presses the mouse at a point of the element, the centre unless
 fractions of its box are given, moves it by that many window pixels in four steps and releases it. `ui settingsfile <Section>

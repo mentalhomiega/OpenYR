@@ -22,12 +22,16 @@
 		<div id="list-column" class="frame">
 			<span class="caption" id="list-caption">Missions</span>
 			<div id="sides"><button id="side-campaign" class="segment" data-class-selected="!custom" tip="The missions of the game" data-event-click="queue('side', 0)">Campaign</button><button id="side-custom" class="segment" data-class-selected="custom" tip="The missions of the mission packs" data-event-click="queue('side', 1)">Custom</button></div>
-			<div id="packs" data-if="custom"><select id="pack" tip="The mission pack the list shows" data-class-disabled="packchoices.size &lt; 2" data-event-change="queue('pack', ev.value)"><option data-for="entry : packchoices" data-attr-value="it_index" data-attrif-selected="it_index == packchoice">{{entry.label}}</option></select></div>
+			<div id="packs" data-if="custom &amp;&amp; !renaming"><select id="pack" tip="The mission pack the list shows" data-class-disabled="packchoices.size &lt; 2" data-event-change="queue('pack', ev.value)"><option data-for="entry : packchoices" data-attr-value="it_index" data-attrif-selected="it_index == packchoice">{{entry.label}}</option></select></div>
+			<div id="packs" class="naming" data-if="custom &amp;&amp; renaming"><input type="text" id="packname" maxlength="60" tip="The name of the pack" data-value="packname" data-event-change="queue('packname', 0, ev.value)"/></div>
 			<div id="packline" data-if="custom"><span id="packcount">{{packcount}}</span></div>
-			<div id="missions" class="list default-list" data-class-packs="custom"><div class="rows">
+			<div id="packbuttons" data-if="custom &amp;&amp; !renaming"><button id="addpack" class="mid" tip="Installs the mission pack in a zip. Dropping the zip on this window does the same." data-event-click="queue('addpack')">Add pack</button><button id="renamepack" class="mid" tip="Gives the chosen pack another name" data-class-disabled="!onepack" data-event-click="queue('renamepack')">Rename</button><button id="removepack" class="mid" tip="Deletes the chosen pack, after a question" data-class-disabled="!onepack" data-event-click="queue('removepack')">Remove</button></div>
+			<div id="packbuttons" class="naming" data-if="custom &amp;&amp; renaming"><button id="savename" class="mid primary" data-event-click="queue('savename')">Save name</button><button id="keepname" class="mid" data-event-click="queue('keepname')">Keep name</button></div>
+			<div id="packnote" data-if="custom &amp;&amp; packnote != ''">{{packnote}}</div>
+			<div id="missions" class="list default-list" data-class-packs="custom" data-class-noted="custom &amp;&amp; packnote != ''"><div class="rows">
 				<div class="item" data-for="row : rows" data-class-header="row.header" data-class-collapsed="row.collapsed" data-class-selected="row.selected" data-class-disabled="row.disabled" data-event-click="queue('rowclick', it_index)" data-event-dblclick="queue('rowplay', it_index)"><span class="medal" data-if="!row.header" data-class-outline="row.medal == 1" data-class-bronze="row.medal == 2" data-class-silver="row.medal == 3" data-class-gold="row.medal == 4"/><span class="name">{{row.text}}</span><span class="status" data-if="row.status != ''">{{row.status}}</span></div>
 			</div></div>
-			<div id="empty" data-if="empty != ''"><span id="empty-title">{{empty}}</span><span id="empty-note" data-if="emptynote != ''">{{emptynote}}</span></div>
+			<div id="empty" data-if="empty != ''" data-class-noted="packnote != ''"><span id="empty-title">{{empty}}</span><span id="empty-note" data-if="emptynote != ''">{{emptynote}}</span></div>
 		</div>
 		<div id="info-column">
 			<div id="top">

@@ -126,22 +126,35 @@ The game installs mods itself: the Mods page (`code/ui/screens/mods`) lists the 
 
 The player picks a file, not a mod, so `Identify_Mod` works out which mod it holds. A mod of the data file is known by its `Marker=` files; a file that holds the markers of two, such as a client folder with Mental Omega and Gedo, counts as the one selected in the list. Any other mod needs a `mod.ini` at the top or in the single top folder, and installs whole, under the name of that folder, the chosen folder or the zip. An install over a mod that is in force is refused, because the game has its archives open; an install over any other mod asks first.
 
+### Mission packs without a mod.ini
+
+`Identify_Pack` (`tools/launcher/launcher_pack.h`) recognises a mission pack in a zip or folder from its contents and returns a `PackPlanType`: the `ModType` to install it with, the games it fits, its mission maps and what it leaves out.
+
+- A pack has mission maps (`[Basic] Player=`), a mission list or numbered expansion archives. Its top folder is the deepest one that holds them all. Its name comes from its own `mod.ini`, that folder, or the zip without the date and number a cloud folder or browser adds.
+- Each game gives name patterns: Yuri's Revenge its own, and a total conversion those of the `[Files]` and `[Archives]` keys of its `mod.ini` (`Pack_Game_Names`). The games whose patterns match the pack's files are the ones it fits. Nothing names a pack or a game in the code.
+- Programs are never unpacked, for any mod (`Is_Program_File`), and the original launcher's folders and files are left out.
+- The `mod.ini`, and the `INI\Battle.ini` of loose maps, are written in the staging folder (`ModType::Added`) before the swap, so a failure leaves nothing.
+
+`code/modinstall.h` runs the look on a thread (`Pack_Look_Begin`, `Pack_Look_Take`). `UI_Pack_Install` (`code/ui/screens/packinstall`) is the one window of the mission browser and the Mods page: `UIPackInstallPresenterClass` asks a question only when the look leaves something open. When two games fit, the running one is taken if its rules have every object on the pack's loose maps. A pack with archives only gets its list after the install (`Pack_Write_List`), from the battle file in its archives or from the campaign maps of the game it replaces; one with neither is removed again. `Dropped_File_Take` (`code/droppedfile.h`) gives the screens a file dropped on the window.
+
+Tests: `Test_Packs` in `tests/launcher`, `tests/packinstall`, `Test_Pack_Changes` in `tests/missionbrowser`, `pack-install.txt` and `pack-install-questions.txt`. `ui drop <path>` drops a file on the window.
+
 `ui modsource <path>` in a menu script gives the next Install button its path, so `tests/autotest/settings-mods-install.txt` runs an install without the file dialog. It installs `tests/autotest/mods-install`.
 
 ## Kinds of mod on the Mods page
 
-The page shows one tree. Yuri's Revenge and each total conversion have a round button (one is chosen at a time); mission packs and submods have check boxes, indented under their game; ordinary mods come last under "Other mods". The kind is always written in words on the row and in the details, and a mod that can be installed but is not keeps its place with "Not installed". With no total conversion, submod or mission pack anywhere the page stays a flat list.
+The page shows one tree. Yuri's Revenge and each total conversion have a round button (one is chosen at a time); submods have check boxes, indented under their game, and mission packs stand beside them without one (the page's button reads Remove for them); ordinary mods come last under "Other mods". The kind is always written in words on the row and in the details, and a mod that can be installed but is not keeps its place with "Not installed". With no total conversion, submod or mission pack anywhere the page stays a flat list.
 
 A mod declares its kind in its own `mod.ini` (`[Mod] Type=` and `For=`, the folder name of the game it goes on; see the mod.ini manual page), or the page takes it from the `Type` and first `Needs` of the entry with the same folder in `content.ini` or the mod list (`Mod_Kinds`). `mod.ini` wins. The rules live in `ModChoiceClass` (`code/modchoice.cpp`):
 
-- One main game: choosing a total conversion, or Yuri's Revenge, turns the other total conversions off with their submods and mission packs.
+- One main game: choosing a total conversion, or Yuri's Revenge, turns the other total conversions off with their submods.
 - Turning on a submod or mission pack also chooses its game; if that game is not installed it cannot be turned on and the status line says what it needs.
 - Mission packs of one game combine, and so do submods. The saved order is the total conversion, its mission packs, its submods, then ordinary mods, each in the player's order. `Mods=` is still the plain comma list.
 - Move Up and Down work among the mission packs of one game, among its submods, and among ordinary mods.
 - A `Mods=` list that breaks the rules is shown as written with a note on the row, and is rewritten only once the player changes something. A mod only the command line names stays on, and a change that would turn it off is refused.
 - A submod that names no mod, itself, or a mod that is no total conversion is an ordinary mod; a mission pack that names itself goes on Yuri's Revenge.
 
-`ModClass` (`code/mods.h`) carries `Kind`, `For` and `Declared` for each mod in force; `Apply_Mod_Kinds(Mod_Kinds())` fills in those the data files name. The mission browser lists the missions of every active pack on its Custom side ([the manual](../manual/content/formats/mod-ini.md#mission-packs)).
+`ModClass` (`code/mods.h`) carries `Kind`, `For` and `Declared` for each mod in force; `Apply_Mod_Kinds(Mod_Kinds())` fills in those the data files name. The mission browser lists the missions of every installed pack for the running game on its Custom side ([the manual](../manual/content/formats/mod-ini.md#mission-packs)).
 
 The mission browser reads each installed mission pack's battle file, mission list and grouping from the pack's own folder (`ModClass::BattleFile`, `Installed_Mission_Packs`) and shows the packs' missions on its Custom side, the game's on its Campaign side. A campaign of a pack carries its folder (`CampaignClass::Pack`) and is named `<pack number>.<section>`. `Installed_Mission_Packs` (`code/mods.h`) holds the packs of the running game, in `Mods=` or not. `Pack_Content_Use` (`code/packcontent.h`) makes one pack's files the content in force when a scenario starts, restarts or loads (`Use_Campaign_Files_Of`, `Saved_Pack`) and the game's own at the main menu (`Leave_Pack_Content`): the folder goes first in the file search, the startup archives are attached in the order a start with the pack would mount them, the string table is swapped, and `Read_Game_Data_Again` reads the rules, art, AI, sounds and music. `PackFilesScope` does the files and strings only, for a look from a menu. Archives stay in memory until the game ends, so nothing fetched from one goes stale. `Apply_Mod_Kinds` runs at start-up for mods with no `Type`. Tests: `mission-packs.txt`, `mission-packs-none.txt`, `mission-packs-mo.txt`, `mission-packs-theme.txt` and `mission-packs-play-alpha|beta|gamma.txt` (three made-up packs in `tests/autotest/mission-packs`, two with a `MISSION01.MAP`), `mission-packs-clash.txt` (two packs that change the same rules, art, texts and archive) and `mission-packs-mo-skirmish.txt`, `tests/missionbrowser`, `tests/missionprogress`.
 

@@ -114,8 +114,31 @@ void UIModsPresenterClass::Take_Source(bool folder)
 {
 	std::string const path = Service.Pick_Source(folder);
 	if (!path.empty()) {
-		Use_Source(path);
+		Use_Pack_Or_Source(path);
 	}
+}
+
+
+// A mission pack has an install of its own, which needs no mod.ini; anything else is installed as a mod.
+void UIModsPresenterClass::Use_Pack_Or_Source(std::string const & path)
+{
+	Busy = true;
+	ModPackResultType const pack = State.Browsing ? ModPackResultType() : Service.Install_Pack(path);
+	Busy = false;
+	if (!pack.IsPack) {
+		Use_Source(path);
+		return;
+	}
+	if (pack.Installed) {
+		Offers = Service.Offers();
+		Choice.Add_Found(Service.Found());
+		for (ModChoiceType const & mod : Choice.Mods()) {
+			if (Same_Folder(Mod_Folder_Own_Name(mod.Folder), pack.Folder)) {
+				State.Selected = mod.Id;
+			}
+		}
+	}
+	Say(pack.Text);
 }
 
 
@@ -143,6 +166,23 @@ void UIModsPresenterClass::Use_Source(std::string const & path)
 	} else {
 		Start(Service.Install_From(path, preferred, false));
 	}
+}
+
+
+// The button that turns other mods on and off removes a mission pack, which is always on with its game.
+void UIModsPresenterClass::Remove_Pack(ModChoiceType const & mod)
+{
+	int const id = mod.Id;
+	std::string text;
+	Busy = true;
+	bool const removed = mod.Found && !State.Installing && Service.Remove_Pack(mod.Folder, mod.Name, text);
+	Busy = false;
+	if (removed) {
+		Choice.Forget(id);
+		Offers = Service.Offers();
+		State.Selected = State.Tree ? UI_MODS_YURI_ID : 0;
+	}
+	Say(text, !removed && !text.empty());
 }
 
 
@@ -202,9 +242,13 @@ void UIModsPresenterClass::Execute(UIIntent const & intent)
 		if (State.Tree && intent.Value == UI_MODS_YURI_ID) {
 			State.Selected = intent.Value;
 			Choice.Choose_Yuri();
-		} else if (Choice.Find(intent.Value) != nullptr) {
+		} else if (ModChoiceType const * const mod = Choice.Find(intent.Value)) {
 			State.Selected = intent.Value;
-			Choice.Toggle(intent.Value);
+			if (Choice.Role(*mod) == ModKindType::MISSIONS) {
+				Remove_Pack(*mod);
+			} else {
+				Choice.Toggle(intent.Value);
+			}
 		}
 		DebugString("MODS list %s\n", Choice.List().c_str());
 
@@ -414,6 +458,14 @@ void UIModsPresenterClass::Poll_Downloads(void)
 void UIModsPresenterClass::Refresh(void)
 {
 	bool changed = false;
+	if (!Busy && !State.Installing && !State.Asking) {
+		std::string const dropped = Service.Dropped_File();
+		if (!dropped.empty()) {
+			Use_Pack_Or_Source(dropped);
+			Show();
+			return;
+		}
+	}
 	if (State.Browsing) {
 		// The list is read again now and then while the online copy loads.
 		if (List.Loading && (++Frames % 15) == 0) {
@@ -524,9 +576,10 @@ UIModRow UIModsPresenterClass::Entry_Row(ModChoiceType const & mod, bool child) 
 	ModKindType const role = Choice.Role(mod);
 	row.Round = role == ModKindType::TOTAL;
 	row.Kind = Mod_Kind_Label(role);
+	row.Pack = role == ModKindType::MISSIONS;
 
 	int const place = Choice.Place(mod.Id);
-	row.Place = (place > 0) ? std::to_string(place) : std::string();
+	row.Place = (place > 0 && !row.Pack) ? std::to_string(place) : std::string();
 
 	auto const note = [&row](std::string const & text) {
 		if (!text.empty()) {
@@ -542,8 +595,20 @@ UIModRow UIModsPresenterClass::Entry_Row(ModChoiceType const & mod, bool child) 
 	} else if (offer != nullptr && offer->Update) {
 		note("Update available");
 	}
-	note(Choice.Rule_Note(mod.Id));
+	if (!row.Pack) {
+		note(Choice.Rule_Note(mod.Id));
+	} else if (mod.Found && Is_Pack_Listed(mod)) {
+		note("In mission list");
+	}
 	return(row);
+}
+
+
+// Whether the mission list has the pack's missions with the main game chosen here.
+bool UIModsPresenterClass::Is_Pack_Listed(ModChoiceType const & mod) const
+{
+	ModChoiceType const * const main = Choice.Main_Game();
+	return(Same_Folder(ModChoiceClass::Parent_Name(mod), main != nullptr ? Mod_Folder_Own_Name(main->Folder) : std::string()));
 }
 
 
@@ -682,10 +747,11 @@ void UIModsPresenterClass::Show(void)
 
 	ModToggleType const plan = (selected != nullptr) ? Choice.Plan_Toggle(selected->Id) : (yuri ? Choice.Plan_Yuri() : ModToggleType());
 	bool const on = selected != nullptr && ModChoiceClass::Is_On(*selected);
-	State.CanToggle = plan.Allowed;
-	State.CanRaise = selected != nullptr && Choice.Can_Move(selected->Id, -1);
-	State.CanLower = selected != nullptr && Choice.Can_Move(selected->Id, 1);
-	State.ToggleCaption = yuri ? "Choose" : on ? "Turn Off" : "Turn On";
+	bool const pack = selected != nullptr && Choice.Role(*selected) == ModKindType::MISSIONS;
+	State.CanToggle = pack ? (selected->Found && !State.Installing) : plan.Allowed;
+	State.CanRaise = selected != nullptr && !pack && Choice.Can_Move(selected->Id, -1);
+	State.CanLower = selected != nullptr && !pack && Choice.Can_Move(selected->Id, 1);
+	State.ToggleCaption = yuri ? "Choose" : pack ? "Remove" : on ? "Turn Off" : "Turn On";
 	State.CanGet = offer != nullptr && (!offer->Installed || offer->Update) && (offer->CanDownload || offer->HasPage);
 	State.GetCaption = (offer != nullptr && offer->CanDownload) ? "Download" : "Open page...";
 
@@ -723,6 +789,11 @@ void UIModsPresenterClass::Show(void)
 		State.Status = "Named on the command line, so it stays on until the game starts without it.";
 	} else if (selected != nullptr && !selected->Found) {
 		State.Status = "The folder does not exist, so the game skips this mod.";
+	} else if (pack && Is_Pack_Listed(*selected)) {
+		State.Status = "Always on with its game. The missions are in the mission list, under Custom.";
+	} else if (pack) {
+		std::string const game = ModChoiceClass::Parent_Name(*selected);
+		State.Status = "The missions are in the mission list while " + (game.empty() ? std::string("Yuri's Revenge") : Display_Name(game)) + " is the main game.";
 	} else if (!plan.Needs.empty()) {
 		State.Status = "Needs " + Display_Name(plan.Needs) + ", which is not installed. Get it first.";
 	} else if (plan.Locked != 0) {
@@ -853,6 +924,7 @@ class UIModsViewClass : public UIRmlViewClass
 			row.RegisterMember("child", &UIModRow::Child);
 			row.RegisterMember("header", &UIModRow::Header);
 			row.RegisterMember("kind", &UIModRow::Kind);
+			row.RegisterMember("pack", &UIModRow::Pack);
 
 			Rml::StructHandle<UIModBrowseRow> browse = model.RegisterStruct<UIModBrowseRow>();
 			if (!browse) {

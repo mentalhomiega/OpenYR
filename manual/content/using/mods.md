@@ -13,6 +13,8 @@ source_files:
   - code/startup.cpp
   - code/ui/screens/mods/uimods.cpp
   - code/ui/screens/mods/uimodsdlg.cpp
+  - code/ui/screens/packinstall/uipackinstall.cpp
+  - code/packcontent.cpp
   - docs/LAUNCHER.md
 related:
   - type: format
@@ -48,20 +50,19 @@ A mod is one of four kinds, set by `Type=` and `For=` in its [`mod.ini`](/format
 
 - A **total conversion** (Mental Omega, say) is a game of its own. One is chosen at a time, or none, which is Yuri's Revenge.
 - A **submod** (the Gedo Edition) changes a total conversion and goes on it.
-- A **mission pack** adds missions to a total conversion, or to Yuri's Revenge when it names none.
+- A **mission pack** adds missions to a total conversion, or to Yuri's Revenge when it names none. It is always on with its game and counts only in [its own missions](#mission-packs).
 - Any other mod is an ordinary mod and goes with any of them.
 
-The saved order is the total conversion, its mission packs, its submods, then the ordinary mods; `Mods=` stays a plain comma list.
+The saved order is the total conversion, its submods, then the ordinary mods; `Mods=` stays a plain comma list.
 
 ### The Mods screen
 
 **Options**, then **Mods**, on the main menu opens a list of every folder in the `Mods` folders of the game's own directory and the game data directory, together with the mods the list names and the mods the command line names. Each row shows the mod's name from its [`mod.ini`](/formats/mod-ini/), or its folder's name, and selecting a row shows the mod's description and folder. A ticked mod is on. The mods the game can read are numbered in the order it reads them, so each mod overrides the ones above it.
 
-- When a total conversion, submod or mission pack is installed the list is a tree. Yuri's Revenge and each total conversion have a round button, and choosing one turns the other total conversions off with their submods and mission packs. Submods and mission packs have check boxes and stand under their game; turning one on chooses its game, and a mod whose game is not installed cannot be turned on. Ordinary mods are listed last under *Other mods*. Every row says its kind in words.
+- When a total conversion, submod or mission pack is installed the list is a tree. Yuri's Revenge and each total conversion have a round button, and choosing one turns the other total conversions off with their submods. Submods have check boxes and stand under their game; turning one on chooses its game, and a mod whose game is not installed cannot be turned on. Ordinary mods are listed last under *Other mods*. Every row says its kind in words.
 - Tick a mod, or select it and choose **Turn On**, to add it to the end of the list. Untick it, or choose **Turn Off**, to take it out.
-- A mission pack that names a rules file says *Changes rules* on its row while it is on. The game reads the rules once, so such a pack changes the rules of every mission, the game's and the other packs'.
-- The mission list has a *Campaign* and a *Custom* side. *Custom* lists the missions of every mission pack that is on, and says "No mission packs" when none is.
-- **Move Up** and **Move Down** move the selected mod among the mods of its kind: the submods of one game, its mission packs, or the ordinary mods.
+- Mission packs stand under their game without a check box, and say *In mission list* while that game is chosen. **Remove** deletes the selected one after a question.
+- **Move Up** and **Move Down** move the selected mod among the mods of its kind: the submods of one game, or the ordinary mods.
 - A `Mods=` list that breaks these rules is shown as it is, with a note on the row, and is rewritten only when you change something. The game itself reads whatever the list says.
 - Until OK is pressed, the status line says that the list has changed and takes effect when the game starts again.
 - **OK** writes a changed list and shows a message that the change takes effect after a restart. The mods in force stay the same until the game starts again. **Cancel** discards the changes.
@@ -77,6 +78,8 @@ OK writes the list as `Mods=` under `[Options]` in the player's `RA2MD.INI`, whi
 A start with mods can end before the title menu: the game crashes, it cannot start, or its process is ended. The next start then names the mods and asks whether to start without them. **Start without mods** writes `Mods=,` to `RA2MD.INI`, leaves this run's `-MOD=` mods out too, and deletes nothing; turn the mods on again on the Mods screen. **Keep mods** starts with them as before. Closing the window while the game starts is not a failed start, and a start with `-SPAWN` is never asked.
 
 ### Installing a mod
+
+A mission pack installs with one click and no restart: see [Mission packs](#mission-packs). The steps below are for every other mod. Dropping a zip or a folder on the Mods screen does the same as the two install buttons.
 
 The Mods screen installs a mod from a zip file or an unpacked folder. Mods the game knows, such as Mental Omega, are listed even when they are not installed, at the end of the list and marked *not installed*.
 
@@ -97,6 +100,40 @@ A mod that comes in parts, such as a full download, a patch and music packs, is 
 A mod that is on cannot be changed, because the game is using its files: turn it off, restart, and install then. If an install fails, the old copy is kept, and the message names the log in the `Logs` folder.
 
 **Game files...** opens the launcher's window that copies missing Yuri's Revenge files from your own copy of the game.
+
+## Mission packs
+
+### Adding a pack
+
+1. Download the pack's zip.
+2. Open the mission list (**Single Player**, **Campaign**), choose **Custom**, press **Add pack** and pick the zip. The window opens in the Downloads folder. Dropping the zip, or an unpacked folder, on the mission list does the same.
+3. The pack is unpacked and its first mission is selected. Press **Start**.
+
+The pack needs no `mod.ini` and no particular layout. The game looks for missions and mission lists in the zip, in any sub-folder, and also takes a zip with nothing but loose mission maps. It leaves out programs and the files only the original launcher uses, and says how many under the buttons. Nothing from a zip is ever run.
+
+A window asks only what the game cannot know:
+
+- **Which game?** The files fit more than one installed game, or none.
+- The game it is for is **missing**. The pack can be added anyway, and its missions are listed once that game is installed and chosen.
+- It is **already installed**. *Update* replaces its files and keeps a name given with *Rename*; *Keep both* adds it a second time under another name.
+- There is **too little space** on the drive.
+- It is for **another game**, such as Mental Omega while Yuri's Revenge runs. *Restart now* starts that game.
+
+**Stop** ends the install. An install that fails or is stopped leaves nothing behind. A `.7z` or `.rar` file, and a zip with a password, must be unpacked first; drop the folder then.
+
+### Choosing and removing a pack
+
+The drop-down on the *Custom* side lists *All packs* and each installed pack for the running game, with the number of missions and how many are won. The game remembers the pack chosen and the last mission of each. **Rename** and **Remove** change the chosen pack. Remove deletes its folder from `Mods` after a question; saved games and the record of won missions stay.
+
+Any number of packs can be installed for one game. A pack's rules, art, sounds, texts and archives are read when one of its missions starts and put back at the main menu, so packs do not disturb each other, the game's own missions, skirmish or multiplayer. [What a pack changes](/formats/mod-ini/#what-a-pack-changes) has the details.
+
+### Making a pack
+
+A zip with the mission maps, a mission list and the pack's archives is enough. These help the game to recognize it:
+
+- Put a list in `INI\Battle.ini`, in the format of the original launcher, or a battle file in an archive. Without a list the maps are listed in the order of the numbers in their names, each by the `Name=` of its `[Basic]` section. A map counts as a mission when that section names a `Player=`.
+- Number the archives with the prefix of the game the pack is for, such as `expandmd61.mix` for Yuri's Revenge. The prefix tells the game which one that is.
+- Add a [`mod.ini`](/formats/mod-ini/#mission-packs) with `Type=missions`, `Name=` and `For=` to leave nothing to be worked out.
 
 ## What a mod folder holds
 

@@ -1,0 +1,84 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+
+#reveal
+{
+	width: 480dp;
+	height: auto;
+	top: 50%;
+	margin-top: -110dp;
+}
+
+#content
+{
+	padding: 19dp 33dp 19dp 33dp;
+}
+
+#title
+{
+	display: block;
+	height: 24dp;
+	line-height: 24dp;
+	font-size: 16dp;
+	font-weight: bold;
+}
+
+#text
+{
+	margin-top: 8dp;
+	min-height: 44dp;
+}
+
+#text p
+{
+	line-height: 20dp;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+#bar
+{
+	display: block;
+	height: 10dp;
+	margin-top: 8dp;
+}
+
+/* The games to choose from, one below the other. */
+#games
+{
+	margin-top: 8dp;
+	max-height: 260dp;
+	overflow: auto;
+}
+
+#games .game
+{
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 0 0 6dp 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#buttons
+{
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 16dp;
+}
+
+#buttons button
+{
+	width: 120dp;
+	margin: 0 0 0 8dp;
+	white-space: nowrap;
+}
