@@ -1,0 +1,29 @@
+; MultiWeapon, NoAmmoWeapons, the voices of numbered weapons, and AllowAirstrike (Phobos), with the rules of phobos-multi-weapon.ini.
+; Expected: the Rhino fires M60 at the soldier, 120mm at the power plant and HoverMissile at the Harrier, never Weapon4. Its voices are GIAttackCommand,
+;   none and IntruderAttackCommand. The Grizzly with one shot left fires 105mm at the soldier, then MammothTusk at the Flak Track.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-multi-weapon.txt -Seconds 60 -Uncapped -Filter "AUTOTEST *(frame|fire|attackvoice|ammo)|Exception"
+5 rules phobos-multi-weapon.ini
+30 command CenterBase
+35 reveal
+36 firelog 1
+40 own HTNK 56 44
+41 own MTNK 56 50
+42 own E1 58 56
+50 enemy ORCA 60 42
+51 enemy E2 61 46
+52 enemy GAPOWR 54 40
+60 attackvoice HTNK 61 46
+61 attackvoice HTNK 54 40
+62 attackvoice HTNK 60 42
+70 strike HTNK 61 46
+130 strike HTNK 54 40
+200 strike HTNK 60 42
+260 enemy E2 61 50
+261 setammo MTNK 1
+270 strike MTNK 61 50
+330 enemy HTK 61 52
+340 setammo MTNK 1
+345 strike MTNK 61 52
+420 enemy HTK 62 57
+430 strike E1 62 57
+520 quit

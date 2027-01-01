@@ -1,0 +1,29 @@
+; KeepTargetOnMove, NoTurret.TrackTarget and TurretResponse (Phobos), with the rules of phobos-kept-target.ini.
+; Expected: at 150 the Rhino drives away with its target and its turret at 67, and the Grizzly has none. At 260 the Rhino is out of range and has no target.
+;   Its turret stays at 67. The turretless Flak Track, turned to 0 at 560, is back at 68 at 575 while it reloads.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-kept-target.txt -Seconds 60 -Uncapped -Filter "AUTOTEST *(frame|fire|where [A-Z]|facing)|Exception"
+5 rules phobos-kept-target.ini
+30 command CenterBase
+35 reveal
+36 firelog 1
+40 own HTNK 60 44
+41 own MTNK 60 50
+42 enemy GAPOWR 64 44
+43 enemy GAPOWR 64 50
+50 strike HTNK 64 44
+51 strike MTNK 64 50
+120 move HTNK 56 44
+121 move MTNK 56 50
+150 where HTNK
+151 where MTNK
+260 where HTNK
+300 move HTNK 48 44
+450 where HTNK
+500 own HTK 60 56
+501 enemy GAPOWR 64 56
+505 strike HTK 64 56
+560 face 0 60 56
+562 where HTK
+575 where HTK
+590 where HTK
+600 quit

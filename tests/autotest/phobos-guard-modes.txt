@@ -1,0 +1,15 @@
+; DefaultToGuardArea.Modes and .AIModes (Phobos): empty IFVs of the player and of a computer house, whose weapon slot is 0.
+; Expected: the player's IFV is on Area Guard at 100 and on Guard at 200, the computer player's the other way round.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-guard-modes.txt -Seconds 60 -Uncapped -Filter "AUTOTEST *(frame|where)|Exception"
+5 rules phobos-guard-modes-0.ini
+30 command CenterBase
+35 reveal
+40 own FV 56 40
+41 enemy FV 86 40
+100 where FV
+110 kill FV
+120 rules phobos-guard-modes-1.ini
+130 own FV 56 40
+131 enemy FV 86 40
+200 where FV
+210 quit

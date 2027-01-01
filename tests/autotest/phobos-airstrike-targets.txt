@@ -1,0 +1,15 @@
+; AllowAirstrike and AirstrikeTargets (Phobos): Boris at a power plant that cannot be marked, then at a tank that can.
+; Expected: Boris fires AKM at the power plant and calls no strike. He fires the Flare at the Rhino at 130 and two planes are called.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-airstrike-targets.txt -Seconds 90 -Uncapped -Country 8 -Filter "AUTOTEST   airstrike|AUTOTEST airstrike (call|mark)|AUTOTEST fire|AUTOTEST frame|Exception"
+5 rules phobos-airstrike-targets.ini
+30 view 46 36
+36 firelog 1
+40 own BORIS 44 36
+41 enemy HTNK 46 34
+50 enemy GAPOWR 41 34
+60 strike BORIS 41 34
+100 airstrike BORIS
+110 kill GAPOWR
+120 strike BORIS 46 34
+122 airstrike BORIS
+200 quit
