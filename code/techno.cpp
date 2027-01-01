@@ -8496,7 +8496,7 @@ void TechnoClass::Spawn_Death_Debris(void)
 /// </summary>
 bool TechnoClass::Is_Culled_By(WarheadTypeClass const * warhead, TechnoClass const * firer) const
 {
-	if (Strength <= 0) {
+	if (Strength <= 0 || Debug_Blocks_Damage(this)) {
 		return(false);
 	}
 	int const rank = ObjectKeyRules::Rank_Index(firer->Veterancy.Is_Veteran(), firer->Veterancy.Is_Elite());
@@ -8619,7 +8619,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 	}
 
 	// A Phobos Unkillable effect leaves an object that the hit would kill with 1 point of strength and takes the hit away.
-	if (!negative && damage != 0 && Strength > 0 && AttachedEffects.Phobos.Any_Active(&EffectTypeClass::IsUnkillable)
+	if (!negative && damage != 0 && Strength > 0 && !Debug_Blocks_Damage(this) && AttachedEffects.Phobos.Any_Active(&EffectTypeClass::IsUnkillable)
 		&& (forced ? damage : Modify_Damage(damage, warhead, TClass->Armor, distance)) >= Strength) {
 		Strength = 1;
 		damage = 0;
@@ -11367,7 +11367,7 @@ bool TechnoClass::Abduct(AbstractClass * target, WeaponTypeClass const * weapon)
 	if (!IsActive || IsInLimbo || (RTTI != RTTI_UNIT && RTTI != RTTI_AIRCRAFT) || TClass->Max_Passengers() <= 0) return(false);
 	if (!victim->IsActive || victim->IsInLimbo || victim->Strength <= 0) return(false);
 	if (victim->RTTI != RTTI_INFANTRY && victim->RTTI != RTTI_UNIT) return(false);
-	if (victim->TClass->IsImmuneToAbduction || victim->Is_Iron_Curtained()) return(false);
+	if (victim->TClass->IsImmuneToAbduction || victim->Is_Iron_Curtained() || Debug_Blocks_Damage(victim)) return(false);
 	if (!WarheadRules::Abducts_At(victim->Strength, victim->TClass->MaxStrength, weapon->AbductBelowPercent)) return(false);
 	if (weapon->AbductMaxHealth > 0 && victim->Strength > weapon->AbductMaxHealth) return(false);
 	if (!Can_Fit_Passenger(victim)) return(false);
@@ -15756,7 +15756,7 @@ bool TechnoClass::Crush_On_Landing(void)
 	if (object->RTTI == RTTI_INFANTRY) {
 		while (object != NULL) {
 			ObjectClass * next = object->Next;
-			if (object != this) {
+			if (object != this && !Debug_Blocks_Damage(object)) {
 				Sound_Effect(object->Class_Of()->CrushSound, PositionCoord);
 				Credit_Let_Go_Kill(object, true);
 				object->Mark(MARK_UP);

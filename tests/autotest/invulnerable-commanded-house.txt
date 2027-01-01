@@ -1,0 +1,26 @@
+; The invulnerable units cheat covers every house the player commands: his own and, in a campaign, a house the map gives him with PlayerControl=yes.
+; It also keeps those units from being erased by a Chrono Legionnaire or taken over by Yuri.
+; The Germans are such a house here; the Americans are the enemy, so their Conscript still dies.
+; Expected at 110: one GI (E1) of the Germans and one Flak Trooper (FLAKT) of the Russians at full strength, no Conscript (E2).
+; Expected at 900: the Grizzly (MTNK) and the Rhino (HTNK) still of the Germans at full strength and not warped.
+; Before the fix the GI died at 100, the Grizzly was erased and the Rhino was taken over and lost.
+; Run: scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/invulnerable-commanded-house.txt -Mods src-agent139/tests/autotest/invulnerable-commanded-house -Campaign -Map INVULN.MAP -Uncapped -Seconds 90 -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST   (where|listhouse|count)|AUTOTEST warp|xception"
+ui briefing
+5 command DebugInvulnerable
+20 reveal
+30 houseunit E1@Germans 50 50
+31 houseunit FLAKT@Russians 54 50
+32 houseunit E2@Americans 50 80
+100 damageany E1 5000
+101 damageany FLAKT 5000
+102 damageany E2 5000
+110 listhouse Germans
+111 listhouse Russians
+112 listhouse Americans
+120 houseunit MTNK@Germans 70 50
+121 houseunit CLEG@Americans 73 50
+130 houseunit HTNK@Germans 60 74
+131 houseunit YURI@Americans 63 74
+900 listhouse Germans
+901 listhouse Americans
+920 quit
