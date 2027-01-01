@@ -278,6 +278,9 @@ leaves the layer alone (`code/layerfade.h`):
   again when the light is back.
 - The layer is also redrawn when the flat ground would have to be brightened to more than 1.5 times the
   frozen picture, since a dark picture scaled far up shows coarse steps. Darkening has no such limit.
+- A picture lit past daylight is not kept: with an ambient light above 100 whose strongest tint channel comes
+  to more than 110, as in a nuclear flash, bright ground is cut off at white, and scaling it down would show
+  grey ground. Each step away from such a light redraws the layer.
 - The plane of scales is filled again only when the view, a light level or 15 game frames have passed.
 
 During the fade the terrain is therefore close to, but not exactly, what the software would draw: a cell's

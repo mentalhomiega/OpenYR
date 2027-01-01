@@ -1,0 +1,18 @@
+; The ground returns to the map's own light as soon as a nuclear flash ends. Actions 71 and 72 set an ambient step of 1.0 (the bits of a float) and a short
+; rate, so the light jumps, as on maps with AmbientChangeStep=1. The Grizzly's warhead flashes for 45 frames (nukeflash-duration.ini).
+; Expected: the lighting step at 130 reads ambient 200 special 1 and the one at 165 the map's own ambient, special 0, and the windowcompare at 166
+; finds no more than a few thousand differing pixels (animations). A "the picture of 200 is overexposed" line is written near frame 147.
+; Before the fix the layer kept the flash's picture, cut off at white and darkened to grey, for 450 frames: most of the map view differed at 166.
+; Run: scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/nukeflash-ends-clean.txt -Seconds 60 -Filter "AUTOTEST layer fade|AUTOTEST   lighting|AUTOTEST windowcompare|xception"
+10 rules nukeflash-duration.ini
+30 command CenterBase
+35 reveal
+37 own MTNK 50 40
+40 trigaction 71 1065353216 0
+41 trigaction 72 990057071 0
+60 windowcompare flash-before
+100 forceattack MTNK 53 40
+130 lighting
+165 lighting
+166 windowcompare flash-after
+180 quit

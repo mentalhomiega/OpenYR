@@ -9,12 +9,14 @@
 
 #include "layerfade.h"
 
+#include "_convert.h"
 #include "autotest.h"
 #include "cell.h"
 #include "dbgprint.h"
 #include "gpudraw.h"
 #include "gscreen.h"
 #include "ion.h"
+#include "lightcon.h"
 #include "_map.h"
 #include "_rect.h"
 #include "_tactica.h"
@@ -37,6 +39,11 @@ static constexpr int DARK_PERCENT = 50;
 // up shows its coarse steps. Darkening a bright picture has no such limit.
 static constexpr int MOST_BRIGHTENING_PERCENT = 150;
 
+// A picture lit past daylight, as by a nuclear flash, has its bright ground cut off at white. Scaling that down gives
+// grey ground without detail or tint, so such a picture is not kept once its strongest channel passes this.
+static constexpr int DAYLIGHT_PERCENT = 100;
+static constexpr int MOST_KEPT_PERCENT = 110;
+
 static bool _Active = false;
 static int _FrozenAmbient = 0;
 static int _Settled = 0;
@@ -47,6 +54,20 @@ static bool Fade_Allowed(void)
 {
 	static int const _allowed = std::getenv("OPENYR_NO_FADE_DEFER") == NULL ? 1 : 0;
 	return(_allowed != 0);
+}
+
+
+// Is ground drawn at this ambient light, with the tint the tiles wear now, too bright for the picture to hold?
+static bool Is_Overexposed(int ambient)
+{
+	if (ambient <= DAYLIGHT_PERCENT || TileDrawers.Count() == 0) {
+		return(false);
+	}
+	LightConvertClass const & drawer = *TileDrawers[0];
+	int const tint = drawer.UseIonLighting
+		? std::max({ drawer.IonRedTint, drawer.IonGreenTint, drawer.IonBlueTint })
+		: std::max({ drawer.NormalRedTint, drawer.NormalGreenTint, drawer.NormalBlueTint });
+	return(ambient * tint / NORMAL_LIGHT > MOST_KEPT_PERCENT);
 }
 
 
@@ -71,6 +92,12 @@ int LayerFade_Frozen_Ambient(void)
 bool LayerFade_Defer(int ambient_before)
 {
 	if (!Fade_Allowed() || !GpuDraw_Steady()) {
+		_Active = false;
+		return(false);
+	}
+	int const kept = _Active ? _FrozenAmbient : ambient_before;
+	if (kept != Scen->CurrentAmbientLight && Is_Overexposed(kept)) {
+		AUTOTEST_LOG("layer fade frame %d: redraw at ambient %d, the picture of %d is overexposed\n", Frame, Scen->CurrentAmbientLight, kept);
 		_Active = false;
 		return(false);
 	}
