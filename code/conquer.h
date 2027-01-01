@@ -44,6 +44,8 @@ void IPX_Call_Back(void);
 void Shake_The_Screen(int shakes);
 
 void Unselect_All(void);
+// Counts the calls of Unselect_All.
+extern int SelectionClears;
 // Set once a type select has run. Selecting a unit or clearing the selection resets it, so the next type select starts on screen.
 extern bool TypeSelectCycle;
 // While the type-select key is held, a click on one of the player's objects selects or unselects all of its type on screen.

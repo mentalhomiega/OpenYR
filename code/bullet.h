@@ -121,6 +121,10 @@ class BulletClass : public ObjectClass
 		void Draw_Voxel(VoxelDataStruct const & voxeldata, Matrix3D const & transform, Point2D const & drawpoint, Rect const & cliprect, int frame, ShapeFlags_Type flags, int brightness) const;
 		void Detonate(Coord const & coord);
 		void Detonate_Placed(Coord const & coord);
+		// Bursts on every object of the map that DetonateOnAllMapObjects names instead of at the place (Phobos). Returns whether it did.
+		bool Detonate_Everywhere(void);
+		// Puts a firer that rode the shot down where it bursts (Phobos UnlimboDetonate).
+		void Land_Firer(Coord const & coord);
 		void Detonate_Extra_Warheads(Coord const & coord);
 		void Detonate_Extra_Warhead(Coord const & coord, int index);
 		void Detonate_Lone_Warhead(Coord const & coord, AbstractClass * target, WarheadTypeClass const * warhead, int damage, bool full, bool bright);

@@ -1218,6 +1218,8 @@ void Go_Editor(bool flag)
 
 bool TypeSelectCycle = false;
 
+int SelectionClears = 0;
+
 
 /***********************************************************************************************
  * Unselect_All -- Causes all selected objects to become unselected.                           *
@@ -1235,6 +1237,7 @@ bool TypeSelectCycle = false;
  *=============================================================================================*/
 void Unselect_All(void)
 {
+	SelectionClears++;
 	while (CurrentObject.Count()) {
 		CurrentObject[0]->Unselect();
 	}

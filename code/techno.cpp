@@ -132,6 +132,7 @@
 #include "always.h"
 #include "perfstat.h"
 
+#include "conquer.h"
 #include "jumpjet.h"
 #include "playerdisplay.h"
 #include "agentbridge.h"
@@ -6757,6 +6758,12 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		return(NULL);
 	}
 
+	// A firer that rides its shot and comes back with it does not leave while it moves (Phobos UnlimboDetonate).
+	if (weapon->IsLimboLaunch && weapon->WarheadPtr != NULL && weapon->WarheadPtr->Shot.IsFirerLanded && !weapon->WarheadPtr->IsParasite
+		&& Is_Foot() && static_cast<FootClass *>(this)->Locomotion->Is_Really_Moving_Now()) {
+		return(NULL);
+	}
+
 	// A spray or area shot strikes elsewhere, but its AttachEffect.* keys act on the object it was aimed at.
 	AbstractClass * const aimed = target;
 	target = Spray_Or_Area_Fire_Target(target, weapon);
@@ -6945,6 +6952,9 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		// A shot that fails this test leaves OldTeam as it was (TechnoClass::Fire, 0x6FDD50).
 		if (TClass->IsRejoinTeamIfLimboed && ((FootClass *)this)->Team != NULL && target != NULL && target->What_Am_I() == RTTI_INFANTRY) {
 			OldTeam = ((FootClass *)this)->Team;
+		}
+		if (weapon->WarheadPtr != NULL && weapon->WarheadPtr->Shot.IsFirerLanded && !weapon->WarheadPtr->IsParasite) {
+			SelectionAtShot = IsSelected && weapon->WarheadPtr->Shot.IsFirerSelectionKept ? SelectionClears : -1;
 		}
 		Limbo();
 
@@ -15845,6 +15855,14 @@ void TechnoClass::Explode_On_Landing(void)
 		Credit_Let_Go_Kill(this, false);
 		Delete_Me();
 	}
+}
+
+
+bool TechnoClass::Is_Selected_When_Landed(void)
+{
+	bool const selected = SelectionAtShot == SelectionClears;
+	SelectionAtShot = -1;
+	return(selected);
 }
 
 

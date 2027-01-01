@@ -461,6 +461,7 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		Kills.Read(ini, Name());
 		KeyTable::Read(Blast, ini, Name());
 		KeyTable::Read(Hold, ini, Name());
+		Shot.Read(ini, Name());
 		KeyTable::Read(Debris, ini, Name());
 		Read_Launch_SW_INI(ini);
 		Read_Money_INI(ini);
@@ -618,6 +619,7 @@ void WarheadTypeClass::Compute_CRC(CRCEngine &crc) const
 	KeyTable::Compute_CRC(Kills, crc);
 	KeyTable::Compute_CRC(Blast, crc);
 	KeyTable::Compute_CRC(Hold, crc);
+	KeyTable::Compute_CRC(Shot, crc);
 	KeyTable::Compute_CRC(Debris, crc);
 	crc(IsEffectsRequireDamage);
 	crc(IsEffectsRequireVerses);
@@ -1170,6 +1172,7 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 		KeyTable::Serialize(Kills, stream);
 		KeyTable::Serialize(Blast, stream);
 		KeyTable::Serialize(Hold, stream);
+		KeyTable::Serialize(Shot, stream);
 		KeyTable::Serialize(Debris, stream);
 		stream.Serialize(BlastAnimWait);
 	}
@@ -1227,6 +1230,7 @@ void WarheadTypeClass::Detach(AbstractClass const * target, bool all)
 	KeyTable::Detach(Kills, target);
 	KeyTable::Detach(Blast, target);
 	KeyTable::Detach(Hold, target);
+	KeyTable::Detach(Shot, target);
 	if (target == (AbstractClass *)EMPSparkles) {
 		EMPSparkles = NULL;
 	}

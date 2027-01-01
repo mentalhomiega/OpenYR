@@ -1627,6 +1627,10 @@ void BulletClass::Detonate(Coord const & coord)
 		AUTOTEST_LOG("detonate frame %d %s at %d,%d,%d aim %d,%d,%d target %d\n", Frame, Class->Name(), coord.X, coord.Y, coord.Z, aim.X, aim.Y, aim.Z, from_target);
 	}
 
+	if (Warhead->Shot.IsEverywhere && Detonate_Everywhere()) {
+		return;
+	}
+
 	Intercept_Projectiles(coord);
 
 	WarheadTypeClass * warhead = Warhead;
@@ -1689,6 +1693,11 @@ void BulletClass::Detonate(Coord const & coord)
 		*/
 		// A projectile with no firer that carries a house, as an animation's Weapon does, attacks for that house.
 		nullified = Blast_Damage(coord, Strength, Payback, warhead, true, Payback != NULL ? Payback->House : CreditedHouse, NULL, Class, Payback == NULL);
+		if (!IsActive) return;
+	}
+
+	if (warhead->Shot.IsFirerLanded && Payback != NULL && Payback->IsInLimbo && !warhead->IsParasite) {
+		Land_Firer(coord);
 		if (!IsActive) return;
 	}
 

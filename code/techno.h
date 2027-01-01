@@ -620,6 +620,11 @@ class TechnoClass :	public RadioClass,
 		int ControlledThreatFrame = 0;
 		bool Is_Spared_After_Capture(TechnoClass const * shooter) const;
 
+		// The number of times the selection was cleared when the object left the map with a shot that it was selected for, or -1. It is
+		// selected again on landing when the selection was not cleared since (Phobos UnlimboDetonate). Not part of the simulation.
+		int SelectionAtShot = -1;
+		bool Is_Selected_When_Landed(void);
+
 		/*
 		 * This is the countdown that keeps the targeting laser drawn from this object to
 		 * whatever it is shooting at. It is restarted with every shot, but only for the object

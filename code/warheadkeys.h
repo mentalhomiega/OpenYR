@@ -505,6 +505,43 @@ struct WarheadHoldKeys
 };
 
 
+// The keys that make a shot burst on every object of the map at once, or put its firer down where it bursts.
+struct WarheadShotKeys
+{
+	template<class SELF, class VISIT>
+	static void Each(SELF && self, VISIT && visit)
+	{
+		visit("DetonateOnAllMapObjects", self.IsEverywhere);
+		visit("DetonateOnAllMapObjects.Full", self.IsEverywhereFull);
+		visit("DetonateOnAllMapObjects.AffectsTarget", self.EverywhereTargets);
+		visit("DetonateOnAllMapObjects.AffectsHouse", self.EverywhereHouses);
+		visit("DetonateOnAllMapObjects.AffectTypes", self.EverywhereTypes);
+		visit("DetonateOnAllMapObjects.IgnoreTypes", self.EverywhereSpared);
+		visit("DetonateOnAllMapObjects.RequireVerses", self.IsEverywhereByVerses);
+		visit("UnlimboDetonate", self.IsFirerLanded);
+		visit("UnlimboDetonate.ForceLocation", self.IsFirerForced);
+		visit("UnlimboDetonate.KeepTarget", self.IsFirerTargetKept);
+		visit("UnlimboDetonate.KeepSelected", self.IsFirerSelectionKept);
+	}
+
+	// Reads the table and the former names of its keys, which a present name of today overrides.
+	void Read(CCINIClass const & ini, char const * section);
+
+	bool IsEverywhere = false;
+	bool IsEverywhereFull = true;
+	KeyTable::TargetFlags EverywhereTargets = {PhobosRules::TARGET_NONE};
+	KeyTable::HouseFlags EverywhereHouses = {PhobosRules::HOUSE_NONE};
+	TypeList<TechnoTypeClass const *> EverywhereTypes;
+	TypeList<TechnoTypeClass const *> EverywhereSpared;
+	bool IsEverywhereByVerses = false;
+
+	bool IsFirerLanded = false;
+	bool IsFirerForced = false;
+	bool IsFirerTargetKept = true;
+	bool IsFirerSelectionKept = true;
+};
+
+
 // How an object type stands up to Phobos warheads.
 struct WarheadVictimKeys
 {
