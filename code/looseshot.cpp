@@ -122,6 +122,7 @@ void LooseShot::Show_Beam(BulletClass const & bullet) const
 		beam->IsHouseColor = Weapon->IsHouseColor;
 		beam->EmissiveStrength = Weapon->EmissiveStrength;
 		beam->CoreThickness = Weapon->LaserThickness;
+		beam->Follow_Objects(nullptr, Target, 0, *Weapon);
 	}
 	if (Weapon->IsElectricBolt) {
 		EBoltClass::Fire_For_Weapon(Weapon, Source, end, 0);

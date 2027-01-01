@@ -1111,6 +1111,7 @@ void TechnoClass::Init(void)
 TechnoClass::~TechnoClass(void)
 {
 	EBoltClass::Detach(this);
+	LaserDrawClass::Detach(this);
 	Untrack_Anim_Holder(this);
 	House=0;
 	Technos.Delete(this);
@@ -2712,7 +2713,7 @@ bool Scanner_Stands_On_Cells(TechnoClass const * techno)
 /// </summary>
 bool TechnoClass::Refuses_Ally_Unread(TechnoClass const * object, int zone, bool engineer) const
 {
-	return(!IsBerzerk && !TClass->IsAttackFriendlies && !engineer && !Weapons_Heal(this)
+	return(!IsBerzerk && !Attacks_Friends() && !engineer && !Weapons_Heal(this)
 		&& (zone == -1 || !object->IsOnBridge) && TClass->LandTargeting != 2 && object->Cloak != CLOAKED
 		&& House->Is_Ally(object));
 }
@@ -2751,7 +2752,48 @@ bool TechnoClass::Weapon_Acquires(TechnoClass const * object, int which) const
 	if (weapon->WarheadPtr != NULL && !weapon->WarheadPtr->Can_Passive_Acquire(object->Targeting_Armor(weapon->WarheadPtr))) {
 		return(false);
 	}
+	if (object->Is_Iron_Curtained() && !Acquires_Curtained(*weapon)) {
+		return(false);
+	}
 	return(weapon->Allows_Target(this, object));
+}
+
+
+// AutoTarget.IronCurtained (Phobos). It is for human players; a computer player goes by CanTarget.IronCurtained alone.
+bool TechnoClass::Acquires_Curtained(WeaponTypeClass const & weapon) const
+{
+	return(!House->Is_Human_Player() || weapon.Keys.IsAcquiringCurtained.value_or(Rule->WeaponDefault.IsAcquiringCurtained));
+}
+
+
+bool TechnoClass::Acquires_Harmless(TechnoClass const * structure) const
+{
+	bool const fallback = !House->Is_Human_Player();
+	// The weapon is chosen only when one of them has the key.
+	if ((PrimaryWeapon == NULL || !PrimaryWeapon->Keys.IsAcquiringHarmless) && (SecondaryWeapon == NULL || !SecondaryWeapon->Keys.IsAcquiringHarmless)) {
+		return(fallback);
+	}
+	WeaponTypeClass const * const weapon = Get_Class_Weapon_Data(What_Weapon_Should_I_Use(const_cast<TechnoClass *>(structure)))->Weapon;
+	return(weapon != NULL ? weapon->Keys.IsAcquiringHarmless.value_or(fallback) : fallback);
+}
+
+
+/// <summary>
+/// Whether this object attacks its allies: AttackFriendlies of the weapon it has for the target, or else of its type (Phobos).
+/// Without a target, whether one of its weapons or its type does.
+/// </summary>
+bool TechnoClass::Attacks_Friends(TechnoClass const * target) const
+{
+	bool const is_set = (PrimaryWeapon != NULL && PrimaryWeapon->Keys.IsAttackingFriends) || (SecondaryWeapon != NULL && SecondaryWeapon->Keys.IsAttackingFriends);
+	if (!is_set) {
+		return(TClass->IsAttackFriendlies);
+	}
+	if (target == NULL) {
+		return(TClass->IsAttackFriendlies || (PrimaryWeapon != NULL && PrimaryWeapon->Keys.IsAttackingFriends.value_or(false))
+			|| (SecondaryWeapon != NULL && SecondaryWeapon->Keys.IsAttackingFriends.value_or(false)));
+	}
+	WeaponTypeClass const * const weapon = Get_Class_Weapon_Data(What_Weapon_Should_I_Use(const_cast<TechnoClass *>(target)))->Weapon;
+	return(weapon != NULL ? weapon->Keys.IsAttackingFriends.value_or(TClass->IsAttackFriendlies) : TClass->IsAttackFriendlies);
 }
 
 
@@ -2876,7 +2918,7 @@ bool TechnoClass::Passes_Candidate_Tests(ThreatType method, int mask, int range,
 	**	object is a friend.  Unless we're a medic, of course.  But then,
 	**	only consider it a target if it's injured.
 	*/
-	if (!IsBerzerk && !TClass->IsAttackFriendlies && House->Is_Ally(object)) {
+	if (!IsBerzerk && House->Is_Ally(object) && !Attacks_Friends(object)) {
 		if (Weapons_Heal(this) || engineer) {
 			if (object->HealthRatio == Rule->ConditionGreen) {
 				return(false);
@@ -3050,10 +3092,10 @@ bool TechnoClass::Passes_After_Disguise_Roll(ThreatType method, TechnoClass cons
 	*/
 	// An armed building that poses no threat (ThreatPosed=0, nobody inside) counts as unarmed (0x6F85D3-0x6F85EE).
 	// AttackMove.Aggressive (Phobos) lifts the rule during an attack-move.
-	if ((!Is_Foot() || !((FootClass *)this)->Team != NULL) &&
-			House->Is_Human_Player() && !object->Considered_Vehicle() &&
+	// AttackNoThreatBuildings of the weapon decides in its place, for a computer house as well (Phobos).
+	if ((!Is_Foot() || !((FootClass *)this)->Team != NULL) && !object->Considered_Vehicle() &&
 			otype == RTTI_BUILDING &&
-			(object->PrimaryWeapon == NULL || object->Risk() == 0) && !Is_Attack_Move_Aggressive()) {
+			(object->PrimaryWeapon == NULL || object->Risk() == 0) && !Is_Attack_Move_Aggressive() && !Acquires_Harmless(object)) {
 
 		if (!engineer) {
 			return(false);
@@ -3316,7 +3358,7 @@ bool TechnoClass::Is_Mind_Controlled_Passenger(void) const
 /// </summary>
 bool TechnoClass::Scan_Passes_Allied_Cells(void) const
 {
-	return(!Weapons_Heal(this) && !Is_Renovator() && !TClass->IsAttackFriendlies && !IsBerzerk && !Is_Mind_Controlled_Passenger());
+	return(!Weapons_Heal(this) && !Is_Renovator() && !Attacks_Friends() && !IsBerzerk && !Is_Mind_Controlled_Passenger());
 }
 
 
@@ -3389,7 +3431,7 @@ bool TechnoClass::Evaluate_Cell(ThreatType method, int mask, Cell const & cell, 
 				} else {
 					bool const ally = House->Is_Ally(tech);
 					if ((!ally && !mc_passenger)
-						|| TClass->IsAttackFriendlies
+						|| Attacks_Friends()
 						|| IsBerzerk
 						|| (mc_passenger && ally)
 						|| (RTTI == RTTI_INFANTRY
@@ -5504,8 +5546,10 @@ FireErrorType TechnoClass::Weapon_Target_Refusal(WeaponTypeClass const * weapon,
 		return(FIRE_ILLEGAL);
 	}
 
-	// A computer house's weapons leave an Iron Curtained object alone (TechnoClass::GetFireError, 0x6FC24D).
-	if (techno != NULL && !House->Is_Human_Player() && techno->Is_Iron_Curtained()) {
+	// A computer house's weapons leave an Iron Curtained object alone (TechnoClass::GetFireError, 0x6FC24D), unless
+	// CanTarget.IronCurtained says otherwise (Phobos).
+	if (techno != NULL && techno->Is_Iron_Curtained()
+		&& !weapon->Keys.IsTargetingCurtained.value_or(House->Is_Human_Player() ? Rule->WeaponDefault.IsTargetingCurtainedForPlayer : Rule->WeaponDefault.IsTargetingCurtainedForAI)) {
 		return(FIRE_ILLEGAL);
 	}
 
@@ -6048,6 +6092,29 @@ static Coord Beam_Target_Coord(AbstractClass * target)
 }
 
 
+// Where a beam of the weapon is drawn to. VisualScatter moves it off the target by a random distance (Phobos).
+static Coord Drawn_Beam_End(AbstractClass * target, WeaponTypeClass const * weapon)
+{
+	Coord const coord = Beam_Target_Coord(target);
+	if (!weapon->Keys.IsBeamScattered) {
+		return(coord);
+	}
+	int const distance = Random_Pick(Rule->WeaponDefault.BeamScatterMin, Rule->WeaponDefault.BeamScatterMax);
+	return(Coord_Scatter(coord, distance));
+}
+
+
+Coord TechnoClass::Mounting_Coord(int which, int burst_index) const
+{
+	TechnoClass * const self = const_cast<TechnoClass *>(this);
+	int const current = BurstIndex;
+	self->BurstIndex = burst_index;
+	Coord const coord = Turret_Coord(which);
+	self->BurstIndex = current;
+	return(coord);
+}
+
+
 /// <summary>
 /// Draws an electric bolt from the weapon's mounting to the target, as gamemd's FUN_006FD460 and
 /// FUN_006FD570 do (GetFLH). A vehicle's first bolt follows its mounting while the bolt lasts.
@@ -6067,10 +6134,13 @@ void TechnoClass::Electric_Zap(AbstractClass * target, int which, WeaponTypeClas
 		Point2D base;
 		TacticalMap->Coord_To_Pixel(source, muzzle);
 		TacticalMap->Coord_To_Pixel(Render_Coord(), base);
-		zadjust = std::min(muzzle.Y - base.Y, 0);
+		zadjust = muzzle.Y - base.Y;
+		if (weapon->Keys.IsBoltDepthClamped.value_or(Rule->WeaponDefault.IsBoltDepthClamped)) {
+			zadjust = std::min(zadjust, 0);
+		}
 	}
 
-	EBoltClass * bolt = EBoltClass::Fire_For_Weapon(weapon, source, Beam_Target_Coord(target), zadjust);
+	EBoltClass * bolt = EBoltClass::Fire_For_Weapon(weapon, source, Drawn_Beam_End(target, weapon), zadjust);
 	bolt->Set_Owner(this, which);
 }
 
@@ -6120,7 +6190,8 @@ void TechnoClass::Laser_Zap(AbstractClass * target, int which, WeaponTypeClass c
 		}
 	}
 
-	dest = Beam_Coord(*target);
+	dest = weapon->Keys.IsBeamScattered ? Drawn_Beam_End(target, weapon) : Beam_Coord(*target);
+	zadjust += weapon->Keys.LaserZAdjust.value_or(Rule->WeaponDefault.LaserZAdjust);
 
 	if (RTTI == RTTI_BUILDING) {
 		((BuildingClass *)this)->IsCharging = false;
@@ -6135,6 +6206,7 @@ void TechnoClass::Laser_Zap(AbstractClass * target, int which, WeaponTypeClass c
 	beam->IsHouseColor = weapon->IsHouseColor;
 	beam->EmissiveStrength = weapon->EmissiveStrength;
 	beam->CoreThickness = weapon->LaserThickness;
+	beam->Follow_Objects(source_coord == COORD_NONE ? this : NULL, target, which, *weapon);
 
 	// A house colored beam is drawn thick. A Prism Tower's is 3 lines out, or 5 while other towers support it; any other
 	// structure's stays 1, and a unit's takes 2 (TechnoClass::Fire, 0x6FDD50). No wave is made for a laser; gamemd makes
@@ -6590,7 +6662,7 @@ bool TechnoClass::Launch_Pitch(BulletClass const * bullet, int which, int max_sp
 }
 
 
-void TechnoClass::Play_Fire_Anim_And_Sound(WeaponTypeClass const * weapon, Coord const & fire_coord, BuildingClass * garrison, bool garrison_fire)
+void TechnoClass::Play_Fire_Anim_And_Sound(WeaponTypeClass const * weapon, int which, Coord const & fire_coord, BuildingClass * garrison, bool garrison_fire)
 {
 	/*
 	**	Perform any animation effect for this weapon.
@@ -6632,8 +6704,12 @@ void TechnoClass::Play_Fire_Anim_And_Sound(WeaponTypeClass const * weapon, Coord
 				anim->ZAdjust = -200;
 			}
 		}
-		if (anim != NULL && RTTI != RTTI_BUILDING) {
+		bool const is_updating = weapon->Anim.Count() > 0 && weapon->Keys.IsAnimUpdating.value_or(Rule->WeaponDefault.IsAnimUpdating);
+		if (RTTI != RTTI_BUILDING || is_updating) {
 			anim->Attach_To(this);
+		}
+		if (is_updating) {
+			anim->Follow_Firer(*weapon, which, BurstIndex);
 		}
 	}
 }
@@ -6667,7 +6743,7 @@ void TechnoClass::Start_Beam_Effects(AbstractClass * target, WeaponTypeClass con
 	// As TechnoClass::Fire (0x6FDD50): a temporal warhead's beam takes ChronoBeamColor. A laser or bolt weapon makes no radiation beam.
 	if (weapon->IsRadBeam && !weapon->IsLaser && !weapon->IsElectricBolt) {
 		bool const temporal = weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsTemporal;
-		RadBeamClass::Fire(Turret_Coord(which), Beam_Target_Coord(target), Rad_Beam_Color(weapon, House, temporal ? Rule->ChronoBeamColor : Rule->RadColor), weapon->BeamDuration, weapon->BeamAmplitude);
+		RadBeamClass::Fire(Turret_Coord(which), Drawn_Beam_End(target, weapon), Rad_Beam_Color(weapon, House, temporal ? Rule->ChronoBeamColor : Rule->RadColor), weapon->BeamDuration, weapon->BeamAmplitude);
 	}
 
 	// An eruption weapon throws arching beams to the cells around the firer, as many cells out as the warhead's whole CellSpread (TechnoClass::Fire, 0x6FDD50).
@@ -6897,7 +6973,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		BurstIndex = 0;
 	}
 
-	Play_Fire_Anim_And_Sound(weapon, fire_coord, garrison, garrison_fire);
+	Play_Fire_Anim_And_Sound(weapon, which, fire_coord, garrison, garrison_fire);
 
 	// A DistributedFire object moves on to another target after each shot, unless it was
 	// ordered to attack this one (TechnoClass::Fire_At, 0x6FF87C).
@@ -7295,7 +7371,11 @@ ActionType TechnoClass::What_Action(ObjectClass const * object, bool disallow_fo
 			WeaponTypeClass const * ivan_weapon = Get_Class_Weapon_Data(weapon_index_for_object())->Weapon;
 			ivan_transport = ivan_weapon != NULL && ivan_weapon->WarheadPtr != NULL && ivan_weapon->WarheadPtr->IsIvanBomb;
 		}
-		bool const friendly_fire = TClass->IsAttackFriendlies || (TClass->IsAttackCursorOnFriendlies && !ivan_transport) || sonic_parasite;
+		WeaponTypeClass const * const cursor_weapon = Get_Class_Weapon_Data(weapon_index_for_object())->Weapon;
+		static WeaponKeys const no_keys;
+		WeaponKeys const & cursor_keys = cursor_weapon != NULL ? cursor_weapon->Keys : no_keys;
+		bool const friendly_fire = cursor_keys.IsAttackingFriends.value_or(TClass->IsAttackFriendlies)
+			|| (cursor_keys.IsAttackCursorOnFriends.value_or(TClass->IsAttackCursorOnFriendlies) && !ivan_transport) || sonic_parasite;
 
 		if (object->Not_Underground() && House->Is_Player_Control() && (ctrldown || ((!House->Is_Ally(object) || friendly_fire) && (!fooled || friendly_fire))) && (ctrldown || object->Class_Of()->IsLegalTarget || terrain_target)) {
 
@@ -11441,8 +11521,11 @@ bool TechnoClass::Abduct(AbstractClass * target, WeaponTypeClass const * weapon)
 
 	// The victim leaves its team, and so loses the team's tag, before it changes owner, or the change would spring the tag's destroyed event.
 	victim->Remove_From_Team();
-	if (weapon->IsAbductChangeOwner && !victim->Is_Immune_To_Psionics()) {
+	if (weapon->IsAbductChangeOwner && !victim->Is_Immune_To_Psionics() && !(victim->IsDriverKilled && weapon->Keys.IsAbductSparingDriverless)) {
 		victim->Set_Owning_House(House, false);
+		if (weapon->Keys.IsAbductResettingDriver) {
+			victim->IsDriverKilled = victim->IsDriverKilled && House->Class->IsMultiplayPassive;
+		}
 	}
 	victim->Assign_Target(NULL);
 	victim->Assign_Destination(NULL);
@@ -12039,6 +12122,7 @@ bool TechnoClass::Is_Allowed_To_Retaliate(TechnoClass const * source, WarheadTyp
 	if (fire == FIRE_ILLEGAL || fire == FIRE_CANT) return(false);
 
 	WeaponDataStruct const * wdata = Get_Class_Weapon_Data(which);
+	if (source->Is_Iron_Curtained() && !Acquires_Curtained(*wdata->Weapon)) return(false);
 	if (wdata->Weapon->WarheadPtr != NULL &&
 		!wdata->Weapon->WarheadPtr->Can_Retaliate(source->Targeting_Armor(wdata->Weapon->WarheadPtr))) {
 			return(false);
@@ -13866,6 +13950,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ChargeTurretDelay);
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		FiringState.Serialize(stream);
+		stream.Serialize(IsDriverKilled);
 		if (stream.Is_Loading() && FiringState.Is_Anim_Holder()) {
 			Track_Anim_Holder(this);
 		}
@@ -14133,6 +14218,9 @@ Coord TechnoClass::Railgun_Beam_Damage(Coord & coord, AbstractClass *abstract, W
 	Coord center = abstract->Center_Coord();
 
 	bool target_found = false;
+	// AmbientDamage.IgnoreTarget and AmbientDamage.Warhead (Phobos).
+	bool const spares_target = weapon->Keys.IsAmbientSparingTarget.value_or(Rule->WeaponDefault.IsAmbientSparingTarget);
+	WarheadTypeClass const * const warhead = weapon->Keys.AmbientWarhead != NULL ? weapon->Keys.AmbientWarhead : weapon->WarheadPtr;
 
 	Cell final_cell = coord.As_Cell();
 	Vector3 start(coord.X, coord.Y, coord.Z);
@@ -14176,7 +14264,7 @@ Coord TechnoClass::Railgun_Beam_Damage(Coord & coord, AbstractClass *abstract, W
 							distance = fabs(dot / perp.Length());
 						}
 
-						if (distance < Rule->RailgunDamageRadius || optr == abstract) {
+						if ((distance < Rule->RailgunDamageRadius || optr == abstract) && !(spares_target && optr == abstract)) {
 							if (targets.Count() == 0 || targets.ID(optr) == -1) {
 								targets.Add(optr);
 							}
@@ -14201,7 +14289,7 @@ Coord TechnoClass::Railgun_Beam_Damage(Coord & coord, AbstractClass *abstract, W
 
 	CellClass *cptr = (CellClass *)abstract;
 
-	if (!target_found) {
+	if (!target_found && !spares_target) {
 		ObjectClass *obj = dynamic_cast<ObjectClass *>(abstract);
 
 		if (obj != NULL) {
@@ -14216,7 +14304,7 @@ Coord TechnoClass::Railgun_Beam_Damage(Coord & coord, AbstractClass *abstract, W
 	bool const beam_hurts = weapon->AmbientDamage != 0 || !Are_Ares_Rules();
 	for (int j = 0; j < targets.Count() && beam_hurts; j++) {
 		int damage = weapon->AmbientDamage;
-		targets[j]->Take_Damage(damage, 0, weapon->WarheadPtr, this);
+		targets[j]->Take_Damage(damage, 0, warhead, this);
 	}
 
 	/// If the impact was a cell and contains a collapseable cliff, try to collapse it.
@@ -15569,13 +15657,18 @@ bool TechnoClass::Is_Bomb_Visible(void) const
 	if (BombDetonateFrame == -1 || BombHouse == NULL) {
 		return(false);
 	}
-	if (BombHouse->Is_Player_Control()) {
+	// IvanBomb.Visibility names the houses that see the bomb, from where its planter stands or the owner of a detector (Phobos).
+	unsigned const houses = BombWeapon != NULL ? BombWeapon->Keys.BombVisibility.value_or(Rule->WeaponDefault.BombVisibility) : Rule->WeaponDefault.BombVisibility;
+	auto const is_shown_by = [houses](HouseClass const * house) {
+		return(house->Is_Player_Control() ? (houses & PhobosRules::HOUSE_OWNER) != 0 : houses != PhobosRules::HOUSE_OWNER && Phobos_House_Allowed(houses, house, PlayerPtr));
+	};
+	if (is_shown_by(BombHouse)) {
 		return(true);
 	}
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass const * detector = Technos[index];
 		int const sight = detector->TClass->BombSight;
-		if (sight > 0 && !detector->IsInLimbo && detector->House->Is_Player_Control() && Distance(detector) < sight * CELL_LEPTON) {
+		if (sight > 0 && !detector->IsInLimbo && is_shown_by(detector->House) && Distance(detector) < sight * CELL_LEPTON) {
 			return(true);
 		}
 	}

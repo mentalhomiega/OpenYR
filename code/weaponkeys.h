@@ -13,13 +13,34 @@
 #include <optional>
 #include <vector>
 
+#include "phobosrules.h"
 #include "point.h"
 
 class AnimTypeClass;
 class CCINIClass;
 class CRCEngine;
 class SaveStreamClass;
+class TechnoClass;
+class WarheadTypeClass;
 class WeaponTypeClass;
+
+
+// The ranks CanTargetVeterancy names.
+enum RankFlags : unsigned {
+	RANK_ROOKIE = 0x1,
+	RANK_VETERAN = 0x2,
+	RANK_ELITE = 0x4,
+	RANK_ALL = 0x7
+};
+
+
+// The ends of a laser LaserPositionUpdate names.
+enum LaserFollowFlags : unsigned {
+	LASER_FOLLOW_NONE = 0x0,
+	LASER_FOLLOW_FIRER = 0x1,
+	LASER_FOLLOW_TARGET = 0x2,
+	LASER_FOLLOW_ALL = 0x3
+};
 
 
 // A number of frames, or a range of them to draw from.
@@ -95,6 +116,58 @@ struct WeaponKeys
 	// KickOutPassengers: an aircraft drops its passengers in place of firing.
 	std::optional<bool> IsDroppingPassengers;
 
+	// CanTarget.MinHealth and CanTarget.MaxHealth: the health ratio of a target lies above the first and not above the second.
+	double TargetMinHealth = 0.0;
+	double TargetMaxHealth = 1.0;
+	// CanTargetVeterancy: the ranks of a target, as RankFlags.
+	unsigned TargetRanks = RANK_ALL;
+	// CanTarget.DriverKilled: only vehicles without a driver are targets.
+	bool IsForDriverless = false;
+	std::optional<bool> IsTargetingCurtained;
+	// AutoTarget.IronCurtained: a human player's objects pick targets under the Iron Curtain on their own.
+	std::optional<bool> IsAcquiringCurtained;
+	// AttackNoThreatBuildings: whether an object picks structures on its own that cannot hurt it.
+	std::optional<bool> IsAcquiringHarmless;
+	std::optional<bool> IsAttackingFriends;
+	std::optional<bool> IsAttackCursorOnFriends;
+
+	// Abductor.ChangeOwner.*: what becomes of an abducted vehicle that had lost its driver.
+	bool IsAbductResettingDriver = true;
+	bool IsAbductSparingDriverless = false;
+
+	// AmbientDamage.*: what the damage along a beam or wave leaves out, and its own warhead.
+	std::optional<bool> IsAmbientSparingTarget;
+	WarheadTypeClass * AmbientWarhead = nullptr;
+
+	// Below here is what is shown only.
+	// Bolt.Disable1 to Bolt.Disable3: bit n hides strand n of an electric bolt.
+	int BoltHiddenStrands = 0;
+	// Bolt.Arcs: how often the line of a bolt is split. 0 draws it straight.
+	int BoltArcs = 8;
+	// Bolt.Duration: the frames a bolt lasts, from 1 to 31.
+	int BoltDuration = 17;
+	// Bolt.FollowFLH: the bolt's start follows the firer. Not set, it does for a vehicle.
+	std::optional<bool> IsBoltFollowing;
+	// EBoltZAdjust, LaserZAdjust: added to the depth of the beam's start.
+	std::optional<int> BoltZAdjust;
+	std::optional<int> LaserZAdjust;
+	// EBoltZAdjust.ClampInitialDepthForBuilding: a structure's bolt is never moved backward by the height of its mounting.
+	std::optional<bool> IsBoltDepthClamped;
+	// LaserPositionUpdate: the ends of a laser that follow their object, as LaserFollowFlags.
+	unsigned LaserFollow = LASER_FOLLOW_NONE;
+	std::optional<bool> IsLaserStoppedByConversion;
+	// VisualScatter: the drawn end of a beam is off the target by a random distance.
+	bool IsBeamScattered = false;
+	// DiskLaser.Radius: of the ring, in leptons.
+	double DiskLaserRadius = 240.0;
+	// Anim.Update: the firing animation goes along with the firer's facing.
+	std::optional<bool> IsAnimUpdating;
+	// IvanBomb.Visibility: the houses, as seen from the planter, that see the bomb, as PhobosRules::AffectedHouse.
+	std::optional<unsigned> BombVisibility;
+
+	// Whether the weapon may be fired at the object, given its health, rank and driver.
+	bool Allows_Condition(TechnoClass const * target) const;
+
 	void Read_INI(CCINIClass const & ini, char const * section);
 	void Compute_CRC(CRCEngine & crc) const;
 	void Serialize(SaveStreamClass & stream);
@@ -133,6 +206,23 @@ struct WeaponDefaults
 	bool IsStrafeOnCell = false;
 	bool IsDroppingPassengers = true;
 
+	bool IsTargetingCurtainedForPlayer = true;
+	bool IsTargetingCurtainedForAI = false;
+	bool IsAcquiringCurtained = true;
+	bool IsAmbientSparingTarget = false;
+
+	int BoltZAdjust = 0;
+	int LaserZAdjust = 0;
+	bool IsBoltDepthClamped = true;
+	bool IsLaserStoppedByConversion = false;
+	// VisualScatter.Min and VisualScatter.Max, in leptons.
+	int BeamScatterMin = 7;
+	int BeamScatterMax = 33;
+	bool IsAnimUpdating = false;
+	unsigned BombVisibility = PhobosRules::HOUSE_OWNER;
+
 	void Read_General(CCINIClass const & ini, char const * section);
+	void Read_Combat(CCINIClass const & ini, char const * section);
+	void Read_Audio_Visual(CCINIClass const & ini, char const * section);
 	void Serialize(SaveStreamClass & stream);
 };

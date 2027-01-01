@@ -432,8 +432,10 @@ records:
   added-phobos-sidebar-counters: Phobos
   added-phobos-projectile-pieces: Phobos
   added-phobos-trajectories: Phobos
+  added-phobos-weapon-beams: Phobos
   added-phobos-weapon-firing: Phobos
   added-phobos-weapon-reach: Phobos
+  added-phobos-weapon-targets: Phobos
   added-phobos-superweapon-sidebar: Phobos
   added-radialindicatorvisibility: Phobos
   added-retargetself: Phobos

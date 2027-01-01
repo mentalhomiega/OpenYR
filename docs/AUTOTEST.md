@@ -207,6 +207,8 @@ A command runs once the game frame reaches its frame, in file order.
 | `animlog <TypeID>` | Writes each object of that type, whoever owns it, with its walk counter and the body voxel frame that counter selects, its turret frame and facings, whether its locomotor moves, its target, and whether a DiskLaser ring is active |
 | `plantbomb <TypeID>[:<Weapon>]` | Fixes an Ivan bomb to each of the player's objects of that type, planted by the player's first soldier, as the bomb icon draws over it. With a weapon, its `IvanBomb.` keys apply to the bomb. Writes the cell and the frame the bomb goes off |
 | `plantbombany <TypeID>[:<Weapon>]` | Like `plantbomb`, for the objects of that type on the map whoever owns them |
+| `enemybomb <TypeID>[:<Weapon>]` | Like `plantbombany`, planted by the first soldier that is not the player's |
+| `bombseen <TypeID>` | For each object of that type with an Ivan bomb, whether the player sees the bomb |
 | `planguard <TypeID> x y` | Gives each of the player's foot objects of that type a guard area order on the cell. While planning is on, the order is recorded as a planned leg |
 | `forceattack <TypeID> x y [control] [radius]` | Orders the player's objects of that type to force-attack the object on that cell, or the ground there, as a Ctrl+click does. Autotests never report Ctrl as held, so the order is given directly. With `control`, the objects of a house the map marks `PlayerControl=yes` are ordered too. With a `radius` in cells, only the objects within that distance of the target are |
 | `lineoffire <TypeID> x y` | Logs whether the player's objects of that type have the target on that cell in range and a clear line of fire with the weapon they would use |

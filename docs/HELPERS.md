@@ -577,6 +577,8 @@ a default and returns it when the section or entry is missing.
 | `LooseShot` | `looseshot.h` | A projectile of a weapon that no muzzle fires, such as a bomblet or a return shot: fill in weapon, target, firer, damage and start, then `Fire()`. It can show the weapon's muzzle effects and its beam. |
 | `TechnoClass::Fire_Shots_At(target, which)` | `techno.h` | `Fire_At` for a soldier or vehicle: one shot, or the whole burst with `Burst.NoDelay`. |
 | `Firing_Reach(firer, target, weapon)` | `firingreach.h` | What the state of the firer and the target adds to a weapon range, and the minimum range it sets. |
+| `TechnoClass::Mounting_Coord(which, burst_index)` | `techno.h` | `Turret_Coord` for a given place in the burst, whatever shot the object is at by now. |
+| `LaserDrawClass::Follow_Objects(firer, target, which, weapon)` | `laser.h` | Lets a new laser follow its firer and target as `LaserPositionUpdate` of the weapon says. |
 | `OptionalKeys::Read(ini, section, entry, value)`, `OptionalKeys::Add(crc, value)` | `optionalkeys.h` | Read a switch or number that can be unset, and add it to the rules check only when it is set. |
 | `FrameRange::Pick()` | `weaponkeys.h` | A number of frames from a key with one number or a range. |
 | `Crit_Chance(warhead, firer)` | `crit.h` | A warhead's Phobos critical hit chance for a firer, with its VeteranCritChance when it has the CRITCHANCE ability. |

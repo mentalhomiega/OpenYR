@@ -1566,6 +1566,7 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 	if (ini.Is_Present("Sidebar", "CameoLabelPlates")) {
 		CameoLabelPlatesForce = Force_Choice(ini.Get_String("Sidebar", "CameoLabelPlates", ""));
 	}
+	WeaponDefault.Read_Audio_Visual(ini, AUDIOVISUAL);
 	if (ini.Is_Present(AUDIOVISUAL, "AirstrikeRechargeCue")) {
 		AirstrikeRechargeCueForce = Force_Choice(ini.Get_String(AUDIOVISUAL, "AirstrikeRechargeCue", ""));
 	}
@@ -1913,6 +1914,7 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 {
 	static char const * const COMBATDAMAGE = "CombatDamage";
 	if (ini.Is_Present(COMBATDAMAGE)) {
+		WeaponDefault.Read_Combat(ini, COMBATDAMAGE);
 		AmmoCrateDamage = ini.Get_Int(COMBATDAMAGE, "AmmoCrateDamage", AmmoCrateDamage);
 		// gamemd keeps these multipliers as float32 truncated from the INI value (RulesClass reader, (float) stores).
 		OccupyDamageMultiplier = Read_Rules_Single(ini, COMBATDAMAGE, "OccupyDamageMultiplier", OccupyDamageMultiplier);

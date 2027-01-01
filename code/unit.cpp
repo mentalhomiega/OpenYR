@@ -1722,6 +1722,7 @@ bool UnitClass::Take_Driver(HouseClass * owner, bool remove_veterancy, TechnoCla
 	if (!Set_Owning_House(owner, false)) {
 		return(false);
 	}
+	IsDriverKilled = true;
 	// Nobody is left to aim: in Mental Omega under Ares the vehicle stands on Harmless from the frame of the hit.
 	Assign_Mission(MISSION_HARMLESS);
 	Commence();

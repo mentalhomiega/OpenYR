@@ -5752,16 +5752,16 @@ static void Planmove_Step(StepType const & step)
 }
 
 
-// Fixes an Ivan bomb, planted by the player's first soldier, to each object of the type that passes the owner test.
+// Fixes an Ivan bomb, planted by the first soldier of the player or of another house, to each object of the type that passes the owner test.
 // The argument is a type ID, optionally followed by a colon and the weapon whose bomb keys apply.
-static void Plant_Bomb_On_Named(StepType const & step, bool any_owner)
+static void Plant_Bomb_On_Named(StepType const & step, bool any_owner, bool is_planted_by_player = true)
 {
 	std::size_t const colon = step.Argument.find(':');
 	std::string const type_name = step.Argument.substr(0, colon);
 	WeaponTypeClass const * weapon = colon != std::string::npos ? WeaponTypeClass::Find_Or_Make(step.Argument.substr(colon + 1).c_str()) : NULL;
 	TechnoClass * planter = NULL;
 	for (int index = 0; planter == NULL && index < Infantry.Count(); index++) {
-		if (Infantry[index]->House == PlayerPtr && !Infantry[index]->IsInLimbo) {
+		if ((Infantry[index]->House == PlayerPtr) == is_planted_by_player && !Infantry[index]->IsInLimbo) {
 			planter = Infantry[index];
 		}
 	}
@@ -5786,6 +5786,24 @@ static void Plantbomb_Step(StepType const & step)
 static void Plantbombany_Step(StepType const & step)
 {
 	Plant_Bomb_On_Named(step, true);
+}
+
+
+// enemybomb <TypeID>[:<Weapon>]: the same, planted by the first soldier that is not the player's.
+static void Enemybomb_Step(StepType const & step)
+{
+	Plant_Bomb_On_Named(step, true, false);
+}
+
+
+// bombseen <TypeID>: for each object of that type with an Ivan bomb, whether the player sees the bomb.
+static void Bombseen_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass * techno) {return(Is_Techno_On_Map_Named(techno, step.Argument) && techno->BombDetonateFrame != -1);},
+		[&](TechnoClass * techno) {
+			DebugString("AUTOTEST   bomb on %s seen %d\n", techno->TClass->Name(), (int)techno->Is_Bomb_Visible());
+		});
 }
 
 
@@ -14192,6 +14210,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"attackmovecell", Attackmovecell_Step},
 		{"planmove", Planmove_Step},
 		{"plantbomb", Plantbomb_Step},
+		{"bombseen", Bombseen_Step},
+		{"enemybomb", Enemybomb_Step},
 		{"plantbombany", Plantbombany_Step},
 		{"planguard", Planguard_Step},
 		{"forceattack", Forceattack_Step},

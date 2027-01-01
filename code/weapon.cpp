@@ -926,6 +926,9 @@ bool WeaponTypeClass::Allows_Target(TechnoClass const * firer, AbstractClass con
 	if (Has_Target_Filter() && !Phobos_Target_Allowed(target, firer->House, CanTarget, CanTargetHouses)) {
 		return(false);
 	}
+	if (!Keys.Allows_Condition(target->As_TechnoClass())) {
+		return(false);
+	}
 	return(Effect_Requirements_Allow(EffectRequire, WarheadPtr, firer, target));
 }
 

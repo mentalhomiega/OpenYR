@@ -1377,6 +1377,7 @@ bool InfantryClass::Capture_Arrival(CellClass * cellptr)
 					}
 					Break_Mind_Control_For_Theft(tech);
 					tech->Captured(House);
+					tech->IsDriverKilled = false;
 					if (Class->IsVehicleThief) {
 						tech->PilotsKilled = ObjectKeyRules::Pilots_Killed_After_Theft(tech->PilotsKilled, Class->VehicleThiefKillPilots);
 					}

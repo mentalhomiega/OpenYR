@@ -17,6 +17,12 @@ template<class T> class DynamicVectorClass;
 class HouseClass;
 class WeaponTypeClass;
 
+class AbstractClass;
+class TechnoClass;
+class TechnoTypeClass;
+class WeaponTypeClass;
+
+
 class LaserDrawClass : public StageClass
 {
 	public:
@@ -37,6 +43,11 @@ class LaserDrawClass : public StageClass
 		static void Update_All(void);
 		static void All_Clear(void);
 		static void Draw_All(void);
+
+		// Has the ends that LaserPositionUpdate of the weapon names follow the firer and the target.
+		void Follow_Objects(TechnoClass * firer, AbstractClass * target, int which, WeaponTypeClass const & weapon);
+		// Ends the following of an object that goes away.
+		static void Detach(TechnoClass const * object);
 
 	public:
 		/*
@@ -61,10 +72,19 @@ class LaserDrawClass : public StageClass
 		/*
 		 * These are the world coordinates of the two ends of the beam. Neither end follows
 		 * the object that fired or the object that was hit, so the beam stays where it was
-		 * first drawn for the whole of its short life.
+		 * first drawn for the whole of its short life, unless Follow_Objects says otherwise.
 		 */
 		Coord Start;
 		Coord End;
+
+		// What the two ends follow. The start keeps its distance from the mounting, which for a disk laser is the ring's center.
+		TechnoClass * Firer = nullptr;
+		TechnoClass * Target = nullptr;
+		// The type whose change ends the following, for LaserPositionUpdate.StopOnFirerConvert.
+		TechnoTypeClass const * FirerType = nullptr;
+		int FirerWeapon = 0;
+		int FirerBurst = 0;
+		Coord FirerOffset;
 
 		/*
 		 * This is the depth bias applied to the starting end of the beam, so that a shot

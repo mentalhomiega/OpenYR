@@ -1,0 +1,34 @@
+; Bolts, beams and firing animations with the keys of Phobos in phobos-beams.ini: LaserPositionUpdate for the Grizzly tank, the Bolt
+; keys and VisualScatter for the Lasher tank, AmbientDamage.IgnoreTarget and .Warhead for the Rhino tank, Anim.Update for the Flak Track.
+; Expected:
+;   "laser beam that follows its objects ends" at other places than the beam started from and went to, as tank and target drive on.
+;   "electric bolt of TestShortBolt ... arcs 3 hidden 2 depth -30", ending 128 leptons off the target, and "electric bolt ends" 5 frames on.
+;   The power plant between the Rhino and its target loses 50 points, some of which its owner repairs at once, and the target 1.
+;   "firing anim of HTK turns".
+; Without the keys the laser stays where it was, the bolt ends after 17 frames, and the Rhino's target loses 101 points.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-beams.txt -Seconds 60 -Uncapped -Filter "AUTOTEST (laser beam|electric bolt|firing anim|fire )|where|savetrip [a-z]+:|differs|Exception"
+1 savetrip beams 113 60
+1 savetrip quit
+10 rules phobos-beams.ini
+12 firelog 1
+30 command CenterBase
+35 reveal
+40 grantunit MTNK 54 38
+41 grantunit LTNK 54 34
+42 grantunit HTNK 54 30
+43 grantunit HTK 54 42
+46 enemy HTNK 62 38
+47 enemy GAPOWR 62 34
+48 enemy GAPOWR 57 30
+49 enemy GATECH 61 30
+50 enemy GAPOWR 54 48
+98 move MTNK 54 42
+99 enemymove HTNK 62 46
+100 forceattack MTNK 62 38
+110 forceattack LTNK 62 34
+110 forceattack HTNK 61 30
+110 forceattack HTK 54 48
+108 where GAPOWR
+127 where GAPOWR
+127 where GATECH
+260 quit
