@@ -20,6 +20,7 @@
 #include "building.h"
 #include "autotest.h"
 #include "cell.h"
+#include "computerai.h"
 #include "dbgprint.h"
 #include "foot.h"
 #include "house.h"
@@ -48,7 +49,8 @@ TeleportLocomotionClass::TeleportLocomotionClass(void) :
 	WarpEnd(0),
 	IsArrival(false),
 	IsArrivalPending(false),
-	ArrivalCoord(COORD_NONE)
+	ArrivalCoord(COORD_NONE),
+	ReservedSpot(COORD_NONE)
 {
 }
 
@@ -157,7 +159,7 @@ Coord TeleportLocomotionClass::Destination(void)
 /// choice at 0x718B70) does, and the jump is made when this locomotor is next processed. An order
 /// given while the object holds at its destination is refused (IsWarpingIn, TechnoClass vtable
 /// +0x1D8), and the object keeps no destination from it. When no destination can be chosen the object's own destination is dropped and it does
-/// not jump.
+/// not jump. The chosen place is reserved until the jump, so the next object ordered there chooses another one.
 /// </summary>
 /// <param name="to">The coordinate to teleport the object to.</param>
 void TeleportLocomotionClass::Move_To(Coord to)
@@ -174,7 +176,7 @@ void TeleportLocomotionClass::Move_To(Coord to)
 		Map[to.As_Cell()].Incoming(COORD_NONE, true, true, false);
 		LinkedTo->IsBeingPlaced = true;
 	}
-	DestinationCoord = Choose_Destination(to);
+	DestinationCoord = Reserve_Destination(to);
 	if (AutoTest_Active()) {
 		Cell const to_cell = to.As_Cell();
 		DebugString("AUTOTEST   warp order %s cell %d,%d to %d,%d distance %d frame %d\n",
@@ -215,6 +217,134 @@ void TeleportLocomotionClass::Stop_Moving(void)
 		return;
 	}
 	DestinationCoord = COORD_NONE;
+	Release_Spot();
+}
+
+
+/// <summary>
+/// Is the cell landed on at its bridge deck? A jump to a cell with a bridge always ends on the deck (0x71968A to 0x7196B2).
+/// </summary>
+static bool Lands_On_Deck(Coord const & landing)
+{
+	return(Map[landing].IsUnderBridge);
+}
+
+
+/// <summary>
+/// Does the object stand on the place the landing sets it down at? Soldiers share a cell, so for them the spot has to match.
+/// </summary>
+/// <param name="landing">The coordinate to compare the object's own place with.</param>
+bool TeleportLocomotionClass::Stands_At(Coord const & landing) const
+{
+	if (!LinkedTo->IsDown || LinkedTo->Get_Cell() != landing.As_Cell() || LinkedTo->IsOnBridge != Lands_On_Deck(landing)) {
+		return(false);
+	}
+	return(LinkedTo->RTTI != RTTI_INFANTRY || CellClass::Spot_Index(LinkedTo->PositionCoord) == CellClass::Spot_Index(landing));
+}
+
+
+/// <summary>
+/// Is the place free of other objects, standing there or on their way to it?
+/// </summary>
+/// <param name="landing">The coordinate the object would be set down at.</param>
+bool TeleportLocomotionClass::Is_Landing_Free(Coord const & landing) const
+{
+	if (Stands_At(landing)) {
+		return(true);
+	}
+	CellClass const & cell = Map[landing];
+	bool const deck = Lands_On_Deck(landing);
+	if (deck ? cell.BridgeFlag.Occupy.Vehicle : cell.Flag.Occupy.Vehicle) {
+		return(false);
+	}
+	return(LinkedTo->RTTI != RTTI_INFANTRY || cell.Is_Spot_Free(CellClass::Spot_Index(landing), deck));
+}
+
+
+/// <summary>
+/// Chooses the landing of an order and reserves it with the object's occupation bit, as gamemd's destination choice does
+/// (0x718B70: the old bit is cleared through vtable +0xF4, the new one set through +0xF0). Without it, soldiers ordered in the
+/// same frame all land on one spot. A soldier may choose the spot it stands on; its own bit is set again, since it stands there
+/// until the jump. A place that another object holds, such as the cell of a transport to board, is not reserved.
+/// </summary>
+/// <param name="to">The coordinate the teleport was ordered to.</param>
+/// <returns>Coord; The coordinate to set the object down at, or COORD_NONE when it has nowhere to land.</returns>
+Coord TeleportLocomotionClass::Reserve_Destination(Coord const & to)
+{
+	Release_Spot();
+
+	bool const standing_soldier = LinkedTo->RTTI == RTTI_INFANTRY && LinkedTo->IsDown;
+	if (standing_soldier) {
+		LinkedTo->Clear_Occupy_Bit(LinkedTo->PositionCoord);
+	}
+	Coord const chosen = Choose_Destination(to);
+	if (standing_soldier) {
+		LinkedTo->Set_Occupy_Bit(LinkedTo->PositionCoord);
+	}
+
+	bool const can_reserve = LinkedTo->RTTI == RTTI_INFANTRY || LinkedTo->RTTI == RTTI_UNIT;
+	if (can_reserve && chosen != COORD_NONE && !LinkedTo->IsInLimbo && !Stands_At(chosen) && Is_Landing_Free(chosen)) {
+		ReservedSpot = chosen;
+		ReservedSpot.Z = Map.Get_Height_GL(chosen) + (Lands_On_Deck(chosen) ? BRIDGE_LEPTON_HEIGHT : 0);
+		LinkedTo->Set_Occupy_Bit(ReservedSpot);
+	}
+	return(chosen);
+}
+
+
+/// <summary>
+/// Gives up the landing place reserved for the pending jump, if there is one.
+/// </summary>
+void TeleportLocomotionClass::Release_Spot(void)
+{
+	if (ReservedSpot != COORD_NONE) {
+		LinkedTo->Clear_Occupy_Bit(ReservedSpot);
+		ReservedSpot = COORD_NONE;
+	}
+}
+
+
+/// <summary>
+/// Clears the occupation bit of the spot a soldier is about to leave, unless another soldier stands on the same spot.
+/// Mark keeps the bits of vehicles only; a soldier's own locomotor has to keep those of soldiers.
+/// </summary>
+void TeleportLocomotionClass::Leave_Spot(void)
+{
+	if (LinkedTo->RTTI != RTTI_INFANTRY || !LinkedTo->IsDown) {
+		return;
+	}
+	Coord const at = LinkedTo->PositionCoord;
+	for (ObjectClass const * object = Map[at].Cell_Occupier(LinkedTo->IsOnBridge); object != NULL; object = object->Next) {
+		if (object != LinkedTo && object->RTTI == RTTI_INFANTRY && CellClass::Spot_Index(object->PositionCoord) == CellClass::Spot_Index(at)) {
+			return;
+		}
+	}
+	LinkedTo->Clear_Occupy_Bit(at);
+}
+
+
+/// <summary>
+/// Sets the occupation bit of the spot a soldier has landed on.
+/// </summary>
+void TeleportLocomotionClass::Take_Spot(void)
+{
+	if (LinkedTo->RTTI == RTTI_INFANTRY) {
+		LinkedTo->Set_Occupy_Bit(LinkedTo->PositionCoord);
+	}
+}
+
+
+/// <summary>
+/// Gives up the spot a soldier stands on and the reserved landing place when the object leaves the map or loses this locomotor,
+/// as a walking soldier's locomotor does.
+/// </summary>
+/// <param name="mark">The occupancy marking operation being performed.</param>
+void TeleportLocomotionClass::Mark_All_Occupation_Bits(int mark)
+{
+	if (mark == MARK_UP) {
+		Release_Spot();
+		Leave_Spot();
+	}
 }
 
 
@@ -254,7 +384,8 @@ bool TeleportLocomotionClass::Targets_Cell(Coord const & dest) const
 /// cell it lands in the middle of the cell the nearest-cell search picks instead, which takes
 /// the frame number to choose among the cells it finds. A soldier lands on the free spot in the cell
 /// that is nearest the coordinate; when it cannot enter, and its order has an object as its
-/// target, it looks near that target. Nothing is moved off the cell and nothing is destroyed.
+/// target, it looks near that target. A soldier sent to a cell that others fill looks near that cell, where gamemd drops the
+/// order; it stays where it is when it already stands as near. Nothing is moved off the cell and nothing is destroyed.
 /// </summary>
 /// <param name="to">The coordinate the teleport was ordered to.</param>
 /// <returns>Coord; The coordinate to set the object down at, or COORD_NONE when it has nowhere to
@@ -286,31 +417,68 @@ Coord TeleportLocomotionClass::Choose_Destination(Coord const & to) const
 		return(spot);
 	}
 
+	// The spots are those of the level it lands on. gamemd looks at the level the soldier is on, and misses soldiers on the deck.
 	bool const ignore = Targets_Cell(to);
-	Coord spot = Map[cell].Closest_Free_Spot(to, ignore, on_bridge);
-	if (spot != COORD_NONE && LinkedTo->Can_Enter_Cell(&Map[spot.As_Cell()]) != MOVE_OK) {
-		spot = COORD_NONE;
-	}
-	if (spot != COORD_NONE) {
+	auto const free_spot = [&](Coord const & near_to) {
+		Coord spot = Map[near_to].Closest_Free_Spot(near_to, ignore, Lands_On_Deck(near_to));
+		if (spot != COORD_NONE) {
+			spot.Z = Map.Get_Height_GL(near_to) + (on_bridge ? BRIDGE_LEPTON_HEIGHT : 0);
+		}
+		return(spot);
+	};
+	Coord const spot = free_spot(to);
+	if (spot != COORD_NONE && LinkedTo->Can_Enter_Cell(&Map[spot.As_Cell()]) == MOVE_OK) {
 		return(spot);
 	}
 
-	// A soldier whose order has an object as its target lands near that object instead.
-	AbstractClass * const nav = LinkedTo->NavCom;
-	if (nav == NULL || dynamic_cast<ObjectClass const *>(nav) == NULL) {
+	// A soldier whose order has an object as its target lands near that object instead, and one sent to a taken cell near the cell.
+	bool const has_object = LinkedTo->NavCom != NULL && dynamic_cast<ObjectClass const *>(LinkedTo->NavCom) != NULL;
+	if (!has_object && !Map[cell].Is_Clear_To_Move(type->Speed, true, true, -1, type->MZone)) {
 		return(COORD_NONE);
 	}
-	Cell const near_target = nav->Destination_Coord().As_Cell();
+	Cell const near_target = has_object ? LinkedTo->NavCom->Destination_Coord().As_Cell() : cell;
 	if (!Map.In_Radar(near_target)) {
 		return(COORD_NONE);
 	}
 	// The zone is the one of the soldier's own destination cell, judged with ObjectClass::IsOnBridge (vtable +0xBC).
 	int const zone = Map.Get_Cell_Zone(LinkedTo->Destination_Coord().As_Cell(), type->MZone, LinkedTo->Is_Moving_Onto_Bridge());
-	Cell const nearby = Map.Nearby_Location(near_target, type->Speed, zone, type->MZone, Map[near_target].IsUnderBridge, Point2D(1, 1), false, true);
-	if (nearby == CELL_NONE) {
-		return(COORD_NONE);
+	if (has_object) {
+		Cell const nearby = Map.Nearby_Location(near_target, type->Speed, zone, type->MZone, Map[near_target].IsUnderBridge, Point2D(1, 1), false, true);
+		Coord const near_spot = nearby != CELL_NONE ? free_spot(Coord(nearby, 0)) : COORD_NONE;
+		if (near_spot != COORD_NONE) {
+			return(near_spot);
+		}
 	}
-	return(Map[nearby].Closest_Free_Spot(Coord(nearby, 0), ignore, on_bridge));
+
+	// That search counts a cell full of soldiers as clear, so the rings round the target are looked through for a free spot,
+	// up to the ring the soldier stands in.
+	auto const level = [](Cell const & at) {return(Map[at].Height + (Map[at].IsUnderBridge ? BRIDGE_CELL_HEIGHT : 0));};
+	Cell const own = LinkedTo->Get_Cell();
+	int const MAX_RINGS = 32;
+	int const rings = std::min(std::max(abs(own.X - near_target.X), abs(own.Y - near_target.Y)), MAX_RINGS);
+	for (int ring = 1; ring < rings; ring++) {
+		Coord best = COORD_NONE;
+		int best_distance = 0;
+		for (int y = -ring; y <= ring; y++) {
+			for (int x = -ring; x <= ring; x += abs(y) == ring ? 1 : 2 * ring) {
+				Cell const at(near_target.X + x, near_target.Y + y);
+				int const distance = x * x + y * y;
+				if ((best != COORD_NONE && distance >= best_distance) || !Map.In_Local_Radar(at) || abs(level(at) - level(near_target)) >= 2
+					|| !Map[at].Is_Clear_To_Move(type->Speed, true, false, zone, type->MZone)) {
+					continue;
+				}
+				Coord const near_spot = free_spot(Coord(at, 0));
+				if (near_spot != COORD_NONE && LinkedTo->Can_Enter_Cell(&Map[at]) == MOVE_OK) {
+					best = near_spot;
+					best_distance = distance;
+				}
+			}
+		}
+		if (best != COORD_NONE) {
+			return(best);
+		}
+	}
+	return(COORD_NONE);
 }
 
 
@@ -440,6 +608,7 @@ static VocType Chrono_In_Sound(TechnoTypeClass const * type)
 /// <param name="countdown">The frames the object waits on its cell before it leaves.</param>
 void TeleportLocomotionClass::Begin_Chrono_Warp(Coord to, int countdown)
 {
+	Release_Spot();
 	DestinationCoord = to;
 	WarpPhase = TELEPORT_WARP_OUT;
 	WarpEnd = Frame + countdown;
@@ -591,6 +760,7 @@ void TeleportLocomotionClass::Chrono_Clear_Stage(bool first)
 		DebugString("AUTOTEST   chrono clear %s stage %d cell %d,%d result %d frame %d\n", foot->TClass->Name(), first ? 2 : 3, at.X, at.Y, (int)result, Frame);
 	}
 	if (first) {
+		Leave_Spot();
 		foot->Mark(MARK_UP);
 	}
 	WarpPhase = (result == CLEAR_OK) ? TELEPORT_LAND : TELEPORT_RECLEAR;
@@ -610,6 +780,7 @@ void TeleportLocomotionClass::Chrono_Land_Stage(void)
 	if (bridge) {
 		landing.Z += BRIDGE_LEPTON_HEIGHT;
 	}
+	Release_Spot();
 	foot->Mark(MARK_UP);
 	foot->PositionCoord = landing;
 	foot->RenderPrevCoord = COORD_NONE;
@@ -702,6 +873,7 @@ void TeleportLocomotionClass::Chrono_Arrive_Stage(void)
 	if (!IsArrival && !Check_Landing()) {
 		return;
 	}
+	Take_Spot();
 	foot->Assign_Destination(NULL);
 	if (Rule->WarpOut != NULL) {
 		new AnimClass(Rule->WarpOut, landing);
@@ -725,9 +897,18 @@ void TeleportLocomotionClass::Start_Warp(void)
 		return;
 	}
 
-	// The destination was chosen when the order came in (Choose_Destination).
+	// The destination was chosen when the order came in (Choose_Destination). One that could not be reserved then is looked at
+	// again, unless the object boards its target there.
+	bool const boarding = Targets_Cell(DestinationCoord);
+	if (ReservedSpot == COORD_NONE && !boarding && !Is_Landing_Free(DestinationCoord)) {
+		DestinationCoord = Reserve_Destination(DestinationCoord);
+		if (DestinationCoord == COORD_NONE || DestinationCoord == from) {
+			DestinationCoord = COORD_NONE;
+			LinkedTo->Assign_Destination(NULL);
+			return;
+		}
+	}
 	Coord const landing = DestinationCoord;
-	bool const boarding = Targets_Cell(landing);
 	int const distance = Warp_Distance(landing);
 	int const delay = Warp_Delay(landing);
 	DestinationCoord = COORD_NONE;
@@ -748,6 +929,8 @@ void TeleportLocomotionClass::Start_Warp(void)
 		LinkedTo->ParasiteEatingMe->ParasiteImUsing->Exit_Unit();
 	}
 
+	Release_Spot();
+	Leave_Spot();
 	LinkedTo->Mark(MARK_UP);
 	LinkedTo->PositionCoord = landing;
 	LinkedTo->RenderPrevCoord = COORD_NONE;
@@ -755,6 +938,7 @@ void TeleportLocomotionClass::Start_Warp(void)
 	LinkedTo->IsOnBridge = Map[landing].IsUnderBridge;
 	LinkedTo->HeightAGL = 0;
 	LinkedTo->Mark(MARK_DOWN);
+	Take_Spot();
 	WarpPhase = TELEPORT_HOLD;
 	WarpEnd = Frame + delay;
 	// gamemd creates the WarpOut anim here as well (0x719788 reads Rules+0x33C), not WarpIn (+0x338).
@@ -809,6 +993,9 @@ void TeleportLocomotionClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsArrival);
 	stream.Serialize(IsArrivalPending);
 	stream.Serialize(ArrivalCoord);
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(ReservedSpot);
+	}
 
 	Piggybackee.Serialize(stream);
 }
@@ -832,6 +1019,7 @@ bool TeleportLocomotionClass::Begin_Piggyback(std::unique_ptr<ILocomotion> & car
 /// <returns>The carried locomotor, or nothing when none was carried.</returns>
 std::unique_ptr<ILocomotion> TeleportLocomotionClass::End_Piggyback(void)
 {
+	Release_Spot();
 	return(Piggybackee.End());
 }
 

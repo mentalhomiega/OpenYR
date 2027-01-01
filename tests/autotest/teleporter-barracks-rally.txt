@@ -3,7 +3,7 @@
 ; to the exit cell, so it keeps the rally point as its destination. Before the fix the exit cell took the rally point's place and the
 ; soldier stayed in front of the barracks.
 ; Run: scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/teleporter-barracks-rally.txt -Map XMP29U2.MAP -Seconds 200 -Uncapped -Filter "AUTOTEST|Exception"
-; Expected: both soldiers end on 70,50. Before the fix both ended beside the barracks (57,42).
+; Expected: the second soldier ends on 70,50. Its order moves the first one off that cell, to 69,49. Before the fix both ended beside the barracks (57,42).
 20 rules teleporter-barracks-rally.ini
 30 reveal
 40 own GAPOWR 56 43

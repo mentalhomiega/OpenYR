@@ -66,6 +66,7 @@ class TeleportLocomotionClass final : public LocomotionClass, public IPiggyback
 		virtual void Do_Turn(DirType dir) override;
 		virtual bool Process(void) override;
 		virtual LayerType In_Which_Layer(void) override;
+		virtual void Mark_All_Occupation_Bits(int mark) override;
 
 		// A chronosphere warp carries the object's own locomotor until the arrival hold has run out.
 		virtual bool Begin_Piggyback(std::unique_ptr<ILocomotion> & carried) override;
@@ -117,6 +118,8 @@ class TeleportLocomotionClass final : public LocomotionClass, public IPiggyback
 		bool IsArrivalPending;
 		// The landing of a chrono reinforcement, kept apart from DestinationCoord, which an order given before its first step clears.
 		Coord ArrivalCoord;
+		// The landing place whose occupation bit this object has set for its pending jump, or COORD_NONE.
+		Coord ReservedSpot;
 
 		/*
 		 * The object's own locomotor while a chronosphere warp carries it. Null when nothing is carried.
@@ -126,6 +129,12 @@ class TeleportLocomotionClass final : public LocomotionClass, public IPiggyback
 		int Warp_Distance(Coord const & to) const;
 		bool Targets_Cell(Coord const & dest) const;
 		Coord Choose_Destination(Coord const & to) const;
+		Coord Reserve_Destination(Coord const & to);
+		bool Stands_At(Coord const & landing) const;
+		bool Is_Landing_Free(Coord const & landing) const;
+		void Release_Spot(void);
+		void Leave_Spot(void);
+		void Take_Spot(void);
 		int Warp_Delay(Coord const & to) const;
 		void Start_Warp(void);
 		void End_Wait_Or_Hold(void);
