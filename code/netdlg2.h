@@ -34,7 +34,7 @@ extern Net2LobbyPhaseType Net2LobbyPhase;
 
 void Net2_Show_Lobby(Net2LobbyPhaseType phase);
 void Net2_Close_Lobby(void);
-// Tells the players of an open lobby that this one is gone, for a game that ends without closing the lobby.
+// Tells the players of the LAN room that this one is gone, for a game that ends without closing the lobby or coming back to it.
 void Net2_Leave_Lobby_Now(void);
 
 UINetChoice Net2Response(void);
@@ -93,6 +93,18 @@ std::string Net2_Cannot_Play(void);
 std::string Net2_Guest_Problem(void);
 // Takes the names of the people in the host's room, this player's included, from its game options.
 void Net2_Take_Room_Names(std::vector<std::string> const & names);
+
+// After a match everybody comes back to the LAN room it was started from (docs/NETCODE.md). Whether the player at a roster
+// index is still missing there, and whether this player is back before the host.
+bool Net2Is_Away(int index);
+bool Net2_Waits_For_Host(void);
+// The names of those the host waits for, in the text that tells the guests, and a guest's reading of it.
+std::string Net2_Away_Text(void);
+void Net2_Take_Away_Text(char const * text);
+// Hears the room word in Session.GPacket, in a lobby or a match.
+void Net2_Hear_Room_Word(void);
+// Forgets the LAN room, once another kind of game is played.
+void Net2_Forget_Room(void);
 
 int Net2FirstFreeColor(int reqcolor, int index);
 bool Net2Callback(void);

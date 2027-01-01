@@ -154,6 +154,7 @@ Match room:
 - An Accept counts only for the options it was given for.
 - A LAN match starts with the last settings of the room, and a map goes to several guests at once.
 - LAN rooms list every player when the names are long, and say who left and why.
+- After a LAN match everybody is back in the same room with the same map, options, computer players and seats.
 
 Watching and replays:
 
@@ -272,10 +273,15 @@ as your country to watch. If someone has joined but not pressed Accept, the host
 Start. A match needs two sides: Start stays off while everyone is on one team and there is no computer
 player.
 
+After a match everybody returns to the same room. A player who is done early waits there for the others,
+who show as In match. Start stays off until everybody is back, and Remove opens the seat of a player who
+is not coming. Everybody presses Accept again for the next match.
+
 Up to four people can also watch a match that is already running, or more when the host switches on
 Unlimited under Spectators.
 
-- The host switches on Late Spectators in the room before the match starts. It is off each time a room opens.
+- The host switches on Late Spectators in the room before the match starts. It is off in a new room and
+  stays as it is after a match.
 - To watch, open Local network (LAN), pick the running game in the Network games list and press Watch.
   You need the same OpenYR build and the same mods as the host.
 - You see the match three minutes behind the players and cannot give orders. If it has run for less

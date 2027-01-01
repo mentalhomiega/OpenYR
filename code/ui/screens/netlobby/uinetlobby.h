@@ -62,7 +62,7 @@ struct UINetPlayerRow
 	std::string Note;       // A line under the name, such as a different build; empty for none.
 	std::string ColorName;  // The player's color in words, where the lobby shows a color column.
 	bool RandomColor = false;  // The color is left to the game.
-	std::string Status;     // "Host", "Ready" or "Not ready", where the lobby shows a status column.
+	std::string Status;     // "Host", "Ready", "Not ready" or "In match", where the lobby shows a status column.
 	bool Kickable = true;   // False for the host's own row.
 	bool Own = false;       // The row of this player, who cannot kick, ban or ignore themselves.
 	bool Ignored = false;   // This player's chat is hidden for us (CnCNet rooms); the row says so in words.
@@ -78,6 +78,13 @@ struct UINetPlayerRow
 		} else if (ready) {
 			MarkHint = "Ready: this player has accepted and is waiting for the host to start";
 		}
+	}
+
+	/// Sets the status text of a player who is not back in the room from its last match.
+	void Set_Away(void)
+	{
+		Status = "In match";
+		MarkHint = "In match: this player is not back in the room yet";
 	}
 };
 
@@ -132,6 +139,8 @@ struct UINetLobbyState : UIRoomSetup
 	unsigned int CustomColor = 0;
 	/// Is this person watching? The row then says so in place of a color.
 	bool Watching = false;
+	/// Whether this player's own row is locked, as it is until the host is back from the match.
+	bool RowLocked = false;
 	UIColorPickState Picker;
 	/// Whether the room takes only the colors in Colors, as an online room does, so the picker's other colors are refused.
 	bool ListedColorsOnly = false;

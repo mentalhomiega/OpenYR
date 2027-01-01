@@ -174,6 +174,7 @@ enum NetCommandType {
 	NET_LOAD_GAME,				// The master names the multiplayer save every machine loads.
 	NET_PEER_CHECK,				// A launch file's player tells every other player which game build, data and mods it runs.
 	NET_START_STATE,			// Every player tells every other what its game holds once the map has loaded.
+	NET_ROOM_WORD,				// Says what the sender does in a LAN room, so its people meet there again after a match.
 };
 
 //---------------------------------------------------------------------------
@@ -248,6 +249,7 @@ struct NodeNameType {
 			int Team;					// LAN lobby team asked for, from 0; -1 = none
 			unsigned int LastTime;		// last time a LAN room's host heard from this player, or 0
 			bool IsRandomHouse;			// a computer whose country the lobby drew from a group, so its player saw only the group
+			bool IsAway;				// a LAN room's player who is not back from the match; Address can be out of date
 		} Player;
 		struct {
 			unsigned int LastTime;		// last time we heard from this guy
@@ -356,6 +358,7 @@ struct GlobalPacketType {
 			int OneWay;							// one-way response time
 			unsigned int Options;				// NET_GO: the host's network choices, NetTiming::Pack_Host_Options; zero when none
 			int AutosaveFrames;					// NET_GO: the frames between the match's timed saves; zero for none. Beta 37.1 and older send none.
+			std::uint32_t RoomID;				// NET_GO: the number of the host's room (lanreturn.h)
 		} ResponseTime;
 		struct {
 			int Why;							// why were we rejected from the game?
@@ -446,6 +449,15 @@ struct GlobalPacketType {
 			int Frame;
 			std::uint32_t Values[PeerCheck::START_VALUES];
 		} StartState;
+
+		/*
+		 * This names a LAN room and what the sender, whose name stands in Name, does in it. It
+		 * accompanies NET_ROOM_WORD.
+		 */
+		struct {
+			std::uint32_t ID;
+			int Word;							// LanReturn::Word
+		} Room;
 	};
 };
 #pragma pack()

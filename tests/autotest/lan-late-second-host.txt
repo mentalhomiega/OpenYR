@@ -1,7 +1,7 @@
 ; The host of two LAN matches in a row, with lan-late-second-guest.txt in the other copy. The first is served to late spectators, with the
-; default delay of three minutes, and the host leaves it while the guest plays on. The second has Late Spectators off, and starts while what the first
+; default delay of three minutes, and the host leaves it while the guest plays on. The host is back in the room, switches Late Spectators off and plays the second against a computer player, which starts while what the first
 ; held back is still waiting to go out.
-; Expected: "WATCH serving this match" once and "WATCH the recording ended, not decided", and nothing of WATCH in the second match. The guest
+; Expected: "WATCH serving this match" once, Late Spectators still on in the room after the first match, and "WATCH the recording ended, not decided", and nothing of WATCH in the second match. The guest
 ; sees Join, not Watch, for the second match. Before the fix the second match was offered as one to watch.
 ; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script tests/autotest/lan-late-second-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 420 -Filter "AUTOTEST|WATCH|Exception"
 ; Manual: needs two game copies with OPENYR_LAN_MEET=1; the guest runs from a copy of the build folder (-BinDir), started together with the host.
@@ -33,13 +33,16 @@ ui waitfor abort
 ui click abort
 ui wait 6000
 ui shot second-after-abort
-ui waitfor new 60
-ui wait 500
-ui click new
 ui waitfor late-spectators 60
 ui wait 1000
+ui attr #late-spectators checked
+ui click late-spectators
+ui wait 500
 ui click addcomputer
-ui wait 1500
+ui waittext chat|Guesty* 120
+ui wait 3000
+ui text #seats
+ui text #chat
 ui shot second-room-two
 ui click go
 ui wait 3000
