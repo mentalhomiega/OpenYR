@@ -33,6 +33,9 @@ class SampleBagSetClass
 		// not end in .WAV, when the bag holding the sample cannot be read, or when no source supplies it.
 		bool Read_From_Bag(char const * filename, std::vector<uint8_t> & bytes);
 
+		// Does any source list the WAV named by filename?
+		bool Has(char const * filename);
+
 	private:
 		struct BagFileType {
 			AudioBagClass Index;
@@ -40,6 +43,10 @@ class SampleBagSetClass
 		};
 
 		bool Read_From_Ra2_Bag(std::string const & name, std::vector<uint8_t> & bytes);
+
+		// Opens the indexes and Red Alert 2's archive, each once.
+		void Open_Bags(void);
+		void Open_Ra2_Bag(void);
 
 		// The indexes found, AUDIO.IDX first.
 		std::vector<BagFileType> Bags;

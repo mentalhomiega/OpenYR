@@ -196,6 +196,7 @@ class VocClass
 		static VocType From_Name(char const * name);
 		friend VocClass *VocClass_From_Name(char const * name);
 		friend char const * Voc_Name(VocType voc);
+		friend void Log_Missing_Samples(void);
 
 		// The [Defaults] section, as read by Init_Vocs.
 		static AudioEventTypeClass Defaults;

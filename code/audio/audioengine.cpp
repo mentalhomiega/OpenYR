@@ -171,6 +171,11 @@ class CCFileReaderClass : public AudioAssetReaderClass
 			return(Read_File_Bytes(file, bytes));
 		}
 
+		bool Has(char const * filename) override
+		{
+			return(CCFileClass(filename).Is_Available() || Bags.Has(filename));
+		}
+
 	private:
 		// Samples for WAV names that no loose file of the same name holds.
 		SampleBagSetClass Bags;
@@ -849,6 +854,12 @@ void AudioEngineClass::Game_Frame(int frame)
 	if (Rendered < target) {
 		Render_Offline((unsigned)(target - Rendered));
 	}
+}
+
+
+bool AudioEngineClass::Has_Sample(char const * basename)
+{
+	return(Reader == nullptr || basename == nullptr || AudioSampleCacheClass::Is_Available(basename, *Reader));
 }
 
 

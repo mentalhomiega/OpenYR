@@ -50,6 +50,12 @@ class AudioAssetReaderClass
 	public:
 		virtual ~AudioAssetReaderClass(void) = default;
 		virtual bool Read(char const * filename, std::vector<uint8_t> & bytes) = 0;
+		// Is there such a file? A reader that can tell without reading it says so itself.
+		virtual bool Has(char const * filename)
+		{
+			std::vector<uint8_t> bytes;
+			return(Read(filename, bytes) && !bytes.empty());
+		}
 };
 
 
@@ -88,6 +94,9 @@ class AudioSampleCacheClass
 		// modded file wins over an archived one.
 		static int const FORMAT_COUNT = 5;
 		static char const * const FORMAT_EXTENSIONS[FORMAT_COUNT];
+
+		// Does the reader have a file for the sample in any format?
+		static bool Is_Available(char const * basename, AudioAssetReaderClass & reader);
 
 	private:
 		AudioSampleClass * Find(uint64_t key);

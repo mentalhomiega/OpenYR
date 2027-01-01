@@ -74,6 +74,9 @@ class AudioEngineClass
 		// Finds the file for an extensionless sound name, trying extensions in the
 		// sample cache's order and skipping files that do not decode. Returns false,
 		// with the name emptied, when none is found.
+		// Is there a file for the sample? True while there is no audio at all, when nobody can tell.
+		bool Has_Sample(char const * basename);
+
 		static bool Find_Named_File(char const * basename, char * filename, size_t size);
 
 		// Screens that own their sample data address it by pointer.
