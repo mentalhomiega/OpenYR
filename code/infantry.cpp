@@ -1377,6 +1377,7 @@ bool InfantryClass::Capture_Arrival(CellClass * cellptr)
 					}
 					Break_Mind_Control_For_Theft(tech);
 					tech->Captured(House);
+					tech->IsDriverKilled = false;
 					if (Class->IsVehicleThief) {
 						tech->PilotsKilled = ObjectKeyRules::Pilots_Killed_After_Theft(tech->PilotsKilled, Class->VehicleThiefKillPilots);
 					}
@@ -1842,11 +1843,15 @@ void InfantryClass::Assign_Target(AbstractClass * target)
 
 	if (target != TarCom && Strength > 0) {
 		IsFiring = false;
-		if (IsProne) {
+		// A FireOnce shot with FireOnce.ResetSequence=no plays its sequence to the end (Phobos).
+		if (target == NULL && FiringState.IsSequenceKept) {
+			AUTOTEST_LOG("sequence of %s goes on after its shot\n", Class->Name());
+		} else if (IsProne) {
 			Do_Action(DO_PRONE);
 		} else {
 			Do_Action(DO_STAND_READY);
 		}
+		FiringState.IsSequenceKept = false;
 	}
 
 	// Changing the target ends a DirectRocker link on both units (InfantryClass::SetTarget, 0x51B1F0).
@@ -4767,6 +4772,10 @@ bool InfantryClass::Theft_AI(void)
  *=============================================================================================*/
 void InfantryClass::Firing_AI(void)
 {
+	if (!IsFiring) {
+		FiringState.Resume_Sequence();
+	}
+
 	if (TarCom != NULL) {
 		int primary = What_Weapon_Should_I_Use(TarCom);
 
@@ -4849,11 +4858,30 @@ void InfantryClass::Firing_AI(void)
 			if (firestage >= Class->DoControls[Doing].Count) firestage = Class->DoControls[Doing].Count - 1;
 		}
 
-		if (IsFiring && Fetch_Stage() == firestage) {
+		bool is_waiting = false;
+		if (IsFiring) {
+			WeaponTypeClass const * const weapon = Get_Class_Weapon_Data(primary)->Weapon;
+			if (weapon != NULL) {
+				int const first = firestage;
+				int next = 0;
+				if (weapon->Keys.IsBurstInSequence) {
+					firestage += FiringState.Burst_Stage(*weapon, BurstIndex, next);
+				}
+				bool const at_stage = Fetch_Stage() == firestage;
+				is_waiting = FiringState.Is_Sequence_Delayed(*this, *weapon, primary, at_stage);
+
+				// A shot that would come after the sequence is not fired: the soldier rearms, and starts the burst over.
+				if (at_stage && !is_waiting && weapon->Keys.IsBurstInSequence && first + next > Class->DoControls[Doing].Count) {
+					FiringState.IsRearmForced = true;
+				}
+			}
+		}
+
+		if (IsFiring && !is_waiting && Fetch_Stage() == firestage) {
 
 			primary = What_Weapon_Should_I_Use(TarCom);
 			if (Can_Fire(TarCom, primary) == FIRE_OK) {
-				Fire_At(TarCom, primary);
+				Fire_Shots_At(TarCom, primary);
 			} else {
 				IsFiring = false;
 				if (IsProne) {
@@ -4923,7 +4951,8 @@ void InfantryClass::Doing_AI(void)
 		Do_Action(dry, true);
 	}
 
-	if (Doing == DO_NOTHING || Fetch_Stage() >= Class->DoControls[Doing].Count) {
+	// A soldier that holds its firing frame has not finished the sequence, even on its last frame.
+	if (Doing == DO_NOTHING || (Fetch_Stage() >= Class->DoControls[Doing].Count && !FiringState.Is_Sequence_Paused())) {
 		// A soldier that has just dug in soon looks for a target (0x520B57).
 		if (Doing == DO_DEPLOY) {
 			Shorten_Targeting_Delay();

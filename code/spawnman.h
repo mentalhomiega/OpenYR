@@ -46,6 +46,8 @@ class SpawnManagerClass
 		int Node_Status(int index) const { return Nodes[index].Status; }
 		AircraftClass const * Node_Unit(int index) const { return Nodes[index].Unit; }
 		int Alive_Count(void) const;
+		// Whether the launch is over and no unit is starting or on its way back.
+		bool Is_Only_Reloading(void) const;
 		void Serialize(SaveStreamClass & stream);
 
 	private:

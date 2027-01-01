@@ -69,6 +69,7 @@
 #include "cell.h"
 #include "custompalette.h"
 #include "combat.h"
+#include "computerai.h"
 #include "crit.h"
 #include "convert.h"
 #include "draw.h"
@@ -102,6 +103,8 @@
 #include "tactical.h"
 #include "techno.h"
 #include "tracker.h"
+#include "looseshot.h"
+#include "trajectory.h"
 #include "unit.h"
 #include "vanim.h"
 #include "voxdrsys.h"
@@ -406,6 +409,15 @@ void BulletClass::AI(void)
 		return;
 	}
 
+	if (Trajectory != nullptr && Trajectory->AI()) {
+		Set_Off(false);
+		return;
+	}
+
+	if (ParachuteFall) {
+		Parachute_AI();
+	}
+
 	/*
 	**	Ballistic objects are handled here.
 	*/
@@ -624,6 +636,13 @@ void BulletClass::Fly_Homing(Coord & coord, bool & forced, ImpactType & impact)
 	 * rather than the ground it happens to be standing on.
 	 */
 	Coord target_coord = TarCom != NULL ? Aim_Coord(*TarCom) : COORD_NONE;
+	if (Class->Keys.MissileKeepTargetCoord.value_or(Rule->ProjectileDefault.IsMissileKeepTargetCoord)) {
+		if (TarCom != NULL) {
+			TargetCoord = target_coord;
+		} else {
+			target_coord = TargetCoord;
+		}
+	}
 
 	/*
 	 * Swing the rate of turn above and below its nominal value over a
@@ -678,7 +697,7 @@ void BulletClass::Fly_Homing(Coord & coord, bool & forced, ImpactType & impact)
 	 * A projectile whose target is gone detonates once it has climbed MissileSafetyAltitude
 	 * above the ground (the homing branch of BulletClass::AI, 0x4666E0).
 	 */
-	if (target_coord == COORD_NONE && HeightAGL >= Rule->MissileSafetyAltitude) {
+	if (target_coord == COORD_NONE && HeightAGL >= Class->Keys.MissileSafetyAltitude.value_or(Rule->MissileSafetyAltitude)) {
 		forced = true;
 		impact = IMPACT_NORMAL;
 	}
@@ -748,12 +767,10 @@ void BulletClass::Fly_Ballistic(Coord & coord, bool & forced, bool & collided, I
 
 	/*
 	 * Floating projectiles fall at half gravity, which is what gives them
-	 * their lazy drifting arc.
+	 * their lazy drifting arc. A trajectory (Phobos) moves its projectile by
+	 * the velocity alone.
 	 */
-	double gravity = Rule->Gravity;
-	if (Class->IsFloater) {
-		gravity = Get_Floater_Gravity();
-	}
+	double const gravity = Trajectory != nullptr ? 0.0 : Class->Pull();
 
 	TechnoClass * payback = Payback;
 	double elasticity = Class->Elasticity;
@@ -777,9 +794,10 @@ void BulletClass::Fly_Ballistic(Coord & coord, bool & forced, bool & collided, I
 	 * See if the arc carried the projectile through the deck of a bridge,
 	 * either dropping onto it from above or rising into it from below.
 	 */
+	bool const skips_bridges = Trajectory != nullptr && Trajectory->Skips_Bridges();
 	BridgeDeckCrossing crossing = Map.Cross_Bridge_Deck(old_coord, new_coord, bridge_height);
-	bool fell_through_bridge = (crossing == DECK_CROSSING_FELL_ONTO);
-	bool rose_through_bridge = (crossing == DECK_CROSSING_ROSE_INTO);
+	bool fell_through_bridge = !skips_bridges && (crossing == DECK_CROSSING_FELL_ONTO);
+	bool rose_through_bridge = !skips_bridges && (crossing == DECK_CROSSING_ROSE_INTO);
 
 	/*
 	 * Otherwise see if the projectile ran into a wall or a building on the
@@ -854,16 +872,17 @@ void BulletClass::Fly_Ballistic(Coord & coord, bool & forced, bool & collided, I
 
 	/*
 	 * A projectile low over its target's cell strikes the target, whatever it struck on the way. This
-	 * skips the checks below and leaves the velocity as it was (BulletClass::Update, 0x467840).
+	 * skips the checks below and leaves the velocity as it was (BulletClass::Update, 0x467840). A
+	 * trajectory decides by itself where its projectile goes off.
 	 */
-	if (Is_Over_Target_Cell(coord)) {
+	if (Trajectory == nullptr && Is_Over_Target_Cell(coord)) {
 		forced = true;
 		collided = true;
 		impact = IMPACT_NORMAL;
 		return;
 	}
 
-	if (Burst_On_Passed_Techno(coord, forced, impact)) {
+	if (Trajectory == nullptr && Burst_On_Passed_Techno(coord, forced, impact)) {
 		return;
 	}
 
@@ -875,7 +894,10 @@ void BulletClass::Fly_Ballistic(Coord & coord, bool & forced, bool & collided, I
 
 	new_velocity.X = velocity.X;
 	new_velocity.Y = velocity.Y;
-	Velocity = TVelocity3D<double>(new_velocity.X, new_velocity.Y, velocity.Z);
+	// One that hangs on a parachute gathers no speed (Phobos).
+	if (!ParachuteFall) {
+		Velocity = TVelocity3D<double>(new_velocity.X, new_velocity.Y, velocity.Z);
+	}
 
 	Burst_If_At_Rest(forced, impact);
 }
@@ -963,7 +985,7 @@ void BulletClass::Resolve_Impact(Coord & coord, bool forced, bool collided, Impa
 			*/
 			// Ranged=yes projectiles (IsFueled) check their fuse as homing ones do, so a flak shell bursts near its aim
 			// point rather than falling to the ground (BulletClass::Update, 0x467C0C).
-			FuseResultType fuse = (Is_Homing() || Class->IsFueled) ? Fuse.Fuse_Checkup(coord) : FUSE_WAIT;
+			FuseResultType fuse = (Is_Homing() || (Class->IsFueled && Trajectory == nullptr)) ? Fuse.Fuse_Checkup(coord) : FUSE_WAIT;
 
 			// A far trip by a jump-jet infantry owner counts as close (BulletClass::Update, 0x467C3C).
 			if (fuse == FUSE_EXPLODE_FAR) {
@@ -1010,20 +1032,39 @@ void BulletClass::Resolve_Impact(Coord & coord, bool forced, bool collided, Impa
 						}
 					}
 				}
-				if (stricmp(Warhead->Name(), "NUKE") == 0) {
-					Submit_Radar_Event(RADAREVENT_SUPERWEAPON, Get_Coord().As_Cell());
-					if (Start_Nuke_Blast()) {
-						break;
-					}
-				} else if (Warhead->PreImpactAnim != NULL && Start_Pre_Impact_Anim()) {
-					break;
-				}
-				Bullet_Explodes(forced);
-				Delete_Me();
+				Set_Off(forced);
 			}
 			break;
 		}
 	}
+}
+
+
+// A Parachuted projectile sinks at its own rate in place of the one every other object under a parachute takes (Phobos).
+void BulletClass::Parachute_AI(void)
+{
+	*ParachuteFall = std::max(*ParachuteFall - Class->Keys.ParachutedFallRate, Class->Keys.ParachutedMaxFallRate.value_or(Rule->ParachuteMaxFallRate));
+	Riser.Z = *ParachuteFall;
+	AUTOTEST_LOG("parachute of %s falls %d at height %d frame %d\n", Class->Name(), *ParachuteFall, HeightAGL, (int)Frame);
+}
+
+
+// Ends the flight where the projectile is. Some warheads put an animation before the blast.
+void BulletClass::Set_Off(bool forced)
+{
+	if (Trajectory != nullptr) {
+		Trajectory->Prepare_Detonation();
+	}
+	if (stricmp(Warhead->Name(), "NUKE") == 0) {
+		Submit_Radar_Event(RADAREVENT_SUPERWEAPON, Get_Coord().As_Cell());
+		if (Start_Nuke_Blast()) {
+			return;
+		}
+	} else if (Warhead->PreImpactAnim != NULL && Start_Pre_Impact_Anim()) {
+		return;
+	}
+	Bullet_Explodes(forced);
+	Delete_Me();
 }
 
 
@@ -1150,7 +1191,7 @@ void BulletClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 		/*
 		**	Draw the main body of the projectile.
 		*/
-		Draw_Shape(*LogicalSurface, *Body_Drawer(), shapeptr, shapenum, point, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA|SHAPE_ZGRAD), 0, -30 - TacticalMap->Z_Lepton_To_Pixel(Height));
+		Draw_Shape(*LogicalSurface, *Body_Drawer(), shapeptr, shapenum, point, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA|SHAPE_ZGRAD), 0, -30 - TacticalMap->Z_Lepton_To_Pixel(Height) + Class->Keys.ZAdjust);
 	}
 }
 
@@ -1245,8 +1286,13 @@ bool BulletClass::Unlimbo(Coord const & coord, TVelocity3D<double> const & veloc
 	**	set direction and strength if the "punt" values were passed in. This allows a bullet
 	**	to be setup prior to being launched.
 	*/
-	if (BASECLASS::Unlimbo(coord)) {
+	bool const sinks = Class->Keys.IsParachuted;
+	if (sinks ? Paradrop(coord) : BASECLASS::Unlimbo(coord)) {
 		Velocity = velocity;
+		if (sinks && IsAnimAttached) {
+			ParachuteFall = 0;
+			Velocity.Set(0.0, 0.0, 0.0);
+		}
 		SourceCoord = coord;
 		LastCell = coord.As_Cell();
 		Map.Remove(this);
@@ -1310,7 +1356,12 @@ bool BulletClass::Unlimbo(Coord const & coord, TVelocity3D<double> const & veloc
 		**	For very fast and invisible projectiles, just make the projectile exist at the target
 		**	location and dispense with the actual flight.
 		*/
-		if (Class->IsInvisible) {
+		CellClass * const obstacle = Class->IsInvisible ? Class->Terrain_Obstacle(coord, tcoord, false) : NULL;
+		if (obstacle != NULL) {
+			PositionCoord = obstacle->Center_Coord();
+			MaxSpeed = 0;
+			Velocity.Set(0.0, 0.0, 0.0);
+		} else if (Class->IsInvisible) {
 			Coord firestorm_coord = Map.Firestorm_On_Path(coord, tcoord, Payback != NULL ? Payback->House : NULL);
 			if (firestorm_coord == COORD_NONE) {
 				PositionCoord = tcoord;
@@ -1332,6 +1383,15 @@ bool BulletClass::Unlimbo(Coord const & coord, TVelocity3D<double> const & veloc
 
 		if (Is_Homing()) {
 			Velocity.Set_Speed(1);
+		}
+
+		if (IsActive && Class->Trajectory) {
+			// Its blasts on the way count for the firer's house even when the firer is gone.
+			if (Payback != NULL) {
+				CreditedHouse = Payback->House;
+			}
+			Trajectory = TrajectoryClass::Create(*this);
+			Trajectory->Launch();
 		}
 
 		// Ares supports only smoke systems here; another kind of system is not attached.
@@ -1434,6 +1494,16 @@ bool BulletClass::Is_Forced_To_Explode(Coord & coord) const
 		}
 	}
 
+	// A Level projectile, a torpedo, stops at the first cell whose tile is no water (BulletClass::AI, 0x468D08), unless
+	// SubjectToLand or SubjectToWater is set. Those two burst a projectile a frame after it got to such a cell (Phobos).
+	if (!Class->Keys.Has_Terrain_Rule()) {
+		if (Class->IsLevel && !cellptr->Is_Tile_Water()) {
+			return(true);
+		}
+	} else if (LastCell != CELL_NONE && Class->Keys.Is_Burst_Over(Map[LastCell])) {
+		return(true);
+	}
+
 	// A projectile flying on below the ground bursts four levels down; a flak shell bursts as soon as it is
 	// below the ground and its target's center (BulletClass::AI, 0x468C86 and 0x468CAB).
 	if (height <= -4 * LEVEL_LEPTON_H) {
@@ -1446,7 +1516,7 @@ bool BulletClass::Is_Forced_To_Explode(Coord & coord) const
 	/*
 	**	Bullets are generally more effective when they are fired at aircraft.
 	*/
-	if (Class->IsAntiAircraft && Target_Is_Airborne() &&
+	if (Class->IsAntiAircraft && Trajectory == nullptr && Target_Is_Airborne() &&
 		Distance(TarCom) < CELL_LEPTON / 2) {
 
 		return(true);
@@ -1483,20 +1553,23 @@ void BulletClass::Bullet_Explodes(bool forced)
 		target = (TechnoClass *)TarCom;
 	}
 
+	// A trajectory has moved its projectile to the target if it is to strike it, so the looser rules below do not apply.
+	bool const keeps_place = Trajectory != nullptr && !Trajectory->IsSnappedToTarget;
+
 	if (TarCom != NULL) {
 		//if (::Distance(coord, TarCom->Center_Coord()) < 32) {
 		Coord c = coord - TarCom->Center_Coord();
 		if (c.Gamemd_Length() < 32) {
-			if (!Class->IsAirburst && !Class->IsInaccurate) {
+			if ((!Class->IsAirburst || keeps_place) && !Class->IsInaccurate) {
 				coord = TarCom->Center_Coord();
 			}
 		}
 	}
 
 	if (!Warhead->Is_EM_Pulse()) {
-		if (!Class->Detonates_Once()) {
+		if (!Class->Detonates_Once() || keeps_place) {
 			// Airburst and Inaccurate shells blast where they stand (BulletClass::Explode, 0x468DC7 and 0x468EB9).
-			if (!forced && !Class->IsArcing && !Is_Homing() && !Class->IsAirburst && !Class->IsInaccurate && Fuse.Fuse_Target() != COORD_NONE) {
+			if (!forced && !keeps_place && !Class->IsArcing && !Is_Homing() && !Class->IsAirburst && !Class->IsInaccurate && Fuse.Fuse_Target() != COORD_NONE) {
 				coord = Fuse.Fuse_Target();
 			}
 
@@ -1750,6 +1823,10 @@ void BulletClass::Detonate(Coord const & coord)
 		if (!IsActive) {
 			return;
 		}
+	}
+
+	if (Class->Keys.ReturnWeapon != NULL && Payback != NULL) {
+		Fire_Return_Weapon();
 	}
 
 	if (Class->Bursts_Over_Cells()) {
@@ -2131,12 +2208,20 @@ int Bomblet_Damage(BulletTypeClass const * type, WeaponTypeClass const * weapon,
 }
 
 
+// Whether the object is a LegalTarget whose armor, or active shield, the weapon's warhead harms.
+bool Can_Be_Harmed(WeaponTypeClass const * weapon, TechnoClass const * techno)
+{
+	WarheadTypeClass const * const warhead = weapon->WarheadPtr;
+	return(techno->TClass->IsLegalTarget && warhead != NULL && warhead->Versus(techno->Targeting_Armor(warhead)) != 0.0);
+}
+
+
 // Whether Splits.UseWeaponTargeting lets a bomblet of the weapon pick the object (Phobos): a LegalTarget object whose
 // armor the warhead harms, one the projectile can reach in the air or on the ground, and one the weapon's CanTarget,
 // CanTargetHouses and attached effect requirements allow.
 bool Split_Target_Allowed(WeaponTypeClass const * weapon, TechnoClass const * firer, TechnoClass const * techno)
 {
-	if (!techno->TClass->IsLegalTarget || weapon->WarheadPtr == NULL || weapon->WarheadPtr->Versus(techno->Targeting_Armor(weapon->WarheadPtr)) == 0.0) {
+	if (!Can_Be_Harmed(weapon, techno)) {
 		return(false);
 	}
 	if (weapon->Bullet != NULL && !weapon->Bullet->IsAntiAircraft && techno->In_Air()) {
@@ -2173,6 +2258,61 @@ std::vector<std::pair<int, int>> Cluster_Offsets(BulletTypeClass const * type, s
 }
 
 
+// Fires one bomblet of the AirburstWeapon at the target. It starts straight down, at a tenth of the weapon's speed, unless
+// one of the AirburstWeapon keys of Phobos gives it another start.
+void BulletClass::Fire_Bomblet(AbstractClass * target, int number, bool is_stock)
+{
+	WeaponTypeClass * const weapon = Class->AirburstWeapon;
+	LooseShot shot;
+	shot.Weapon = weapon;
+	shot.Target = target;
+	shot.Firer = Payback;
+	shot.House = Payback != NULL ? Payback->House : CreditedHouse;
+	shot.Damage = Bomblet_Damage(Class, weapon, Payback);
+	shot.Speed = is_stock ? 50 : (int)weapon->MaxSpeed;
+	shot.IsBright = !is_stock && weapon->IsBright;
+	shot.IsHeadToTarget = Class->Keys.AirburstHeadToTarget.value_or(Rule->ProjectileDefault.IsAirburstHeadToTarget);
+	shot.HasMuzzleEffects = Class->Keys.AirburstUseFiringEffects.value_or(Rule->ProjectileDefault.IsAirburstUseFiringEffects);
+
+	int const segments = Class->Keys.AirburstRadialFireSegments;
+	if (segments > 0) {
+		// The middle of the fan points from here to what this projectile was aimed at.
+		Coord const goal = TarCom != NULL && Class->AroundTarget != 0 ? Aim_Coord(*TarCom) : Center_Coord();
+		shot.Segments = segments;
+		shot.Segment = number % segments;
+		shot.Direction = -::Direction(Center_Coord(), goal).As_Radian32();
+	}
+	if (!shot.IsHeadToTarget && segments <= 0) {
+		shot.Launch = Random_Bomblet_Velocity(weapon);
+	}
+	shot.Source = Bomblet_Source(Class, PositionCoord, target);
+	shot.Fire();
+}
+
+
+// Fires the ReturnWeapon back at the firer from where this projectile burst (Phobos).
+void BulletClass::Fire_Return_Weapon(void)
+{
+	LooseShot shot;
+	shot.Weapon = Class->Keys.ReturnWeapon;
+	if (shot.Weapon->Bullet == NULL) {
+		return;
+	}
+	shot.Target = Payback;
+	shot.Firer = Payback;
+	shot.House = Payback->House;
+	shot.Damage = shot.Weapon->Attack;
+	if (Class->Keys.ReturnWeaponApplyFirepowerMult.value_or(Rule->ProjectileDefault.IsReturnWeaponApplyFirepowerMult)) {
+		shot.Damage = (int)(shot.Damage * Firer_Damage_Multiplier(Payback));
+	}
+	shot.Speed = shot.Weapon->MaxSpeed;
+	shot.IsBright = shot.Weapon->IsBright;
+	shot.IsHeadToTarget = true;
+	shot.Source = PositionCoord;
+	shot.Fire();
+}
+
+
 void BulletClass::Airburst(void)
 {
 	WeaponTypeClass * weapon = Class->AirburstWeapon;
@@ -2188,7 +2328,7 @@ void BulletClass::Airburst(void)
 		if (PhobosRules::Set_Or(Class->AirburstUseCluster, Rule->IsAirburstUseCluster)) {
 			offsets = Cluster_Offsets(Class, offsets);
 		}
-		int const damage = Bomblet_Damage(Class, weapon, Payback);
+		int number = 0;
 		AUTOTEST_LOG("airburst %s over %d,%d aimed at %d,%d around %d,%d: %d cells\n", Class->Name(), Center_Coord().As_Cell().X, Center_Coord().As_Cell().Y,
 			TarCom != NULL ? TarCom->As_Coord().As_Cell().X : -1, TarCom != NULL ? TarCom->As_Coord().As_Cell().Y : -1, center.X, center.Y, (int)offsets.size());
 		for (auto const & offset : offsets) {
@@ -2196,13 +2336,7 @@ void BulletClass::Airburst(void)
 			if (!Map.In_Radar(cell)) {
 				continue;
 			}
-			// The stock burst launches every bomblet at a speed of 50 without a lighting flash.
-			BulletClass * bullet = Create_Bullet(weapon->Bullet, &Map[cell], Payback, damage, weapon->WarheadPtr, stock ? 50 : weapon->MaxSpeed, stock ? false : weapon->IsBright);
-			if (bullet != NULL) {
-				bullet->Weapon = weapon;
-				TVelocity3D<double> velocity = Random_Bomblet_Velocity(weapon);
-				bullet->Unlimbo(Bomblet_Source(Class, PositionCoord, &Map[cell]), velocity);
-			}
+			Fire_Bomblet(&Map[cell], number++, stock);
 		}
 	}
 }
@@ -2265,6 +2399,7 @@ void BulletClass::Split(void)
 
 	// Splits.AllowRepeatTargets cycles through the targets from a random one instead of using each once (Phobos).
 	int cycled = repeat && targets.Count() > 0 ? Random_Pick(0, targets.Count() - 1) : 0;
+	int number = 0;
 
 	for (i = 0; i < Class->Cluster; i++) {
 		AbstractClass * target = TarCom;
@@ -2272,21 +2407,21 @@ void BulletClass::Split(void)
 			if (targets.Count() == 0) {
 				continue;
 			}
-			int number = repeat ? cycled : Random_Pick(0, targets.Count() - 1);
-			target = targets[number];
+			int entry = repeat ? cycled : Random_Pick(0, targets.Count() - 1);
+			target = targets[entry];
 			if (target == Payback && Random_Double(0.0, 1.0) > Class->RetargetSelfProbability) {
 				if (repeat) {
 					cycled = (cycled + 1) % targets.Count();
-					number = cycled;
+					entry = cycled;
 				} else {
-					number = Random_Pick(0, targets.Count() - 1);
+					entry = Random_Pick(0, targets.Count() - 1);
 				}
-				target = targets[number];
+				target = targets[entry];
 			}
 			if (repeat) {
 				cycled = (cycled + 1) % targets.Count();
 			} else {
-				targets.Delete_Index(number);
+				targets.Delete_Index(entry);
 			}
 		}
 
@@ -2301,13 +2436,7 @@ void BulletClass::Split(void)
 				TechnoClass const * const techno = target->As_TechnoClass();
 				DebugString("AUTOTEST split bomblet at %s%s\n", techno != NULL ? techno->TClass->Name() : "a cell", techno != NULL && techno == Payback ? " (the firer)" : "");
 			}
-			const BulletTypeClass * btype = weapon->Bullet;
-			BulletClass * bullet = Create_Bullet(btype, target, Payback, Bomblet_Damage(Class, weapon, Payback), weapon->WarheadPtr, weapon->MaxSpeed, weapon->IsBright);
-			if (bullet != NULL) {
-				bullet->Weapon = weapon;
-				TVelocity3D<double> velocity = Random_Bomblet_Velocity(weapon);
-				bullet->Unlimbo(Bomblet_Source(Class, PositionCoord, target), velocity);
-			}
+			Fire_Bomblet(target, number++, false);
 		}
 	}
 }
@@ -2350,6 +2479,11 @@ void BulletClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(InterceptFlags);
 	stream.Serialize(IsDetonateOnIntercept);
 	stream.Serialize(InterceptStrength);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(CreditedHouse);
+		stream.Serialize(ParachuteFall);
+		TrajectoryClass::Serialize_For(*this, stream);
+	}
 }
 
 
@@ -2605,10 +2739,15 @@ void BulletClass::Shrapnel(void)
 			EBoltClass::Fire_For_Weapon(weapon, from, to, 0);
 		}
 		if (Payback != NULL && weapon->IsLaser) {
-			LaserDrawClass * beam = new LaserDrawClass(from, to, 0, weapon->LaserInnerColor, weapon->LaserOuterColor, weapon->LaserOuterSpread, weapon->LaserDuration, false, false, 1.0, 0.0);
+			LaserDrawClass * beam = new LaserDrawClass(from, to, weapon->Keys.LaserZAdjust.value_or(Rule->WeaponDefault.LaserZAdjust), weapon->LaserInnerColor, weapon->LaserOuterColor, weapon->LaserOuterSpread, weapon->LaserDuration, false, false, 1.0, 0.0);
 			beam->EmissiveStrength = weapon->EmissiveStrength;
+			beam->Follow_Objects(NULL, target, 0, *weapon);
 		}
 	};
+
+	bool const uses_targeting = Class->Keys.ShrapnelUseWeaponTargeting.value_or(Rule->ProjectileDefault.IsShrapnelUseWeaponTargeting);
+	bool const spares_hit = Class->Keys.ShrapnelIgnoreHitBuildings.value_or(Rule->ProjectileDefault.IsShrapnelIgnoreHitBuildings);
+	std::vector<TechnoClass const *> hit_buildings;
 
 	int const range = weapon->Range / CELL_LEPTON;
 	int fired = 0;
@@ -2617,13 +2756,19 @@ void BulletClass::Shrapnel(void)
 			Cell const cell = center + Cell_Spread_Offset(index);
 			if (!Map.In_Radar(cell)) continue;
 			TechnoClass * target = Map[cell].Cell_Techno();
-			if (target == NULL || target == Payback || target == struck_building || Payback->House->Is_Ally(target->House)) continue;
+			if (target == NULL || target == Payback || target == struck_building) continue;
+			// Shrapnel.UseWeaponTargeting leaves allies to the weapon's own rules (Phobos).
+			if (uses_targeting ? !Can_Be_Harmed(weapon, target) : Payback->House->Is_Ally(target->House)) continue;
+			if (spares_hit && target->RTTI == RTTI_BUILDING && std::find(hit_buildings.begin(), hit_buildings.end(), target) != hit_buildings.end()) continue;
 			// The shrapnel weapon's CanTarget, CanTargetHouses and attached effect requirements pass over an object (Phobos).
 			if (!weapon->Allows_Target(Payback, target)) continue;
 
 			DebugString("Shrapnel: %s throws %s at %s on %d,%d\n", Class->Name(), weapon->Name(), target->TClass->Name(), cell.X, cell.Y);
 			throw_piece(target, target->Center_Coord());
 			fired++;
+			if (spares_hit && target->RTTI == RTTI_BUILDING) {
+				hit_buildings.push_back(target);
+			}
 		}
 	}
 

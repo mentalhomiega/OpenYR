@@ -14,7 +14,10 @@
 #pragma once
 
 #include "objtype.h"
+#include "projectilekeys.h"
+#include "trajectory.h"
 
+#include <optional>
 #include <vector>
 
 #include "bullet.hh"
@@ -197,6 +200,22 @@ class BulletTypeClass : public ObjectTypeClass
 		// leptons. -1 when not set, which leaves the global [CombatDamage] BallisticScatter in charge.
 		int BallisticScatterMin;
 		int BallisticScatterMax;
+
+		// Trajectory and its keys (Phobos); none for the game's own ways to fly.
+		std::optional<TrajectoryRules> Trajectory;
+
+		// Gravity (Phobos); none for the [General] Gravity.
+		std::optional<double> Gravity;
+
+		// The other keys Phobos adds.
+		ProjectileKeys Keys;
+
+		// What gravity takes off the projectile's climb each frame. A Floater feels half of it.
+		double Pull(void) const;
+
+		// The first cell on the line that SubjectToLand or SubjectToWater stops the projectile at, or null. A weapon that
+		// looks for a target also counts the last cell.
+		CellClass * Terrain_Obstacle(Coord const & source, Coord const & target, bool is_targeting) const;
 
 		// An Airburst projectile detonates once whatever its Cluster is, and then fires its AirburstWeapon after the blast.
 		bool Detonates_Once(void) const {return(IsSplits || IsAirburst);}

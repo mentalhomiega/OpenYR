@@ -1,0 +1,29 @@
+; The trajectories of Phobos. The overlay phobos-trajectory.ini gives a shell with Trajectory=Straight to the player's Rhino
+; tank, Bombard to the Grizzly tank, Parabola to the Apocalypse tank and a Bombard that starts above its target to the
+; Lasher tank. Each fires at a cell or a power plant, and the match is saved while the shells are in flight.
+; Expected:
+;   Straight: a "pass blast" every 10 frames with damage 8, 2, 1 and 1, and between them one "trajectory strike" for each of
+;             the two conscripts beside the way, 32 for the first and 8 for the second: every blast and every strike halves
+;             what the next one does. "detonate" comes eight cells from the tank, beyond its target.
+;   Bombard:  "trajectory TestBombardShell falls from" a point half way and 1000 up, then "detonate" at the target.
+;   Parabola: two "bounces" lines with damage 64 and 48, then "detonate" beyond the target.
+;   Lasher:   three "TestFallShell falls from" lines right above the target with the sides in turn, then "detonate" below.
+;   "savetrip flight: 90 frames after the save on frame 115 are the same", and no line with "differs".
+; Without the keys the shells fly straight to the target and no "trajectory" line appears.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-trajectory.txt -Seconds 90 -Uncapped -Filter "AUTOTEST trajectory|detonate frame|savetrip [a-z]+:|Exception"
+1 savetrip flight 115 90
+1 savetrip quit
+10 rules phobos-trajectory.ini
+30 command CenterBase
+35 reveal
+40 grantunit HTNK 56 26
+41 grantunit MTNK 56 30
+42 grantunit APOC 56 34
+43 grantunit LTNK 56 38
+44 enemy E2 59 26
+45 enemy E2 61 26
+46 enemy GAPOWR 63 30
+100 forceattack HTNK 62 26
+100 forceattack MTNK 63 30
+100 forceattack APOC 61 34
+100 forceattack LTNK 62 38

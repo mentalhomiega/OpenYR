@@ -11,8 +11,8 @@
 
 /*
  * Two hashes of the game state that decides play. State covers every building, vehicle, aircraft
- * and soldier (position, facing, strength, mission, limbo, owner), each house's credits and the
- * scenario's random-number state. Targets covers what each of those objects is aiming at. Neither
+ * and soldier (position, facing, strength, mission, limbo, owner), each house's credits, the
+ * projectiles that fly a trajectory and the scenario's random-number state. Targets covers what each of those objects is aiming at. Neither
  * covers selection or any other view state, so two runs that play the same match give the same
  * values whatever the player had selected.
  */

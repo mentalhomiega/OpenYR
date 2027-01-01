@@ -45,6 +45,8 @@
 #include "_map.h"
 #include "_rules.h"
 #include "animtype.h"
+#include "cell.h"
+#include "computerai.h"
 #include "findmake.h"
 #include "globals.h"
 #include "incdec.h"
@@ -56,6 +58,7 @@
 #include "scheme.h"
 #include "sun.h"
 #include "swizzle.h"
+#include "trajmath.h"
 #include "tracker.h"
 #include "vector.h"
 #include "weapon.h"
@@ -217,6 +220,18 @@ bool BulletTypeClass::Read_INI(CCINIClass const & ini)
 		IsShadow = ini.Get_Bool(Name(), "Shadow", IsShadow);
 		IsDropping = ini.Get_Bool(Name(), "Dropping", IsDropping);
 		IsInvisible = ini.Get_Bool(Name(), "Inviso", IsInvisible);
+		if (ini.Is_Present(Name(), "Gravity")) {
+			Gravity = ini.Get_Double(Name(), "Gravity", 0.0);
+		}
+		Keys.Read_INI(ini, Name());
+		TrajectoryRules::Read_INI(Trajectory, ini, Name());
+		if (Trajectory) {
+			// A trajectory replaces the game's own ways to fly.
+			IsArcing = false;
+			IsInvisible = false;
+			IsVertical = false;
+			ROT = 0;
+		}
 		IsProximityArmed = ini.Get_Bool(Name(), "Proximity", IsProximityArmed);
 		IsFueled = ini.Get_Bool(Name(), "Ranged", IsFueled);
 		IsInaccurate = ini.Get_Bool(Name(), "Inaccurate", IsInaccurate);
@@ -297,6 +312,7 @@ bool BulletTypeClass::Read_INI(CCINIClass const & ini)
 		}
 
 		IsImageAnimKnown = false;
+		Keys.Read_Art_INI(ArtINI, Graphic_Name());
 		AnimLow = ArtINI.Get_Int(Graphic_Name(), "AnimLow", AnimLow);
 		AnimHigh = ArtINI.Get_Int(Graphic_Name(), "AnimHigh", AnimHigh);
 		AnimRate = ArtINI.Get_Int(Graphic_Name(), "AnimRate", AnimRate);
@@ -440,8 +456,40 @@ void BulletTypeClass::Compute_CRC(CRCEngine & crc) const
 	if (AirburstWeaponApplyFirepowerMult != -1) crc(AirburstWeaponApplyFirepowerMult);
 	if (AirburstWeaponSourceScatterMin != 0) crc(AirburstWeaponSourceScatterMin);
 	if (AirburstWeaponSourceScatterMax != 0) crc(AirburstWeaponSourceScatterMax);
+	if (Trajectory) Trajectory->Compute_CRC(crc);
+	if (Gravity) crc(*Gravity);
+	Keys.Compute_CRC(crc);
 	crc(SpawnDelay);
 	crc(IsScalable);
+}
+
+
+double BulletTypeClass::Pull(void) const
+{
+	double const gravity = Gravity.value_or(Rule->Gravity);
+	return(IsFloater ? gravity * 0.5 : gravity);
+}
+
+
+CellClass * BulletTypeClass::Terrain_Obstacle(Coord const & source, Coord const & target, bool is_targeting) const
+{
+	if (!Keys.Has_Terrain_Rule()) {
+		return(NULL);
+	}
+	Cell const first = source.As_Cell();
+	Cell const last = target.As_Cell();
+	int const paces = std::max(abs(first.X - last.X), abs(first.Y - last.Y));
+	TrajMath::Vector const way = TrajMath::To_Vector(target - source);
+	Coord const step = paces > 0 ? Coord(TrajMath::To_Place(way * (1.0 / paces))) : Coord(0, 0, 0);
+	Coord at = source;
+	for (int pace = 0; pace < paces + (is_targeting ? 1 : 0); pace++) {
+		CellClass & cell = Map[at];
+		if (is_targeting ? Keys.Is_Shot_Blocked(cell) : Keys.Is_Burst_Over(cell)) {
+			return(&cell);
+		}
+		at += step;
+	}
+	return(NULL);
 }
 
 
@@ -564,6 +612,11 @@ void BulletTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AroundTarget);
 	stream.Serialize(BallisticScatterMin);
 	stream.Serialize(BallisticScatterMax);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(Trajectory);
+		stream.Serialize(Gravity);
+		Keys.Serialize(stream);
+	}
 }
 
 
@@ -604,6 +657,7 @@ void BulletTypeClass::Detach(AbstractClass const * target, bool all)
 		ImageAnim = NULL;
 		IsImageAnimKnown = false;
 	}
+	Keys.Detach(target);
 }
 
 

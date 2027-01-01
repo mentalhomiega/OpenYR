@@ -222,6 +222,8 @@ AircraftClass::AircraftClass(AircraftTypeClass const * type, HouseClass * house)
 	field_35B(false),
 	IsLockedStraight(false),
 	StrafeShotsFired(0),
+	AttackWeapon(0),
+	StrafeCell(CELL_NONE),
 	ParadropPasses(5),
 	DockNowHeadingTo(NULL),
 	AttacksRemaining(1),
@@ -1134,7 +1136,8 @@ BulletClass * AircraftClass::Fire_At(AbstractClass * target, int which)
 	**	Passenger aircraft will actually paradrop their cargo instead of
 	**	firing their weapon.
 	*/
-	if (Cargo.Is_Something_Attached()) {
+	WeaponTypeClass const * const weapon = Get_Class_Weapon_Data(which)->Weapon;
+	if (Cargo.Is_Something_Attached() && (weapon == NULL || weapon->Keys.IsDroppingPassengers.value_or(Rule->WeaponDefault.IsDroppingPassengers))) {
 		Paradrop_Cargo();
 		return(0);
 	}
@@ -1158,7 +1161,7 @@ BulletClass * AircraftClass::Fire_At(AbstractClass * target, int which)
 
 	if (bullet) {
 
-		if (bullet->Class->ROT == 0) {
+		if (bullet->Class->ROT == 0 && bullet->Trajectory == nullptr && !bullet->ParachuteFall) {
 			bullet->Velocity.Set_Speed(Locomotion->Apparent_Speed());
 			bullet->Velocity.Set_Pitch(DIR_E);
 			bullet->Velocity.Set_Yaw(SecondaryFacing.Current());
@@ -2537,6 +2540,33 @@ Coord AircraftClass::Rear_Approach_Point(Coord const & destination)
 }
 
 
+// The steps of an attack (Do_MISSION_ATTACK).
+namespace {
+
+enum {
+	VALIDATE_AZ,
+	PICK_ATTACK_LOCATION,
+	TAKE_OFF,
+	FLY_TO_POSITION,
+	FIRE_AT_TARGET,
+	FIRE_AT_TARGET2,
+
+	/*
+	 * A strafing run fires the weapon's Strafing.Shots, five by default, spaced by its rate
+	 * of fire: FIRE_AT_TARGET fires the first, these states the middle ones and
+	 * STRAFE_LAST_SHOT the last. A run of more than five shots repeats STRAFE_SHOT4.
+	 */
+	STRAFE_SHOT2,
+	STRAFE_SHOT3,
+	STRAFE_SHOT4,
+	STRAFE_LAST_SHOT,
+
+	RETURN_TO_BASE
+};
+
+}
+
+
 void AircraftClass::Announce_Incoming(void) const
 {
 	if (TarCom != NULL) {
@@ -2564,49 +2594,63 @@ void AircraftClass::Announce_Incoming(void) const
  *=============================================================================================*/
 int AircraftClass::Do_MISSION_ATTACK(void)
 {
-	enum {
-		VALIDATE_AZ,
-		PICK_ATTACK_LOCATION,
-		TAKE_OFF,
-		FLY_TO_POSITION,
-		FIRE_AT_TARGET,
-		FIRE_AT_TARGET2,
-
-		/*
-		 * A strafing run fires the weapon's Strafing.Shots, five by default, spaced by its rate
-		 * of fire: FIRE_AT_TARGET fires the first, these states the middle ones and
-		 * STRAFE_LAST_SHOT the last. A run of more than five shots repeats STRAFE_SHOT4.
-		 */
-		STRAFE_SHOT2,
-		STRAFE_SHOT3,
-		STRAFE_SHOT4,
-		STRAFE_LAST_SHOT,
-
-		RETURN_TO_BASE
-	};
-
-	int const strafe_shots = PrimaryWeapon != NULL ? PrimaryWeapon->StrafingShots : 5;
+	// The weapon is chosen anew up to the first shot, and a strafing run keeps to its choice (Phobos).
+	if (TarCom != NULL && (Status < STRAFE_SHOT2 || Status > STRAFE_LAST_SHOT) && Status != VALIDATE_AZ) {
+		AttackWeapon = std::max(0, What_Weapon_Should_I_Use(TarCom));
+		StrafeCell = CELL_NONE;
+	}
+	WeaponTypeClass * const run_weapon = Attack_Weapon();
+	static WeaponKeys const no_keys;
+	WeaponKeys const & keys = run_weapon != NULL ? run_weapon->Keys : no_keys;
+	int const strafe_shots = run_weapon != NULL ? run_weapon->StrafingShots : 5;
 
 	// The delay after a run's last shot before the next run or the return to base.
 	auto strafe_end_delay = [&]() -> int {
-		return((PrimaryWeapon->Range + 4 * CELL_LEPTON) / Class->MaxSpeed);
+		return(keys.StrafeEndDelay.value_or((run_weapon->Range + 4 * CELL_LEPTON) / Class->MaxSpeed));
+	};
+
+	// The rest of a run falls on the target's cell with Strafing.TargetCell, even after the target is gone.
+	auto strafe_target = [&]() -> AbstractClass * {
+		return(StrafeCell != CELL_NONE ? &Map[StrafeCell] : TarCom);
+	};
+
+	// Fires one shot of a run. Returns false when Strafing.UseAmmoPerShot has used up the ammunition, which ends the run.
+	auto fire_strafe_shot = [&](int burst) -> bool {
+		if (run_weapon->Burst < 2 && keys.IsStrafeAlternating.value_or(Rule->WeaponDefault.IsStrafeAlternating)) {
+			BurstIndex = StrafeShotsFired % 2 == 0 ? 1 : 0;
+		}
+		for (int shot = 0; shot < burst && strafe_target() != NULL; shot++) {
+			Fire_At(strafe_target(), AttackWeapon);
+		}
+		StrafeShotsFired++;
+		if (!keys.IsStrafeAmmoPerShot.value_or(Rule->WeaponDefault.IsStrafeAmmoPerShot)) {
+			return(true);
+		}
+		Ammo--;
+		IsToSpendAmmo = false;
+		if (Ammo > 0) {
+			return(true);
+		}
+		Assign_Target(NULL);
+		Assign_Destination(NULL);
+		return(false);
 	};
 
 	// Fires one middle shot of a strafing run, moves on to the next state and returns the mission delay.
 	auto strafe_shot = [&]() -> int {
-		if (TarCom == NULL) {
+		AbstractClass * const target = strafe_target();
+		if (target == NULL) {
 			Status = RETURN_TO_BASE;
 			return(1);
 		}
-		int const which = What_Weapon_Should_I_Use(TarCom);
-		switch (Can_Fire(TarCom, which)) {
+		switch (Can_Fire(target, AttackWeapon)) {
 			case FIRE_OK:
 			case FIRE_FACING:
 			case FIRE_CLOAKED:
 				break;
 
 			case FIRE_RANGE:
-				Assign_Destination(TarCom);
+				Assign_Destination(target);
 				break;
 
 			default:
@@ -2617,17 +2661,20 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 				return(1);
 		}
 		// The rest of a run falls whether or not the target is still in range (0x418B1F).
-		Fire_At(TarCom, which);
+		bool const is_armed = fire_strafe_shot(1);
 		Announce_Incoming();
-		Assign_Destination(TarCom);
-		StrafeShotsFired++;
+		if (!is_armed) {
+			Status = FLY_TO_POSITION;
+			return(strafe_end_delay());
+		}
+		Assign_Destination(strafe_target());
 		Status = StrafeShotsFired >= strafe_shots - 1 ? STRAFE_LAST_SHOT : std::min(Status + 1, (int)STRAFE_SHOT4);
-		return(PrimaryWeapon->ROF);
+		return(run_weapon->ROF);
 	};
 
 	// The weapon that suits the target, chosen before each shot as gamemd does (SelectWeapon, vtable slot 0x2E4). Mental
 	// Omega's Harrier has one missile for vehicles and one for soldiers and structures.
-	int which = 0;
+	int const which = AttackWeapon;
 
 	switch (Status) {
 
@@ -2715,7 +2762,7 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 			if (TarCom != NULL && Ammo) {
 
 				if (Is_Strafe()) {
-					if (Planar_Distance(TarCom) < PrimaryWeapon->Range) {
+					if (Planar_Distance(TarCom) < Modified_Weapon_Range(run_weapon)) {
 						Status = FIRE_AT_TARGET;
 						return(1);
 					}
@@ -2773,7 +2820,6 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 				PrimaryFacing.Set_Desired(Direction(TarCom));
 				SecondaryFacing.Set_Desired(Direction(TarCom));
 			}
-			which = What_Weapon_Should_I_Use(TarCom);
 			switch (Can_Fire(TarCom, which)) {
 				case FIRE_CLOAKED:
 					Do_Uncloak();
@@ -2811,7 +2857,14 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 						*/
 						WeaponTypeClass const * const weapon = Get_Class_Weapon_Data(which)->Weapon;
 						int const burst = weapon != NULL ? std::max(1, weapon->Burst) : 1;
-						for (int shot = 0; shot < burst && TarCom != NULL; shot++) {
+						if (Is_Strafe()) {
+							StrafeShotsFired = 0;
+							if (!fire_strafe_shot(burst)) {
+								Status = FLY_TO_POSITION;
+								IsLockedStraight = true;
+								return(strafe_end_delay());
+							}
+						} else for (int shot = 0; shot < burst && TarCom != NULL; shot++) {
 							Fire_At(TarCom, which);
 						}
 					}
@@ -2819,6 +2872,9 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 					if (Is_Strafe()) {
 						StrafeShotsFired = 1;
 						IsLockedStraight = true;
+						if (keys.IsStrafeOnCell.value_or(Rule->WeaponDefault.IsStrafeOnCell) && TarCom != NULL) {
+							StrafeCell = TarCom->Center_Coord().As_Cell();
+						}
 						if (strafe_shots <= 1) {
 							Status = FLY_TO_POSITION;
 							return(strafe_end_delay());
@@ -2836,7 +2892,7 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 						Status = FIRE_AT_TARGET2;
 						break;
 					}
-					return(PrimaryWeapon->ROF);
+					return(run_weapon->ROF);
 
 				default:
 					if (!Ammo) {
@@ -2861,7 +2917,6 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 
 			PrimaryFacing.Set_Desired(Direction(TarCom));
 			SecondaryFacing.Set_Desired(Direction(TarCom));
-			which = What_Weapon_Should_I_Use(TarCom);
 			switch (Can_Fire(TarCom, which)) {
 				case FIRE_CLOAKED:
 					Do_Uncloak();
@@ -2918,17 +2973,16 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 			return(strafe_shot());
 
 		case STRAFE_LAST_SHOT:
-			if (TarCom == NULL) {
+			if (strafe_target() == NULL) {
 				Status = RETURN_TO_BASE;
 				return(1);
 			}
-			which = What_Weapon_Should_I_Use(TarCom);
-			switch (Can_Fire(TarCom, which)) {
+			switch (Can_Fire(strafe_target(), which)) {
 				case FIRE_OK:
 				case FIRE_FACING:
 				case FIRE_RANGE:
 				case FIRE_CLOAKED:
-					Fire_At(TarCom, which);
+					fire_strafe_shot(1);
 					Announce_Incoming();
 					Status = FLY_TO_POSITION;
 					return(strafe_end_delay());
@@ -4404,6 +4458,10 @@ void AircraftClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AttacksRemaining);
 	stream.Serialize(IsReadyToCommence);
 	stream.Serialize(PadReloadFrame);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(AttackWeapon);
+		stream.Serialize(StrafeCell);
+	}
 }
 
 
@@ -4560,21 +4618,27 @@ BOOL AircraftClass::Is_Loaded(void)
 /// <returns>Returns with true if the aircraft should make strafing attack runs.</returns>
 LONG AircraftClass::Is_Strafe(void)
 {
-	const WeaponDataStruct * data = Get_Class_Weapon_Data(0);
-	if (data == NULL) {
-		return(false);
-	}
-	WeaponTypeClass *weapon = data->Weapon;
+	WeaponTypeClass const * weapon = Attack_Weapon();
 	if (weapon == NULL) {
 		return(false);
 	}
-	if (weapon->Bullet->ROT > 1) {
-		return(false);
+	if (weapon->Keys.IsStrafing) {
+		return(*weapon->Keys.IsStrafing);
 	}
-	if (weapon->Bullet->IsInvisible) {
-		return(false);
-	}
-	return(true);
+	return(weapon->Bullet->ROT <= 1 && !weapon->Bullet->IsInvisible && !weapon->Bullet->Trajectory);
+}
+
+
+WeaponTypeClass * AircraftClass::Attack_Weapon(void) const
+{
+	WeaponTypeClass * const weapon = Get_Class_Weapon_Data(AttackWeapon)->Weapon;
+	return(weapon != NULL ? weapon : PrimaryWeapon);
+}
+
+
+bool AircraftClass::Is_In_Firing_Pass(void) const
+{
+	return(CurrentMission == MISSION_ATTACK && Status >= FIRE_AT_TARGET && Status <= STRAFE_LAST_SHOT);
 }
 
 

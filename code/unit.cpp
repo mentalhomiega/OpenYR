@@ -600,7 +600,9 @@ void UnitClass::AI(void)
 		return;
 	}
 
-	FiringSyncDelay = std::max(-1, FiringSyncDelay - 1);
+	if (!FiringState.Is_Sequence_Paused()) {
+		FiringSyncDelay = std::max(-1, FiringSyncDelay - 1);
+	}
 
 	if (Rule->BuildConst.Is_In_List(Class->DeploysInto)) {
 		if (House->IsBaseBuilding && !House->Is_Human_Player()) {
@@ -967,6 +969,10 @@ void UnitClass::Firing_AI(void)
 		}
 
 
+		if (ok == FIRE_OK && weapon != NULL && weapon->IsOmniFire) {
+			Turn_Body_For_Omni_Fire(*weapon);
+		}
+
 		switch (ok) {
 			case FIRE_ILLEGAL:
 				if (Combat_Damage(primary) < 0) {
@@ -1010,7 +1016,10 @@ void UnitClass::Firing_AI(void)
 					}
 				}
 
-				Fire_At(TarCom, primary);
+				if (weapon != NULL && FiringState.Is_Sequence_Delayed(*this, *weapon, primary, false)) {
+					break;
+				}
+				Fire_Shots_At(TarCom, primary);
 				break;
 
 			case FIRE_FACING:
@@ -1070,6 +1079,18 @@ void UnitClass::Firing_AI(void)
 			TurretAnimFrame++;
 		}
 	}
+}
+
+
+/// <summary>
+/// Turns the body of a vehicle without a turret toward the target of an OmniFire weapon with OmniFire.TurnToTarget.
+/// </summary>
+void UnitClass::Turn_Body_For_Omni_Fire(WeaponTypeClass const & weapon)
+{
+	if (!weapon.Keys.IsOmniFireTurning.value_or(Rule->WeaponDefault.IsOmniFireTurning) || (Class->IsTurretEquipped && !Class->IsLockTurret) || Class->IsRadarEquipped || CurrentMission == MISSION_UNLOAD || Locomotion->Is_Moving_Now()) {
+		return;
+	}
+	PrimaryFacing.Set_Desired(Direction(TarCom));
 }
 
 
@@ -1701,6 +1722,7 @@ bool UnitClass::Take_Driver(HouseClass * owner, bool remove_veterancy, TechnoCla
 	if (!Set_Owning_House(owner, false)) {
 		return(false);
 	}
+	IsDriverKilled = true;
 	// Nobody is left to aim: in Mental Omega under Ares the vehicle stands on Harmless from the frame of the hit.
 	Assign_Mission(MISSION_HARMLESS);
 	Commence();

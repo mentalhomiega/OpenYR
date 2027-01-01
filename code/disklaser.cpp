@@ -33,14 +33,13 @@
 namespace {
 
 constexpr int RING_POINTS = 16;
-constexpr double RING_RADIUS = 240.0;
 
 // The ring's points start at the top of the screen and run clockwise (0x8A0180).
-Coord Ring_Point(Coord const & center, int index)
+Coord Ring_Point(Coord const & center, double radius, int index)
 {
 	static int const _angles[RING_POINTS] = {270, 292, 315, 337, 0, 22, 45, 67, 90, 112, 135, 157, 180, 202, 225, 247};
 	double const radians = _angles[((index % RING_POINTS) + RING_POINTS) % RING_POINTS] * 0.017453292519943295;
-	return(Coord(center.X + int(Sim_Cos(radians) * RING_RADIUS), center.Y + int(Sim_Sin(radians) * RING_RADIUS), center.Z));
+	return(Coord(center.X + int(Sim_Cos(radians) * radius), center.Y + int(Sim_Sin(radians) * radius), center.Z));
 }
 
 
@@ -129,13 +128,15 @@ void DiskLaserClass::AI(void)
 	RGBClass const spread = Weapon->LaserOuterSpread;
 
 	Coord const center = Owner->Turret_Coord(0);
+	double const radius = Weapon->Keys.DiskLaserRadius;
 	int const clockwise = StartPoint + Step;
 	int const anticlockwise = StartPoint - Step;
 
 	if (Step != 0 && ((clockwise - anticlockwise) % RING_POINTS) == 0) {
 		// The strike lands on the target's beam point, as DiskLaserClass::Update (0x4A7340) does.
 		Coord const at = Beam_Coord(*Target);
-		new LaserDrawClass(Ring_Point(center, clockwise), at, 0, inner, outer, spread, Weapon->LaserDuration, false, true, 1.0, 0.0);
+		LaserDrawClass * const beam = new LaserDrawClass(Ring_Point(center, radius, clockwise), at, 0, inner, outer, spread, Weapon->LaserDuration, false, true, 1.0, 0.0);
+		beam->Follow_Objects(Owner, Target, 0, *Weapon);
 		DebugString("Disk laser: %s strikes %s for %d\n", Owner->TClass->Name(), Target_Name(Target), Damage);
 		Explosion_Damage(at, Damage, Owner, Weapon->WarheadPtr, true);
 		if (Weapon->Sound.Count() > 0) {
@@ -148,8 +149,8 @@ void DiskLaserClass::AI(void)
 	if (Step == 0) {
 		Sound_Effect(Rule->DiskLaserChargeUp, center);
 	}
-	new LaserDrawClass(Ring_Point(center, clockwise), Ring_Point(center, clockwise + 1), 0, inner, outer, spread, Weapon->LaserDuration, false, true, 1.0, 0.0);
-	new LaserDrawClass(Ring_Point(center, anticlockwise), Ring_Point(center, anticlockwise - 1), 0, inner, outer, spread, Weapon->LaserDuration, false, true, 1.0, 0.0);
+	new LaserDrawClass(Ring_Point(center, radius, clockwise), Ring_Point(center, radius, clockwise + 1), 0, inner, outer, spread, Weapon->LaserDuration, false, true, 1.0, 0.0);
+	new LaserDrawClass(Ring_Point(center, radius, anticlockwise), Ring_Point(center, radius, anticlockwise - 1), 0, inner, outer, spread, Weapon->LaserDuration, false, true, 1.0, 0.0);
 	Delay = 1;
 	Step++;
 }

@@ -1067,6 +1067,35 @@ static bool Psychic_Warning_Seen(CellClass const & cell, HouseClass const * owne
 }
 
 
+void AnimClass::Follow_Firer(WeaponTypeClass const & weapon, int which, int burst_index)
+{
+	FiringWeapon = &weapon;
+	FiringSlot = which;
+	FiringBurst = burst_index;
+}
+
+
+/// <summary>
+/// Keeps a firing animation with Anim.Update at the mounting it started from, and gives it the entry of the weapon's
+/// Anim list for the direction the firer faces by now.
+/// </summary>
+void AnimClass::Update_Firing_Anim(void)
+{
+	TechnoClass const * const firer = xObject != NULL ? xObject->As_TechnoClass() : NULL;
+	if (firer == NULL) {
+		return;
+	}
+	if (FiringWeapon->Anim_Picks_By_Facing()) {
+		AnimTypeClass * const type = const_cast<AnimTypeClass *>(FiringWeapon->Anim[Shape_Facing_Index(firer->Fire_Direction(), FiringWeapon->Anim.Count())]);
+		if (type != NULL && type != Class) {
+			AUTOTEST_LOG("firing anim of %s turns from %s to %s\n", firer->TClass->Name(), Class->Name(), type->Name());
+			Class = type;
+		}
+	}
+	PositionCoord = firer->Mounting_Coord(FiringSlot, FiringBurst) - firer->Center_Coord();
+}
+
+
 /***********************************************************************************************
  * AnimClass::AI -- This is the low level anim processor.                                      *
  *                                                                                             *
@@ -1084,6 +1113,10 @@ static bool Psychic_Warning_Seen(CellClass const & cell, HouseClass const * owne
  *=============================================================================================*/
 void AnimClass::AI(void)
 {
+	if (FiringWeapon != NULL) {
+		Update_Firing_Anim();
+	}
+
 	// Re-aims the start sound on every update, and starts an endless loop again once it has ended, as gamemd's
 	// AnimClass::Update (0x423AC0) does. An inert animation leaves its sound at the last place it was aimed.
 	if (!IsInert && StartSoundVoc != VOC_NONE) {
@@ -1868,6 +1901,11 @@ void AnimClass::Serialize(SaveStreamClass & stream)
 	}
 	stream.Serialize(AlternativeBrightness);
 	stream.Serialize(ZAdjust);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(FiringWeapon);
+		stream.Serialize(FiringSlot);
+		stream.Serialize(FiringBurst);
+	}
 	stream.Serialize(YSortAdjust);
 	stream.Serialize(FlamingGuyCoords);
 	stream.Serialize(FlamingGuyRetries);

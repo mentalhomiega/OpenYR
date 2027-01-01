@@ -16,6 +16,7 @@
 #include "_rules.h"
 #include "_surface.h"
 #include "_tactica.h"
+#include "autotest.h"
 #include "ccrand.h"
 #include "convert.h"
 #include "dsurface.h"
@@ -34,6 +35,11 @@
 #include "emissive_surface.h"
 
 
+// gamemd splits the line of a bolt up to eight times. Bolt.Arcs can ask for more, until the pieces are 64 leptons long.
+static constexpr int MAX_ARCS = 8;
+static constexpr int ARC_LIMIT = 24;
+
+
 DynamicVectorClass<EBoltClass *> EBoltClass::Bolts;
 
 
@@ -47,7 +53,10 @@ EBoltClass::EBoltClass(void) :
 	Lifetime(0x10000),
 	IsAlternateColor(false),
 	ColorMask(0),
-	EmissiveStrength(EmissiveDefaults[EMISSIVE_ELECTRIC_BOLT].Strength)
+	EmissiveStrength(EmissiveDefaults[EMISSIVE_ELECTRIC_BOLT].Strength),
+	HiddenStrands(0),
+	Arcs(MAX_ARCS),
+	OwnerBurst(0)
 {
 }
 
@@ -71,7 +80,14 @@ EBoltClass * EBoltClass::Fire_For_Weapon(WeaponTypeClass const * weapon, Coord c
 	for (int strand = 0; strand < 3; strand++) {
 		bolt->Colors[strand] = weapon->BoltColor[strand];
 	}
+	bolt->HiddenStrands = weapon->Keys.BoltHiddenStrands;
+	bolt->Arcs = std::clamp(weapon->Keys.BoltArcs, 0, ARC_LIMIT);
+	bolt->IsFollowing = weapon->Keys.IsBoltFollowing;
+	bolt->Lifetime = 1 << (weapon->Keys.BoltDuration - 1);
+	zadjust += weapon->Keys.BoltZAdjust.value_or(Rule->WeaponDefault.BoltZAdjust);
 	bolt->Fire(start, end, zadjust, weapon->HasBoltParticleSystem ? weapon->BoltParticleSystem : Rule->DefaultSparkSystem);
+	AUTOTEST_LOG("electric bolt of %s at frame %d from %d,%d,%d to %d,%d,%d arcs %d hidden %d depth %d\n", weapon->Name(), (int)Frame, start.X, start.Y, start.Z, end.X, end.Y, end.Z,
+		bolt->Arcs, bolt->HiddenStrands, zadjust);
 	return(bolt);
 }
 
@@ -96,12 +112,13 @@ void EBoltClass::Fire(Coord const & start, Coord const & end, int zadjust, Parti
 /// </summary>
 void EBoltClass::Set_Owner(TechnoClass * owner, int weapon)
 {
-	if (owner == NULL || owner->RTTI != RTTI_UNIT || !owner->IsActive || owner->IsInLimbo) {
+	if (owner == NULL || !IsFollowing.value_or(owner->RTTI == RTTI_UNIT) || !owner->IsActive || owner->IsInLimbo) {
 		return;
 	}
+	OwnerBurst = owner->BurstIndex;
 
-	// A vehicle carries only one following bolt at a time.
-	for (int index = 0; index < Bolts.Count(); index++) {
+	// A vehicle carries only one following bolt at a time, unless Bolt.FollowFLH is set.
+	for (int index = 0; index < Bolts.Count() && !IsFollowing; index++) {
 		if (Bolts[index]->Owner == owner) {
 			return;
 		}
@@ -134,12 +151,13 @@ void EBoltClass::Update_All(void)
 		EBoltClass * bolt = Bolts[index];
 
 		if (bolt->Owner != NULL) {
-			bolt->Start = bolt->Owner->Turret_Coord(bolt->WeaponSlot);
+			bolt->Start = bolt->IsFollowing ? bolt->Owner->Mounting_Coord(bolt->WeaponSlot, bolt->OwnerBurst) : bolt->Owner->Turret_Coord(bolt->WeaponSlot);
 		}
 		bolt->Sway++;
 
 		bolt->Lifetime >>= 1;
 		if (bolt->Lifetime == 0) {
+			AUTOTEST_LOG("electric bolt ends at frame %d with its start at %d,%d,%d\n", (int)Frame, bolt->Start.X, bolt->Start.Y, bolt->Start.Z);
 			Bolts.Delete_Index(index);
 			delete bolt;
 		}
@@ -211,11 +229,11 @@ void EBoltClass::Draw_It(void) const
 	unsigned outer_color = NormalDrawer->Convert_Pixel(IsAlternateColor ? 5 : 10);
 	unsigned core_color = NormalDrawer->Convert_Pixel(15);
 
-	SegmentType stack[8];
+	SegmentType stack[ARC_LIMIT];
 	int depth = 0;
 
 	for (;;) {
-		while (length > 64 && depth < 8) {
+		while (length > 64 && depth < Arcs) {
 			int mid[3][3];
 			for (int strand = 0; strand < 3; strand++) {
 				for (int axis = 0; axis < 3; axis++) {
@@ -272,6 +290,9 @@ void EBoltClass::Draw_It(void) const
 		}
 
 		for (int strand = 0; strand < 3; strand++) {
+			if (HiddenStrands & (1 << strand)) {
+				continue;
+			}
 			Coord a(from[strand][0], from[strand][1], from[strand][2]);
 			Coord b(to[strand][0], to[strand][1], to[strand][2]);
 			Point2D pa;

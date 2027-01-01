@@ -53,6 +53,7 @@ bool All_Selected_Can_Attack_Move(void);
 #include "cargo.h"
 #include "door.h"
 #include "facing.h"
+#include "firingstate.h"
 #include "flasher.h"
 #include "ftimer.h"
 #include "globals.h"
@@ -346,6 +347,9 @@ class TechnoClass :	public RadioClass,
 
 		// The rate of fire the current charge turret rearm started with, in frames.
 		int ChargeTurretDelay;
+
+		// The delays and the burst of a weapon with Phobos keys.
+		FiringStateClass FiringState;
 		int CurrentGattlingStage;
 		int GattlingValue;
 		int TurretAnimFrame;
@@ -395,6 +399,9 @@ class TechnoClass :	public RadioClass,
 
 		// The weapon that planted the bomb, whose IvanBomb keys it follows. NULL for a bomb that follows the rules' settings alone.
 		WeaponTypeClass const * BombWeapon;
+
+		// The vehicle lost its driver to a weapon or a trigger and nobody has taken it over since (Ares KillDriver).
+		bool IsDriverKilled = false;
 		AudioHandle BombSound;
 
 		/*
@@ -1054,9 +1061,18 @@ class TechnoClass :	public RadioClass,
 		virtual void Override_Mission(MissionType mission, AbstractClass * tarcom, AbstractClass * navcom) override;
 		virtual bool Restore_Mission(void) override;
 		virtual BulletClass * Fire_At(AbstractClass * target, int which=0);
+		void Fire_Shots_At(AbstractClass * target, int which);
 		int Fire_Damage(WeaponTypeClass const * weapon) const;
 		int Estimated_Damage(TechnoClass const * target, WeaponTypeClass const * weapon) const;
 		virtual int Weapon_Range(int which) const override;
+		int Modified_Weapon_Range(WeaponTypeClass const * weapon) const;
+		bool Acquires_Curtained(WeaponTypeClass const & weapon) const;
+		bool Attacks_Friends(TechnoClass const * target = nullptr) const;
+		// Whether the object picks an unarmed structure as a target on its own.
+		bool Acquires_Harmless(TechnoClass const * structure) const;
+
+		// The mounting of a weapon for the shot at that place in a burst.
+		Coord Mounting_Coord(int which, int burst_index) const;
 		virtual bool Captured(HouseClass * newowner);
 		virtual bool Set_Owning_House(HouseClass * newowner, bool announce);
 		void Set_Owner(HouseClass * newowner);
@@ -1296,7 +1312,7 @@ class TechnoClass :	public RadioClass,
 		void Apply_Ballistic_Scatter(BulletClass const * bullet, Coord & displacement, Coord const & turret_coord, int which);
 		DirType Launch_Direction(BulletClass * bullet, WeaponTypeClass const * weapon, Coord const & displacement, Coord & fire_coord, int & max_speed);
 		bool Launch_Pitch(BulletClass const * bullet, int which, int max_speed, Coord displacement, Coord const & turret_coord, DirType & pitch) const;
-		void Play_Fire_Anim_And_Sound(WeaponTypeClass const * weapon, Coord const & fire_coord, BuildingClass * garrison, bool garrison_fire);
+		void Play_Fire_Anim_And_Sound(WeaponTypeClass const * weapon, int which, Coord const & fire_coord, BuildingClass * garrison, bool garrison_fire);
 		void Start_Beam_Effects(AbstractClass * target, WeaponTypeClass const * weapon, int which, Coord const & fire_coord, Coord const & target_coord);
 		bool Apply_Damage_Modifiers(int & damage, int distance, WarheadTypeClass const * & warhead, TechnoClass * source, bool & forced, bool negative, HouseClass * sourcehouse, bool & effects_apply, bool keep_zero);
 		void Release_Dependents_On_Death(TechnoClass * source);

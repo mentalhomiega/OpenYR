@@ -12,6 +12,8 @@
 #include "coord.h"
 #include "rgb.h"
 
+#include <optional>
+
 template<class T> class DynamicVectorClass;
 class ParticleSystemTypeClass;
 class TechnoClass;
@@ -69,6 +71,14 @@ class EBoltClass
 
 		// Mask strength of the bolt's strands; set by the weapon that fired it. Not saved.
 		unsigned char EmissiveStrength;
+
+		// The Bolt keys of the weapon (Phobos): the strands not drawn, how often the line is split, and whether the start
+		// follows the firer, where a bolt without the key does for a vehicle. Not saved.
+		int HiddenStrands;
+		int Arcs;
+		std::optional<bool> IsFollowing;
+		// The place in the burst of the shot, so that the bolt keeps to its side of the firer.
+		int OwnerBurst;
 
 	public:
 		static DynamicVectorClass<EBoltClass *> Bolts;

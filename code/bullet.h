@@ -41,6 +41,8 @@
 
 #include "draw.hh"
 
+#include <memory>
+#include <optional>
 #include <vector>
 
 
@@ -51,6 +53,7 @@ class TechnoClass;
 class WeaponTypeClass;
 class AnimClass;
 class ParticleSystemClass;
+class TrajectoryClass;
 struct VoxelDataStruct;
 class Matrix3D;
 
@@ -169,10 +172,25 @@ class BulletClass : public ObjectClass
 		void Burst_If_At_Rest(bool & forced, ImpactType & impact) const;
 		bool Is_Over_Target_Cell(Coord const & coord) const;
 		void Resolve_Impact(Coord & coord, bool forced, bool collided, ImpactType impact);
+		void Set_Off(bool forced);
+		void Parachute_AI(void);
+		void Fire_Return_Weapon(void);
+		void Fire_Bomblet(AbstractClass * target, int number, bool is_stock);
 
 	public:
 
 		void Set_Payback(TechnoClass * firer) { Set_Ref(this, Payback, firer); }
+		TechnoClass * Firer(void) const {return(Payback);}
+		// Where the projectile started.
+		Coord const & Source_Coord(void) const {return(SourceCoord);}
+		// The point it was sent to.
+		Coord Fuse_Coord(void) const {return(Fuse.Fuse_Target());}
+
+		// How fast a Parachuted projectile (Phobos) sinks, in leptons a frame and below 0; none for any other.
+		std::optional<int> ParachuteFall;
+
+		// The flight of a Trajectory projectile (Phobos) since it was launched; null for any other.
+		std::unique_ptr<TrajectoryClass> Trajectory;
 
 		// Registers this Scalable projectile and lengthens its type's trail delay while many are in flight.
 		void Init_Scalable(void);

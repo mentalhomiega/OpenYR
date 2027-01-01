@@ -1,0 +1,25 @@
+; Shells that land stops, on the lake of XMP08T2. The overlay phobos-projectile-terrain.ini gives the Destroyer a shell with
+; SubjectToLand (Phobos), the Aegis Cruiser the same one with a weapon that does not look at the way, the Sea Scorpion an
+; instant one, and the Typhoon Submarine a Level projectile, which any other tile than water stops in gamemd
+; (BulletClass::AI, 0x468D08).
+; Expected:
+;   The Destroyers fire at each other on the lake and never at the tank on the shore.
+;   "detonate" of TestBlindShell, TestFlashShell and TestTorpedo on the shore between the ships and their target, which is
+;   more than a cell farther inland: "target" is above 256.
+; Without the keys the Destroyer also fires at the tank, and the shells reach their target.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-projectile-terrain.txt -Map XMP08T2.MAP -Seconds 90 -Uncapped -Filter "AUTOTEST fire|detonate frame|Exception"
+10 rules phobos-projectile-terrain.ini
+12 firelog 1
+30 reveal
+35 own DEST 84 70
+36 own AEGIS 85 71
+37 own HYD 86 71
+38 own SUB 83 71
+40 enemy HTNK 92 80
+41 enemy DEST 80 73
+60 strike DEST 80 73
+140 strike DEST 92 80
+300 forceattack AEGIS 92 80
+301 forceattack HYD 92 80
+302 forceattack SUB 92 80
+500 quit

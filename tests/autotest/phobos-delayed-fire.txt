@@ -1,0 +1,41 @@
+; Shots that wait, and bursts, with the keys of Phobos. The overlay phobos-delayed-fire.ini gives the Conscript
+; DelayedFire.PauseFiringSequence, the GI and the Flak Trooper Burst.FireWithinSequence, the Sniper FireOnce.ResetSequence=no, the Grizzly
+; tank DelayedFire.Duration, the Lasher tank Burst.NoDelay with ROF.RandomDelay and ChargeTurret.Delays, and the Rhino tank a
+; FeedbackWeapon.
+; Expected:
+;   "delayed fire of TestAimGun by E2" and the shot of E2 on the frame the line names; the same for MTNK, or the frame after.
+;   Three shots of E1 two frames apart, then a pause of 100 frames or a little more.
+;   Four shots of LTNK on one frame, and the next four 125 frames later.
+;   "sequence of SNIPE goes on after its shot".
+;   The Rhino has DamageSelf=yes and loses 7 points with every shot: 386 of 400 are left on frame 230.
+;   "savetrip wait: 90 frames after the save on frame 150 are the same".
+; Without the keys no shot waits, and a burst has its pauses.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-delayed-fire.txt -Seconds 60 -Uncapped -Filter "AUTOTEST fire|delayed fire|charge turret|sequence of|savetrip [a-z]+:|differs|Exception|unit HTNK"
+1 savetrip wait 150 90
+1 savetrip quit
+10 rules phobos-delayed-fire.ini
+12 firelog 1
+30 command CenterBase
+35 reveal
+40 grantunit E1 56 26
+41 grantunit E2 56 30
+42 grantunit SNIPE 56 34
+42 grantunit FLAKT 56 32
+43 grantunit MTNK 56 38
+44 grantunit LTNK 56 42
+45 grantunit HTNK 56 46
+46 enemy GAPOWR 62 26
+47 enemy GAPOWR 62 30
+48 enemy GAPOWR 62 34
+49 enemy GAPOWR 62 38
+50 enemy GAPOWR 62 42
+51 enemy GAPOWR 62 46
+100 forceattack E1 62 26
+100 forceattack E2 62 30
+100 forceattack FLAKT 62 30
+100 forceattack SNIPE 62 34
+100 forceattack MTNK 62 38
+100 forceattack LTNK 62 42
+100 forceattack HTNK 62 46
+230 dump
+500 quit

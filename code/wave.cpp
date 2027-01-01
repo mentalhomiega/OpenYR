@@ -467,7 +467,9 @@ void WaveClass::Sonic_Damage(Coord const & coord, WeaponTypeClass const * weapon
 		if (weapon == NULL) {
 			weapon = Source->PrimaryWeapon;
 		}
-		WarheadTypeClass const * warhead = weapon->WarheadPtr;
+		// AmbientDamage.IgnoreTarget and AmbientDamage.Warhead (Phobos).
+		WarheadTypeClass const * warhead = weapon->Keys.AmbientWarhead != NULL ? weapon->Keys.AmbientWarhead : weapon->WarheadPtr;
+		bool const spares_target = weapon->Keys.IsAmbientSparingTarget.value_or(Rule->WeaponDefault.IsAmbientSparingTarget);
 
 		int damage = weapon->AmbientDamage;
 
@@ -475,7 +477,7 @@ void WaveClass::Sonic_Damage(Coord const & coord, WeaponTypeClass const * weapon
 
 		ObjectClass * obj = cptr->Cell_Occupier(isbridge);
 		while (obj != NULL) {
-			if (obj != Source) {
+			if (obj != Source && !(spares_target && obj == Target)) {
 				if (obj->IsActive && obj->IsDown && !obj->IsInLimbo && obj->Strength > 0) {
 					obj->Take_Damage(damage, 0, warhead, Source);
 				}

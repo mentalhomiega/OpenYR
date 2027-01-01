@@ -1569,6 +1569,7 @@ bool RulesClass::Audio_Visual_Rules(CCINIClass const & ini)
 	if (ini.Is_Present("Sidebar", "CameoLabelPlates")) {
 		CameoLabelPlatesForce = Force_Choice(ini.Get_String("Sidebar", "CameoLabelPlates", ""));
 	}
+	WeaponDefault.Read_Audio_Visual(ini, AUDIOVISUAL);
 	if (ini.Is_Present(AUDIOVISUAL, "AirstrikeRechargeCue")) {
 		AirstrikeRechargeCueForce = Force_Choice(ini.Get_String(AUDIOVISUAL, "AirstrikeRechargeCue", ""));
 	}
@@ -1916,6 +1917,7 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 {
 	static char const * const COMBATDAMAGE = "CombatDamage";
 	if (ini.Is_Present(COMBATDAMAGE)) {
+		WeaponDefault.Read_Combat(ini, COMBATDAMAGE);
 		AmmoCrateDamage = ini.Get_Int(COMBATDAMAGE, "AmmoCrateDamage", AmmoCrateDamage);
 		// gamemd keeps these multipliers as float32 truncated from the INI value (RulesClass reader, (float) stores).
 		OccupyDamageMultiplier = Read_Rules_Single(ini, COMBATDAMAGE, "OccupyDamageMultiplier", OccupyDamageMultiplier);
@@ -1941,6 +1943,7 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 		IsSplitsUseWeaponTargeting = ini.Get_Bool(COMBATDAMAGE, "Splits.UseWeaponTargeting", IsSplitsUseWeaponTargeting);
 		IsAirburstUseCluster = ini.Get_Bool(COMBATDAMAGE, "Airburst.UseCluster", IsAirburstUseCluster);
 		IsAirburstTargetAsSourceSkipHeight = ini.Get_Bool(COMBATDAMAGE, "Airburst.TargetAsSource.SkipHeight", IsAirburstTargetAsSourceSkipHeight);
+		ProjectileDefault.Read_CombatDamage(ini, COMBATDAMAGE);
 		IsAirburstWeaponApplyFirepowerMult = ini.Get_Bool(COMBATDAMAGE, "AirburstWeapon.ApplyFirepowerMult", IsAirburstWeaponApplyFirepowerMult);
 		IsCritAnimOnAffectedTargets = ini.Get_Bool(COMBATDAMAGE, "Crit.AnimOnAffectedTargets", IsCritAnimOnAffectedTargets);
 		IsCritSuppressWhenIntercepted = ini.Get_Bool(COMBATDAMAGE, "Crit.SuppressWhenIntercepted", IsCritSuppressWhenIntercepted);
@@ -2360,6 +2363,8 @@ bool RulesClass::General(CCINIClass const & ini)
 		TreeFlammability = ini.Get_Float(GENERAL, "TreeFlammability", TreeFlammability);
 		MissileROTVar = ini.Get_Float(GENERAL, "MissileROTVar", MissileROTVar);
 		MissileSpeedVar = ini.Get_Float(GENERAL, "MissileSpeedVar", MissileSpeedVar);
+		ProjectileDefault.Read_General(ini, GENERAL);
+		WeaponDefault.Read_General(ini, GENERAL);
 		MissileSafetyAltitude = ini.Get_Int(GENERAL, "MissileSafetyAltitude", MissileSafetyAltitude);
 		ApproachTargetResetMultiplier = ini.Get_Int(GENERAL, "ApproachTargetResetMultiplier", ApproachTargetResetMultiplier);
 		DropPodWeapon = TGet_Class(ini, GENERAL, "DropPodWeapon", DropPodWeapon);
@@ -4630,6 +4635,8 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	}
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		stream.Serialize(PhobosKeys);
+		ProjectileDefault.Serialize(stream);
+		WeaponDefault.Serialize(stream);
 	}
 }
 

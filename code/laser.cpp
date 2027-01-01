@@ -15,9 +15,11 @@
 #include "laser.h"
 
 #include "_map.h"
+#include "_rules.h"
 #include "_rect.h"
 #include "_surface.h"
 #include "_tactica.h"
+#include "building.h"
 #include "ccrand.h"
 #include "coord.h"
 #include "dsurface.h"
@@ -28,8 +30,10 @@
 #include "logic.h"
 #include "mouse.h"
 #include "rgb.h"
+#include "rules.h"
 #include "scenario.h"
 #include "tactical.h"
+#include "techno.h"
 #include "weapon.h"
 
 #include <algorithm>
@@ -119,6 +123,36 @@ void LaserDrawClass::All_Clear(void)
 }
 
 
+void LaserDrawClass::Follow_Objects(TechnoClass * firer, AbstractClass * target, int which, WeaponTypeClass const & weapon)
+{
+	unsigned const follow = weapon.Keys.LaserFollow;
+	// The occupants of a structure fire from its ports, which are not a mounting to follow.
+	bool const is_garrison = firer != NULL && firer->RTTI == RTTI_BUILDING && static_cast<BuildingClass const *>(firer)->Class->MaxNumberOccupants > 0;
+	if (firer != NULL && (follow & LASER_FOLLOW_FIRER) != 0 && !is_garrison) {
+		Firer = firer;
+		FirerWeapon = which;
+		FirerBurst = firer->BurstIndex;
+		FirerOffset = Start - firer->Mounting_Coord(FirerWeapon, FirerBurst);
+		if (weapon.Keys.IsLaserStoppedByConversion.value_or(Rule->WeaponDefault.IsLaserStoppedByConversion)) {
+			FirerType = firer->TClass;
+		}
+	}
+	if ((follow & LASER_FOLLOW_TARGET) != 0 && target != NULL) {
+		Target = const_cast<TechnoClass *>(target->As_TechnoClass());
+	}
+}
+
+
+void LaserDrawClass::Detach(TechnoClass const * object)
+{
+	for (int index = 0; index < LaserDraws.Count(); index++) {
+		LaserDrawClass * const beam = LaserDraws[index];
+		if (beam->Firer == object) beam->Firer = NULL;
+		if (beam->Target == object) beam->Target = NULL;
+	}
+}
+
+
 /// <summary>
 /// Handles the per frame logic for this laser beam.
 /// This routine advances the animation stage, flips the blink state for a blinking beam,
@@ -132,7 +166,25 @@ void LaserDrawClass::AI(void)
 		BlinkState = BlinkState == false;
 	}
 
+	if (Firer != NULL) {
+		if (Firer->IsInLimbo || (FirerType != NULL && FirerType != Firer->TClass)) {
+			Firer = NULL;
+		} else {
+			Start = Firer->Mounting_Coord(FirerWeapon, FirerBurst) + FirerOffset;
+		}
+	}
+	if (Target != NULL) {
+		if (Target->IsInLimbo) {
+			Target = NULL;
+		} else {
+			End = Beam_Coord(*Target);
+		}
+	}
+
 	if (Fetch_Stage() >= Duration) {
+		if (Firer != NULL || Target != NULL) {
+			AUTOTEST_LOG("laser beam that follows its objects ends from %d,%d,%d to %d,%d,%d\n", Start.X, Start.Y, Start.Z, End.X, End.Y, End.Z);
+		}
 		delete this;
 	}
 }

@@ -44,6 +44,7 @@
 
 class BulletClass;
 class ConvertClass;
+class WeaponTypeClass;
 struct AnimRenderItem;
 
 
@@ -216,6 +217,13 @@ class AnimClass : public ObjectClass, public StageClass
 		 * of height. It lets the animation sort in front of or behind whatever it overlaps.
 		 */
 		int ZAdjust;
+
+		// Anim.Update (Phobos): the firing animation of this weapon follows the mounting and the facing of the object it is attached to.
+		WeaponTypeClass const * FiringWeapon = nullptr;
+		int FiringSlot = 0;
+		int FiringBurst = 0;
+		void Follow_Firer(WeaponTypeClass const & weapon, int which, int burst_index);
+		void Update_Firing_Anim(void);
 
 		/*
 		 * This value is added to the animation's Y sorting position, biasing where it falls in

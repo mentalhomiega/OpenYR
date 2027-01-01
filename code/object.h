@@ -306,6 +306,8 @@ class ObjectClass : public AbstractClass
 		virtual bool Limbo(void);
 		virtual bool Unlimbo(Coord const & , Dir256 facing = DIR_N);
 		void Start_Line_Trail(void);
+		// Leaves the present line to fade and starts a new one, for an object that has jumped.
+		void Restart_Line_Trail(void);
 		static void Restore_Line_Trails(void);
 		virtual void Detach(AbstractClass const * target, bool all = true) override;
 		virtual void Detach_All(bool all=true);

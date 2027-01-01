@@ -99,6 +99,7 @@
 #include "builtype.h"
 #include "bullet.h"
 #include "bullettype.h"
+#include "trajectory.h"
 #include "cell.h"
 #include "connmgr.h"
 #include "conquer.h"
@@ -4191,6 +4192,7 @@ static void Compute_Game_CRC(void)
 		}
 		Add_CRC (&GameCRC, (int)objp->PositionCoord.As_Int() + (int)objp->RTTI);
 	}
+	GameCRC = Hash_Trajectories(GameCRC);
 
 	CurrentFrameDetail.Prefix[5] = GameCRC;
 	CurrentFrameDetail.Count[3] = (unsigned)Logic.Count();

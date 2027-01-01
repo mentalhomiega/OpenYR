@@ -1489,6 +1489,15 @@ int BuildingClass::Get_Z_Adjust(void) const
 /// other building leaves the decision to the normal barrel handling.
 /// </summary>
 /// <returns>Returns with the pitch to elevate the barrel to.</returns>
+// The gravity the shell of an EMPulseCannon falls under: its own Gravity (Phobos), or the [General] one. gamemd does not
+// halve it for a Floater here.
+static double Pulse_Gravity(WeaponTypeClass const * weapon)
+{
+	bool const has_own = weapon != NULL && weapon->Bullet != NULL && weapon->Bullet->Gravity;
+	return(has_own ? weapon->Bullet->Pull() : Rule->Gravity);
+}
+
+
 DirType BuildingClass::Barrel_Pitch(AbstractClass * target) const
 {
 	DirType pitch;
@@ -1537,16 +1546,16 @@ DirType BuildingClass::Barrel_Pitch(AbstractClass * target) const
 		Point2D tcoord = target->Center_Coord();
 		Coord fcoord = Turret_Coord(0);
 		DirType dir = ::Direction(fcoord, tcoord);
-		int max_speed = Calculate_Projectile_Speed(Distance(target), Rule->Gravity);
+		int max_speed = Calculate_Projectile_Speed(Distance(target), Pulse_Gravity(PrimaryWeapon));
 
 		Coord ucoord = Turret_Coord();
 		Coord disp = target->Center_Coord() - ucoord;
 		int distance2 = disp.X * disp.X + disp.Y * disp.Y;
 
 		DirType pitch;
-		bool valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), max_speed, Sim_Sqrt(distance2), disp.Z, Rule->Gravity, pitch);
+		bool valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), max_speed, Sim_Sqrt(distance2), disp.Z, Pulse_Gravity(PrimaryWeapon), pitch);
 		if (!valid) {
-			valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), max_speed * 10 / 8, Sim_Sqrt(distance2), disp.Z, Rule->Gravity, pitch);
+			valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), max_speed * 10 / 8, Sim_Sqrt(distance2), disp.Z, Pulse_Gravity(PrimaryWeapon), pitch);
 		}
 		return(pitch);
 	} else {
@@ -7805,7 +7814,7 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 						Coord fire = Turret_Coord(0);
 						Map.Get_Height_GL(pulse_target); /// result discarded
 						DirType yaw = ::Direction(fire, pulse_target.As_Coord());
-						MPHType speed = Calculate_Projectile_Speed(Distance(targ), Rule->Gravity);
+						MPHType speed = Calculate_Projectile_Speed(Distance(targ), Pulse_Gravity(weap));
 
 						BulletClass * bullet = Create_Bullet(weap->Bullet, targ, this, weap->Attack, weap->WarheadPtr, 3 * speed / 4, weap->IsBright);
 						if (slot != 0) {
@@ -7822,9 +7831,9 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 						int distance2 = disp.X * disp.X + disp.Y * disp.Y;
 
 						DirType pitch;
-						bool valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), speed, Sim_Sqrt(distance2), disp.Z, Rule->Gravity, pitch);
+						bool valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), speed, Sim_Sqrt(distance2), disp.Z, Pulse_Gravity(PrimaryWeapon), pitch);
 						if (!valid) {
-							valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), speed * 10 / 8, Sim_Sqrt(distance2), disp.Z, Rule->Gravity, pitch);
+							valid = Calculate_Projectile_Pitch(Should_Use_High_Arc(0), speed * 10 / 8, Sim_Sqrt(distance2), disp.Z, Pulse_Gravity(PrimaryWeapon), pitch);
 							if (!valid) {
 								pitch = DirType(Dir256(DIR_NW + 26));
 								valid = true;
