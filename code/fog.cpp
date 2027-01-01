@@ -459,7 +459,7 @@ void Draw_Fogged_Objects(Rect const & rect)
 						}
 
 						ConvertClass * animconvert;
-						if (converter != NULL && anim->IsShouldUseCellDrawer) {
+						if (converter != NULL && anim->Is_Cell_Drawer_Used()) {
 							animconvert = (ConvertClass *)converter;
 						} else {
 							animconvert = AnimDrawer;

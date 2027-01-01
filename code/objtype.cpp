@@ -438,6 +438,19 @@ static bool Fetch_Voxel_Pair(char const * root, VoxelDataStruct & data)
 
 
 /// <summary>
+/// The name, without an extension, of the files that hold this type's picture: its art section, or what Image says there with
+/// ArtImageSwap of Phobos. Nothing else is read from the section that Image may name.
+/// </summary>
+std::string ObjectTypeClass::Picture_Name(void) const
+{
+	bool const is_swapped = Rule->PhobosGeneral.IsArtImageSwapped
+		&& (RTTI == RTTI_UNITTYPE || (RTTI == RTTI_INFANTRYTYPE && !IsVoxel) || (RTTI == RTTI_AIRCRAFTTYPE && IsVoxel));
+	std::string const swapped = is_swapped ? ArtINI.Get_String(GraphicName, "Image") : std::string();
+	return(swapped.empty() ? std::string((char const *)GraphicName) : swapped);
+}
+
+
+/// <summary>
 /// Fetches the voxel artwork for this object type.
 /// This routine will load the voxel model and the motion data that animates it, along
 /// with the turret, barrel, or weapon models that belong with it. If any piece of the set
@@ -447,14 +460,15 @@ static bool Fetch_Voxel_Pair(char const * root, VoxelDataStruct & data)
 void ObjectTypeClass::Fetch_Voxel_Image(void)
 {
 	char buffer[256];
+	std::string const root = Picture_Name();
 
-	bool failed = !Voxel_File_Exists(GraphicName) || !Load_Voxel_Pair(GraphicName, Voxel);
+	bool failed = !Voxel_File_Exists(root.c_str()) || !Load_Voxel_Pair(root.c_str(), Voxel);
 
 	UnitTypeClass *utype = (UnitTypeClass *)this;
 
 	// A piece whose model is missing keeps what an earlier read of the rules gave it.
-	auto const load_piece = [this, &buffer, &failed](char const * suffix, VoxelDataStruct & piece) {
-		snprintf(buffer, sizeof(buffer), "%s%s", (char const *)GraphicName, suffix);
+	auto const load_piece = [&root, &buffer, &failed](char const * suffix, VoxelDataStruct & piece) {
+		snprintf(buffer, sizeof(buffer), "%s%s", root.c_str(), suffix);
 		if (Voxel_File_Exists(buffer) && !Load_Voxel_Pair(buffer, piece)) {
 			failed = true;
 		}
@@ -477,24 +491,24 @@ void ObjectTypeClass::Fetch_Voxel_Image(void)
 	if (utype->RTTI == RTTI_UNITTYPE && utype->Has_Multiple_Turrets() && !utype->IsGattling) {
 		for (int i = 0; i < std::min<int>(utype->TurretCount, TechnoTypeClass::WEAPON_SLOT_COUNT); i++) {
 			if (i == 0) {
-				sprintf(buffer, "%sTUR", (const char *)utype->GraphicName);
+				sprintf(buffer, "%sTUR", root.c_str());
 			} else {
-				sprintf(buffer, "%sTUR%d", (const char *)utype->GraphicName, i);
+				sprintf(buffer, "%sTUR%d", root.c_str(), i);
 			}
 			if (!Fetch_Voxel_Pair(buffer, utype->ChargerTurrets[i])) {
 				failed = true;
 			}
 			if (i == 0) {
-				sprintf(buffer, "%sBARL", (const char *)utype->GraphicName);
+				sprintf(buffer, "%sBARL", root.c_str());
 			} else {
-				sprintf(buffer, "%sBARL%d", (const char *)utype->GraphicName, i);
+				sprintf(buffer, "%sBARL%d", root.c_str(), i);
 			}
 			Fetch_Voxel_Pair(buffer, utype->ChargerBarrels[i]);
 		}
 	}
 
 	if (!failed && IsNoSpawnAlt) {
-		sprintf(buffer, "%sWO", (const char *)GraphicName);
+		sprintf(buffer, "%sWO", root.c_str());
 		Fetch_Voxel_Pair(buffer, NoSpawnAltVoxel);
 	}
 
@@ -544,11 +558,12 @@ void ObjectTypeClass::Fetch_Aux_Voxel_Image(void)
 	}
 
 	char buffer[256];
-	sprintf(buffer, "%sTUR", (const char *)GraphicName);
+	std::string const root = Picture_Name();
+	sprintf(buffer, "%sTUR", root.c_str());
 	if (Voxel_File_Exists(buffer)) {
 		Load_Voxel_Pair(buffer, AuxVoxel);
 	}
-	sprintf(buffer, "%sBARL", (const char *)GraphicName);
+	sprintf(buffer, "%sBARL", root.c_str());
 	if (Voxel_File_Exists(buffer)) {
 		Load_Voxel_Pair(buffer, AuxVoxel2);
 	}
@@ -564,10 +579,11 @@ void ObjectTypeClass::Fetch_Aux_Voxel_Image(void)
 void ObjectTypeClass::Fetch_Normal_Image(void)
 {
 	char fullname[260];
-	_makepath(fullname, NULL, NULL, GraphicName, ".SHP");
+	std::string const root = Picture_Name();
+	_makepath(fullname, NULL, NULL, root.c_str(), ".SHP");
 
 	if (IsTheater) {
-		_makepath(fullname, NULL, NULL, GraphicName, TheaterClass::As_Reference(Scen->Theater).Suffix);
+		_makepath(fullname, NULL, NULL, root.c_str(), TheaterClass::As_Reference(Scen->Theater).Suffix);
 	} else if (IsNewTheater) {
 		Theater_Naming_Convention(fullname, Scen->Theater);
 	}

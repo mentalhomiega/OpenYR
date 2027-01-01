@@ -658,7 +658,7 @@ void ParticleSystemClass::Fire_AI(void)
 	TechnoClass *source = Dynamic_Cast<TechnoClass *>(Source);
 	if (source != NULL) {
 		if (source->IsActive) {
-			if (source->TarCom != NULL && source->PrimaryFacing.Is_Rotating()) {
+			if (Class->IsAimedWithTurret && source->TarCom != NULL && source->PrimaryFacing.Is_Rotating()) {
 				Coord cc = source->TarCom->Center_Coord();
 				Coord delta = cc - source->Get_Coord();
 				int dist = delta.Length();

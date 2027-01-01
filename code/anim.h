@@ -96,6 +96,7 @@ class AnimClass : public ObjectClass, public StageClass
 
 		// The strength this animation's picture takes in the emissive mask before any translucency scales it.
 		ConvertClass * Draw_Converter(void) const;
+		int Remap_Scheme(void) const;
 		int Draw_ZAdjust(void) const;
 
 		// The light the picture is drawn at: that of its cell, or of the building or unit that gave it a drawer.

@@ -344,6 +344,10 @@ class BuildingClass : public TechnoClass
 		// Was this structure in service on its last update, for its WorkingSound and NotWorkingSound?
 		bool WasOnline;
 
+		// Are its powered animations off because a temporal weapon holds it?
+		bool IsTemporalPowerCut = false;
+		void Update_Temporal_Power(void);
+
 		int Overpower_Level(void) const;
 
 		void Start_Delayed_Fire(PrismStageType stage, int extra_delay = 0);

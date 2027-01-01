@@ -13,6 +13,7 @@
 
 #include "_rules.h"
 #include "ccini.h"
+#include "computerai.h"
 #include "findmake.h"
 #include "globals.h"
 #include "incdec.h"
@@ -95,6 +96,7 @@ bool ParticleTypeClass::Read_INI(CCINIClass const & ini)
 		ColorList = ini.Get_RGBClass_List(IniName, "ColorList", {});
 
 		MaxDC = ini.Get_Int(IniName, "MaxDC", MaxDC);
+		GasMaxDrift = ini.Get_Int(IniName, "Gas.MaxDriftSpeed", GasMaxDrift);
 		MaxEC = ini.Get_Int(IniName, "MaxEC", MaxEC);
 
 		Damage = ini.Get_Int(IniName, "Damage", Damage);
@@ -281,6 +283,9 @@ void ParticleTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(PaletteName);
 	stream.Serialize(NextParticle);
 	stream.Serialize(BehavesLike);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(GasMaxDrift);
+	}
 }
 
 

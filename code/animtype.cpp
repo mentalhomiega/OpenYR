@@ -197,7 +197,7 @@ AnimTypeClass::AnimTypeClass(char const *ininame) :
 	IsHideIfNoOre(false),
 	IsBouncer(false),
 	IsTiled(false),
-	IsShouldUseCellDrawer(true),
+	ShouldUseCellDrawer(-1),
 	IsUseNormalLight(false),
 	IsDemandLoad(false),
 	IsFreeAfterPlaying(false),
@@ -258,6 +258,12 @@ AnimTypeClass::~AnimTypeClass(void)
 
 	AnimTypePtrTracker.Delete(this);
 	AnimTypes.Delete(this);
+}
+
+
+bool AnimTypeClass::Is_Cell_Drawer_Used(void) const
+{
+	return(ShouldUseCellDrawer < 0 ? Rule->PhobosGeneral.IsCellDrawerUsed : ShouldUseCellDrawer != 0);
 }
 
 
@@ -651,7 +657,9 @@ bool AnimTypeClass::Read_INI(CCINIClass const & ini)
 
 		IsBouncer = ini.Get_Bool(Name(), "Bouncer", IsBouncer);
 		IsTiled = ini.Get_Bool(Name(), "Tiled", IsTiled);
-		IsShouldUseCellDrawer = ini.Get_Bool(Name(), "ShouldUseCellDrawer", IsShouldUseCellDrawer);
+		if (ini.Is_Present(Name(), "ShouldUseCellDrawer")) {
+			ShouldUseCellDrawer = ini.Get_Bool(Name(), "ShouldUseCellDrawer", true) ? 1 : 0;
+		}
 		IsUseNormalLight = ini.Get_Bool(Name(), "UseNormalLight", IsUseNormalLight);
 		IsEmissiveKeyed = !ini.Get_String(Name(), "Emissive", "").empty();
 		EmissiveStrength = Emissive_Parse_Strength(ini.Get_String(Name(), "Emissive", "").c_str(), std::max(Emissive_Anim_Default(IsTranslucent, IsUseNormalLight, Translucency, IsAnimatedTiberium), Emissive_Anim_Name_Default(Name())));
@@ -783,7 +791,7 @@ void AnimTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsHideIfNoOre);
 	stream.Serialize(IsBouncer);
 	stream.Serialize(IsTiled);
-	stream.Serialize(IsShouldUseCellDrawer);
+	stream.Serialize(ShouldUseCellDrawer);
 	stream.Serialize(IsUseNormalLight);
 	stream.Serialize(IsDemandLoad);
 	stream.Serialize(IsFreeAfterPlaying);

@@ -829,7 +829,7 @@ bool TechnoTypeClass::Is_Alt_Cameo_Shown(void) const
 		return(barracks || factory);
 	}
 	// A country's VeteranBuildings show their alternate cameo whether or not they are trainable (Ares).
-	if (PlayerPtr != NULL && PlayerPtr->Class != NULL && Fetch_RTTI() == RTTI_BUILDINGTYPE && PlayerPtr->Class->VeteranBuildings.Is_In_List((BuildingTypeClass const *)this)) {
+	if (PlayerPtr != NULL && PlayerPtr->Class != NULL && Fetch_RTTI() == RTTI_BUILDINGTYPE && PlayerPtr->Class->Is_Veteran_Structure(*(BuildingTypeClass const *)this)) {
 		return(true);
 	}
 	return(false);
@@ -854,7 +854,10 @@ bool TechnoTypeClass::Is_Alt_Cameo_Shown(void) const
  *=============================================================================================*/
 int TechnoTypeClass::Repair_Cost(void) const
 {
-	int cost = (Raw_Cost()/(MaxStrength/Rule->RepairStep)) * Rule->RepairPercent;
+	if (Rule->PhobosGeneral.IsRepairCostExact) {
+		return(std::max((int)(Raw_Cost() / std::max(MaxStrength / (double)Rule->RepairStep, 1.0) * Rule->RepairPercent), 1));
+	}
+	int cost = (Raw_Cost()/std::max(MaxStrength/Rule->RepairStep, 1)) * Rule->RepairPercent;
 	return(std::max(cost, 1));
 }
 
@@ -1848,6 +1851,8 @@ void TechnoTypeClass::Read_Jumpjet_INI(CCINIClass const & ini)
 		JumpjetAccel = Rule->JumpjetAcceleration;
 		JumpjetWobbles = Rule->JumpjetWobblesPerSecond;
 		JumpjetDeviation = Rule->JumpjetWobbleDeviation;
+		JumpjetCrash = Rule->PhobosGeneral.JumpjetCrash;
+		IsJumpjetNoWobbles = Rule->PhobosGeneral.IsJumpjetNoWobbles;
 	}
 	JumpjetTurnRate = ini.Get_Int(Name(), "JumpjetTurnRate", JumpjetTurnRate);
 	JumpjetSpeed = ini.Get_Int(Name(), "JumpjetSpeed", JumpjetSpeed);
@@ -2309,7 +2314,7 @@ void TechnoTypeClass::Read_Sounds_INI(CCINIClass const & ini)
 void TechnoTypeClass::Read_Art_INI(void)
 {
 	char filename[512];
-	_makepath(filename, NULL, NULL, Graphic_Name(), ".SHP");
+	_makepath(filename, NULL, NULL, Picture_Name().c_str(), ".SHP");
 	ImageData = MFCD::Retrieve(filename);
 
 	FireAngle = ArtINI.Get_Angle(Graphic_Name(), "FireAngle", FireAngle);
@@ -2648,7 +2653,7 @@ void TechnoTypeClass::Post_Load(void)
 		char buffer[256];
 		char fname[_MAX_PATH];
 
-		_makepath(fname, NULL, NULL, (const char *)GraphicName, ".SHP");
+		_makepath(fname, NULL, NULL, Picture_Name().c_str(), ".SHP");
 		ImageData = MFCD::Retrieve(fname);
 
 		CameoData = NULL;

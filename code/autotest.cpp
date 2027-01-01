@@ -2055,7 +2055,7 @@ static void Shield_Step(StepType const & step)
 			char const * drawer = anim->AlternativeDrawer == NULL ? "none" : (anim->AlternativeDrawer == tinted && tinted != scheme ? "shield" : (anim->AlternativeDrawer == scheme ? "scheme" : "other"));
 			ConvertClass const * drawn = anim->Draw_Converter();
 			char const * drawn_by = drawn == AnimDrawer ? "anim" : (drawn == ColorSchemes[0]->Converter ? "alt" : (drawn == Custom_Palette_Drawer(anim->Class->CustomPalette) ? "custom" : (drawn == scheme ? "scheme" : "tinted")));
-			DebugString("AUTOTEST     anim %s slot %d cell drawer %d drawer %s drawn %s brightness %d\n", anim->Class->Name(), slot, (int)anim->Class->IsShouldUseCellDrawer, drawer, drawn_by, (int)anim->AlternativeBrightness);
+			DebugString("AUTOTEST     anim %s slot %d cell drawer %d drawer %s drawn %s brightness %d\n", anim->Class->Name(), slot, (int)anim->Class->Is_Cell_Drawer_Used(), drawer, drawn_by, (int)anim->AlternativeBrightness);
 		}
 	});
 }
@@ -4853,7 +4853,8 @@ static void Animcolors_Step(StepType const & step)
 		if (!step.Argument.empty() && stricmp(anim->Class->Name(), step.Argument.c_str()) != 0) continue;
 		std::string palette;
 		int const scheme = Scheme_Drawer_Source(anim->AlternativeDrawer, palette);
-		DebugString("AUTOTEST   animcolors %s scheme %d palette %s light %u frame %d\n", anim->Class->Name(), scheme, palette.empty() ? "-" : palette.c_str(), anim->AlternativeBrightness, Frame);
+		std::string const remap = anim->Class->IsAltPalette ? " remap " + std::to_string(anim->Remap_Scheme()) : std::string();
+		DebugString("AUTOTEST   animcolors %s scheme %d palette %s light %u frame %d%s\n", anim->Class->Name(), scheme, palette.empty() ? "-" : palette.c_str(), anim->AlternativeBrightness, Frame, remap.c_str());
 	}
 }
 
@@ -5332,6 +5333,32 @@ static void Credits_Step(StepType const & step)
 {
 	PlayerPtr->Credits = std::max(0, step.Argument_Int() - PlayerPtr->Tiberium.Get_Total_Value());
 	DebugString("AUTOTEST credits %d available %d\n", PlayerPtr->Credits, PlayerPtr->Available_Money());
+}
+
+
+// levellight <TypeID>: the light of each object of that type: its cell's, and the one that its height gives it when it flies.
+static void Levellight_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass const * techno) {return(Is_Techno_Named(techno, step.Argument) && !techno->IsInLimbo);},
+		[&](TechnoClass const * techno) {
+			int light = Map[techno->Get_Cell()].Brightness;
+			int const cell = light;
+			FootClass const * const foot = techno->Is_Foot() ? static_cast<FootClass const *>(techno) : NULL;
+			bool const is_jumpjet = foot != NULL && foot->Jumpjet_Brightness(light);
+			if (!is_jumpjet && techno->RTTI == RTTI_AIRCRAFT && Rule->PhobosGeneral.AircraftLevelLight) {
+				light = techno->Level_Brightness(*Rule->PhobosGeneral.AircraftLevelLight, false);
+			}
+			DebugString("AUTOTEST   levellight %s cell %d height %d light %d\n", techno->TClass->Name(), cell, techno->HeightAGL, light);
+		});
+}
+
+
+// weeds <amount>: gives the player that many weeds, as a weed eater that unloads does, and writes how many are stored then.
+static void Weeds_Step(StepType const & step)
+{
+	PlayerPtr->Harvested_Weed(step.Argument_Int(), 0);
+	DebugString("AUTOTEST weeds stored %d\n", PlayerPtr->Weed.Get_Total_Amount());
 }
 
 
@@ -7285,7 +7312,8 @@ static void Voxelshade_Step(StepType const & step)
 		for (int index = 0; index < count; index++) {
 			diffuse[index] = VoxelNormalTranslateTable[index];
 		}
-		Precalculate_Normal_Lookup(VoxelLightSource, Vector3(0, 0, 1), (float)Rule->VoxelSpecularStrength, normal_type, scale);
+		Precalculate_Normal_Lookup(VoxelLightSource, Rule->PhobosGeneral.IsVoxelLightFixed ? Vector3(0, 0, 0) : Vector3(0, 0, 1),
+			(float)Rule->VoxelSpecularStrength, normal_type, scale);
 		for (int index = 0; index < count; index++) {
 			specular[index] = VoxelNormalTranslateTable[index];
 		}
@@ -14165,6 +14193,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"sell", Sell_Step},
 		{"repairon", Repairon_Step},
 		{"credits", Credits_Step},
+		{"weeds", Weeds_Step},
+		{"levellight", Levellight_Step},
 		{"uimd", Uimd_Step},
 		{"superbar", Superbar_Step},
 		{"superbarclick", Superbarclick_Step},

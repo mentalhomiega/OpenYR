@@ -300,16 +300,9 @@ void ParticleClass::Gas_Behavior_AI(void)
 				dy = (int)abs(Scen->RandomNumber()) % 3 - 1;
 			}
 			GasDrift += Point2D(dx, dy);
-			if (GasDrift.X < -2) {
-				GasDrift.X = -2;
-			} else if (GasDrift.X > 2) {
-				GasDrift.X = 2;
-			}
-			if (GasDrift.Y < -2) {
-				GasDrift.Y = -2;
-			} else if (GasDrift.Y > 2) {
-				GasDrift.Y = 2;
-			}
+			int const limit = std::max(Class->GasMaxDrift, 0);
+			GasDrift.X = std::clamp(GasDrift.X, -limit, limit);
+			GasDrift.Y = std::clamp(GasDrift.Y, -limit, limit);
 		}
 
 		Vector3 position(coord.X, coord.Y, coord.Z);

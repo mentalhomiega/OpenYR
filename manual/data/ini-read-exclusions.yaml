@@ -548,3 +548,25 @@ site_exclusions:
     keys: [Target]
     classification: excluded
     reason: A setting of an attack plan's own section, documented with the other plan settings on the advanced computer player page.
+
+  - path: code/objtype.cpp
+    function: ObjectTypeClass::Picture_Name
+    keys: [Image]
+    classification: duplicate
+    canonical_key: Image
+    reason: With ArtImageSwap the Image of an art section names the file of the picture; the INI checker's own list holds the art scope.
+  - path: code/phobosscenario.cpp
+    function: PhobosScenarioState::Read
+    keys: [NumberStartingPoints]
+    classification: excluded
+    reason: The map's own count of its start positions, which the map editor writes.
+  - path: code/phobosscenario.cpp
+    function: PhobosScenarioState::Read_Briefing
+    keys: [ShowBriefing, BriefingTheme]
+    classification: excluded
+    reason: Each is a setting of a mission's section in MISSIONMD.INI or of a map's [Basic] section, documented as that format.
+  - path: code/loadscreen.cpp
+    function: LoadScreenClass::Begin_Campaign
+    keys: [DefaultLS800BkgdPal]
+    classification: excluded
+    reason: The default of the mission sections of MISSIONMD.INI, documented as that format rather than as game data.

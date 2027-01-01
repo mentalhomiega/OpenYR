@@ -893,6 +893,9 @@ class HouseClass : public AbstractClass
 
 		// Runs until the computer next looks for a superweapon to fire, under AISuperWeaponDelay (Phobos).
 		CDTimerClass<FrameTimerClass> SuperWeaponTimer;
+
+		// The frame in which a finished computer player may sell its base (Phobos AIFireSaleDelay), or -1 before it is finished.
+		int FireSaleFrame = -1;
 		CDTimerClass<FrameTimerClass> PickEnemyTimer;
 
 		/*

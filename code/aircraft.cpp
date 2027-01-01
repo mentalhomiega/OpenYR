@@ -471,7 +471,11 @@ void AircraftClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 		int brightness = IonStormClass::Level_Light();
 
 		brightness *= (HeightAGL / (2 * LEVEL_LEPTON_H));
-		int newbrightness = Iron_Curtain_Brightness(brightness + Map[coord].Brightness + Rule->ExtraAircraftLight);
+		brightness += Map[coord].Brightness;
+		if (Rule->PhobosGeneral.AircraftLevelLight || Are_Ares_Rules()) {
+			brightness = Level_Brightness(Rule->PhobosGeneral.AircraftLevelLight.value_or(1.0), false);
+		}
+		int newbrightness = Iron_Curtain_Brightness(brightness + Rule->ExtraAircraftLight);
 
 		/*
 		**	Actually draw the root body of the unit.
@@ -2305,7 +2309,7 @@ ActionType AircraftClass::What_Action(Cell const & cell, bool check_fog, bool di
  *=============================================================================================*/
 Dir256 AircraftClass::Pose_Dir(void) const
 {
-	return(Rule->PoseDir);
+	return(Dir256(Rule->PhobosGeneral.PoseDirProduction.value_or(Rule->PoseDir) & 0xFF));
 }
 
 
@@ -4582,7 +4586,8 @@ LONG AircraftClass::Landing_Direction(void)
 
 
 /// <summary>
-/// The facing this aircraft lands at, which AircraftDockingDir (Phobos) of its dock sets to any of 256 directions.
+/// The facing this aircraft lands at, which AircraftDockingDir of its dock, and PoseDir.Field away from one, set to any of 256
+/// directions (Phobos).
 /// </summary>
 DirType AircraftClass::Landing_Facing(void)
 {
@@ -4593,6 +4598,9 @@ DirType AircraftClass::Landing_Facing(void)
 		if (dir >= 0) {
 			return(DirType(Dir256(dir & 0xFF)));
 		}
+	}
+	if (contact == NULL && !Cargo.Is_Something_Attached() && Rule->PhobosGeneral.PoseDirField) {
+		return(DirType(Dir256(*Rule->PhobosGeneral.PoseDirField & 0xFF)));
 	}
 	return(DirType(FacingType(Landing_Direction())));
 }

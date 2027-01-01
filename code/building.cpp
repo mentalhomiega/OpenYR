@@ -364,7 +364,7 @@ BuildingClass::BuildingClass(BuildingTypeClass const * type, HouseClass * house)
 	if (House != NULL && House->IsBuildingSpied && Class != NULL && Class->IsTrainable) {
 		Veterancy.Set_Veteran(true);
 	}
-	if (House != NULL && House->Class != NULL && Class != NULL && House->Class->VeteranBuildings.Is_In_List(Class)) {
+	if (House != NULL && House->Class != NULL && Class != NULL && House->Class->Is_Veteran_Structure(*Class)) {
 		Veterancy.Set_Veteran(true);
 	}
 
@@ -1920,6 +1920,7 @@ bool BuildingClass::Mark(MarkType mark)
  *=============================================================================================*/
 void BuildingClass::AI(void)
 {
+	Update_Temporal_Power();
 	Update_Temporal_Anims();
 	Show_Income();
 
@@ -10477,7 +10478,7 @@ void BuildingClass::Create_Anim(char const * name, BAnimType anim, bool damaged,
 		}
 
 		// The animations of a structure with an art Palette are drawn through it too.
-		if (animptr->Class->IsShouldUseCellDrawer || Palette_Converter() != NULL) {
+		if (animptr->Class->Is_Cell_Drawer_Used() || Palette_Converter() != NULL) {
 			animptr->AlternativeDrawer = Anim_Converter();
 			animptr->AlternativeBrightness = Apparent_Brightness();
 		}
@@ -10691,7 +10692,7 @@ void BuildingClass::Set_Anim_Drawer(ConvertClass * drawer, int brightness)
 	if (!known || Anim_Writes_Checked()) {
 		bool const palette = Palette_Converter() != NULL;
 		for (AnimClass * anim : Anims) {
-			if (anim != NULL && (anim->Class->IsShouldUseCellDrawer || palette)) {
+			if (anim != NULL && (anim->Class->Is_Cell_Drawer_Used() || palette)) {
 				if (known && (anim->AlternativeDrawer != drawer || anim->AlternativeBrightness != (unsigned)brightness)) {
 					Log_Anim_Write_Difference("drawer");
 				}
@@ -10790,10 +10791,11 @@ bool BuildingClass::Effect_Tint(int & red, int & green, int & blue) const
 		red = green = blue = 0;
 		return(false);
 	}
-	// The table's red and blue are 5-bit and green 6-bit; the palettes are 8-bit, so they are scaled up to it.
-	red = std::min(red * 8 + phobos.Red, 255);
-	green = std::min(green * 4 + phobos.Green, 255);
-	blue = std::min(blue * 8 + phobos.Blue, 255);
+	// The table's red and blue are 5-bit and green 6-bit; the palettes are 8-bit, so they are scaled up to it (ColorAddUse8BitRGB of Phobos gives them in 8 bits).
+	bool const is_8_bit = Rule->PhobosGeneral.IsColorAdd8Bit;
+	red = std::min(red * (is_8_bit ? 1 : 8) + phobos.Red, 255);
+	green = std::min(green * (is_8_bit ? 1 : 4) + phobos.Green, 255);
+	blue = std::min(blue * (is_8_bit ? 1 : 8) + phobos.Blue, 255);
 	return(true);
 }
 
@@ -10845,6 +10847,27 @@ void BuildingClass::Update_Temporal_Anims(void)
 	}
 	AnimWrites.IsWarpKnown = true;
 	AnimWrites.IsWarped = warped;
+}
+
+
+/// <summary>
+/// Turns the powered animations off while a temporal weapon holds this structure, as gamemd does because DisableTemporal (0x4521C0)
+/// takes its power away, unless Temporal.KillPoweredAnim=no of Phobos keeps them.
+/// </summary>
+void BuildingClass::Update_Temporal_Power(void)
+{
+	bool const is_cut = IsBeingWarpedOut && Rule->PhobosGeneral.IsPoweredAnimKilled;
+	if (is_cut == IsTemporalPowerCut) {
+		return;
+	}
+	IsTemporalPowerCut = is_cut;
+	if (WasOnline && Class->IsPowered && Class->Drain > 0) {
+		if (is_cut) {
+			Power_Anims_Off();
+		} else {
+			Power_Anims_On();
+		}
+	}
 }
 
 
@@ -12978,6 +13001,7 @@ void BuildingClass::Serialize(SaveStreamClass & stream)
 		stream.Serialize(IsLimboDelivered);
 		stream.Serialize(LimboID);
 		stream.Serialize(PhobosState);
+		stream.Serialize(IsTemporalPowerCut);
 	}
 	if (stream.Is_Loading()) {
 		IsShieldTinted = false;

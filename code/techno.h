@@ -1213,6 +1213,7 @@ class TechnoClass :	public RadioClass,
 		virtual int Apparent_Brightness(int brightness = 1000) const;
 		int Iron_Curtain_Brightness(int brightness) const;
 		int Airstrike_Tint_Brightness(int brightness) const;
+		int Level_Brightness(double multiplier, bool over_bridge) const;
 		bool Is_Airstrike_Tinted(void) const;
 		ConvertClass * Effect_Converter(ColorScheme * scheme) const;
 		void Iron_Tint_AI(void);

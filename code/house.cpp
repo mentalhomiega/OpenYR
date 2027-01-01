@@ -1068,7 +1068,7 @@ bool HouseClass::Has_Keep_Alive(bool explicit_only, bool buildings_only) const
 			continue;
 		}
 		signed char const keep = techno->TClass->KeepAlive;
-		if (keep > 0 || (!explicit_only && keep < 0 && is_building && !techno->TClass->IsInsignificant && !techno->TClass->IsDontScore)) {
+		if (keep > 0 || (!explicit_only && keep < 0 && Rule->PhobosGeneral.Is_Kept_Alive_By(*techno->TClass))) {
 			return(true);
 		}
 	}
@@ -2000,7 +2000,7 @@ void HouseClass::Check_Multiplayer_Defeat(void)
 	if (Session.Type != GAME_NORMAL && !IsDefeated && Frame > 0 && !Class->IsMultiplayPassive) {
 		bool defeated = false;
 		if (Session.Options.ShortGame) {
-			if (Rule->IsKeepAliveSet) {
+			if (Rule->IsKeepAliveSet || Rule->PhobosGeneral.IsKeepAliveSet) {
 				defeated = !Has_Keep_Alive_Object(false);
 			} else if (!CurBuildings && Count_Owned(UQuantity, Rule->BaseUnit) == 0) {
 				defeated = true;
@@ -5301,8 +5301,18 @@ int HouseClass::Expert_AI(void)
 	**	broke mode.
 	*/
 	if (State == STATE_ENDGAME) {
-		Fire_Sale();
-		All_To_Hunt();
+		PhobosGeneralKeys const & keys = Rule->PhobosGeneral;
+		if (keys.IsAIFireSale) {
+			if (keys.AIFireSaleDelay > 0 && FireSaleFrame < 0) {
+				FireSaleFrame = Frame + keys.AIFireSaleDelay;
+			}
+			if (keys.AIFireSaleDelay <= 0 || Frame >= FireSaleFrame) {
+				Fire_Sale();
+			}
+		}
+		if (keys.IsAIAllToHunt) {
+			All_To_Hunt();
+		}
 	} else {
 		if (State == STATE_BUILDUP) {
 			if (Available_Money() < 25) {
@@ -7627,7 +7637,9 @@ void HouseClass::Start_Computer_Base(BuildingClass const & yard)
 	IsStarted = true;
 	IsAITriggersOn = true;
 	IsBaseBuilding = true;
-	Gather_At_Base();
+	if (Rule->PhobosGeneral.IsGatheringOnDeploy) {
+		Gather_At_Base();
+	}
 }
 
 
@@ -8957,6 +8969,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	}
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		stream.Serialize(SuperWeaponTimer);
+		stream.Serialize(FireSaleFrame);
 	}
 }
 

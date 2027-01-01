@@ -1609,7 +1609,11 @@ void TechnoClass::Draw_Bomb_Icon(Point2D const & point, Rect const & cliprect) c
 				frame = IvanBombRules::Icon_Frame(Frame - BombPlantFrame, Bomb_Delay(), blocks, flicker, Frame);
 			}
 			if (frame >= 0) {
-				Draw_Shape(*LogicalSurface, *MouseDrawer, icons, frame, point, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
+				Point2D place = point;
+				if (Rule->PhobosGeneral.IsBombAtCenter) {
+					TacticalMap->Coord_To_Pixel(Center_Coord(), place);
+				}
+				Draw_Shape(*LogicalSurface, *MouseDrawer, icons, frame, place, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
 			}
 		}
 	}
@@ -3004,7 +3008,7 @@ bool TechnoClass::Passes_Candidate_Tests(ThreatType method, int mask, int range,
 	**	An insignificant unit is no automatic target for any house. An insignificant building of a passive
 	**	house is one only for infantry that may take it (TechnoClass::Evaluate_Object, 0x6F7CA0).
 	*/
-	if (object->TClass->IsInsignificant && object->MindControlledBy == NULL
+	if (object->TClass->IsInsignificant && (object->MindControlledBy == NULL || !Rule->PhobosGeneral.IsControlledInsignificantTarget)
 		&& (object->RTTI != RTTI_BUILDING || object->House->Class->IsMultiplayPassive) && !Is_Repelled_Civilian(object)
 		&& !May_Take_Structure(object)) {
 		return(false);
@@ -8546,7 +8550,9 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	 * orders and sets it hunting (TechnoClass::ReceiveDamage, 0x701900).
 	 */
 	if (warhead != NULL && warhead->IsPsychedelic && !forced && !negative) {
-		bool const ally = source != NULL && House->Is_Ally(source->House);
+		// Phobos, whose rules come with those of Ares, asks the house that an explosion without an attacker belongs to.
+		HouseClass const * const attacker = source != NULL ? source->House : Are_Ares_Rules() ? sourcehouse : NULL;
+		bool const ally = attacker != NULL && House->Is_Ally(attacker) && !Rule->PhobosGeneral.IsBerzerkOnAllies;
 		if (!ally && !Is_Immune_To_Berserk() && RTTI != RTTI_BUILDING) {
 			// Zero frames would never run out.
 			BerzerkDuration = std::max(Modify_Damage(damage, warhead, TClass->Armor, distance), 1);
@@ -8556,7 +8562,10 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 					((FootClass *)this)->Team->Remove((FootClass *)this);
 				}
 				Assign_Target(NULL);
-				Assign_Mission(MISSION_HUNT);
+				if (Are_Ares_Rules()) {
+					Assign_Destination(NULL);
+				}
+				Assign_Mission(Rule->PhobosGeneral.BerzerkMission);
 			}
 		}
 		damage = 0;
@@ -9042,7 +9051,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 
 				FootClass * foot = As_FootClass();
 				if (foot != NULL) {
-					if (TarCom == NULL && foot->NavCom == NULL && !warhead->IsPreventScatter) {
+					if (TarCom == NULL && foot->NavCom == NULL && !warhead->Is_Scatter_Prevented()) {
 						if (Rule->IsScatter || Has_Ability(ABILITY_SCATTER)) {
 							Scatter(COORD_NONE, true, false);
 						}
@@ -9053,7 +9062,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 
 				FootClass * foot = As_FootClass();
 				if (foot != NULL) {
-					if (Current_Mission_Control().IsScatter && !warhead->IsPreventScatter) {
+					if (Current_Mission_Control().IsScatter && !warhead->Is_Scatter_Prevented()) {
 						if (!IsTethered) {
 							if (!foot->Locomotion->Is_Moving() && TarCom == NULL && foot->NavCom == NULL && Fetch_RTTI() != RTTI_AIRCRAFT) {
 								if (!House->Is_Human_Player() || Rule->IsScatter || Has_Ability(ABILITY_SCATTER)) {
@@ -10265,13 +10274,21 @@ void TechnoClass::Techno_Draw_Object(ShapeSet const * shapefile, int shapenum, P
 namespace
 {
 
+// How the picture of a voxel body is lit, for the key under which it is kept.
+GpuVoxelPrepKind Voxel_Body_Prep(void)
+{
+	return(Rule->PhobosGeneral.IsVoxelLightFixed ? GPU_VOXEL_PREP_BODY_FIXED : Rule->VoxelSpecularFromView ? GPU_VOXEL_PREP_BODY_FROM_VIEW : GPU_VOXEL_PREP_BODY);
+}
+
+
 // Lights and places the layers of a voxel body for VoxelDrawSystem::Render.
 void Prepare_Voxel_Body(VoxelDataStruct const & voxeldata, Matrix3D const & matrix, int frame)
 {
 	VoxelLibrary * const voxlib = voxeldata.VoxLib;
 	MotionLibrary * const motlib = voxeldata.MotLib;
 	Matrix3D const viewer_matrix = Rule->VoxelSpecularFromView ? Get_Isometric_View_Matrix() : matrix;
-	VoxelDrawSystem::Precalculate_Light(voxlib, 0, 0, matrix, viewer_matrix, VoxelLightSource, (float)Rule->VoxelSpecularStrength, (float)Rule->VoxelShadeScale);
+	VoxelDrawSystem::Precalculate_Light(voxlib, 0, 0, matrix, viewer_matrix, VoxelLightSource, (float)Rule->VoxelSpecularStrength, (float)Rule->VoxelShadeScale,
+		Vector3(0, 0, Rule->PhobosGeneral.IsVoxelLightFixed ? 0 : 1));
 	VoxelDrawSystem::Reset();
 
 	Matrix3D layer_matrix = matrix;
@@ -10499,7 +10516,7 @@ void TechnoClass::Draw_Voxel(VoxelDataStruct const & voxeldata, int frame, int k
 		&& !IsSinking && SinkingYOffset <= 0 && voxeldata.VoxLib != NULL;
 	if (exact_wanted) {
 		GpuVoxelPrepKey const exact_key = GpuDraw_Prep_Key(*voxeldata.VoxLib, voxeldata.MotLib, frame, matrix, VoxelLightSource, (float)Rule->VoxelSpecularStrength,
-			(float)Rule->VoxelShadeScale, Rule->VoxelSpecularFromView ? GPU_VOXEL_PREP_BODY_FROM_VIEW : GPU_VOXEL_PREP_BODY);
+			(float)Rule->VoxelShadeScale, Voxel_Body_Prep());
 		exact = Find_Or_Note_Exact_Voxel_Picture(exact_key);
 		if (exact != NULL && exact->Entry != NULL) {
 			Perf_Count(PERF_COUNT_VOXEL_HIT);
@@ -10646,7 +10663,7 @@ SurfaceRegion TechnoClass::Techno_Render_Voxel_Object(VoxelDataStruct const & vo
 	GpuVoxelPreparedRef prepared;
 	GpuVoxelPrepKey prep_key;
 	if (gpu_draws) {
-		prep_key = GpuDraw_Prep_Key(*voxlib, motlib, frame, mtx2, VoxelLightSource, (float)Rule->VoxelSpecularStrength, (float)Rule->VoxelShadeScale, Rule->VoxelSpecularFromView ? GPU_VOXEL_PREP_BODY_FROM_VIEW : GPU_VOXEL_PREP_BODY);
+		prep_key = GpuDraw_Prep_Key(*voxlib, motlib, frame, mtx2, VoxelLightSource, (float)Rule->VoxelSpecularStrength, (float)Rule->VoxelShadeScale, Voxel_Body_Prep());
 		prepared = GpuDraw_Find_Prepared(prep_key);
 	}
 	if (prepared == NULL) {
@@ -10929,7 +10946,7 @@ void TechnoClass::Detonate_Bomb(void)
 	if (AutoTest_Active()) {
 		DebugString("AUTOTEST bomb on %s goes off at frame %d: damage %d, warhead %s\n", TClass->Name(), Frame, damage, warhead->Name());
 	}
-	Coord const coord = PositionCoord;
+	Coord const coord = Rule->PhobosGeneral.IsBombAtCenter ? Center_Coord() : Coord(PositionCoord);
 	AnimTypeClass const * anim = Combat_Anim(damage, warhead, Map[coord].Land_Type(), coord);
 	if (anim != NULL) {
 		new AnimClass(anim, coord);
@@ -10980,7 +10997,7 @@ void TechnoClass::Disarm_Bomb(void)
 /// <summary>
 /// Plays ChronoSparkle1 over a warped object, as the updates of the object kinds do (UnitClass,
 /// InfantryClass, AircraftClass and BuildingClass, gamemd 0x7360C0, 0x51BAB0, 0x414BB0 and
-/// 0x43FB20). It plays every 24 frames while the object is erased by a temporal beam or holds at
+/// 0x43FB20). It plays every 24 frames, or as Phobos's keys say, while the object is erased by a temporal beam or holds at
 /// its chronoshift landing. A unit or soldier gets it 120 leptons east and south of its position,
 /// an aircraft or structure on its position. A garrisonable structure plays one at each muzzle
 /// flash point of an occupant slot instead, one frame apart, with a depth adjustment of -200.
@@ -10990,31 +11007,37 @@ static void Chrono_Sparkle(TechnoClass const * techno)
 	if (Rule->ChronoSparkle1 == NULL) {
 		return;
 	}
+	PhobosGeneralKeys const & keys = Rule->PhobosGeneral;
+	bool const is_due = Frame % keys.ChronoSparkleDelay == 0;
 	switch (techno->RTTI) {
 		case RTTI_UNIT:
 		case RTTI_INFANTRY:
-			if (Frame % 24 == 0) {
+			if (is_due) {
 				new AnimClass(Rule->ChronoSparkle1, techno->PositionCoord + Coord(120, 120, 0));
 			}
 			break;
 
 		case RTTI_AIRCRAFT:
-			if (Frame % 24 == 0) {
+			if (is_due) {
 				new AnimClass(Rule->ChronoSparkle1, techno->PositionCoord);
 			}
 			break;
 
 		case RTTI_BUILDING: {
-			BuildingTypeClass const * type = ((BuildingClass const *)techno)->Class;
-			if (type->MaxNumberOccupants == 0) {
-				if (Frame % 24 == 0) {
-					new AnimClass(Rule->ChronoSparkle1, techno->PositionCoord);
-				}
-				break;
+			BuildingClass const * const building = static_cast<BuildingClass const *>(techno);
+			BuildingTypeClass const * const type = building->Class;
+			int places = 0;
+			if (keys.ChronoSparklePlaces & PhobosGeneralKeys::SPARKLE_OCCUPANT_SLOTS) {
+				places = type->MaxNumberOccupants;
+			} else if (keys.ChronoSparklePlaces & PhobosGeneralKeys::SPARKLE_OCCUPANTS) {
+				places = building->Occupants.Count();
 			}
-			int const slots = std::min<int>(type->MaxNumberOccupants, BuildingTypeClass::MUZZLE_FLASH_COUNT);
-			for (int slot = 0; slot < slots; slot++) {
-				if ((Frame + slot) % 24 == 0) {
+			places = std::min<int>(places, BuildingTypeClass::MUZZLE_FLASH_COUNT);
+			if (is_due && (places == 0 || (keys.ChronoSparklePlaces & PhobosGeneralKeys::SPARKLE_BUILDING))) {
+				new AnimClass(Rule->ChronoSparkle1, techno->PositionCoord);
+			}
+			for (int slot = 0; slot < places; slot++) {
+				if ((Frame + slot) % keys.ChronoSparkleDelay == 0) {
 					AnimClass * anim = new AnimClass(Rule->ChronoSparkle1, techno->Render_Coord() + Coord(TacticalMap->Pixel_To_Lepton(type->MuzzleFlash[slot]), 0));
 					anim->ZAdjust = -200;
 				}
@@ -14654,7 +14677,41 @@ int TechnoClass::Iron_Curtain_Brightness(int brightness) const
 		default:
 			return(brightness);
 	}
-	return(std::min((scale * brightness) >> 8, 2000));
+	return(std::min((scale * brightness) >> 8, 2000) + (IsForceShielded ? Rule->PhobosGeneral.ForceShieldExtraLight : Rule->PhobosGeneral.IronCurtainExtraLight));
+}
+
+
+/// <summary>
+/// Gives the brightness of an aircraft or jumpjet: that of its cell, and the light that the map adds for each level of its height
+/// times the multiplier, which takes the place of the original's own reckoning (Phobos).
+/// </summary>
+/// <param name="multiplier">The share of the light that height adds.</param>
+/// <param name="over_bridge">Whether the height counts from the deck of the bridge below the object.</param>
+int TechnoClass::Level_Brightness(double multiplier, bool over_bridge) const
+{
+	int const deck = over_bridge ? BRIDGE_LEPTON_HEIGHT / LEVEL_LEPTON_H : 0;
+	int const level = IonStormClass::Level_Light();
+	double const height = HeightAGL / (double)LEVEL_LEPTON_H - deck;
+	return((int)(level * height * multiplier) + Map[Get_Cell()].Brightness + deck * level);
+}
+
+
+/// <summary>
+/// Whether the object is drawn in the light that JumpjetLevelLightMultiplier of Phobos gives a jumpjet, and that light. Rules without
+/// the key take it only when they are made for Ares.
+/// </summary>
+bool FootClass::Jumpjet_Brightness(int & brightness) const
+{
+	std::optional<double> const multiplier = Rule->PhobosGeneral.JumpjetLevelLight;
+	if ((!multiplier && !Are_Ares_Rules()) || Locomotion_Class_ID(Locomotion.get()) != ClassID_JumpjetLocomotion) {
+		return(false);
+	}
+	CellClass const & cell = Map[Get_Coord()];
+	bool const is_spanned = cell.IsUnderBridge;
+	bool const over_bridge = (is_spanned || cell.IsBridgeEastWest || cell.Adjacent_Cell(FACING_N).IsUnderBridge)
+		&& (!is_spanned || cell.Adjacent_Cell(FACING_W).IsUnderBridge);
+	brightness = Level_Brightness(multiplier.value_or(0.0), over_bridge);
+	return(true);
 }
 
 
@@ -14728,9 +14785,10 @@ ConvertClass * TechnoClass::Effect_Converter(ColorScheme * scheme) const
 	auto add_entry = [&red, &green, &blue](int index) {
 		if (index >= 0 && index < (int)Rule->ColorAdd.size()) {
 			RGBClass const & color = Rule->ColorAdd[index];
-			red += color.Get_Red() * 8;
-			green += color.Get_Green() * 4;
-			blue += color.Get_Blue() * 8;
+			bool const is_8_bit = Rule->PhobosGeneral.IsColorAdd8Bit;
+			red += color.Get_Red() * (is_8_bit ? 1 : 8);
+			green += color.Get_Green() * (is_8_bit ? 1 : 4);
+			blue += color.Get_Blue() * (is_8_bit ? 1 : 8);
 		}
 	};
 

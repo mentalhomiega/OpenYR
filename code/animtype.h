@@ -361,7 +361,8 @@ class AnimTypeClass : public ObjectTypeClass
 		 * owner it belongs to instead of the shared animation drawer, then this flag will
 		 * be true. It is what lets a building's animations pick up its house colors.
 		 */
-		bool IsShouldUseCellDrawer;
+		signed char ShouldUseCellDrawer;	// Below 0 where the type does not say: Anim.ShouldUseCellDrawer of Phobos decides.
+		bool Is_Cell_Drawer_Used(void) const;
 
 		/*
 		 * If this animation should be drawn at full brightness rather than the lighting of

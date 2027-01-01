@@ -52,6 +52,8 @@ PATTERN_SCOPES = [
     ("Convert{0-}.To", "rules.ini", "*", ["SuperWeaponType"], "string"),
     ("Convert{0-}.AffectsHouse", "rules.ini", "*", ["SuperWeaponType"], "string"),
     ("Convert{0-}.AffectedHouses", "rules.ini", "*", ["SuperWeaponType"], "string"),
+    # ObjectTypeClass::Picture_Name, with ArtImageSwap.
+    ("Image", "art.ini", "@image", ["AircraftType", "InfantryType", "UnitType"], "string"),
     # PhobosBuildingKeys::Read: a facing for each dock, up to NumberOfDocks.
     ("AircraftDockingDir{0-}", "rules.ini", "*", ["BuildingType"], "integer"),
     # TechnoTypeClass::Read_Insignia_INI: a key for each rank.

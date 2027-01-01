@@ -466,7 +466,8 @@ class WarheadTypeClass : public AbstractTypeClass
 		int DamageAirThreshold;
 
 		// A PreventScatter warhead does not make the units it hits scatter, whatever their type or abilities allow (Ares).
-		bool IsPreventScatter;
+		signed char PreventScatter;		// Below 0 where the warhead does not say: Warhead.PreventScatter of Phobos decides.
+		bool Is_Scatter_Prevented(void) const;
 
 		// EffectsRequireDamage (Ares): the KillDriver and AttachEffect effects of this warhead apply only to an object the hit
 		// damages by at least one point.

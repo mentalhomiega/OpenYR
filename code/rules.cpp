@@ -666,7 +666,7 @@ RulesClass::RulesClass(void) :
 	TunnelSpeed(1),
 	TiberiumHeal(1.0/60.0),
 	HSBuilding(),
-	IsFreeMCV(false),
+	IsFreeMCV(true),
 	IsBerzerkAllowed(false),
 	PoseDir(DIR_N),
 	DeployDir(DIR_N),
@@ -1456,6 +1456,7 @@ bool RulesClass::Addition(CCINIClass const & ini)
 	IQ(ini);
 
 	General(ini);
+	PhobosGeneral.Read_Before_Types(ini);
 	Generic_Prerequisites(ini);
 	Team_Script_Lists(ini);
 	Objects(ini);
@@ -3515,6 +3516,8 @@ bool RulesClass::Jumpjet_Controls(CCINIClass const & ini)
 		JumpjetWobblesPerSecond = ini.Get_Float(SECTION, "WobblesPerSecond", JumpjetWobblesPerSecond);
 		JumpjetWobbleDeviation = ini.Get_Int(SECTION, "WobbleDeviation", JumpjetWobbleDeviation);
 		JumpjetCloakDetectionRadius = ini.Get_Int(SECTION, "CloakDetectionRadius", JumpjetCloakDetectionRadius);
+		PhobosGeneral.JumpjetCrash = ini.Get_Float(SECTION, "Crash", PhobosGeneral.JumpjetCrash);
+		PhobosGeneral.IsJumpjetNoWobbles = ini.Get_Bool(SECTION, "NoWobbles", PhobosGeneral.IsJumpjetNoWobbles);
 		return(true);
 	}
 	return(false);

@@ -3944,7 +3944,9 @@ void UnitClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 		CellClass * cptr = &Map[Get_Coord()];
 
 		int brightness = 0;
-			if (((!IsOnBridge && height >= BRIDGE_LEPTON_HEIGHT) || (IsOnBridge && height >= 0)) &&
+		if (Jumpjet_Brightness(brightness)) {
+			// It has the light of its height.
+		} else if (((!IsOnBridge && height >= BRIDGE_LEPTON_HEIGHT) || (IsOnBridge && height >= 0)) &&
 				(cptr->IsUnderBridge &&
 					(cptr->IsBridgeEastWest && cptr->Adjacent_Cell(FACING_N).IsUnderBridge ||
 					!cptr->IsBridgeEastWest && cptr->Adjacent_Cell(FACING_W).IsUnderBridge))) {
@@ -4457,7 +4459,14 @@ int UnitClass::Dump_Harvester_Load(void)
 				} else {
 					// The purifier bonus is paid to the bank even when the ore itself is stored (Ares Refinery.UseStorage).
 					if (building->Class->IsRefineryUseStorage) {
-						payee->Store_Harvested(amount, (TiberiumType)slot);
+						int const stored_slot = Rule->PhobosGeneral.StorageTiberium;
+						if (stored_slot >= 0 && stored_slot < Tiberiums.Count() && Tiberiums[stored_slot]->CreditValue > 0) {
+							int const stored = amount * Tiberiums[slot]->CreditValue / Tiberiums[stored_slot]->CreditValue;
+							payee->Store_Harvested(stored, (TiberiumType)stored_slot);
+							DebugString("Harvester: frame %d %s stores %d of ore type %d\n", Frame, Class->Name(), stored, stored_slot);
+						} else {
+							payee->Store_Harvested(amount, (TiberiumType)slot);
+						}
 					} else {
 						payee->Harvested(amount, (TiberiumType)slot);
 					}

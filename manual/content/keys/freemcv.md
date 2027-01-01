@@ -1,11 +1,10 @@
 ---
 key: FreeMCV
-summary: Parsed flag that the engine never uses.
-no_effect: true
-see_also: ["system:crates"]
+summary: Lets a crate give a construction vehicle to a house without a base.
+see_also: ["system:crates", "system:phobos-general-keys"]
 when_omitted:
   kind: value
-  value: "no"
+  value: "yes"
 ---
 
-Nothing reads this flag, so no value changes which crates hand out an MCV. Outside a campaign, a crate still gives a free MCV to a house that has lost its base, whatever result the crate drew, unless [`UnitCrateType`](/keys/unitcratetype/) names another vehicle. The conditions for that are fixed, and a later conversion can still turn the MCV into money. [Outside a campaign](/systems/crates/#outside-a-campaign) lists both.
+Outside a campaign, a crate gives a free MCV to a house that has lost its base, whatever result the crate drew, unless [`UnitCrateType`](/keys/unitcratetype/) names another vehicle. With `no` the crate keeps its own result. `FreeMCV.CreditsThreshold` is the money the house needs, `1500` when omitted. A later conversion can still turn the MCV into money. [Outside a campaign](/systems/crates/#outside-a-campaign) lists the conditions.
