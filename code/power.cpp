@@ -124,7 +124,10 @@ void PowerClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(GreenPipCount);
 	stream.Serialize(YellowPipCount);
 	stream.Serialize(RedPipCount);
-	stream.Serialize(HasChanged);
+	// The bar moves by the system clock, so two copies of one game state can differ here.
+	if (!stream.Is_Steady()) {
+		stream.Serialize(HasChanged);
+	}
 	stream.Serialize(RecordedDrain);
 	stream.Serialize(RecordedPower);
 	// PowerPipShape -- artwork fetched by One_Time.
