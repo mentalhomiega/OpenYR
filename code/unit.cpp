@@ -171,6 +171,7 @@
 #include "tagtype.h"
 #include "jumpjet.h"
 #include "team.h"
+#include "terrain.h"
 #include "terrtype.h"
 #include "tiberium.h"
 #include "tracker.h"
@@ -5333,6 +5334,11 @@ std::optional<MoveType> UnitClass::Building_Occupant_Verdict(ObjectClass * obj, 
 
 std::optional<MoveType> UnitClass::Occupant_Verdict(ObjectClass * obj, MoveType & retval, bool & crushable) const
 {
+	// A terrain object that has IsPassable (Phobos) is no obstacle.
+	if (Terrain_Is_Passable(obj)) {
+		return(std::nullopt);
+	}
+
 	/*
 	**	Special check to allow entry into the sea transport this vehicle
 	**	is trying to enter.

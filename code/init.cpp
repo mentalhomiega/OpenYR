@@ -81,6 +81,7 @@
 #include "_rules.h"
 #include "_script.h"
 #include "_surface.h"
+#include "uicolors.h"
 #include "viewzoom.h"
 #include "_tactica.h"
 #include "_theater.h"
@@ -135,6 +136,7 @@
 #include "ebolt.h"
 #include "linetrail.h"
 #include "hotkeytiming.h"
+#include "interfacecommands.h"
 #include "keybindings.h"
 #include "keybinddefaults.h"
 #include "radbeam.h"
@@ -3147,6 +3149,7 @@ static bool Bootstrap(void)
 
 	Read_Palette(pal, "PALETTE.PAL");
 	NormalDrawer = new ConvertClass(pal, GamePalette, *VisibleSurface, NUM_INTENSITY_LEVELS);
+	UITextColorScope::Set_Palette(pal);
 
 	Read_Palette(pal, DeploymentConfig.SchemePaletteFile.c_str());
 	VoxelDrawer = new ConvertClass(pal, GamePalette, *VisibleSurface, NUM_INTENSITY_LEVELS);
@@ -4663,7 +4666,7 @@ class ToggleRepairCommandClass : public CommandClass
 		}
 
 		virtual void Execute(void) const {
-			Map.Repair_Mode_Control(-1);
+			Map.Press_Repair();
 		}
 };
 
@@ -6782,8 +6785,14 @@ class QuickSaveCommandClass : public CommandClass
 		virtual char const * Get_Description(void) const {
 			return(Fetch_String(TXT_QUICK_SAVE_DESC));
 		}
+		virtual bool Is_Listed(void) const {
+			return(Rule == NULL || Rule->InterfaceKeys.Commands.IsQuickSave);
+		}
 
 		virtual void Execute(void) const {
+			if (!Is_Listed()) {
+				return;
+			}
 			if (SaveManagerClass::Quick_Save_Allowed()) {
 				SaveManager.Request_Quick_Save();
 			} else {
@@ -7965,6 +7974,7 @@ static void Init_Commands(void)
 	AllCommands.Add(new DumpTypesCommandClass);
 	AllCommands.Add(new DumpAIBasePlanCommandClass);
 	AllCommands.Add(new MapSnapshotCommandClass);
+	Add_Interface_Commands();
 	CommandClass * reloadcmd = new ReloadRulesCommandClass;
 	AllCommands.Add(reloadcmd);
 

@@ -46,6 +46,7 @@
 #include "fog.h"
 #include "framewait.h"
 #include "hangwatch.h"
+#include "messageboard.h"
 #include "perfstat.h"
 #include "init.h"
 #include "globals.h"
@@ -777,6 +778,7 @@ bool Main_Loop(void)
 	**	a message has expired & been removed, and the entire map must be updated.
 	*/
 	Session.Messages.Manage();
+	Message_Board_Service();
 
 	//
 	// Measure how long it took to process the AI
@@ -1269,7 +1271,7 @@ void Message_Input(KeyNumType &input)
 	/*
 	**	If a single character has been added to an edit buffer, update the display.
 	*/
-	if (rc == 1 && Session.Type != GAME_NORMAL) {
+	if (rc == 1) {
 		Map.Flag_To_Redraw();
 	}
 
@@ -1279,7 +1281,7 @@ void Message_Input(KeyNumType &input)
 	**	cells to redraw; otherwise, let the map compute the cells to redraw,
 	**	by not force-drawing it, but just setting the IsToRedraw bit.
 	*/
-	if (rc==2 && Session.Type != GAME_NORMAL) {
+	if (rc==2) {
 		if (copy_input==KN_ESC) {
 			Map.Flag_To_Redraw_Kept_Map();
 		} else {
@@ -1306,8 +1308,9 @@ void Message_Input(KeyNumType &input)
 	/*
 	**	Send a message
 	*/
-	if (!beacon_text && (rc==3 || rc==4) && Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) {
-		if (Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
+	bool const is_alone = (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) && Rule->InterfaceKeys.General.IsChatAlone;
+	if (!beacon_text && (rc==3 || rc==4) && (is_alone || (Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH))) {
+		if (is_alone || Session.Type == GAME_IPX || Session.Type == GAME_INTERNET) {
 			if (rc==3) {
 				Chat_Send(Session.Messages.Get_Edit_Buf());
 			} else {

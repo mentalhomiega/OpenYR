@@ -137,6 +137,7 @@
 #include "keyboard.h"
 #include "language/language.h"
 #include "logic.h"
+#include "messageboard.h"
 #include "mixfile.h"
 #include "overtype.h"
 #include "phobostechno.h"
@@ -1709,6 +1710,9 @@ int DisplayClass::TacticalClass::Action(unsigned flags, KeyNumType & key)
 	**	or release event, special mouse queuing storage variables are used. Other
 	**	events must use the current mouse position globals.
 	*/
+	if (flags & (LEFTPRESS|RIGHTPRESS)) {
+		Message_Board_Close();
+	}
 	if (flags & (LEFTPRESS|LEFTRELEASE|RIGHTPRESS|RIGHTRELEASE)) {
 		x = Keyboard->MouseQX;
 		y = Keyboard->MouseQY;

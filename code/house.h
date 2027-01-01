@@ -893,6 +893,9 @@ class HouseClass : public AbstractClass
 
 		// Runs until the computer next looks for a superweapon to fire, under AISuperWeaponDelay (Phobos).
 		CDTimerClass<FrameTimerClass> SuperWeaponTimer;
+
+		// Do the structures of a person repair themselves, under ExtendedPlayerRepair (Phobos)? The repair button changes it.
+		bool IsAutoRepair = true;
 		CDTimerClass<FrameTimerClass> PickEnemyTimer;
 
 		/*

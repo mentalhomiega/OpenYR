@@ -26,6 +26,7 @@
 #include "goptions.h"
 #include "gscreen.h"
 #include "init.h"
+#include "messageboard.h"
 #include "misc.h"
 #include "movies.h"
 #include "netdlg2.h"
@@ -248,7 +249,7 @@ static bool Handle_Event(WindowEvent const & event)
 		case WINDOW_EVENT_MOUSE_WHEEL:
 			if (!event.Horizontal) {
 				int const delta = event.Wheel < 0.0f ? -1 : 1;
-				if (!Hotkey_Wheel(delta, event.Modifiers)) {
+				if (!Hotkey_Wheel(delta, event.Modifiers) && !(MouseCursor != NULL && Message_Board_Wheel(MouseCursor->Get_Mouse_Point(), delta))) {
 					On_Mouse_Wheel(delta);
 				}
 			}

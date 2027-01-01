@@ -1,0 +1,23 @@
+; The longer cameo tooltips of Phobos in the classic sidebar: [ToolTips] of uimd.ini, UIDescription of a structure and of a superweapon,
+; and the box of the tooltip from ToolTip.Background.* of the rules.
+; Expected: the tooltip at frame 60 names the Power Plant and then, on a line, "$800", a time of two digits and two digits, and the power
+; with its label and a plus sign; the description follows, and no line is wider than 180 pixels. Its box ends 2 pixels left of the sidebar.
+; At frame 90 the same tooltip without AnchoredToolTips stands over the sidebar. At frame 130 the
+; superweapon tooltip has "$500", the recharge time and "Shots: 3". The pictures show a blue box that the ground shines through.
+; With -MenuStyle left as it is and InterfaceStyle=Modern the modern tooltip ends with the description.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-tooltips.txt -Width 640 -Height 480 -Seconds 90 -Settings "[Options]`r`nInterfaceStyle=Classic`r`n[Phobos]`r`nToolTipBlur=yes" -Filter "tooltip|Exception"
+8 uimd phobos-tooltips-uimd.ini
+9 rules phobos-tooltips.ini
+20 own GACNST 60 34
+21 own GAPOWR 66 34
+22 reveal
+30 view 62 34
+60 tooltip 525 250
+62 windowshot phobos-tooltip-anchored
+80 uimd phobos-tooltips-plain-uimd.ini
+90 tooltip 525 250
+100 supercameo NukeSpecial
+120 windowclick 547 213
+130 tooltip 525 250
+132 windowshot phobos-tooltip-super
+150 quit

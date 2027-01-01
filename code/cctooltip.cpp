@@ -14,6 +14,7 @@
 #include "_map.h"
 #include "_rect.h"
 #include "_surface.h"
+#include "_uicontrol.h"
 #include "_xmouse.h"
 #include "dialog.h"
 #include "dsurface.h"
@@ -22,11 +23,13 @@
 #include "house.h"
 #include "houstype.h"
 #include "hudlayout.h"
+#include "interfacetips.h"
 #include "playercolor.h"
 #include "side.h"
 #include "scheme.h"
 #include "tab.h"
 #include "ui/hud/uihud.h"
+#include "uicontrol.h"
 #include "viewzoom.h"
 #include "watchhud.h"
 #include "wwfont.h"
@@ -54,6 +57,19 @@ bool CCToolTip::Update(ToolTipText * text)
 		rect.Height += 3;
 		text->TextWidth = std::max(rect.Width, text->TextWidth);
 		text->TextHeight = std::max(rect.Height, text->TextHeight);
+
+		bool const is_long = IsCameoTip && Extended_Tips_On();
+		if (is_long) {
+			// A long text breaks at MaxWidth, or where it would leave the map area.
+			int const room = ScreenTacticalRect.Width - HUD_TIP_PADDING * 2 - 8;
+			int const widest = UIControls.ToolTipKeys.MaxWidth > 0 ? std::min(UIControls.ToolTipKeys.MaxWidth, room) : room;
+			if (rect.Width - 4 > widest) {
+				Format_Window_String(string, font, widest, text->TextWidth, text->TextHeight);
+				font->String_Pixel_Bounds(text->Text, rect);
+				text->TextWidth = rect.Width + 4;
+				text->TextHeight = rect.Height + 3;
+			}
+		}
 
 		Rect * trect;
 		if (Modern_Interface()) {
@@ -96,6 +112,12 @@ bool CCToolTip::Update(ToolTipText * text)
 			}
 			trect = &ScreenTacticalRect;
 		} else {
+			if (is_long && text->Pos.X > Sidebar_Screen_X() && (Extended_Tips_Anchored() || text->TextWidth >= SidebarRect.Width)) {
+				// It stands on the map at the left of the sidebar.
+				text->Pos.X = Sidebar_Screen_X() - text->TextWidth - 2;
+				text->Pos.Y = std::clamp(text->Pos.Y - 24, 0, std::max(0, int(ScreenTacticalRect.Height) - text->TextHeight));
+				return(true);
+			}
 			if (text->Pos.X <= Sidebar_Screen_X()) {
 				trect = &ScreenTacticalRect;
 			} else {
@@ -215,7 +237,7 @@ void CCToolTip::Draw(const ToolTipText * text)
 		Fancy_Text_Print(text->Text, *surface, inner, Point2D(0, 0), Fetch_Scheme_By_Name("LightGrey"), TBLACK, Style);
 	} else if (surface != NULL) {
 		drawrect.Set(point.X, point.Y, text->TextWidth, text->TextHeight);
-		surface->Fill_Rect(drawrect, TBLACK);
+		Draw_Tip_Plate(*surface, drawrect);
 
 		RGBClass border;
 		ColorScheme * scheme;
@@ -255,5 +277,6 @@ const char * CCToolTip::ToolTip_Text(int id)
 	if (char const * const tip = Watch_Hud_Tip(id)) {
 		return(tip);
 	}
+	IsCameoTip = Map.Is_Cameo_Id(id);
 	return(Map.Help_Text(id));
 }

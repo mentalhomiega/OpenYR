@@ -1,0 +1,11 @@
+; The superweapon column lists only the weapons whose SuperWeaponSidebar.Significance reaches the player's
+; SuperWeaponSidebar.RequiredSignificance (Phobos).
+; Expected: superbar lists the nuclear missile alone. Without the setting it lists the lightning storm too.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-superbar-significance.txt -Width 640 -Height 480 -Seconds 60 -Settings "[Phobos]`r`nSuperWeaponSidebar.RequiredSignificance=2" -Filter "superbar|Exception"
+8 uimd fps-superbar-uimd.ini
+9 rules phobos-superbar-significance.ini
+20 own GACNST 60 34
+30 supercameo NukeSpecial
+31 supercameo LightningStormSpecial
+50 superbar
+60 quit

@@ -146,6 +146,8 @@ class TerrainClass : public ObjectClass, public StageClass
 		*/
 		bool IsOnFire;
 
+	public:
+
 		/*
 		**	Is this a terrain object that undergoes crumbling animation and it is
 		**	in fact crumbling at this time?

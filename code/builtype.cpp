@@ -92,6 +92,8 @@
 #include "shapeset.h"
 #include "sun.h"
 #include "swizzle.h"
+#include "terrain.h"
+#include "terrtype.h"
 #include "tracker.h"
 #include "truecolour.h"
 #include "suprtype.h"
@@ -1101,7 +1103,7 @@ int BuildingTypeClass::Flush_For_Placement(Cell const & cell, HouseClass * house
 				}
 				ObjectClass * occupier = cptr.Cell_Occupier();
 				if (occupier != NULL) {
-					if (occupier->RTTI == RTTI_TERRAIN) {
+					if (occupier->RTTI == RTTI_TERRAIN && !Terrain_Is_Buildable(*((TerrainClass *)occupier)->Class)) {
 						return(2);
 					}
 					TechnoClass * techno = dynamic_cast<TechnoClass *>(occupier); /// Note, not As_TechnoClass(), that uses Abstract to Techno, this is Object to Techno
@@ -2008,6 +2010,7 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 			PowersUpBuilding = PhobosKeys.UpgradedBuildings[0]->Name();
 		}
 		PhobosKeys.Read_Art(ArtINI, Graphic_Name());
+		KeyTable::Read(PlacementKeys, ini, Name());
 
 		/*
 		 * Graphics.
@@ -2537,6 +2540,7 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	}
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		stream.Serialize(PhobosKeys);
+		KeyTable::Serialize(PlacementKeys, stream);
 	}
 }
 

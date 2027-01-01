@@ -25,6 +25,7 @@
 #include "globals.h"
 #include "house.h"
 #include "_mixfile.h"
+#include "keptshape.h"
 #include "mixfile.h"
 #include "ovrlight.h"
 #include "phobosevent.h"
@@ -96,17 +97,8 @@ ShapeSet const * Border_Shapes(ShieldTypeClass const & type)
 	if (name.empty() || name.size() < 5 || stricmp(name.c_str() + name.size() - 4, ".shp") != 0) {
 		return(stock);
 	}
-	static std::map<std::string, ShapeSet const *> loaded;
-	static unsigned generation = 0;
-	if (generation != MFCD::Retrieve_Generation()) {
-		generation = MFCD::Retrieve_Generation();
-		loaded.clear();
-	}
-	auto found = loaded.find(name);
-	if (found == loaded.end()) {
-		found = loaded.emplace(name, (ShapeSet const *)MFCD::Retrieve(name.c_str())).first;
-	}
-	return(found->second != NULL ? found->second : stock);
+	ShapeSet const * const shape = Named_Shape(name);
+	return(shape != NULL ? shape : stock);
 }
 
 

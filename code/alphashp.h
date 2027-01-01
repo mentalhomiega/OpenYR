@@ -48,6 +48,11 @@ class AlphaShapeClass : public AbstractClass
 		static void Draw_All(Rect const & rect);
 		static void Calculate_Brightness_Table(void);
 
+		bool Is_Left_Out(void) const;
+
+		// True while a warhead makes a particle whose light counts as a flash.
+		static bool IsMakingFlash;
+
 	public:
 		/*
 		 * Pointer to the object that this alpha shape belongs to. Should that object leave the
@@ -72,6 +77,9 @@ class AlphaShapeClass : public AbstractClass
 		 * The shape is purged on a later logic pass rather than deleted on the spot.
 		 */
 		bool IsToDelete;
+
+		// Whether this is the light of a warhead's particle that counts as a flash.
+		bool IsLightFlash;
 
 	private:
 		/*

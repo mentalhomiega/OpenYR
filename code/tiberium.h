@@ -18,6 +18,7 @@
 #include "ftimer.h"
 #include "nodes.h"
 #include "priority.h"
+#include "terrainkeys.h"
 #include "timer.h"
 #include "typelist.h"
 
@@ -158,6 +159,8 @@ class TiberiumClass : public AbstractTypeClass
 		 * with. The Variety and RampVariety counts say how many follow it.
 		 */
 		OverlayTypeClass const * Overlay;
+
+		TiberiumKeys PhobosKeys;
 
 		/*
 		 * This is the number of growth stages the tiberium artwork carries. A cell stops

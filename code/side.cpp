@@ -13,6 +13,7 @@
 
 #include "builtype.h"
 #include "ccini.h"
+#include "computerai.h"
 #include "unittype.h"
 #include "crc.h"
 #include "findmake.h"
@@ -306,6 +307,8 @@ void SideClass::Read_Presentation_INI(CCINIClass const & ini)
 		return;
 	}
 
+	KeyTable::Read(InterfaceKeys, ini, Name());
+
 	SidebarMixFileIndex = ini.Get_Int(Name(), "Sidebar.MixFileIndex", SidebarMixFileIndex);
 	if (ini.Is_Present(Name(), "Sidebar.YuriFileNames")) {
 		SidebarYuriFileNames = ini.Get_Bool(Name(), "Sidebar.YuriFileNames", false) ? 1 : 0;
@@ -455,4 +458,7 @@ void SideClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(GraphicalTextPalette);
 	stream.Serialize(AIBaseDefenses);
 	stream.Serialize(AIBaseDefenseCounts);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		KeyTable::Serialize(InterfaceKeys, stream);
+	}
 }

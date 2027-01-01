@@ -17,6 +17,7 @@
 #include "computerai.h"
 #include "findmake.h"
 #include "globals.h"
+#include "lasertrail.h"
 #include "psystype.h"
 #include "savestream.h"
 #include "stimer.h"
@@ -157,6 +158,7 @@ bool VoxelAnimTypeClass::Read_INI(CCINIClass const & ini)
 		BounceAnim = TGet_Class(ini, IniName, "BounceAnim", BounceAnim);
 		ExpireAnim = TGet_Class(ini, IniName, "ExpireAnim", ExpireAnim);
 		TrailerAnim = TGet_Class(ini, IniName, "TrailerAnim", TrailerAnim);
+		LaserTrailTypes = Get_Laser_Trail_Type_List(ini, Name(), "LaserTrail.Types", LaserTrailTypes);
 		if (ini.Is_Present(IniName, "Trailer.SpawnDelay")) {
 			TrailerDelay = ini.Get_Int(IniName, "Trailer.SpawnDelay", 0);
 		}
@@ -309,6 +311,7 @@ void VoxelAnimTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AttachedSystem);
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		stream.Serialize(TrailerDelay);
+		stream.Serialize(LaserTrailTypes);
 	}
 	stream.Serialize(IsTiberium);
 }

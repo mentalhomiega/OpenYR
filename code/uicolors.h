@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "palette.h"
 #include "rgb.h"
 
 #include <optional>
@@ -100,6 +101,9 @@ class UITextColorScope
 		~UITextColorScope();
 		UITextColorScope(UITextColorScope const &) = delete;
 		UITextColorScope & operator = (UITextColorScope const &) = delete;
+
+		// Gives the palette of the normal drawer, which prints the text and so has the entries.
+		static void Set_Palette(PaletteClass const & palette);
 
 		// The palette entry the text is printed with, or -1 for the scheme's color.
 		static int Entry(void);

@@ -79,9 +79,16 @@ bool Chat_Reaches(HouseClass const * from, HouseClass const * to, ChatScopeType 
 /// Opens the message edit for a scope, addressed to one house for a private message.
 /// </summary>
 /// <returns>bool; Did the edit open?</returns>
+// Does the player write to nobody, in a game without other people under AllowChatBoxInSinglePlayer (Phobos)?
+static bool Is_Chat_Alone(void)
+{
+	return((Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) && Rule->InterfaceKeys.General.IsChatAlone);
+}
+
+
 bool Chat_Begin(ChatScopeType scope, int house)
 {
-	if (!Session.Has_Peers()) {
+	if (!Session.Has_Peers() && !(Is_Chat_Alone() && scope == ChatScopeType::Everyone)) {
 		return(false);
 	}
 	if (Session.Messages.Is_Edit() || !Chat_Can_Open(scope)) {
@@ -133,6 +140,11 @@ bool Chat_Begin(ChatScopeType scope, int house)
 void Chat_Send(char const * text)
 {
 	ChatScopeType scope = Session.MessageScope;
+	if (Is_Chat_Alone()) {
+		DebugString("CHAT alone: %s\n", text);
+		Chat_Show(PlayerPtr, ChatScopeType::Everyone, -1, text);
+		return;
+	}
 
 	std::memset(&Session.GPacket, 0, sizeof(Session.GPacket));
 	Session.GPacket.Command = NET_MESSAGE;

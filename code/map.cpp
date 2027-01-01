@@ -104,6 +104,8 @@
 #include "smartdeform.h"
 #include "tactical.h"
 #include "tag.h"
+#include "terrain.h"
+#include "terrtype.h"
 #include "tiberium.h"
 #include "tube.h"
 #include "vein.h"
@@ -1631,6 +1633,9 @@ void MapClass::Place_Down(Cell const & cell, ObjectClass * object)
 		while (*list != REFRESH_EOL) {
 			Cell newcell = cell + *list++;
 			if (Is_Valid(newcell)) {
+				if (object->RTTI == RTTI_BUILDING) {
+					Remove_Terrain(Buildable_Terrain((*this)[newcell]));
+				}
 				(*this)[newcell].Occupy_Down(object, object->IsOnBridge);
 				(*this)[newcell].Recalc_Attributes();
 			}
@@ -11567,8 +11572,13 @@ bool MapClass::Is_Area_Available(Rect const & rect, HouseClass const * house)
 	for (int x = rect.X; x < rect.X + rect.Width; x++) {
 		for (int y = rect.Y; y < rect.Y + rect.Height; y++) {
 			CellClass * cptr = &Map[Cell(x,y)];
-			if (cptr->Cell_Terrain() != NULL || cptr->OccupiedBy[house] || cptr->Overlay != OVERLAY_NONE ||
-				cptr->Passability != PASSABLE_LAND || cptr->Ramp != 0 || cptr->Cell_Building() != NULL) {
+			// A terrain object that a structure may replace (Phobos) does not stand in the way.
+			bool const replaces = Buildable_Terrain(*cptr) != NULL;
+			if (cptr->Cell_Terrain() != NULL && !replaces) {
+				return(false);
+			}
+			bool const passable = cptr->Passability == PASSABLE_LAND || (replaces && cptr->Passability == PASSABLE_PARTIALLY_BLOCKED);
+			if (cptr->OccupiedBy[house] || cptr->Overlay != OVERLAY_NONE || !passable || cptr->Ramp != 0 || cptr->Cell_Building() != NULL) {
 				return(false);
 			}
 		}

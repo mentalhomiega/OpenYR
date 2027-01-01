@@ -15,6 +15,7 @@
 
 #include "audio/audiohandle.h"
 #include "bounce.h"
+#include "lasertrail.h"
 #include "object.h"
 #include "typelist.h"
 
@@ -100,6 +101,9 @@ class VoxelAnimClass : public ObjectClass, public BounceClass
 
 		// The game frame of the next puff of a trail with a Trailer.SpawnDelay.
 		int NextTrailerFrame = 0;
+
+		// The trails of the type's LaserTrail.Types. A loaded animation starts them again where it is.
+		LaserTrailsClass LaserTrails;
 
 		/*
 		 * This is the handle of the sound started from the type's StartSound. It is not saved, so

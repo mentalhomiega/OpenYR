@@ -10,6 +10,7 @@
 #pragma once
 
 #include "coord.h"
+#include "ebolt.h"
 #include "phobosrules.h"
 #include "point.h"
 #include "rgb.h"
@@ -36,18 +37,27 @@ class LaserTrailTypeClass
 
 		std::string Name;
 
-		// A PhobosRules::LaserTrailDraw. Only a laser trail is drawn; the bolt and beam kinds draw nothing.
+		// A PhobosRules::LaserTrailDraw.
 		unsigned DrawType = PhobosRules::LASER_TRAIL_LASER;
 		RGBClass Color = RGBClass(255, 0, 0);
 		bool IsHouseColor = false;
 		int Thickness = 4;
-		// Frames each segment takes to fade; -1 for 64.
+		// Frames each segment takes to fade; -1 for 64, or 17 for a bolt and 15 for a beam.
 		int FadeDuration = -1;
 		int SegmentLength = 128;
 		bool IsIgnoreVertical = false;
 		bool IsIntense = false;
 		bool IsCloakVisible = false;
 		bool IsCloakVisibleDetectedOnly = false;
+
+		// DropPodOnly: an infantry, vehicle or aircraft draws the trail only while it falls in a drop pod.
+		bool IsDropPodOnly = false;
+		// IsHideable: the trail follows the player's HideLaserTrailEffects.
+		bool IsHideable = true;
+
+		EBoltLookType Bolt;
+		std::optional<RGBClass> BeamColor;
+		double BeamAmplitude = 40.0;
 };
 
 
@@ -93,6 +103,7 @@ class LaserTrailsClass
 		void Reset(void);
 
 	private:
+		static void Draw(LaserTrailTypeClass const & type, Coord const & from, Coord const & at, RGBClass const & color);
 		static void Extend(LaserTrailTypeClass const & type, std::optional<Coord> & last, Coord const & at, RGBClass const & color, bool visible);
 
 		std::vector<std::optional<Coord>> Last;

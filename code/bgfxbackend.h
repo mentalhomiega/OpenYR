@@ -89,7 +89,7 @@ unsigned short const BACKEND_LAYER_KEY = 0xF81F;
 
 // While a layer is drawn under the frame, the frame's pixels of these 565 colours are drawn as the tints that
 // Backend_Set_Layer_Tint sets, blended over the layer.
-unsigned short const BACKEND_LAYER_TINT_KEYS[2] = {0xF83F, 0xF85F};
+unsigned short const BACKEND_LAYER_TINT_KEYS[5] = {0xF83F, 0xF85F, 0xF87F, 0xF89F, 0xF8BF};
 
 // A picture drawn under the frame, showing through its BACKEND_LAYER_KEY pixels. Pixels is the
 // top left pixel of the picture in 565, or NULL to draw the picture uploaded last; the part of the

@@ -9676,7 +9676,12 @@ void BuildingClass::Charging_AI(void)
  *=============================================================================================*/
 void BuildingClass::Repair_AI(void)
 {
-	if (House->IQ >= Rule->IQRepairSell && Mission != MISSION_CONSTRUCTION && Mission != MISSION_DECONSTRUCTION) {
+	// ExtendedPlayerRepair (Phobos) leaves the repair of a person's structures to one switch.
+	bool const is_switched = Rule->InterfaceKeys.General.IsRepairToggle && House->Is_Human_Player();
+	if (is_switched && !House->IsAutoRepair && IsRepairing) {
+		Repair(0);
+	}
+	if ((is_switched ? House->IsAutoRepair : House->IQ >= Rule->IQRepairSell) && Mission != MISSION_CONSTRUCTION && Mission != MISSION_DECONSTRUCTION) {
 		/*
 		**	Possibly start repair process if the building is below half strength.
 		*/

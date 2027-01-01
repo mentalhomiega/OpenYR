@@ -43,6 +43,9 @@ class CCToolTip : public ToolTipManager
 		static void Classic_Colors(RGBClass & border, ColorScheme * & scheme);
 
 	protected:
+		// Is the tooltip one of a build cameo, so the mod's width and place for those apply?
+		bool IsCameoTip = false;
+
 		/*
 		 * If the draw in progress is destined for the sidebar surface, then this flag will
 		 * be true. A tooltip that falls upon the sidebar is only drawn when it is set, so

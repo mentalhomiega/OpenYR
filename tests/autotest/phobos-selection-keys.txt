@@ -1,0 +1,63 @@
+; What a selection and its commands do under the Phobos keys: SetTabBySelectingFactory and SetTabBySelecting, SelectionFlashDuration, the
+; commands CycleSelection, CycleTypeSelection, DeselectOne, DeselectFive, NextIdleHarvester and SelectCaptured, ExtendedPlayerRepair and
+; AllowChatBoxInSinglePlayer.
+; Expected: selecting the barracks shows tab 2, the war factory tab 3, the refinery tab 1. The barracks has a flash count below 40 after
+; it is selected and the power plant, which was not, has 0. CycleSelection leaves one object at a time. CycleTypeSelection shows the
+; infantry first, for its priority, then the tanks and then the infantry again. DeselectOne leaves one object fewer.
+; The structures repair themselves until the ToggleRepair command stops them at frame 200 ("stops the repair"): the strength at frame
+; 260 is the one at frame 210. After the second command it rises again. The chat line at frame 320 is shown to the player alone.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-selection-keys.txt -Width 640 -Height 480 -Seconds 90 -Settings "[Phobos]`r`nShowFlashOnSelecting=yes" -Filter "AUTOTEST|repair of|CHAT|Exception"
+9 rules phobos-selection-keys.ini
+20 own GAPILE 60 34
+21 own GAWEAP 64 34
+22 own GAREFN 70 34
+23 own GAPOWR 60 40
+24 grantunit HARV 68 44
+25 grantunit E1 60 44
+26 grantunit E1 61 44
+27 grantunit MTNK 63 44
+28 grantunit MTNK 65 44
+29 reveal
+30 view 64 38
+40 select GAPILE
+41 tab
+42 flash GAPILE
+43 flash GAPOWR
+50 select GAWEAP
+51 tab
+60 select GAREFN
+61 tab
+70 select E1
+71 selectadd MTNK
+72 selected
+80 command CycleSelection
+81 selected
+82 command CycleSelection
+83 selected
+90 select E1
+91 selectadd MTNK
+92 command CycleTypeSelection
+93 selected
+94 command CycleTypeSelection
+95 selected
+96 command CycleTypeSelection
+97 selected
+100 select E1
+101 selectadd MTNK
+102 command DeselectOne
+103 selected
+104 command DeselectFive
+105 selected
+110 command NextIdleHarvester
+111 selected
+150 hurtany GAPOWR 50
+200 command ToggleRepair
+210 where GAPOWR
+260 where GAPOWR
+265 command ToggleRepair
+300 where GAPOWR
+310 messageedit To
+311 wintype hello
+320 winkey 13
+322 messagelines
+330 quit

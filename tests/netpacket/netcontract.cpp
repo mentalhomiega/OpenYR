@@ -159,7 +159,7 @@ void Test_Event_Contract(void)
 {
 	Check(EventClass::LATENCYFUDGE == 35, "the last inherited event keeps numeric ID 35");
 	Check(EventClass::NETWORK_REPORT == 36 && EventClass::ABANDON_COUNT == 37 && EventClass::DETONATE == 38 && EventClass::ALL_CHEER == 39, "the timing report, the multi-abandon, the bomb detonation and the all-cheer keep their inherited numbers");
-	Check(EventClass::PLAN_ORDER == 40 && EventClass::PLAN_COMMIT == 41 && EventClass::BEACON_PLACE == 42 && EventClass::BEACON_DELETE == 43 && EventClass::BEACON_TEXT == 44 && EventClass::PLAN_LOOP == 45 && EventClass::CAMERA_MOVES == 46 && EventClass::LAST_EVENT == 47, "the planned orders, the beacon and the camera events append after the inherited events");
+	Check(EventClass::PLAN_ORDER == 40 && EventClass::PLAN_COMMIT == 41 && EventClass::BEACON_PLACE == 42 && EventClass::BEACON_DELETE == 43 && EventClass::BEACON_TEXT == 44 && EventClass::PLAN_LOOP == 45 && EventClass::CAMERA_MOVES == 46 && EventClass::AUTO_REPAIR == 47 && EventClass::LAST_EVENT == 48, "the planned orders, the beacon, the camera and the repair events append after the inherited events");
 	Check(EventClass::EventLength[EventClass::BEACON_PLACE] == sizeof(xCoord), "BEACON_PLACE carries its location");
 	Check(EventClass::EventLength[EventClass::BEACON_DELETE] == sizeof(int), "BEACON_DELETE carries its slot");
 	Check(EventClass::EventLength[EventClass::BEACON_TEXT] == sizeof(unsigned int) && EventClass::Has_Variable_Payload(EventClass::BEACON_TEXT), "BEACON_TEXT carries a variable payload behind its size");

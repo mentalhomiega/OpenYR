@@ -52,6 +52,7 @@
 #include "_tactica.h"
 #include "_weapon.h"
 #include "anim.h"
+#include "messageboard.h"
 #include "savemgr.h"
 #include "blight.h"
 #include "building.h"
@@ -1469,6 +1470,9 @@ void Show_Trigger_Text(char const * message)
 		}
 	}
 	AgentBridge_Note_Message(message);
+	if (Message_Board_Add(message, Rule->MessageDelay * TICKS_PER_MINUTE)) {
+		return;
+	}
 	Session.Messages.Add_Message(NULL, 0, message, color, TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), Rule->MessageDelay * TICKS_PER_MINUTE);
 }
 

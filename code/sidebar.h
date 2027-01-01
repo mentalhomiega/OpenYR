@@ -129,6 +129,13 @@ class SidebarClass : public PowerClass
 		virtual void Reposition_Sidebar(void) override;
 		virtual char const * Help_Text(int id) override;
 
+		// What the repair button and its key do: start or end the repair mode, or turn the repair of structures on or off
+		// under ExtendedPlayerRepair (Phobos).
+		void Press_Repair(void);
+
+		// Is the tooltip identifier one of a build cameo?
+		static bool Is_Cameo_Id(int id);
+
 		void Zoom_Mode_Control(void);
 		bool Abandon_Production(RTTIType type, FactoryClass * factory);
 		bool Activate(int control);
@@ -560,6 +567,10 @@ class SidebarClass : public PowerClass
 		// The completed building each of the structure and defense tabs holds, or NULL.
 		BuildingClass * CompletedBuilding[2];
 };
+
+
+// Is the classic sidebar laid out as the first side's? A side can choose with Sidebar.GDIPositions (Phobos).
+bool Sidebar_Is_First_Layout(void);
 
 
 void Queue_Produce(RTTIType type, int id, int count = 1);

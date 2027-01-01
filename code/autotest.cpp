@@ -57,6 +57,8 @@
 #include "_map.h"
 #include "_mixfile.h"
 #include "beacon.h"
+#include "interfaceoverlay.h"
+#include "messageboard.h"
 #include "queue.h"
 #include "rocket.h"
 #include "_rules.h"
@@ -2102,6 +2104,102 @@ static void Terrainonore_Step(StepType const & step)
 		}
 	}
 	DebugString("AUTOTEST terrainonore %s: no ore cell\n", step.Argument.c_str());
+}
+
+
+// terrainat <TerrainType> x y: places that terrain object on the cell, as the scenario reader would.
+static void Terrainat_Step(StepType const & step)
+{
+	TerrainType const type = TerrainTypeClass::From_Name(step.Argument.c_str());
+	if (type != TERRAIN_NONE) {
+		ScenarioInitScope const scope;
+		new TerrainClass(TerrainTypes[type], Cell(step.X, step.Y));
+	}
+	DebugString("AUTOTEST terrainat %s %d,%d: placed %d\n", step.Argument.c_str(), step.X, step.Y, Map[Cell(step.X, step.Y)].Cell_Terrain() != NULL);
+}
+
+
+// terrainstate x y: writes the strength, drawn frame and crumbling state of the cell's terrain object and its radar colour.
+static void Terrainstate_Step(StepType const & step)
+{
+	Cell const where = step.Argument_Cell();
+	TerrainClass const * const terrain = Map[where].Cell_Terrain();
+	if (terrain == NULL) {
+		DebugString("AUTOTEST terrainstate %d,%d: none\n", where.X, where.Y);
+		return;
+	}
+	RGBClass const color = Map[where].Cell_Color();
+	DebugString("AUTOTEST terrainstate %s at %d,%d: strength %d frame %d crumbling %d occupied %d radar %d,%d,%d\n", terrain->Class->Name(), where.X, where.Y,
+		(int)terrain->Strength, Terrain_Frame(*terrain), (int)terrain->IsCrumbling, (int)(Map[where].Flag.Composite & 0x3F), color.Get_Red(), color.Get_Green(), color.Get_Blue());
+}
+
+
+// oreslopes: writes whether each kind of ore has pictures for slopes, and counts, for level ground and each straight slope, the cells that take new ore and those that hold some.
+static void Oreslopes_Step(StepType const &)
+{
+	for (int kind = 0; kind < Tiberiums.Count(); kind++) {
+		TiberiumClass const & ore = *Tiberiums[kind];
+		int const overlay = ore.Overlay != NULL ? ore.Overlay->HeapID + ore.Variety : OVERLAY_NONE;
+		DebugString("AUTOTEST oreslopes %s: allowed %d pictures from %s\n", ore.Name(), (int)ore.PhobosKeys.IsOnRamps, overlay >= 0 && overlay < OverlayTypes.Count() && OverlayTypes[overlay]->IsTiberium ? OverlayTypes[overlay]->Name() : "none");
+	}
+	int takes[RAMP_SOUTH + 1] = {};
+	int holds[RAMP_SOUTH + 1] = {};
+	int cells[RAMP_SOUTH + 1] = {};
+	int tiles[RAMP_SOUTH + 1] = {};
+	Map.Reset_Iterator();
+	for (CellClass * cell = Map.Iterate(); cell != NULL; cell = Map.Iterate()) {
+		if (cell->Ramp <= RAMP_SOUTH) {
+			cells[cell->Ramp]++;
+			tiles[cell->Ramp] += cell->ITType < 0 || cell->ITType >= IsometricTileTypes.Count() || IsometricTileTypes[cell->ITType]->IsAllowTiberium ? 1 : 0;
+			takes[cell->Ramp] += cell->Can_Tiberium_Germinate(NULL) ? 1 : 0;
+			holds[cell->Ramp] += cell->Tiberium_Type_Here() != TIBERIUM_NONE ? 1 : 0;
+		}
+	}
+	for (int ramp = RAMP_NONE; ramp <= RAMP_SOUTH; ramp++) {
+		DebugString("AUTOTEST oreslopes ramp %d: cells %d tiles %d takes %d holds %d\n", ramp, cells[ramp], tiles[ramp], takes[ramp], holds[ramp]);
+	}
+}
+
+
+// overlaypack <format> <TypeID> x y: puts the overlay on the cell, writes the overlay layer as a scenario with that NewINIFormat
+// keeps it, empties the map's layer and reads it back, then logs how many cells had an overlay and how many came back different.
+static void Overlaypack_Step(StepType const & step)
+{
+	if (step.Words.size() < 6) {
+		return;
+	}
+	Cell const at(atoi(step.Words[4].c_str()), atoi(step.Words[5].c_str()));
+	OverlayType const type = OverlayType(OverlayTypeClass::From_Name(step.Words[3].c_str()));
+	if (type == OVERLAY_NONE || !Map.In_Radar(at)) {
+		DebugString("AUTOTEST overlaypack: no such type or cell\n");
+		return;
+	}
+	Map[at].Overlay = type;
+	Map[at].OverlayData = 0;
+
+	std::vector<std::pair<CellClass *, std::pair<OverlayType, int>>> before;
+	Map.Reset_Iterator();
+	for (CellClass * cell = Map.Iterate(); cell != NULL; cell = Map.Iterate()) {
+		if (cell->Overlay != OVERLAY_NONE) {
+			before.push_back({cell, {cell->Overlay, cell->OverlayData}});
+		}
+	}
+
+	int const format = std::exchange(NewINIFormat, step.Argument_Int());
+	CCINIClass ini;
+	OverlayClass::Write_INI(ini);
+	for (auto const & [cell, overlay] : before) {
+		cell->Overlay = OVERLAY_NONE;
+		cell->OverlayData = 0;
+	}
+	OverlayClass::Read_INI(ini);
+	NewINIFormat = format;
+
+	int different = 0;
+	for (auto const & [cell, overlay] : before) {
+		different += cell->Overlay != overlay.first || cell->OverlayData != overlay.second ? 1 : 0;
+	}
+	DebugString("AUTOTEST overlaypack %d: type %d of %d reads back as %d, overlays %d different %d\n", step.Argument_Int(), (int)type, OverlayTypes.Count(), (int)Map[at].Overlay, (int)before.size(), different);
 }
 
 
@@ -5350,12 +5448,17 @@ static void Superbarclick_Step(StepType const & step)
 static void Sidecounters_Step(StepType const &)
 {
 	Sidebar_Counters_Update();
-	for (int which = 0; which < 2; which++) {
+	static char const * const NAMES[] = {"power", "harvesters", "weeds"};
+	for (int which = 0; which < 3; which++) {
 		std::string text;
 		std::string colour;
 		if (Sidebar_Counter_Text(which, text, colour)) {
-			DebugString("AUTOTEST   sidecounter %s %s %s\n", which == 0 ? "power" : "harvesters", text.c_str(), colour.c_str());
+			DebugString("AUTOTEST   sidecounter %s %s %s\n", NAMES[which], text.c_str(), colour.c_str());
 		}
+	}
+	std::array<int, 4> const & bars = Producing_Progress_Frames();
+	if (bars != std::array<int, 4>{-1, -1, -1, -1}) {
+		DebugString("AUTOTEST   sidecounter progress %d %d %d %d\n", bars[0], bars[1], bars[2], bars[3]);
 	}
 }
 
@@ -7803,6 +7906,22 @@ static std::string Words_From(StepType const & step, size_t first)
 
 // message <ticks> <text>: adds a message to the list at the top left of the map in the player's color, which stays that many
 // game ticks (the frames of the script's own clock count the same), as an EVA or trigger text does.
+// messageboard [trigger <text> | toggle | wheel <lines>]: gives the board a text as a mission trigger does, opens or closes its list
+// or scrolls it, and writes the lines on screen to the log.
+static void Messageboard_Step(StepType const & step)
+{
+	std::string const text = Words_From(step, 2);
+	if (text.starts_with("trigger ")) {
+		Show_Trigger_Text(text.c_str() + 8);
+	} else if (text == "toggle") {
+		Message_Board_Toggle();
+	} else if (text.starts_with("wheel ") && MouseCursor != NULL) {
+		DebugString("AUTOTEST messageboard wheel taken %d\n", (int)Message_Board_Wheel(MouseCursor->Get_Mouse_Point(), atoi(text.c_str() + 6)));
+	}
+	Message_Board_Log();
+}
+
+
 static void Message_Step(StepType const & step)
 {
 	Session.Messages.Add_Message(NULL, 0, Words_From(step, 3).c_str(), House_Display_Scheme(PlayerPtr),
@@ -14278,6 +14397,10 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"trees", Trees_Step},
 		{"randommap", Randommap_Step},
 		{"terrainonore", Terrainonore_Step},
+		{"terrainat", Terrainat_Step},
+		{"terrainstate", Terrainstate_Step},
+		{"oreslopes", Oreslopes_Step},
+		{"overlaypack", Overlaypack_Step},
 		{"triggerlog", [](StepType const & step) {TriggerLog = step.Argument_Int() != 0;}},
 		{"triggercoverage", Trigger_Coverage_Step},
 		{"trigaction", Trigger_Action_Step},
@@ -14469,6 +14592,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"timers", Timers_Step},
 		{"timerlines", Timerlines_Step},
 		{"message", Message_Step},
+		{"messageboard", Messageboard_Step},
 		{"messageedit", Messageedit_Step},
 		{"messageclose", Messageclose_Step},
 		{"messagelines", Messagelines_Step},

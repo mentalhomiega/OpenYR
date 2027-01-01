@@ -63,6 +63,7 @@
 #include "mixfile.h"
 #include "savestream.h"
 #include "scheme.h"
+#include "sidebar.h"
 #include "surface.h"
 
 #include "bench.hh"
@@ -280,7 +281,7 @@ Rect PowerClass::Bar_Rect(void) const
 	if (Modern_Interface()) {
 		return(Hud_Layout().Power);
 	}
-	bool const first = PlayerPtr == NULL || PlayerPtr->Class->Side == SIDE_FIRST;
+	bool const first = Sidebar_Is_First_Layout();
 	int const x = first ? POWER_X_ALLIED : 0;
 	return(Rect(x, SidebarRect.Y + SidebarClass::GRID_Y, POWER_WIDTH, Max_Power_Height() * POWER_PIP_HEIGHT));
 }

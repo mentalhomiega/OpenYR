@@ -138,6 +138,9 @@ class SaveManagerClass
 		// The name of the objective completed last that no save has been made for, while a save is not allowed.
 		std::string PendingObjective;
 
+		// Is the save at the start of a mission (SaveGameOnScenarioStart of Phobos) still to come?
+		bool IsStartSavePending = false;
+
 		// The write of the last timed or objective save of a game without other machines, its file and the scenario it is of.
 		std::future<bool> AutomaticSaveWrite;
 		std::string AutomaticSaveFile;

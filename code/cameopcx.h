@@ -14,6 +14,7 @@
 
 #include <string>
 
+class ShapeSet;
 class SuperWeaponTypeClass;
 class Surface;
 class TechnoTypeClass;
@@ -27,6 +28,10 @@ Surface const * PCX_Cameo(std::string const & filename);
 
 // Has every picture loaded again at its next use, for archives that may hold others. The ones given out stay valid.
 void Forget_PCX_Cameos(void);
+
+// The shape of a type whose own cameo is missing: the one MissingCameo names, or XXICON.SHP. Where the key names a PCX picture
+// and the type has none, the picture becomes the type's.
+ShapeSet const * Missing_Cameo(std::string & pcx);
 
 // Draws a cameo from PCX_Cameo with its corner at point, relative to cliprect and clipped to it.
 void Draw_PCX_Cameo(Surface & surface, Surface const & cameo, Point2D const & point, Rect const & cliprect);

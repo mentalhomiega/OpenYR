@@ -83,6 +83,7 @@
 #include "sun.h"
 #include "tactical.h"
 #include "terrtype.h"
+#include "voc.h"
 #include "custompalette.h"
 #include "tracker.h"
 #include "warhead.h"
@@ -151,7 +152,8 @@ ResultType TerrainClass::Take_Damage(int & damage, int distance, WarheadTypeClas
 {
 	ResultType res = RESULT_NONE;
 
-	if (!warhead) return(RESULT_NONE);
+	// One that is crumbling after its strength ran out takes no more damage.
+	if (!warhead || (IsCrumbling && Class->PhobosKeys.HasCrumblingFrames)) return(RESULT_NONE);
 
 	/*
 	**	Small arms can never destroy a terrain element.
@@ -207,6 +209,10 @@ ResultType TerrainClass::Take_Damage(int & damage, int distance, WarheadTypeClas
 			*/
 
 			Detach_All();
+			if (IsCrumbling && Class->PhobosKeys.HasCrumblingFrames) {
+				return(res);
+			}
+			Play_Terrain_Destruction(*this);
 			Delete_Me();
 		}
 	}
@@ -337,6 +343,9 @@ int TerrainClass::Occupation_Bits(void) const
 /// </summary>
 unsigned char TerrainClass::Occupied_Spots(CellClass const & cell) const
 {
+	if (Terrain_Is_Passable(*Class)) {
+		return(0);
+	}
 	return(Get_Coord().As_Cell() == cell.CellID ? (unsigned char)((Occupation_Bits() & 7) << 2) : 0);
 }
 
@@ -350,6 +359,9 @@ unsigned char TerrainClass::Occupied_Spots(CellClass const & cell) const
 /// <param name="coord">The coordinate of the cell to clear.</param>
 void TerrainClass::Clear_Occupy_Bit(Coord const & coord)
 {
+	if (Terrain_Is_Passable(*Class)) {
+		return;
+	}
 	int bits = Occupation_Bits();
 
 	CellClass &cell = Map[coord.As_Cell()];
@@ -377,6 +389,9 @@ void TerrainClass::Clear_Occupy_Bit(Coord const & coord)
 /// <param name="coord">The coordinate of the cell to mark.</param>
 void TerrainClass::Set_Occupy_Bit(Coord const & coord)
 {
+	if (Terrain_Is_Passable(*Class)) {
+		return;
+	}
 	int bits = Occupation_Bits();
 
 	CellClass &cell = Map[coord.As_Cell()];
@@ -423,21 +438,7 @@ void TerrainClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 
 	shapedata = (ShapeSet const *)Get_Image_Data();
 	if (shapedata) {
-		int	shapenum = 0;
-
-		/*
-		**	Determine the animation stage to render the terrain object. If it is crumbling, then
-		**	it will display the crumbling animation.
-		*/
-		if (Class->IsAnimated) {
-			shapenum = Fetch_Stage();
-		} else if (IsCrumbling) {
-			shapenum = Fetch_Stage() + IsCrumbling;
-		} else {
-			if (Strength < 2) {
-				shapenum++;
-			}
-		}
+		int const shapenum = Terrain_Frame(*this);
 
 		Point2D drawpoint = point;
 		int zadjust = -TacticalMap->Z_Lepton_To_Pixel(Height);
@@ -684,15 +685,21 @@ void TerrainClass::AI(void)
 		**	If the terrain object is in the process of crumbling, then when at the
 		**	last stage of the crumbling animation, delete the terrain object.
 		*/
-		if (IsCrumbling && (shape == NULL || Fetch_Stage() == shape->Get_Count() - 1)) {
+		if (IsCrumbling && (shape == NULL || Terrain_Crumble_Done(*this, shape->Get_Count()))) {
+			if (Class->PhobosKeys.HasCrumblingFrames) {
+				Play_Terrain_Destruction(*this);
+			}
 			Delete_Me();
 			return;
 		}
 
-		if (Class->IsTiberiumSpawn && Class->IsAnimated && (shape == NULL || Fetch_Stage() == shape->Get_Count() / 2)) {
+		// An animated type that spawns no ore starts over as well (Phobos); its stage would run on into the shadows.
+		if (Class->IsAnimated && !IsCrumbling && (shape == NULL || Fetch_Stage() == Terrain_Animation_Length(*Class, shape->Get_Count()))) {
 			Set_Stage(0);
 			Set_Rate(0);
-			Map[Get_Coord()].Spread_Tiberium(true);
+			if (Class->IsTiberiumSpawn) {
+				Spawn_Terrain_Ore(*this);
+			}
 		}
 	}
 }
@@ -740,6 +747,9 @@ void TerrainClass::Start_To_Crumble(void)
 {
 	if (!IsCrumbling) {
 		IsCrumbling = true;
+		if (Class->PhobosKeys.HasCrumblingFrames && Class->PhobosKeys.CrumblingSound.Voc != VOC_NONE) {
+			Sound_Effect((VocType)Class->PhobosKeys.CrumblingSound.Voc, Get_Coord());
+		}
 		Set_Rate(2);
 		Set_Stage(0);
 		Render_Changed();
@@ -1120,13 +1130,7 @@ void TerrainClass::Fill_Render(TerrainRenderItem & item) const
 	item.Place = Render_Coord();
 	item.MapPixel = RenderPixelPos;
 	item.Height = Height;
-	if (Class->IsAnimated) {
-		item.Frame = Fetch_Stage();
-	} else if (IsCrumbling) {
-		item.Frame = Fetch_Stage() + IsCrumbling;
-	} else {
-		item.Frame = Strength < 2 ? 1 : 0;
-	}
+	item.Frame = Terrain_Frame(*this);
 	item.CellDrawer = cell.Drawer;
 	item.Brightness = Class->IsTiberiumSpawn ? cell.Brightness : cell.TileBrightness;
 	item.LightBase = cell.Ambient + cell.Height * IonStormClass::Level_Light() - IonStormClass::Ground_Light();

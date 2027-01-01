@@ -113,6 +113,27 @@ void Erase(TechnoClass * transport, FootClass * passenger, PassengerDeletionRule
 }
 
 
+// The passenger that entered first among those the transport may erase, or NULL.
+static FootClass * Next_Victim(TechnoClass const * transport, PassengerDeletionRules const & rules)
+{
+	FootClass * victim = NULL;
+	transport->Cargo.For_Each_Attached([&](FootClass * passenger) {
+		if (Phobos_House_Allowed(rules.AllowedHouses, transport->House, passenger->House)) {
+			victim = passenger;
+		}
+	});
+	return(victim);
+}
+
+
+int Passenger_Deletion_Time(TechnoClass const * transport)
+{
+	PassengerDeletionRules const & rules = transport->TClass->PassengerDeletion;
+	FootClass const * const victim = Next_Victim(transport, rules);
+	return(victim != NULL ? Deletion_Time(rules, victim) : 0);
+}
+
+
 /// <summary>
 /// Counts down and erases the transport's passengers when its type sets PassengerDeletion.Rate or
 /// PassengerDeletion.UseCostAsRate (Phobos). The passenger that entered first among those PassengerDeletion.AllowedHouses
@@ -131,12 +152,7 @@ void Passenger_Deletion_AI(TechnoClass * transport)
 	}
 
 	PassengerDeletionTimer & timer = transport->PassengerDeletion;
-	FootClass * victim = NULL;
-	transport->Cargo.For_Each_Attached([&](FootClass * passenger) {
-		if (Phobos_House_Allowed(rules.AllowedHouses, transport->House, passenger->House)) {
-			victim = passenger;
-		}
-	});
+	FootClass * const victim = Next_Victim(transport, rules);
 	if (victim == NULL) {
 		timer.IsRunning = false;
 		return;

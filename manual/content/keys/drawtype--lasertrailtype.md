@@ -8,4 +8,4 @@ when_omitted:
   value: "laser"
 ---
 
-`laser` draws the trail as a fading laser. `ebolt` and `radbeam`, the electric bolt and radiation beam kinds, are read but draw nothing yet. See [Laser trails](/systems/laser-trails/).
+`laser` draws the trail as a fading laser. `ebolt` draws it as an electric bolt and `radbeam` as a radiation beam. See [Laser trails](/systems/laser-trails/).

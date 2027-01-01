@@ -25,6 +25,7 @@
 #include "builtype.h"
 #include "bullet.h"
 #include "bullettype.h"
+#include "cameopcx.h"
 #include "cell.h"
 #include "classids.h"
 #include "combat.h"
@@ -1150,6 +1151,8 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		Read_Weapons_INI(ini);
 		Read_Transport_INI(ini);
 		TechnoKeys->Read(ini, Name(), RTTI);
+		KeyTable::Read(Display, ini, Name());
+		KeyTable::Read(InterfaceKeys, ini, Name());
 		Read_Gattling_INI(ini);
 		Read_Deploy_INI(ini);
 		Read_Turret_INI(ini);
@@ -2355,7 +2358,7 @@ void TechnoTypeClass::Read_Art_INI(void)
 		CameoData = (ShapeSet const *)MFCD::Retrieve(filename);
 	}
 	if (CameoData == NULL) {
-		CameoData = (ShapeSet const *)MFCD::Retrieve("XXICON.SHP");
+		CameoData = Missing_Cameo(CameoPCX);
 	}
 
 	TStringID<24> altcameo;
@@ -2672,12 +2675,11 @@ void TechnoTypeClass::Post_Load(void)
 			_makepath(fname, NULL, NULL, CameoFilename, ".SHP");
 			CameoData = (const ShapeSet *)MFCD::Retrieve(fname);
 		}
-		if (CameoData == NULL) {
-			CameoData = (const ShapeSet *)MFCD::Retrieve("XXICON.SHP");
-		}
-
 		ArtINI.Get_String((const char *)GraphicName, "CameoPCX", "", buffer, sizeof(buffer));
 		CameoPCX = buffer;
+		if (CameoData == NULL) {
+			CameoData = Missing_Cameo(CameoPCX);
+		}
 		ArtINI.Get_String((const char *)GraphicName, "AltCameoPCX", "", buffer, sizeof(buffer));
 		AltCameoPCX = buffer;
 
@@ -3284,6 +3286,8 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 		stream.Serialize(IsBunkerableAnyway);
 		stream.Serialize(EngineerRepairAmount);
 		TechnoKeys->Serialize(stream);
+		KeyTable::Serialize(Display, stream);
+		KeyTable::Serialize(InterfaceKeys, stream);
 		KeyTable::Serialize(WarheadVictim, stream);
 		KeyTable::Serialize(Debris, stream);
 	}
@@ -3333,6 +3337,7 @@ void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 	crc(DebrisTypes.Count());
 	AttachEffect.Compute_CRC(crc);
 	TechnoKeys->Compute_CRC(crc);
+	KeyTable::Compute_CRC(Display, crc);
 	crc(Dock.Count());
 	crc(DebrisMaximums.Count());
 	crc((char*)&Locomotor, sizeof(Locomotor));

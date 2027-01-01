@@ -1203,6 +1203,7 @@ void RulesClass::Initialize(CCINIClass const & ini)
 	Clear_Shield_Types();
 	Clear_Effect_Types();
 	Clear_Laser_Trail_Types();
+	Clear_Object_Display_Types();
 	while (VoxelAnimTypes.Count()) {
 		delete VoxelAnimTypes[0];
 	}
@@ -1427,6 +1428,7 @@ bool RulesClass::Addition(CCINIClass const & ini)
 	Declare_Shield_Types(ini);
 	Declare_Effect_Types(ini);
 	Declare_Laser_Trail_Types(ArtINI);
+	Declare_Object_Display_Types(ini);
 
 	// Named cursors come before the superweapons that choose them.
 	MouseClass::Read_Cursors(ini);
@@ -1470,6 +1472,9 @@ bool RulesClass::Addition(CCINIClass const & ini)
 	Radiation(ini);
 	Elevation_Model(ini);
 	PhobosKeys.Read(ini);
+	TerrainKeys.Read(ini);
+	InterfaceKeys.Read(ini);
+	KeyTable::Read(ObjectDisplay, ini, "AudioVisual");
 	TechnoKeys->Read(ini);
 	RadiationKinds.Read(ini);
 	WarheadDefault.Read(ini);
@@ -1479,6 +1484,7 @@ bool RulesClass::Addition(CCINIClass const & ini)
 	Read_Shield_Types(ini);
 	Read_Effect_Types(ini);
 	Read_Laser_Trail_Types(ArtINI);
+	Read_Object_Display_Types(ini);
 
 	// Combat_Damage and the sections after Objects can create types after the read loops in Objects. They are read unless
 	// ReadLateTypes=no keeps them at their defaults, as gamemd does; a weapon that still names no projectile takes the default one.
@@ -4642,6 +4648,10 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	}
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		stream.Serialize(PhobosKeys);
+		stream.Serialize(TerrainKeys);
+		stream.Serialize(InterfaceKeys);
+		Serialize_Object_Display_Types(stream);
+		KeyTable::Serialize(ObjectDisplay, stream);
 		TechnoKeys->Serialize(stream);
 		ProjectileDefault.Serialize(stream);
 		WeaponDefault.Serialize(stream);

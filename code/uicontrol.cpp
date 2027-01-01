@@ -28,6 +28,7 @@ char const * const PIPS = "Pips";
 char const * const RELATIONSHIP = "Relationship";
 char const * const COLORBLIND_SAFE = "ColorBlindSafe";
 char const * const SIDEBAR = "Sidebar";
+char const * const TOOLTIPS = "ToolTips";
 
 // Empty names between commas are skipped.
 std::vector<std::string> Split_Button_List(std::string const & value)
@@ -108,6 +109,9 @@ bool UIControlsClass::Read_INI(CCINIClass const & ini)
 	SuperBarLayout.Max = ini.Get_Int(SIDEBAR, "SuperWeaponSidebar.Max", SuperBarLayout.Max);
 	SuperBarLayout.MaxColumns = ini.Get_Int(SIDEBAR, "SuperWeaponSidebar.MaxColumns", SuperBarLayout.MaxColumns);
 
+	KeyTable::Read(ToolTipKeys, ini, TOOLTIPS);
+	KeyTable::Read(SidebarKeys, ini, SIDEBAR);
+	KeyTable::Read(LoadingKeys, ini, "LoadingScreen");
 	IsPowerDeltaAllowed = ini.Get_Bool(SIDEBAR, "PowerDelta.Show", IsPowerDeltaAllowed);
 	IsPowerDeltaForced = ini.Get_Bool(SIDEBAR, "PowerDelta.Force", IsPowerDeltaForced);
 	PowerDeltaYellow = ini.Get_Double(SIDEBAR, "PowerDelta.ConditionYellow", PowerDeltaYellow);

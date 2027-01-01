@@ -17,6 +17,7 @@
 #include "astar.h"
 #include "ccini.h"
 #include "cell.h"
+#include "computerai.h"
 #include "dbgprint.h"
 #include "findmake.h"
 #include "globals.h"
@@ -165,6 +166,12 @@ bool TiberiumClass::Read_INI(CCINIClass const & ini)
 				break;
 		}
 
+		KeyTable::Read(PhobosKeys, ini, IniName);
+		// A kind that may lie on slopes has two pictures for each of the four straight slopes.
+		if (PhobosKeys.IsOnRamps) {
+			RampVariety = std::max(RampVariety, 8);
+		}
+
 		return(true);
 	}
 	return(false);
@@ -209,6 +216,7 @@ void TiberiumClass::Compute_CRC(CRCEngine & crc) const
 	crc(Color);
 	crc(FrameCount);
 	crc(Variety);
+	KeyTable::Compute_CRC(PhobosKeys, crc);
 }
 
 
@@ -292,6 +300,9 @@ void TiberiumClass::Serialize(SaveStreamClass & stream)
 	GrowthQueue.Serialize(stream);
 	Serialize_Cell_Flags(stream, GrowthState);
 	stream.Serialize(GrowthTimer);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		KeyTable::Serialize(PhobosKeys, stream);
+	}
 }
 
 

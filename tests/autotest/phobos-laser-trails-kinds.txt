@@ -1,0 +1,15 @@
+; The bolt and beam kinds of laser trail, DropPodOnly, IsHideable and the trails of voxel debris (Phobos).
+; Expected: while the tank drives there are "bolt trail TestBolt" and "beam trail TestBeam" lines, and none of TestPod, as the tank is in no
+; drop pod. The picture shows a magenta and yellow bolt and a green beam behind the tank. When the tank is destroyed its debris draws
+; "laser trail TestKept" lines.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-laser-trails-kinds.txt -Width 640 -Height 480 -Seconds 60 -Filter " trail Test|Exception"
+; Run, hidden: the same with -Settings "[Phobos]`r`nHideLaserTrailEffects=yes". Only the TestKept lines are left.
+10 art phobos-laser-trails-kinds.ini
+11 rules phobos-laser-trails-kinds.ini
+35 reveal
+40 grantunit MTNK 56 34
+41 view 60 34
+60 move MTNK 66 34
+110 windowshot phobos-trail-kinds
+200 kill MTNK 1
+300 quit

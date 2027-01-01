@@ -207,6 +207,7 @@
 #include "team.h"
 #include "techtype.h"
 #include "theater.h"
+#include "theme.h"
 #include "tiberium.h"
 #include "tracker.h"
 #include "trigger.h"
@@ -4736,6 +4737,24 @@ bool HouseClass::Flag_To_Die(char const * reason)
  * HISTORY:                                                                                    *
  *   06/20/1995 JLB : Created.                                                                 *
  *=============================================================================================*/
+// Plays the music that the player's side names for a game won or lost (IngameScore.WinTheme and IngameScore.LoseTheme of Phobos).
+static void Play_End_Theme(bool is_win)
+{
+	SideClass const * const side = PlayerPtr != NULL ? PlayerPtr->Acted_Side() : NULL;
+	if (side == NULL) {
+		return;
+	}
+	std::string const & name = is_win ? side->InterfaceKeys.WinTheme : side->InterfaceKeys.LoseTheme;
+	ThemeType const theme = name.empty() ? THEME_NONE : Theme.From_Name(name.c_str());
+	if (theme != THEME_NONE) {
+		DebugString("The game ends with the theme %s\n", name.c_str());
+		Theme.Play_Song(theme);
+	} else if (!name.empty()) {
+		DebugString("The side names the theme %s, which the game does not have\n", name.c_str());
+	}
+}
+
+
 bool HouseClass::Flag_To_Win(char const * reason, bool silent)
 {
 	if (!IsToWin && !IsToDie && !IsToLose) {
@@ -4754,6 +4773,9 @@ bool HouseClass::Flag_To_Win(char const * reason, bool silent)
 			TacticalMap->Set_Caption_Text(Fetch_String("TXT_VICTORIOUS"), Tactical::CAPTION_VICTORIOUS);
 			Speak(VOX_YOU_ARE_VICTORIOUS);
 			Map.Flag_To_Redraw();
+		}
+		if (this == PlayerPtr) {
+			Play_End_Theme(true);
 		}
 	}
 	return(IsToWin);
@@ -4798,6 +4820,9 @@ bool HouseClass::Flag_To_Lose(char const * reason, bool silent)
 				Speak(VOX_YOU_HAVE_LOST);
 			}
 			Map.Flag_To_Redraw();
+		}
+		if (this == PlayerPtr) {
+			Play_End_Theme(false);
 		}
 	}
 	return(IsToLose);
@@ -9027,6 +9052,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	}
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		stream.Serialize(SuperWeaponTimer);
+		stream.Serialize(IsAutoRepair);
 	}
 }
 

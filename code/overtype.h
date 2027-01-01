@@ -152,6 +152,10 @@ class OverlayTypeClass: public ObjectTypeClass
 		// Marks the cells of a destroyed LeaveRubble structure; it draws that structure's rubble instead of its own image.
 		bool IsRubble;
 
+		// How much nearer to the viewer the overlay is drawn, and the palette file of a wall (Phobos art keys).
+		int ZAdjust = 0;
+		std::string PaletteName;
+
 		/*
 		 * If this overlay is a rock formation, then this flag will be true. Rocks skip the
 		 * vertical lift given to other upright overlays, and a unit on a ramp beside one takes

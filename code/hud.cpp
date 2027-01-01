@@ -29,6 +29,7 @@
 #include "goptions.h"
 #include "house.h"
 #include "init.h"
+#include "messageboard.h"
 #include "mixfile.h"
 #include "rgb565.h"
 #include "houstype.h"
@@ -126,7 +127,7 @@ bool Point_Over_Map(Point2D const & point)
 	if (!ScreenTacticalRect.Is_Point_Within(point)) {
 		return(false);
 	}
-	if (Super_Bar_Blocks_Point(point) || Debug_Console_Covers(point.X, point.Y)) {
+	if (Super_Bar_Blocks_Point(point) || Message_Board_Blocks_Point(point) || Debug_Console_Covers(point.X, point.Y)) {
 		return(false);
 	}
 	if (!Map_Under_Hud()) {

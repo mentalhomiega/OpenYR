@@ -11,16 +11,25 @@
 
 #include "lasertrail.h"
 
+#include "_rules.h"
 #include "autotest.h"
 #include "ccini.h"
 #include "cell.h"
+#include "classids.h"
+#include "computerai.h"
 #include "dbgprint.h"
+#include "foot.h"
 #include "globals.h"
 #include "house.h"
+#include "keytable.h"
 #include "laser.h"
+#include "loco.h"
 #include "map.h"
 #include "namedtypes.h"
+#include "phobosplayer.h"
 #include "phobostarget.h"
+#include "radbeam.h"
+#include "rules.h"
 #include "savestream.h"
 #include "techno.h"
 #include "techtype.h"
@@ -50,6 +59,21 @@ void LaserTrailTypeClass::Read_INI(CCINIClass const & ini)
 	IsIntense = ini.Get_Bool(section, "IsIntense", IsIntense);
 	IsCloakVisible = ini.Get_Bool(section, "CloakVisible", IsCloakVisible);
 	IsCloakVisibleDetectedOnly = ini.Get_Bool(section, "CloakVisible.DetectedOnly", IsCloakVisibleDetectedOnly);
+	IsDropPodOnly = ini.Get_Bool(section, "DropPodOnly", IsDropPodOnly);
+	IsHideable = ini.Get_Bool(section, "IsHideable", IsHideable);
+
+	KeyTable::Reader const read{ini, section};
+	static char const * const COLOR_KEYS[] = {"Bolt.Color1", "Bolt.Color2", "Bolt.Color3"};
+	static char const * const DISABLE_KEYS[] = {"Bolt.Disable1", "Bolt.Disable2", "Bolt.Disable3"};
+	for (int strand = 0; strand < 3; strand++) {
+		read(COLOR_KEYS[strand], Bolt.Colors[strand]);
+		read(DISABLE_KEYS[strand], Bolt.IsHidden[strand]);
+	}
+	read("IsAlternateColor", Bolt.IsAlternateColor);
+	read("Bolt.Arcs", Bolt.Arcs);
+	read("Bolt.ZAdjust", Bolt.ZAdjust);
+	read("Beam.Color", BeamColor);
+	read("Beam.Amplitude", BeamAmplitude);
 }
 
 
@@ -66,6 +90,19 @@ void LaserTrailTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsIntense);
 	stream.Serialize(IsCloakVisible);
 	stream.Serialize(IsCloakVisibleDetectedOnly);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(IsDropPodOnly);
+		stream.Serialize(IsHideable);
+		for (int strand = 0; strand < 3; strand++) {
+			stream.Serialize(Bolt.Colors[strand]);
+			stream.Serialize(Bolt.IsHidden[strand]);
+		}
+		stream.Serialize(Bolt.IsAlternateColor);
+		stream.Serialize(Bolt.Arcs);
+		stream.Serialize(Bolt.ZAdjust);
+		stream.Serialize(BeamColor);
+		stream.Serialize(BeamAmplitude);
+	}
 }
 
 
@@ -111,10 +148,41 @@ void Serialize_Laser_Trail_Types(SaveStreamClass & stream)
 }
 
 
+static bool In_Drop_Pod(FootClass const * foot)
+{
+	return(Locomotion_Class_ID(foot->Locomotion.get()) == ClassID_BallisticLocomotion);
+}
+
+
+/// <summary>
+/// Draws one segment of a trail as its DrawType says: a fading house-coloured laser, an electric bolt or a
+/// radiation beam.
+/// </summary>
+void LaserTrailsClass::Draw(LaserTrailTypeClass const & type, Coord const & from, Coord const & at, RGBClass const & color)
+{
+	auto frames = [&type](int fallback) {return(type.FadeDuration >= 0 ? type.FadeDuration : fallback);};
+
+	char const * kind = "laser";
+	if (type.DrawType == PhobosRules::LASER_TRAIL_EBOLT) {
+		kind = "bolt";
+		EBoltClass::Fire_Look(type.Bolt, from, at, frames(17));
+	} else if (type.DrawType == PhobosRules::LASER_TRAIL_RADBEAM) {
+		kind = "beam";
+		RadBeamClass::Fire(from, at, type.BeamColor.value_or(Rule->RadColor), frames(15), type.BeamAmplitude);
+	} else {
+		LaserDrawClass * beam = new LaserDrawClass(from, at, 0, color, RGBClass(0, 0, 0), RGBClass(0, 0, 0), frames(64), false, true, 1.0f, 0.0f);
+		beam->IsHouseColor = true;
+		beam->Thickness = type.Thickness;
+		beam->IsSupported = type.IsIntense;
+	}
+	AUTOTEST_LOG("%s trail %s from %d,%d,%d to %d,%d,%d\n", kind, type.Name.c_str(), from.X, from.Y, from.Z, at.X, at.Y, at.Z);
+}
+
+
 /// <summary>
 /// Moves one trail to a new point. The first point only starts the trail. After that, a point further than the
-/// type's SegmentLength from the end of the last segment ends the trail's next segment there, which is drawn as a
-/// fading house-coloured laser when visible and, under IgnoreVertical, only when it crossed the ground.
+/// type's SegmentLength from the end of the last segment ends the trail's next segment there, which is drawn when
+/// visible and, under IgnoreVertical, only when it crossed the ground. A player can turn trails off.
 /// </summary>
 void LaserTrailsClass::Extend(LaserTrailTypeClass const & type, std::optional<Coord> & last, Coord const & at, RGBClass const & color, bool visible)
 {
@@ -127,13 +195,9 @@ void LaserTrailsClass::Extend(LaserTrailTypeClass const & type, std::optional<Co
 	if (!PhobosRules::Trail_Segment_Due(dx, dy, at.Z - last->Z, type.SegmentLength)) {
 		return;
 	}
-	if (visible && type.DrawType == PhobosRules::LASER_TRAIL_LASER && PhobosRules::Trail_Segment_Drawn(dx, dy, type.IsIgnoreVertical)) {
-		int const duration = type.FadeDuration >= 0 ? type.FadeDuration : 64;
-		LaserDrawClass * beam = new LaserDrawClass(*last, at, 0, color, RGBClass(0, 0, 0), RGBClass(0, 0, 0), duration, false, true, 1.0f, 0.0f);
-		beam->IsHouseColor = true;
-		beam->Thickness = type.Thickness;
-		beam->IsSupported = type.IsIntense;
-		AUTOTEST_LOG("laser trail %s from %d,%d,%d to %d,%d,%d\n", type.Name.c_str(), last->X, last->Y, last->Z, at.X, at.Y, at.Z);
+	bool const turned_off = type.IsHideable && PhobosPlayer.IsLaserTrailHidden;
+	if (visible && !turned_off && PhobosRules::Trail_Segment_Drawn(dx, dy, type.IsIgnoreVertical)) {
+		Draw(type, *last, at, color);
 	}
 	last = at;
 }
@@ -169,7 +233,7 @@ void LaserTrailsClass::Update_Techno(TechnoClass const * techno)
 			mount.Type = effects[index - own.size()];
 		}
 		LaserTrailTypeClass const * const type = Laser_Trail_Type(mount.Type);
-		if (type == nullptr) {
+		if (type == nullptr || (type->IsDropPodOnly && techno->Is_Foot() && !In_Drop_Pod(static_cast<FootClass const *>(techno)))) {
 			continue;
 		}
 		bool hidden = false;

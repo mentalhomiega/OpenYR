@@ -6,7 +6,7 @@
 ; At frame 300 the harvester counter shows 1/1 in green while the miner works, or 0/1 in red when it idles. After the plant is killed
 ; (frame 330) the power counter shows a negative number in red. After the miner is killed (frame 380) the harvester counter shows 0/0.
 ; Then the mod's UIMD.INI says Show=no (frame 392: no counter line, the option on is not enough), adds Force=yes (frame 395: both shown), the option
-; goes off (frame 398: both still shown), the force goes off with Show=yes (frame 401: none), and a rules overlay forces the power counter (frame 404: power only).
+; goes off (frame 398: both still shown), the force goes off with Show=yes (frame 401: both shown, as Phobos shows them), Show=no comes back, and a rules overlay forces the power counter (frame 404: power only).
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/phobos-sidebar-counters.txt -Map Potomac.mmx -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST +(sidecounter|sidebarcounters|frame \d+: log)|Exception"
 ; Run, modern: the same with -Settings "[Options]`r`nInterfaceStyle=Modern"
 10 uimd phobos-sidebar-counters-uimd.ini
@@ -41,7 +41,8 @@
 399 uimd phobos-sidebar-counters-unforce-uimd.ini
 400 log case 6: option off, Show=yes, no force
 401 sidecounters
-402 rules phobos-sidebar-counters-rules.ini
+402 uimd phobos-sidebar-counters-deny-uimd.ini
+403 rules phobos-sidebar-counters-rules.ini
 403 log case 7: option off, rules force the power counter
 404 sidecounters
 405 quit

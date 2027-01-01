@@ -70,6 +70,8 @@
 #include "shellmap.h"
 
 #include "autotest.h"
+#include "messageboard.h"
+#include "overlaylayer.h"
 #include "replay.h"
 #include "_bench.h"
 #include "_deploymentconfig.h"
@@ -1438,6 +1440,7 @@ void Clear_Scenario(void)
 
 	// No message or chat line of the last game is carried into the next.
 	Session.Messages.Clear();
+	Message_Board_Clear();
 
 	// The planning hints show again in each scenario, as gamemd's Clear_Scenario resets them.
 	Map.Reset_Planning_Hints();
@@ -4637,6 +4640,9 @@ void ScenarioClass::Serialize(SaveStreamClass & stream)
 	if (stream.Is_Loading()) {
 		StartWaypointLimit = Start_Waypoint_Count(starts);
 	}
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(MessageRecords);
+	}
 }
 
 
@@ -5231,7 +5237,7 @@ bool ScenarioClass::Write_INI(CCINIClass & ini, bool mplayer) const
 	ini.Put_String(BASIC, "NextScenario", NextScenarioName);
 	ini.Put_String(BASIC, "AltNextScenario", AltNextScenarioName);
 	ini.Put_String(BASIC, "Name", Description);
-	ini.Put_Int(BASIC, "NewINIFormat", 4);
+	ini.Put_Int(BASIC, "NewINIFormat", NewINIFormat >= WIDE_OVERLAY_FORMAT ? WIDE_OVERLAY_FORMAT : 4);
 	ini.Put_Int(BASIC, "CarryOverCap", CarryOverCap / 100);
 	ini.Put_Bool(BASIC, "EndOfGame", IsEndOfGame);
 	ini.Put_Bool(BASIC, "SkipScore", IsSkipScore);

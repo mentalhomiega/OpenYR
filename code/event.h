@@ -120,6 +120,7 @@ class EventClass
 			BEACON_TEXT,    // Sets the text of the sending house's beacon. The payload is the slot byte, then the text.
 			PLAN_LOOP,      // Closes a unit's plan into a loop back to its first order that goes to the place named.
 			CAMERA_MOVES,   // Says how often the sending player moved the view since the last one; only a spectator's table reads it.
+			AUTO_REPAIR,    // Turns the repair of the sending player's structures on or off, under the rules key ExtendedPlayerRepair.
 
 			LAST_EVENT,			// one past the last event
 		};

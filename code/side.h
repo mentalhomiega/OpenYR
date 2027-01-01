@@ -14,6 +14,7 @@
 #pragma once
 
 #include "abstype.h"
+#include "interfacekeys.h"
 #include "paragroup.h"
 #include "typelist.h"
 
@@ -112,6 +113,9 @@ class SideClass : public AbstractTypeClass
 		 * list is kept in step with each house type's own Side field.
 		 */
 		TypeList<int> Houses;
+
+		// The keys that Phobos adds for what the player of this side sees on the screen.
+		SideInterfaceKeys InterfaceKeys;
 
 		/*
 		 * The place this side has in the [Sides] list that the rules read (see Place_In_Sides), or -1

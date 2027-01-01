@@ -453,7 +453,9 @@ void VoxelAnimClass::AI(void)
 	 * Advance the physics. BOUNCE_IMPACT means the anim just struck the ground
 	 * this frame; BOUNCE_SETTLED means it has come to rest.
 	 */
+	Coord const before = Position;
 	BounceResultType bounce_result = BounceClass::AI();
+	LaserTrails.Update_Projectile(Class->LaserTrailTypes, before, Position, House);
 	if (Class->IsMeteor) {
 		Velocity.Z = Velocity.Z + Gravity;
 	}

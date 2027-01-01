@@ -1,0 +1,27 @@
+; The numbers over objects and the select boxes of Phobos. The rules overlay phobos-object-numbers.ini gives vehicles and
+; structures their health and other values as text, soldiers a share of pips.shp, and each a select box. The player's
+; settings DigitalDisplay.Enable and EnableSelectBox of [Phobos] turn them on.
+; Expected at frame 60: "numbers Health of MTNK: 300/300" with the tank selected, 150/300 after the hurt step, and "numbers Full of
+;             MTNK: 50%"; "numbers Load of ..." for the two soldiers in the transport (2/5); "numbers Strength of GAPOWR"
+;             with its maximum; "numbers Share of E1" as shapes; no line for HTNK, whose type has DigitalDisplay.Disable.
+; Frame 100:  "select box Frame of MTNK below it" and "select box Ring of E1 above it".
+; Frame 160:  nothing is selected: HTK has HealthBar.Permanent, so its "numbers Idle" line goes on.
+; Without the settings no "numbers" or "select box" line appears.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-object-numbers.txt -Settings "[Phobos]`nDigitalDisplay.Enable=yes`nEnableSelectBox=yes" -Width 640 -Height 480 -Seconds 60 -Filter "AUTOTEST|^numbers|^select box|Exception"
+10 rules phobos-object-numbers.ini
+20 grantunit MTNK 56 30
+21 grantunit E1 58 30
+22 grantunit HTNK 60 30
+23 grantunit HTK 62 30
+24 grantunit SHAD 54 34
+25 own GAPOWR 58 34
+28 reveal
+30 view 58 32
+40 select MTNK
+41 selectadd E1
+42 selectadd HTNK
+43 selectadd GAPOWR
+44 selectadd SHAD
+70 hurt MTNK 50
+80 windowshot phobos-numbers-1
+100 quit

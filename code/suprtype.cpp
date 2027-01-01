@@ -15,6 +15,7 @@
 #include "_mixfile.h"
 #include "building.h"
 #include "builtype.h"
+#include "cameopcx.h"
 #include "cell.h"
 #include "findmake.h"
 #include "globals.h"
@@ -152,7 +153,7 @@ void SuperWeaponTypeClass::Post_Load(void)
 	_makepath(fullname, NULL, NULL, SidebarImage, ".SHP");
 	CameoData = (ShapeSet *)MFCD::Retrieve(fullname);
 	if (CameoData == NULL) {
-		CameoData = (ShapeSet *)MFCD::Retrieve("XXICON.SHP");
+		CameoData = Missing_Cameo(SidebarPCX);
 	}
 }
 
@@ -204,6 +205,7 @@ void SuperWeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Keys);
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		stream.Serialize(PhobosKeys);
+		KeyTable::Serialize(InterfaceKeys, stream);
 	}
 }
 
@@ -517,6 +519,7 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass const & ini)
 		Keys.ParaDefault.IsSet = Keys.ParaDefault.Types.Count() > 0 || Keys.ParaDefault.Num.Count() > 0 || Keys.ParaDefault.Aircraft != NULL;
 		Keys.Read_Para_Owners(ini, IniName);
 		PhobosKeys.Read(ini, IniName);
+		KeyTable::Read(InterfaceKeys, ini, IniName);
 
 		// Ares forces the charge drain on for the behaviors that run on it.
 		if (Type == SUPER_BATTERY || Type == SUPER_FIRESTORM) {
@@ -541,7 +544,7 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass const & ini)
 		_makepath(fullname, NULL, NULL, SidebarImage, ".SHP");
 		CameoData = (ShapeSet *)MFCD::Retrieve(fullname);
 		if (CameoData == NULL) {
-			CameoData = (ShapeSet *)MFCD::Retrieve("XXICON.SHP");
+			CameoData = Missing_Cameo(SidebarPCX);
 		}
 
 		return(true);

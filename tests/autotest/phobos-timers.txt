@@ -1,0 +1,23 @@
+; The timers of superweapons: ShowTimer.Priority, ShowTimer.Percentage and SuperWeaponTimer.Percentage (Phobos), and the game time
+; that [Phobos] ShowGameTime of the player's file shows at the top right of the map.
+; Expected: the timerline lines at frame 100 list the Psychic Dominator, then the nuclear missile, then the lightning storm, whose
+; line is a percentage such as 1.00%. At frame 120 the first two are percentages and the storm shows minutes and seconds.
+; The picture shows "Time: 00:0x" on a dark plate at the top right of the map.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-timers.txt -Width 640 -Height 480 -Seconds 90 -Settings "[Phobos]`r`nShowGameTime=yes" -Filter "timerline|Exception"
+; Run, real seconds: the same with RealTimeTimers=yes below ShowGameTime. The times are then shorter or longer by the speed of the match.
+9 rules phobos-timers.ini
+20 own GAWEAT 60 34
+21 own NAMISL 66 34
+22 own YAPPET 72 34
+23 own GAPOWR 60 42
+24 own GAPOWR 63 42
+25 own GAPOWR 66 42
+26 own GAPOWR 69 42
+27 own GAPOWR 72 42
+28 reveal
+30 view 66 36
+100 timerlines
+104 windowshot phobos-timers
+110 rules phobos-timers-all.ini
+120 timerlines
+130 quit

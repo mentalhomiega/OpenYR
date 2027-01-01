@@ -32,6 +32,7 @@ set(DRAW_ONLY_FILES
     "code/gpuvoxel.cpp"        # GPU voxel drawing
     "code/hdrcolour.cpp"       # colour transfer curves
     "code/hud.cpp"             # interface drawing
+    "code/interfacetips.cpp"   # tooltip boxes
     "code/laser.cpp"           # laser beam drawing
     "code/pixelscale.cpp"      # pixel art enlargement on the loading screen
     "code/nettiming.cpp"       # network timing statistics
