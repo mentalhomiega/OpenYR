@@ -577,3 +577,36 @@ double TrajMath::ParabolaShot::Angle_Meet_Time(Place const & source, Place const
 		return(up + Sim_Sqrt(2 * fall / Gravity) - time);
 	}));
 }
+
+
+TrajMath::Vector TrajMath::Arcing_Throw(Vector const & way, double gravity, bool is_lobber)
+{
+	double const distance = Flat_Length(way.X, way.Y);
+	// A target higher up than it is far away takes the high arc too.
+	bool const is_high = is_lobber || To_Int(distance) < way.Z;
+	double const share = is_high ? 0.45 : (way.Z > 0.0 ? 0.68 : 1.0);
+	double const speed = share * Sim_Sqrt(std::max(distance * gravity * 1.2, 0.0));
+	if (distance < TINY || speed < TINY) {
+		return(Vector(0.0, 0.0, speed));
+	}
+	double const frames = distance / speed;
+	return(Vector(way.X / frames, way.Y / frames, way.Z / frames + gravity * frames / 2));
+}
+
+
+TrajMath::Vector TrajMath::Fanned_Out(Vector const & velocity, double direction, int segments, int segment)
+{
+	double const speed = Flat_Length(velocity.X, velocity.Y);
+	if (segments <= 0 || speed <= 0.0) {
+		return(velocity);
+	}
+	double const angle = direction + PI / 2 - PI / segments * segment;
+	return(Vector(Sim_Cos(angle) * speed, Sim_Sin(angle) * speed, velocity.Z));
+}
+
+
+int TrajMath::Direction_Entry(double x, double y, int count)
+{
+	double const turns = Sim_Atan2(y, x) / (2 * PI) + 1.5;
+	return(To_Int(turns * count - count / 8 + 0.5) % count);
+}

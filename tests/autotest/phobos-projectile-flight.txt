@@ -1,0 +1,27 @@
+; Flight keys of Phobos. The overlay phobos-projectile-flight.ini gives the Rhino tank a missile with MissileKeepTargetCoord,
+; the Grizzly tank one with its own MissileSafetyAltitude, the Lasher tank one with VerticalInitialFacing and the Black Eagle
+; a Parachuted bomb. Both missiles chase a Kirov that dies at frame 201 while they fly.
+; Expected:
+;   After frame 201 "detonate" of TestKeepMissile at the height of the Kirov, 472, and of TestClimbMissile above 1700.
+;   "VerticalInitialFacing of TestNoseMissile: level", its target being no lower than the tank.
+;   "parachute of TestBomb" with a fall of -2, and "detonate" on the ground below.
+;   "savetrip drop: 60 frames after the save on frame N are the same".
+; Without the keys both missiles burst at the MissileSafetyAltitude of the rules, and the bomb drops like a stone.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-projectile-flight.txt -Seconds 120 -Uncapped -Filter "detonate frame|parachute of|VerticalInitial|savetrip [a-z]+:|airborne|Exception"
+10 rules phobos-projectile-flight.ini
+30 command CenterBase
+35 reveal
+40 grantunit HTNK 56 26
+41 grantunit MTNK 56 30
+42 grantunit LTNK 56 36
+43 enemy ZEP 64 28
+200 airborne ZEP
+201 kill ZEP
+260 enemy GAPOWR 62 36
+261 grantunit BEAG 52 40
+262 enemy GAPOWR 62 42
+270 forceattack LTNK 62 36
+330 strike BEAG 62 42
+1 savetrip drop 420 60
+1 savetrip quit
+700 quit

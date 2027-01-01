@@ -213,6 +213,39 @@ void Test_Parabolas(void)
 	Check(!shot.Meet(Place(0, 0, 0), Place(1000, 0, 0), Place(800, 0, 0), aim, velocity) && aim == Place(1000, 0, 0), "a target that outruns the projectile is not met");
 }
 
+
+
+// The shots that leave without a muzzle.
+void Test_Loose_Shots(void)
+{
+	double const gravity = 6;
+	for (bool lobber : {false, true}) {
+		for (Vector const & way : {Vector(2000, 0, 0), Vector(-900, 1200, 300), Vector(800, 600, -400), Vector(100, 0, 900)}) {
+			Vector const velocity = Arcing_Throw(way, gravity, lobber);
+			double const frames = Flat_Length(way.X, way.Y) / Flat_Length(velocity.X, velocity.Y);
+			Check(Near(velocity.X * frames, way.X) && Near(velocity.Y * frames, way.Y), "an arcing throw goes toward its target");
+			Check(Near(velocity.Z * frames - gravity * frames * frames / 2, way.Z, 0.01), "an arcing throw comes down on its target");
+		}
+	}
+	Vector const up = Arcing_Throw(Vector(0, 0, 500), gravity, false);
+	Check(up.X == 0 && up.Y == 0, "a throw straight up has no level speed");
+
+	Vector const ahead = Fanned_Out(Vector(0, 100, -7), 0.0, 4, 2);
+	Check(Near(ahead.X, 100) && Near(ahead.Y, 0) && ahead.Z == -7, "the middle of the fan is its direction");
+	Vector const side = Fanned_Out(Vector(0, 100, -7), 0.0, 4, 0);
+	Check(Near(side.X, 0) && Near(side.Y, 100), "the fan starts a quarter turn to one side");
+	Vector const still = Fanned_Out(Vector(0, 0, -7), 0.0, 4, 0);
+	Check(still.X == 0 && still.Y == 0 && still.Z == -7, "a fall straight down has no fan");
+
+	for (int count : {8, 16, 32}) {
+		for (double angle = -3.1; angle < 3.2; angle += 0.1) {
+			int const entry = Direction_Entry(std::cos(angle), std::sin(angle), count);
+			Check(entry >= 0 && entry < count, "every direction has an entry");
+		}
+	}
+	Check(Direction_Entry(1, 0, 8) != Direction_Entry(0, 1, 8), "two directions have two entries");
+}
+
 }
 
 
@@ -225,6 +258,7 @@ int main(void)
 	Test_Damage();
 	Test_Slopes();
 	Test_Parabolas();
+	Test_Loose_Shots();
 	std::printf("%d checks, %d failures\n", Checked, Failures);
 	return(Failures == 0 ? 0 : 1);
 }

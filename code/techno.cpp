@@ -2468,7 +2468,8 @@ bool TechnoClass::Clear_Line_Of_Fire(Coord const & source, AbstractClass const *
 
 	CellClass * obstacle = Find_Projectile_Obstacle(source, target->Center_Coord(), weapon->Bullet, House);
 	if (obstacle == NULL) {
-		return(!weapon->Bullet->IsSubjectToGround || !Is_Line_Below_Ground(source, target, weapon));
+		return(weapon->Bullet->Terrain_Obstacle(source, target->Center_Coord(), true) == NULL
+			&& (!weapon->Bullet->IsSubjectToGround || !Is_Line_Below_Ground(source, target, weapon)));
 	}
 	return(obstacle->Has_Wall_Or_Gate() && weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsWallDestroyer);
 }
@@ -6542,7 +6543,11 @@ bool TechnoClass::Launch_Pitch(BulletClass const * bullet, int which, int max_sp
 		double const gravity = bullet->Class->Pull();
 		int planar = Point2D(displacement).Gamemd_Length();
 		valid_arc = Calculate_Projectile_Pitch(Should_Use_High_Arc(which), max_speed, planar, displacement.Z, gravity, pitch);
-	} else if (bullet->Class->IsVoxel) {
+	} else if (bullet->Class->Keys.VerticalInitialFacing.value_or(false)) {
+		// VerticalInitialFacing=yes (Phobos): nose down at a lower target, and level at any other.
+		pitch = bullet->TarCom->Center_Coord().Z < Center_Coord().Z ? DirType(-M_PI / 2) : DirType(0.0);
+		AUTOTEST_LOG("VerticalInitialFacing of %s: %s\n", bullet->Class->Name(), pitch == DirType(0.0) ? "level" : "down");
+	} else if (bullet->Class->IsVoxel && !bullet->Class->Keys.VerticalInitialFacing.has_value()) {
 		// A plain 0 is DirType's straight up, so level flight is 0.0 radians and a Vertical projectile falls.
 		pitch = bullet->Class->IsVertical ? DirType(-M_PI / 2) : DirType(0.0);
 	} else {

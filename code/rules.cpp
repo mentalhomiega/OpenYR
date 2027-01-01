@@ -1938,6 +1938,7 @@ bool RulesClass::Combat_Damage(CCINIClass const & ini)
 		IsSplitsUseWeaponTargeting = ini.Get_Bool(COMBATDAMAGE, "Splits.UseWeaponTargeting", IsSplitsUseWeaponTargeting);
 		IsAirburstUseCluster = ini.Get_Bool(COMBATDAMAGE, "Airburst.UseCluster", IsAirburstUseCluster);
 		IsAirburstTargetAsSourceSkipHeight = ini.Get_Bool(COMBATDAMAGE, "Airburst.TargetAsSource.SkipHeight", IsAirburstTargetAsSourceSkipHeight);
+		ProjectileDefault.Read_CombatDamage(ini, COMBATDAMAGE);
 		IsAirburstWeaponApplyFirepowerMult = ini.Get_Bool(COMBATDAMAGE, "AirburstWeapon.ApplyFirepowerMult", IsAirburstWeaponApplyFirepowerMult);
 		IsCritAnimOnAffectedTargets = ini.Get_Bool(COMBATDAMAGE, "Crit.AnimOnAffectedTargets", IsCritAnimOnAffectedTargets);
 		IsCritSuppressWhenIntercepted = ini.Get_Bool(COMBATDAMAGE, "Crit.SuppressWhenIntercepted", IsCritSuppressWhenIntercepted);
@@ -2357,6 +2358,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		TreeFlammability = ini.Get_Float(GENERAL, "TreeFlammability", TreeFlammability);
 		MissileROTVar = ini.Get_Float(GENERAL, "MissileROTVar", MissileROTVar);
 		MissileSpeedVar = ini.Get_Float(GENERAL, "MissileSpeedVar", MissileSpeedVar);
+		ProjectileDefault.Read_General(ini, GENERAL);
 		MissileSafetyAltitude = ini.Get_Int(GENERAL, "MissileSafetyAltitude", MissileSafetyAltitude);
 		ApproachTargetResetMultiplier = ini.Get_Int(GENERAL, "ApproachTargetResetMultiplier", ApproachTargetResetMultiplier);
 		DropPodWeapon = TGet_Class(ini, GENERAL, "DropPodWeapon", DropPodWeapon);
@@ -4624,6 +4626,9 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 		stream.Serialize(AdvancedAIOrders);
 		stream.Serialize(IsRepairBaseNodes);
 		stream.Serialize(IsPromoteIncludeSpawns);
+	}
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		ProjectileDefault.Serialize(stream);
 	}
 }
 

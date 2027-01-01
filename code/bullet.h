@@ -42,6 +42,7 @@
 #include "draw.hh"
 
 #include <memory>
+#include <optional>
 #include <vector>
 
 
@@ -172,6 +173,9 @@ class BulletClass : public ObjectClass
 		bool Is_Over_Target_Cell(Coord const & coord) const;
 		void Resolve_Impact(Coord & coord, bool forced, bool collided, ImpactType impact);
 		void Set_Off(bool forced);
+		void Parachute_AI(void);
+		void Fire_Return_Weapon(void);
+		void Fire_Bomblet(AbstractClass * target, int number, bool is_stock);
 
 	public:
 
@@ -181,6 +185,9 @@ class BulletClass : public ObjectClass
 		Coord const & Source_Coord(void) const {return(SourceCoord);}
 		// The point it was sent to.
 		Coord Fuse_Coord(void) const {return(Fuse.Fuse_Target());}
+
+		// How fast a Parachuted projectile (Phobos) sinks, in leptons a frame and below 0; none for any other.
+		std::optional<int> ParachuteFall;
 
 		// The flight of a Trajectory projectile (Phobos) since it was launched; null for any other.
 		std::unique_ptr<TrajectoryClass> Trajectory;

@@ -109,6 +109,8 @@
 #include "animtype.h"
 #include "building.h"
 #include "bullet.h"
+#include "bullettype.h"
+#include "lightcon.h"
 #include "linetrail.h"
 #include "builtype.h"
 #include "cell.h"
@@ -124,10 +126,12 @@
 #include "map.h"
 #include "mono.h"
 #include "objtype.h"
+#include "playerdisplay.h"
 #include "goptions.h"
 #include "rendercheck.h"
 #include "renderscene.h"
 #include "rules.h"
+#include "scheme.h"
 #include "savestream.h"
 #include "session.h"
 #include "shapeset.h"
@@ -2101,6 +2105,10 @@ bool ObjectClass::Paradrop(Coord const & coord)
 		**	(0x5F5940) places it. A dropped bomb's chute starts at the bomb itself.
 		*/
 		AnimTypeClass const * chute = RTTI == RTTI_BULLET ? Rule->BombParachute : Rule->Parachute;
+		BulletClass const * const bomb = RTTI == RTTI_BULLET ? static_cast<BulletClass const *>(this) : NULL;
+		if (bomb != NULL && bomb->Class->Keys.BombParachute != NULL) {
+			chute = bomb->Class->Keys.BombParachute;
+		}
 		if (Is_Techno() && static_cast<TechnoClass const *>(this)->TClass->ParachuteAnim != NULL) {
 			chute = static_cast<TechnoClass const *>(this)->TClass->ParachuteAnim;
 		}
@@ -2123,6 +2131,10 @@ bool ObjectClass::Paradrop(Coord const & coord)
 			TechnoClass * techno = dynamic_cast<TechnoClass *>(this);
 			if (techno != NULL) {
 				anim->AlternativeDrawer = techno->Remap_Converter();
+				anim->AlternativeBrightness = Map[coord].Brightness;
+			} else if (bomb != NULL && bomb->Class->Keys.IsParachuted && bomb->Owner_House() != NULL) {
+				// The chute of a Parachuted bomb takes the firing house's colours (Phobos).
+				anim->AlternativeDrawer = ColorSchemes[House_Display_Scheme(bomb->Owner_House())]->Converter;
 				anim->AlternativeBrightness = Map[coord].Brightness;
 			}
 		}

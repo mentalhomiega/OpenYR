@@ -1,0 +1,27 @@
+; What a projectile sends out where it bursts, with the keys of Phobos. The overlay phobos-projectile-pieces.ini gives the
+; Rhino tank a burst of bomblets with AirburstWeapon.HeadToTarget and .UseFiringEffects, the Grizzly tank five bomblets with
+; .RadialFireSegments, the Lasher tank a ReturnWeapon and the Apocalypse tank shrapnel with Shrapnel.UseWeaponTargeting and
+; .IgnoreHitBuildings.
+; Expected:
+;   Rhino:      "loose shot TestDartGun" lines with a level velocity, each toward a neighbour of the cell that was hit.
+;   Grizzly:    five "loose shot TestDartGun" lines whose velocities fan out over half a circle.
+;   Lasher:     "loose shot TestReturnDart" with damage 110, the 100 of the weapon and the firepower of an elite tank.
+;   Apocalypse: "Shrapnel:" names GAPOWR once, and E1, the soldier of the firer's own house, never.
+; Without the keys the bomblets fall with a velocity of 0,0,-5, nothing comes back, and GAPOWR takes several pieces.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-projectile-pieces.txt -Seconds 60 -Uncapped -Filter "AUTOTEST loose|Shrapnel:|Exception"
+10 rules phobos-projectile-pieces.ini
+30 command CenterBase
+35 reveal
+40 grantunit HTNK 56 26
+41 grantunit MTNK 56 31
+42 grantunit LTNK 56 36
+43 grantunit APOC 56 41
+44 rank LTNK 2
+45 enemy GAPOWR 61 30
+46 enemy GAPOWR 62 40
+47 own E1 61 42
+100 forceattack HTNK 62 25
+130 forceattack MTNK 58 30
+160 forceattack LTNK 62 36
+200 forceattack APOC 61 41
+260 quit

@@ -573,6 +573,8 @@ a default and returns it when the section or entry is missing.
 | `Detonate_Warhead_At(coord, target, warhead, damage, firer, house, full, bright, projectile)` | `bullet.h` | The same for any firer and house, with no projectile needed; the firer may be null. |
 | `BulletClass::Firer()`, `Source_Coord()`, `Fuse_Coord()`, `Set_Off(forced)` | `bullet.h` | Who fired a projectile, where it started, the point its fuse measures to, and the end of its flight with any animation the warhead puts first. |
 | `BulletTypeClass::Pull()` | `bullettype.h` | The gravity a projectile type falls under: its own or that of the rules, halved for a Floater. |
+| `BulletTypeClass::Terrain_Obstacle(source, target, is_targeting)` | `bullettype.h` | The first cell on the way whose land or water stops the projectile (`SubjectToLand`, `SubjectToWater`), or null. |
+| `LooseShot` | `looseshot.h` | A projectile of a weapon that no muzzle fires, such as a bomblet or a return shot: fill in weapon, target, firer, damage and start, then `Fire()`. It can show the weapon's muzzle effects and its beam. |
 | `Crit_Chance(warhead, firer)` | `crit.h` | A warhead's Phobos critical hit chance for a firer, with its VeteranCritChance when it has the CRITCHANCE ability. |
 | `TechnoClass::Clear_Disguise()` | `techno.h` | Drops a disguise and a Mirage vehicle's terrain look. |
 | `VeterancyClass::Set_Rank(rank)` | `veteran.h` | Sets experience to the start of rank 0 (rookie), 1 (veteran) or 2 (elite). |

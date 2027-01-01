@@ -38,6 +38,7 @@
 #include "face.h"
 #include "flyingtext.h"
 #include "mission.hh"
+#include "projectilekeys.h"
 #include "tunnelnet.h"
 
 #include "diff.hh"
@@ -2772,6 +2773,7 @@ class RulesClass
 		bool IsAirburstUseCluster;
 		bool IsAirburstTargetAsSourceSkipHeight;
 		bool IsAirburstWeaponApplyFirepowerMult;
+		ProjectileDefaults ProjectileDefault;
 		bool IsCritAnimOnAffectedTargets;
 		bool IsCritSuppressWhenIntercepted;
 		// BuildingTypeSelectable (Phobos): the type-select key selects structures too, not only those that undeploy.

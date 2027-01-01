@@ -106,4 +106,15 @@ namespace TrajMath
 			double Height_Meet_Time(Place const & source, Place const & aim, Place const & step) const;
 			double Angle_Meet_Time(Place const & source, Place const & aim, Place const & step, double radians) const;
 	};
+
+// The velocity that throws an arcing projectile the way from its start to its target under that gravity, as a weapon's
+// own shot is thrown: a lobbed one higher and slower.
+Vector Arcing_Throw(Vector const & way, double gravity, bool is_lobber);
+
+// A velocity turned to its place in a fan of half a circle around the direction, which is in radians. The level speed stays.
+Vector Fanned_Out(Vector const & velocity, double direction, int segments, int segment);
+
+// The entry of a list with one picture for each direction that shows the velocity, the first one being north.
+int Direction_Entry(double x, double y, int count);
+
 }
