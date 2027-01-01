@@ -32,6 +32,7 @@
 #include "team.h"
 #include "teamtype.h"
 #include "dbgprint.h"
+#include "debugmode.h"
 #include "techno.h"
 #include "techtype.h"
 #include "unit.h"
@@ -90,7 +91,7 @@ bool Can_Capture_Permanently(TechnoClass const * firer, TechnoClass const * targ
 	if (target->Is_Immune_To_Psionics() || (target->RTTI == RTTI_UNIT && target->BunkerLinkedItem != NULL)) {
 		return(false);
 	}
-	if (target->MindControlledByHouse != NULL || target->Is_Iron_Curtained()) {
+	if (target->MindControlledByHouse != NULL || target->Is_Iron_Curtained() || Debug_Blocks_Damage(target)) {
 		return(false);
 	}
 	return(!Is_Being_Built_Or_Sold(target));
@@ -146,7 +147,7 @@ bool CaptureManagerClass::Can_Capture(TechnoClass const * target) const
 	if (target->MindControlledBy != NULL || target->MindControlledByHouse != NULL || target->IsPermaControlled) {
 		return(false);
 	}
-	if (target->Is_Iron_Curtained()) {
+	if (target->Is_Iron_Curtained() || Debug_Blocks_Damage(target)) {
 		return(false);
 	}
 	// A full manager may still take the target when it lets go of units to make room (MultiMindControl.ReleaseVictim,

@@ -20,6 +20,7 @@
 #include "cell.h"
 #include "combat.h"
 #include "csf.h"
+#include "debugmode.h"
 #include "dialog.hh"
 #include "globals.h"
 #include "house.h"
@@ -173,7 +174,7 @@ void PsychicDominatorClass::AI(void)
 /// </summary>
 bool PsychicDominatorClass::Can_Be_Dominated(TechnoClass const * techno, SuperWeaponKeys const * keys)
 {
-	if (techno == NULL || techno->RTTI == RTTI_BUILDING || techno->Is_Iron_Curtained() || techno->TClass->IsBalloonHover || techno->In_Air()) {
+	if (techno == NULL || Debug_Blocks_Damage(techno) || techno->RTTI == RTTI_BUILDING || techno->Is_Iron_Curtained() || techno->TClass->IsBalloonHover || techno->In_Air()) {
 		return(false);
 	}
 	if (techno->Is_Immune_To_Psionics() && (keys == nullptr || !keys->DominatorCaptureImmuneToPsionics)) {
@@ -242,7 +243,7 @@ void PsychicDominatorClass::Fire(void)
 			if (!object->Is_Techno()) continue;
 			TechnoClass * techno = (TechnoClass *)object;
 			bool const structure = techno->RTTI == RTTI_BUILDING;
-			if (structure ? !(takes_structures && !techno->Is_Iron_Curtained()) : !Can_Be_Dominated(techno, keys)) continue;
+			if (structure ? !(takes_structures && !techno->Is_Iron_Curtained() && !Debug_Blocks_Damage(techno)) : !Can_Be_Dominated(techno, keys)) continue;
 			if (keys != nullptr) {
 				HouseClass const * victim = techno->Owner_HouseClass();
 				if (victim != NULL && !SuperRules::House_Passes(keys->AffectsHouse, victim == Owner, Owner->Is_Ally(victim))) continue;

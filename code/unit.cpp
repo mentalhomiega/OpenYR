@@ -1630,7 +1630,7 @@ void UnitClass::Eject_Passengers(void)
 /// <returns>bool; Was the driver taken? When false, the vehicle is left as it was and takes the hit's damage.</returns>
 bool UnitClass::Kill_Driver(WarheadTypeClass const * warhead, TechnoClass * source, HouseClass const * source_house)
 {
-	if (warhead == NULL || !Can_Lose_Driver(warhead->KillDriverBelowPercent)) {
+	if (warhead == NULL || Debug_Blocks_Damage(this) || !Can_Lose_Driver(warhead->KillDriverBelowPercent)) {
 		return(false);
 	}
 
