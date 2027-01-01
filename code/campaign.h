@@ -110,9 +110,13 @@ void Read_YR_Campaigns(void);
 // (DeploymentConfigClass::Offers_RA2_Missions). Call it after every other battle list is read.
 void Read_RA2_Campaigns(void);
 
-// Makes the files the campaign opens come from its mission pack first and leaves other packs out of the search; a campaign of
-// the main game, or none, gets the main game's files (see Use_Campaign_Files in mods.h). Does nothing while no pack is active.
-void Use_Campaign_Files_Of(int campaign);
+// Makes the content of the campaign's mission pack the content in force; a campaign of the main game, or none, gets the
+// game's own (see Pack_Content_Use in packcontent.h). A map without a campaign that the game does not have, such as one a
+// client starts, gets the content of the first pack that has it.
+void Use_Campaign_Files_Of(int campaign, char const * map = NULL);
+
+// Takes the mission packs' campaigns out of the list, before Init_Campaigns lists them again for other packs.
+void Forget_Pack_Campaigns(void);
 
 // The key the record of won missions keeps a campaign's mission under: the map file name for the main game, and the pack's
 // folder name before it ("folder/map.map") for a mission pack, so two packs' maps of one name do not share a win.

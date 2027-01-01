@@ -55,6 +55,7 @@
 #include "_keyboar.h"
 #include "init.h"
 #include "_map.h"
+#include "_mixfile.h"
 #include "beacon.h"
 #include "queue.h"
 #include "rocket.h"
@@ -149,6 +150,7 @@
 #include "sidecounters.h"
 #include "superbar.h"
 #include "_uicontrol.h"
+#include "csf.h"
 #include "debugconsole.h"
 #include "debugmode.h"
 #include "hud.h"
@@ -238,6 +240,7 @@
 #include "emissive.h"
 #include "surface.h"
 #include "dsurface.h"
+#include "packcontent.h"
 #include "truecolour.h"
 #include "weapon.h"
 #include "waypoint.h"
@@ -12985,6 +12988,20 @@ static void Typecrc_Step(StepType const &)
 }
 
 
+// packstate [label]: the mission pack whose files count now, how many archives are searched, and the text the label has.
+static void Packstate_Step(StepType const & step)
+{
+	int archives = 0;
+	for (MFCD * mix = MFCD::First_Attached(); mix != NULL; mix = mix->Next_Attached()) {
+		archives++;
+	}
+	std::string const & folder = Pack_Content_In_Use();
+	DebugString("AUTOTEST packstate %s files %s archives %d text %s\n", folder.empty() ? "-" : Mod_Folder_Own_Name(folder).c_str(),
+		Mission_Pack_In_Use().empty() ? "-" : Mod_Folder_Own_Name(Mission_Pack_In_Use()).c_str(), archives,
+		step.Argument.empty() ? "-" : Fetch_String_UTF8(step.Argument.c_str()).c_str());
+}
+
+
 // perflog <0|1>: turns the once-a-second Perf lines on or off, as [Options] PerfLog does.
 static void Perflog_Step(StepType const & step)
 {
@@ -14049,6 +14066,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"airborne", Airborne_Step},
 		{"rocket", Rocket_Step},
 		{"typedump", Type_Dump_Step},
+		{"packstate", Packstate_Step},
 		{"spawns", Spawn_Probe_Step},
 		{"waypoint", Waypoint_Step},
 		{"wpsend", Wpsend_Step},

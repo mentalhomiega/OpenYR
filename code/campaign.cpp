@@ -21,6 +21,7 @@
 #include "globals.h"
 #include "modchoice.h"
 #include "mods.h"
+#include "packcontent.h"
 #include "rawfile.h"
 #include "savestream.h"
 #include "scenario.h"
@@ -112,11 +113,11 @@ static char const * Stray_Section(CCINIClass const & ini, char const * name)
 }
 
 
-// The number of a mission pack among the active packs, counting from one, which names the pack's campaigns.
+// The number of a mission pack among the installed packs, counting from one, which names the pack's campaigns.
 static int Pack_Number(std::string const & folder)
 {
 	int number = 0;
-	for (ModClass const & pack : Active_Mission_Packs()) {
+	for (ModClass const & pack : Installed_Mission_Packs()) {
 		number++;
 		if (Equals_No_Case(pack.Folder, folder)) {
 			return(number);
@@ -341,12 +342,36 @@ void Read_RA2_Campaigns(void)
 }
 
 
-void Use_Campaign_Files_Of(int campaign)
+void Use_Campaign_Files_Of(int campaign, char const * map)
 {
 	if (campaign >= 0 && campaign < Campaigns.Count() && Campaigns[campaign] != NULL) {
-		Use_Campaign_Files(Campaigns[campaign]->Pack);
-	} else {
-		Restore_Mod_File_Order();
+		Pack_Content_Use(Campaigns[campaign]->Pack);
+		return;
+	}
+	if (map != NULL) {
+		auto const has_map = [map](std::string const & folder) {
+			PackFilesScope const files(folder);
+			return(CCFileClass(map).Is_Available());
+		};
+		if (!has_map(std::string())) {
+			for (ModClass const & pack : Installed_Mission_Packs()) {
+				if (has_map(pack.Folder)) {
+					Pack_Content_Use(pack.Folder);
+					return;
+				}
+			}
+		}
+	}
+	Pack_Content_Use(std::string());
+}
+
+
+void Forget_Pack_Campaigns(void)
+{
+	for (int index = Campaigns.Count() - 1; index >= 0; index--) {
+		if (Campaigns[index] != NULL && !Campaigns[index]->Pack.empty()) {
+			delete Campaigns[index];
+		}
 	}
 }
 

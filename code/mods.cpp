@@ -32,6 +32,15 @@ static char const * const ManifestName = "mod.ini";
 static std::vector<std::string> CommandLineMods;
 static std::vector<ModClass> Mods;
 
+// The mission packs the running game offers, those of them that Mods= or the command line names, and the folder of the one
+// whose files count now, which is then the last of Mods.
+static std::vector<ModClass> Packs;
+static std::vector<ModClass> NamedPacks;
+static std::string PackInUse;
+
+// The search order the mods gave, without the mission packs.
+static std::vector<std::string> FileOrder;
+
 
 std::string const & ModClass::Overlay(ModOverlayType type) const
 {
@@ -403,14 +412,15 @@ static void Log_Overlay(char const * what, std::string const & path)
 
 
 /// <summary>
-/// Adds the folders the mod's lobby map list names to the search, such as Mental Omega's MapsMO\Standard. A map is
+/// The folders the mod's lobby map list names, such as Mental Omega's MapsMO\Standard, which are searched as well. A map is
 /// opened by its file name alone, so a map below the top of the mod folder is found only this way.
 /// </summary>
-static void Add_Map_Folders(ModClass const & mod)
+static std::vector<std::string> Map_Folders(ModClass const & mod)
 {
+	std::vector<std::string> folders;
 	LobbyIniClass maps;
 	if (mod.LobbyMapsFile.empty() || !maps.Load(mod.LobbyMapsFile)) {
-		return;
+		return(folders);
 	}
 
 	for (std::string const & relative : Lobby_Map_Folders(maps)) {
@@ -418,10 +428,10 @@ static void Add_Map_Folders(ModClass const & mod)
 		std::replace(folder.begin(), folder.end(), '/', (char)std::filesystem::path::preferred_separator);
 		std::error_code error;
 		if (std::filesystem::is_directory(folder, error)) {
-			CDFileClass::Add_Priority_Drive(folder.c_str());
-			DebugString("[Mods] Maps are also read from %s\n", folder.c_str());
+			folders.push_back(folder);
 		}
 	}
+	return(folders);
 }
 
 
@@ -432,27 +442,6 @@ static void Add_Map_Folders(ModClass const & mod)
 /// and a folder named a second time keeps its first place.
 /// </summary>
 /// <param name="list">The comma separated mod list from the deployment's configuration.</param>
-void Apply_Mod_Kinds(std::vector<ModKindEntryType> const & data)
-{
-	for (ModClass & mod : Mods) {
-		if (mod.Declared) {
-			continue;
-		}
-		std::string const own = Mod_Folder_Own_Name(mod.Folder);
-		auto const same = std::find_if(data.begin(), data.end(), [&own](ModKindEntryType const & entry) { return(_stricmp(entry.Folder.c_str(), own.c_str()) == 0); });
-		if (same != data.end()) {
-			mod.Kind = same->Kind;
-			mod.For = same->For;
-		}
-	}
-}
-
-
-// The search order the mods gave, kept while Use_Campaign_Files changes it.
-static std::vector<std::string> FileOrder;
-static bool FileOrderAltered = false;
-
-
 void Init_Mods(char const * list)
 {
 	std::vector<std::string> names = Parse_Mod_List(list);
@@ -486,7 +475,10 @@ void Init_Mods(char const * list)
 		ModClass const mod = Read_Mod(folder);
 
 		// The last folder added is searched first, so a map at the top of the mod folder is found before one in a map folder.
-		Add_Map_Folders(mod);
+		for (std::string const & maps : Map_Folders(mod)) {
+			CDFileClass::Add_Priority_Drive(maps.c_str());
+			DebugString("[Mods] Maps are also read from %s\n", maps.c_str());
+		}
 		CDFileClass::Add_Priority_Drive(mod.Folder.c_str());
 		Mods.push_back(mod);
 
@@ -501,7 +493,6 @@ void Init_Mods(char const * list)
 		DebugString("[Mods] %d mods active.\n", (int)Mods.size());
 	}
 	FileOrder = CDFileClass::Priority_Drives();
-	FileOrderAltered = false;
 }
 
 
@@ -547,8 +538,10 @@ void Apply_Mod_Files(DeploymentConfigClass & config)
 void Clear_Mods(void)
 {
 	Mods.clear();
+	Packs.clear();
+	NamedPacks.clear();
+	PackInUse.clear();
 	FileOrder.clear();
-	FileOrderAltered = false;
 	CommandLineMods.clear();
 }
 
@@ -559,54 +552,115 @@ std::vector<ModClass> const & Active_Mods(void)
 }
 
 
-std::vector<ModClass> Active_Mission_Packs(void)
+std::vector<ModClass> const & Installed_Mission_Packs(void)
 {
-	std::vector<ModClass> packs;
-	std::copy_if(Mods.begin(), Mods.end(), std::back_inserter(packs), [](ModClass const & mod) { return(mod.Kind == ModKindType::MISSIONS); });
-	return(packs);
+	return(Packs);
 }
 
 
-ModClass const * Active_Mission_Pack(std::string const & folder)
+ModClass const * Installed_Mission_Pack(std::string const & folder)
 {
-	for (ModClass const & mod : Mods) {
-		if (mod.Kind == ModKindType::MISSIONS && Equals_No_Case(mod.Folder, folder)) {
-			return(&mod);
-		}
-	}
-	return(nullptr);
+	auto const pack = std::find_if(Packs.begin(), Packs.end(), [&folder](ModClass const & each) { return(Equals_No_Case(each.Folder, folder)); });
+	return(pack != Packs.end() ? &*pack : nullptr);
 }
 
 
-void Use_Campaign_Files(std::string const & pack_folder)
+std::string const & Mission_Pack_In_Use(void)
 {
-	std::vector<ModClass> const packs = Active_Mission_Packs();
-	if (packs.empty()) {
-		return;
-	}
+	return(PackInUse);
+}
 
-	auto const in_pack = [&packs](std::string const & path) {
-		return(std::any_of(packs.begin(), packs.end(), [&path](ModClass const & pack) { return(Starts_With_No_Case(path, pack.Folder)); }));
-	};
+
+void Use_Mission_Pack(std::string const & folder)
+{
+	ModClass const * const pack = Installed_Mission_Pack(folder);
+	if (!PackInUse.empty()) {
+		Mods.pop_back();
+		PackInUse.clear();
+	}
 
 	std::vector<std::string> order;
-	if (!pack_folder.empty()) {
-		std::copy_if(FileOrder.begin(), FileOrder.end(), std::back_inserter(order), [&pack_folder](std::string const & path) {
-			return(Starts_With_No_Case(path, pack_folder));
-		});
+	if (pack != nullptr) {
+		// The last folder in the list is searched first, as with the other mods.
+		order.push_back(pack->Folder);
+		std::vector<std::string> const maps = Map_Folders(*pack);
+		order.insert(order.end(), maps.rbegin(), maps.rend());
+		PackInUse = pack->Folder;
+		Mods.push_back(*pack);
 	}
-	std::copy_if(FileOrder.begin(), FileOrder.end(), std::back_inserter(order), [&in_pack](std::string const & path) { return(!in_pack(path)); });
+	order.insert(order.end(), FileOrder.begin(), FileOrder.end());
 	CDFileClass::Set_Priority_Drives(order);
-	FileOrderAltered = true;
 }
 
 
-void Restore_Mod_File_Order(void)
+/// <summary>
+/// Whether a pack adds missions to the game that runs: it names an active mod, or it is a pack for Yuri's Revenge and no
+/// total conversion runs.
+/// </summary>
+static bool Pack_Fits(ModClass const & pack)
 {
-	if (FileOrderAltered) {
-		CDFileClass::Set_Priority_Drives(FileOrder);
-		FileOrderAltered = false;
+	if (pack.For.empty()) {
+		return(std::none_of(Mods.begin(), Mods.end(), [](ModClass const & mod) { return(mod.Kind == ModKindType::TOTAL); }));
 	}
+	return(std::any_of(Mods.begin(), Mods.end(), [&pack](ModClass const & mod) { return(Equals_No_Case(Mod_Folder_Own_Name(mod.Folder), pack.For)); }));
+}
+
+
+static void Give_Kind(ModClass & mod, std::vector<ModKindEntryType> const & data)
+{
+	if (mod.Declared) {
+		return;
+	}
+	std::string const own = Mod_Folder_Own_Name(mod.Folder);
+	auto const same = std::find_if(data.begin(), data.end(), [&own](ModKindEntryType const & entry) { return(_stricmp(entry.Folder.c_str(), own.c_str()) == 0); });
+	if (same != data.end()) {
+		mod.Kind = same->Kind;
+		mod.For = same->For;
+	}
+}
+
+
+void Find_Mission_Packs(std::vector<ModKindEntryType> const & data)
+{
+	Use_Mission_Pack(std::string());
+	std::vector<ModClass> named = NamedPacks;
+	for (ModClass const & found : Find_Mods(Data_Directory())) {
+		named.push_back(found);
+	}
+
+	Packs.clear();
+	for (ModClass & mod : named) {
+		Give_Kind(mod, data);
+		// A pack the list or the command line names is offered whatever game it is for, as it always was.
+		bool const is_named = std::any_of(NamedPacks.begin(), NamedPacks.end(), [&mod](ModClass const & pack) { return(Equals_No_Case(pack.Folder, mod.Folder)); });
+		std::error_code error;
+		if (mod.Kind != ModKindType::MISSIONS || (!is_named && !Pack_Fits(mod)) || Installed_Mission_Pack(mod.Folder) != nullptr
+			|| !std::filesystem::is_directory(mod.Folder, error)) {
+			continue;
+		}
+		Packs.push_back(mod);
+		DebugString("[Mods] Mission pack %d: %s, folder %s\n", (int)Packs.size(), mod.Name.c_str(), mod.Folder.c_str());
+	}
+}
+
+
+void Apply_Mod_Kinds(std::vector<ModKindEntryType> const & data)
+{
+	for (ModClass & mod : Mods) {
+		Give_Kind(mod, data);
+	}
+	for (std::size_t index = 0; index < Mods.size(); ) {
+		if (Mods[index].Kind != ModKindType::MISSIONS) {
+			index++;
+			continue;
+		}
+		std::string const folder = Mods[index].Folder;
+		NamedPacks.push_back(Mods[index]);
+		Mods.erase(Mods.begin() + index);
+		std::erase_if(FileOrder, [&folder](std::string const & path) { return(Starts_With_No_Case(path, folder)); });
+	}
+	CDFileClass::Set_Priority_Drives(FileOrder);
+	Find_Mission_Packs(data);
 }
 
 
@@ -668,7 +722,7 @@ bool Mission_Is_Epilogue(char const * scenario, std::string const & pack_folder)
 	// The file is read once for each path, since the campaign lists ask about every campaign.
 	static std::string cached_file;
 	static std::vector<MissionEpilogueType> cached;
-	ModClass const * const pack = pack_folder.empty() ? nullptr : Active_Mission_Pack(pack_folder);
+	ModClass const * const pack = pack_folder.empty() ? nullptr : Installed_Mission_Pack(pack_folder);
 	std::string const file = pack != nullptr ? pack->MissionGroupsFile : Active_Mission_Groups_File();
 	if (file != cached_file) {
 		cached = file.empty() ? std::vector<MissionEpilogueType>() : Mission_Groups_Load(file).Epilogues;
@@ -712,4 +766,17 @@ std::string Active_Mod_List(void)
 	}
 
 	return(list);
+}
+
+
+std::string Mod_List_Without_Packs(std::string const & list)
+{
+	std::string kept;
+	for (std::string const & name : Parse_Mod_List(list.c_str())) {
+		bool const is_pack = std::any_of(Packs.begin(), Packs.end(), [&name](ModClass const & pack) { return(Equals_No_Case(Mod_Folder_Own_Name(pack.Folder), name)); });
+		if (!is_pack) {
+			kept += (kept.empty() ? "" : ", ") + name;
+		}
+	}
+	return(kept);
 }

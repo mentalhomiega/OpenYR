@@ -241,6 +241,7 @@
 #include "ivanrules.h"
 #include "projectilerules.h"
 #include "armortypes.h"
+#include "keptshape.h"
 #include "warhead.h"
 #include "warheadrules.h"
 #include "wave.h"
@@ -1576,8 +1577,8 @@ bool TechnoClass::Pips_Visible_To_Player(void) const
 void TechnoClass::Draw_Bomb_Icon(Point2D const & point, Rect const & cliprect) const
 {
 	if (Is_Bomb_Visible()) {
-		static ShapeSet const * _bombcurs = (ShapeSet const *)MFCD::Retrieve("BOMBCURS.SHP");
-		ShapeSet const * icons = _bombcurs;
+		static KeptShapeClass _bombcurs("BOMBCURS.SHP");
+		ShapeSet const * icons = _bombcurs.Get();
 		// A weapon's IvanBomb.Image replaces the icon file when the file can be loaded.
 		if (BombWeapon != NULL && !BombWeapon->IvanImage.empty()) {
 			if (!BombWeapon->IvanImageLooked) {

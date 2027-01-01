@@ -25,6 +25,9 @@ class TechnoTypeClass;
  */
 Surface const * PCX_Cameo(std::string const & filename);
 
+// Has every picture loaded again at its next use, for archives that may hold others. The ones given out stay valid.
+void Forget_PCX_Cameos(void);
+
 // Draws a cameo from PCX_Cameo with its corner at point, relative to cliprect and clipped to it.
 void Draw_PCX_Cameo(Surface & surface, Surface const & cameo, Point2D const & point, Rect const & cliprect);
 

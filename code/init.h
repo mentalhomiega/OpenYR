@@ -65,6 +65,9 @@ class CampaignClass;
 bool Campaign_Available(CampaignClass * campaign);
 bool Campaign_Is_Offered(CampaignClass * campaign);
 
+bool Mount_Startup_Archives(void);
+void Read_Game_Data_Again(void);
+
 void Prepare_Theater_Roster(void);
 void Prepare_Side_Roster(void);
 

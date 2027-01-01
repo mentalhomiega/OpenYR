@@ -274,10 +274,19 @@ void DisplayClass::One_Time(void)
 {
 	BASECLASS::One_Time();
 
-	PlacementShapes = MFCD::Retrieve("PLACE.SHP");
-	ShadowShapes = MFCD::Retrieve("SHADOW.SHP");
+	Fetch_Shared_Shapes();
 
 	Set_View_Dimensions(Tactical_View_Rect());
+}
+
+
+/// <summary>
+/// Fetches the map's own shapes, at the start and again when other archives are searched.
+/// </summary>
+void DisplayClass::Fetch_Shared_Shapes(void)
+{
+	PlacementShapes = MFCD::Retrieve("PLACE.SHP");
+	ShadowShapes = MFCD::Retrieve("SHADOW.SHP");
 }
 
 

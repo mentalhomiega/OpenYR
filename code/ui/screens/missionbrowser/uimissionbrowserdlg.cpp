@@ -27,6 +27,7 @@
 #include "init.h"
 #include "missionlist.h"
 #include "mods.h"
+#include "packcontent.h"
 #include "loadscreen.h"
 #include "options.h"
 #include "palette.h"
@@ -235,10 +236,10 @@ void Add_Missions(UIMissionBrowserState & state, std::string const & pack, CCINI
 		}
 
 		// The map is looked for in the pack's files, so two packs' maps of one name each answer for their own mission.
-		Use_Campaign_Files_Of(index);
+		PackFilesScope const files(pack);
 
 		UIBrowserMission mission;
-		mission.Key = campaign->Name();
+		mission.Key = Campaign_Save_Name(index);
 		mission.Pack = pack;
 		mission.Map = campaign->ScenarioName;
 		mission.Campaign = index;
@@ -250,6 +251,9 @@ void Add_Missions(UIMissionBrowserState & state, std::string const & pack, CCINI
 		std::string map_name;
 		Read_Map_Basic(mission.Map.c_str(), map_name, mission.Ending);
 		mission.Title = Mission_Title(*campaign, ra2_missions, map_name);
+		if (mission.Title == campaign->Name()) {
+			mission.Title = mission.Key;
+		}
 		// A mod's epilogue is a campaign without a description of its own whose map only ends the game.
 		if (mission.Ending && _stricmp(campaign->Description, campaign->Name()) == 0) {
 			mission.Group = UI_BROWSER_EPILOGUES;
@@ -296,6 +300,23 @@ void Hide_Testing_Missions(UIMissionBrowserState & state)
 
 
 /// <summary>
+/// A mission list with the texts of the string table in place of the labels it names. Any other text stays as it is.
+/// </summary>
+MissionListType Resolved_List(MissionListType list)
+{
+	auto const resolve = [](std::string & text) { text = StringTable.Find_UTF8(text.c_str(), text.c_str()); };
+	for (std::string & heading : list.Headings) {
+		resolve(heading);
+	}
+	for (MissionListMissionType & mission : list.Missions) {
+		resolve(mission.Title);
+		resolve(mission.Description);
+	}
+	return(list);
+}
+
+
+/// <summary>
 /// The Campaign side: the missions of the main game, which a mod's mission list (not a mission pack's) then orders and groups.
 /// </summary>
 void Build_Campaign_Side(UIMissionBrowserState & state, CCINIClass const & ra2_missions)
@@ -305,7 +326,7 @@ void Build_Campaign_Side(UIMissionBrowserState & state, CCINIClass const & ra2_m
 	// A mod's mission list, in the CnCNet client's format, gives the groups, order, names and descriptions.
 	std::string const list_file = Active_Mission_List_File();
 	if (!list_file.empty()) {
-		MissionListType const list = Mission_List_Load(list_file, Active_Mission_List_Joins_Wraps());
+		MissionListType const list = Resolved_List(Mission_List_Load(list_file, Active_Mission_List_Joins_Wraps()));
 		int const placed = UI_Mission_Browser_Apply_List(state, list);
 		DebugString("Mission browser: %s lists %d missions, %d of them placed among %d.\n", list_file.c_str(), (int)list.Missions.size(),
 			placed, (int)state.Missions.size());
@@ -340,19 +361,21 @@ void Build_Campaign_Side(UIMissionBrowserState & state, CCINIClass const & ra2_m
 
 
 /// <summary>
-/// The Custom side: the missions of every active mission pack, each pack's under headings that carry its name, read from the
+/// The Custom side: the missions of every installed mission pack, each pack's under headings that carry its name, read from the
 /// pack's own mission list and grouping.
 /// </summary>
 void Build_Custom_Side(UIMissionBrowserState & state, CCINIClass const & ra2_missions)
 {
-	std::vector<ModClass> const packs = Active_Mission_Packs();
+	std::vector<ModClass> const packs = Installed_Mission_Packs();
 	for (ModClass const & pack : packs) {
 		Add_Missions(state, pack.Folder, ra2_missions);
 	}
 
 	for (ModClass const & pack : packs) {
+		PackFilesScope const files(pack.Folder);
 		if (!pack.MissionListFile.empty()) {
-			MissionListType const list = UI_Mission_Browser_Name_Pack_List(Mission_List_Load(pack.MissionListFile, pack.MissionListJoinWraps), pack.Name);
+			MissionListType const list = UI_Mission_Browser_Name_Pack_List(
+				Resolved_List(Mission_List_Load(pack.MissionListFile, pack.MissionListJoinWraps)), pack.Name);
 			int const placed = UI_Mission_Browser_Apply_List(state, list, pack.Folder, pack.Name);
 			DebugString("Mission browser: pack %s lists %d missions, %d of them placed.\n", pack.Name.c_str(), (int)list.Missions.size(), placed);
 		}
@@ -392,7 +415,7 @@ std::string Pack_Key(std::string const & folder)
 
 void Load_Packs(UIMissionBrowserState & state)
 {
-	for (ModClass const & mod : Active_Mission_Packs()) {
+	for (ModClass const & mod : Installed_Mission_Packs()) {
 		UIBrowserPack pack;
 		pack.Folder = mod.Folder;
 		pack.Name = mod.Name;
@@ -501,8 +524,6 @@ UIMissionBrowserState Mission_Browser_State(void)
 	custom.ShowProgress = campaign.ShowProgress;
 	Build_Campaign_Side(campaign, ra2_missions);
 	Build_Custom_Side(custom, ra2_missions);
-	Restore_Mod_File_Order();
-
 	bool const in_campaign = Select_Remembered(campaign);
 	bool const in_custom = Select_Remembered(custom);
 	UI_Mission_Browser_Build_Groups(campaign);
@@ -618,7 +639,7 @@ class UIMissionBrowserEngineServiceClass : public UIMissionBrowserServiceClass
 		virtual void Show_Mission(UIMissionBrowserState & state, int index) override
 		{
 			UIBrowserMission const & mission = state.Missions[index];
-			Use_Campaign_Files_Of(mission.Campaign);
+			PackFilesScope const files(mission.Pack);
 			state.Briefing = Mission_Briefing(mission.Map.c_str());
 			if (!Mission_Loading_Picture(*Campaigns[mission.Campaign], mission.Map.c_str(), state.Preview)) {
 				UI_Map_File_Preview_Image(mission.Map.c_str(), state.Preview);
@@ -647,7 +668,6 @@ std::optional<int> UI_Mission_Browser_Dialog(void)
 	UIMissionBrowserPresenterClass presenter(service, state);
 	std::unique_ptr<UIViewClass> view = UI_Mission_Browser_View(presenter);
 	bool const played = UI_Run_Modal(*view) == UI_RESULT_ACCEPTED && presenter.Picked.has_value();
-	Restore_Mod_File_Order();
 
 	UIMissionBrowserState const & final_state = presenter.State;
 	if (Index_In_Range(final_state.Selected, final_state.Missions.size())) {

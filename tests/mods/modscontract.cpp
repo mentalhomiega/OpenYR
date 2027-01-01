@@ -550,6 +550,81 @@ void Test_Map_Folders(void)
 }
 
 
+std::vector<std::string> Pack_Names(void)
+{
+	std::vector<std::string> names;
+	for (ModClass const & pack : Installed_Mission_Packs()) {
+		names.push_back(pack.Name);
+	}
+	return(names);
+}
+
+
+std::vector<std::string> Active_Names(void)
+{
+	std::vector<std::string> names;
+	for (ModClass const & mod : Active_Mods()) {
+		names.push_back(mod.Name);
+	}
+	return(names);
+}
+
+
+void Test_Mission_Packs(void)
+{
+	Reset();
+	std::string const mods = Root + "\\Packs\\Mods\\";
+	Make_Directory(Root + "\\Packs");
+	Make_Directory(Root + "\\Packs\\Mods");
+	for (char const * name : {"Conv", "Own", "Own2", "Plain", "Other", "Bare"}) {
+		Make_Directory(mods + name);
+		Write_File(mods + name + "\\same.map", name);
+	}
+	Write_File(mods + "Conv\\mod.ini", "[Mod]\nName=Conv\nType=total\n");
+	Write_File(mods + "Own\\mod.ini", "[Mod]\nName=Own\nType=missions\nFor=Conv\n[Files]\nRules=RULESOWN.INI\n");
+	Write_File(mods + "Own2\\mod.ini", "[Mod]\nName=Own2\nType=missions\nFor=conv\n");
+	Write_File(mods + "Plain\\mod.ini", "[Mod]\nName=Plain\nType=missions\n");
+	Write_File(mods + "Other\\mod.ini", "[Mod]\nName=Other\nType=missions\nFor=Elsewhere\n");
+	Write_File(mods + "Bare\\mod.ini", "[Mod]\nName=Bare\n");
+	Set_Data_Directory((Root + "\\Packs").c_str());
+
+	Init_Mods("Conv, Own2");
+	Apply_Mod_Kinds({});
+	Check_List(Pack_Names(), {"Own2", "Own"}, "a total conversion offers the packs made for it, those of the list first");
+	Check_List(Active_Names(), {"Conv"}, "no pack is a mod in force outside its missions");
+	Check_Text(Found_Name("same.map"), mods + "Conv\\same.map", "and its folder is not searched");
+	Check_Text(Active_Mod_List(), "Conv", "and a save does not name it");
+
+	std::string const own = mods + "Own\\";
+	std::string const own2 = mods + "Own2\\";
+	Use_Mission_Pack(own);
+	Check_List(Active_Names(), {"Conv", "Own"}, "a pack in use is the last mod in force");
+	Check_Text(Found_Name("same.map"), own + "same.map", "and its folder is searched first");
+	DeploymentConfigClass config;
+	Apply_Mod_Files(config);
+	Check_Text(config.RulesFile, "RULESOWN.INI", "and its file names count");
+	Use_Mission_Pack(own2);
+	Check_List(Active_Names(), {"Conv", "Own2"}, "another pack takes its place");
+	Check_Text(Found_Name("same.map"), own2 + "same.map", "with its own files");
+	Check_Text(Mod_List_Without_Packs("Conv, Own, own2, Gone"), "Conv, Gone", "a list of a save is compared without the installed packs");
+	Use_Mission_Pack("");
+	Check_List(Active_Names(), {"Conv"}, "no pack leaves the mods as they were");
+	Check_Text(Found_Name("same.map"), mods + "Conv\\same.map", "and the search as well");
+
+	Reset();
+	Set_Data_Directory((Root + "\\Packs").c_str());
+	Init_Mods("");
+	Apply_Mod_Kinds({{"Bare", ModKindType::MISSIONS, ""}});
+	Check_List(Pack_Names(), {"Bare", "Plain"}, "Yuri's Revenge offers the packs without a For, one the data file knows too");
+
+	Reset();
+	Set_Data_Directory((Root + "\\Packs").c_str());
+	Init_Mods("Other");
+	Apply_Mod_Kinds({});
+	Check_List(Pack_Names(), {"Other", "Plain"}, "a pack the list names is offered whatever it is for");
+}
+
+
 void Test_No_Mods(void)
 {
 	Reset();
@@ -825,6 +900,7 @@ int main(void)
 	Test_Player_Mod_List();
 	Test_Install_Folder();
 	Test_Map_Folders();
+	Test_Mission_Packs();
 	Test_No_Mods();
 
 	Reset();
