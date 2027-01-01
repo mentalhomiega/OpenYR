@@ -1,0 +1,32 @@
+; The Phobos keys that tie deploying to ammunition, and Ammo.AddOnDeploy, with the rules of phobos-ammo-deploy.ini.
+; Expected: the Rhino deploys by itself once it has 2 shots, and packs up and deploys again and again while it has 3 or fewer. The Grizzly does not deploy with 2 shots and its cursor says so. With 5 it deploys and has 3 left;
+;   from 6 it packs up and has 4 left.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-ammo-deploy.txt -Seconds 60 -Uncapped -Filter "AUTOTEST *(frame|ammo|where|spawns|cursor)|Deploy:|Exception"
+5 rules phobos-ammo-deploy.ini
+30 command CenterBase
+35 reveal
+40 own HTNK 56 40
+41 own MTNK 62 40
+50 setammo HTNK 6
+51 setammo MTNK 2
+100 where HTNK
+101 ammo HTNK
+110 setammo HTNK 2
+140 where HTNK
+141 ammo HTNK
+200 select MTNK
+201 command DeployObject
+202 cursor MTNK 62 40
+240 where MTNK
+241 ammo MTNK
+250 setammo MTNK 5
+251 select MTNK
+252 command DeployObject
+290 where MTNK
+291 ammo MTNK
+295 setammo MTNK 6
+300 select MTNK
+301 command DeployObject
+340 where MTNK
+341 ammo MTNK
+350 quit

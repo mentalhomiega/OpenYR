@@ -1,0 +1,39 @@
+; The Phobos keys of a simple deployer, with the rules of phobos-simple-deployer.ini.
+; Expected: the Rhino turns to facing 64 before it deploys and keeps its picture under the animation, and packs up at the second order.
+;   The Grizzly cannot deploy on this land and its cursor is NoDeploy. The Flak Track deploys with its soldier inside, and the IFV puts its soldier out.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-simple-deployer.txt -Seconds 60 -Uncapped -ShotDir <dir> -Width 1024 -Height 768 -Filter "AUTOTEST *(frame|where|spawns|cursor|liveanims|cellinfo)|Deploy:|Exception"
+5 rules phobos-simple-deployer.ini
+30 command CenterBase
+35 reveal
+40 own HTNK 56 40
+41 own MTNK 60 40
+42 own HTK 64 40
+43 own FV 68 40
+45 embark HTK E1
+46 embark FV E1
+50 view 62 40
+60 select HTNK
+61 command DeployObject
+65 spawns HTNK
+75 command ScreenCapture
+76 liveanims
+80 select MTNK
+81 command DeployObject
+82 cursor MTNK 60 40
+85 spawns MTNK
+95 command ScreenCapture
+96 liveanims
+100 select HTK
+101 command DeployObject
+110 select FV
+111 command DeployObject
+150 where E1
+151 spawns HTK
+152 spawns FV
+160 spawns HTNK
+161 spawns MTNK
+200 select HTNK
+201 command DeployObject
+210 command ScreenCapture
+211 liveanims
+260 quit
