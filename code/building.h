@@ -168,6 +168,9 @@ class BuildingClass : public TechnoClass
 		// What the Phobos keys of its type have to remember for this structure.
 		PhobosBuildingState PhobosState;
 
+		// Is the structure being placed by the map's own list? Not saved, as it holds only while the map is read.
+		bool IsReadFromMap = false;
+
 		// Does the structure serve its owner: on the map, or delivered off it?
 		bool Is_In_Service(void) const {return(!IsInLimbo || IsLimboDelivered);}
 
@@ -591,6 +594,11 @@ class BuildingClass : public TechnoClass
 		virtual bool Is_Radar_Visible(DetectedType & detected) const override;
 		int Set_Turret_Frame(bool advance = false);
 		void Begin_Production_Anim(bool through_roof);
+		Dir256 Start_Face(void);
+		int Deploy_Fire(void);
+
+		// Does a docked aircraft turn to PoseDir instead of the way this structure faces (AircraftDockingDir.DefaultToPoseDir)?
+		bool Poses_Aircraft(void) const;
 		void Set_Turret_Index(int index);
 		int Shape_Number(void) const;
 		int Body_Frame(int frames) const;

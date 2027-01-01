@@ -10,6 +10,8 @@
 #pragma once
 
 #include <climits>
+#include <optional>
+#include <vector>
 
 class CCINIClass;
 class SaveStreamClass;
@@ -41,4 +43,17 @@ struct PhobosGlobalKeys
 
 	// [AudioVisual] NoAlphaImageOnBuildup: a structure shows its AlphaImage only once it is built.
 	bool IsNoAlphaImageOnBuildup = false;
+
+	// BuildingGuardRetryDelay: the frames between two looks of an armed structure for a target, one number or a range.
+	std::vector<int> BuildingGuardRetryDelay;
+
+	// BuildingStartFacing: the facing of a placed structure's turret, when a rule sets it.
+	std::optional<int> BuildingStartFacing;
+	bool IsBuildingStartFacingRandom = false;
+
+	// BuildingRadioLink.SyncOwner: does what docks with a structure change hands with it?
+	bool IsSyncLinkedOwner = true;
+
+	// [AudioVisual] AircraftDockingDir.DefaultToPoseDir: does a docked aircraft turn to PoseDir? Unset, it turns as its dock.
+	std::optional<bool> DockingDefaultToPoseDir;
 };

@@ -2465,6 +2465,13 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 	*/
 	if (BASECLASS::Unlimbo(coord, dir)) {
 
+		Update_Obstacle(*this, false);
+
+		// A structure of the map keeps the facing the map gives it.
+		if (!Class->IsLaserFence && !IsReadFromMap && Start_Face() != Class->StartFace) {
+			PrimaryFacing.Set(Start_Face());
+		}
+
 		if (Class->Reloads_By_Timer()) {
 			Start_Reloading();
 		}
@@ -2633,7 +2640,7 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 			HouseSet const viewers = Revealed_To_All();
 			for (int index = 0; index < Houses.Count(); index++) {
 				if (viewers[Houses[index]]) {
-					Map.Sight_From(Center_Coord(), Class->SightRange, Houses[index]);
+					Map.Sight_From(Center_Coord(), Class->PhobosKeys.RevealToAllRadius.value_or(Class->SightRange), Houses[index]);
 				}
 			}
 			if (!House->Is_Player_Control() && PlayerPtr != NULL) {
@@ -3387,6 +3394,10 @@ bool BuildingClass::Active_Click_With(ActionType action, ObjectClass * object, b
 			OutList.push_back(EventClass(Owner(), EventClass::DEPLOY, TargetClass(this)));
 			return(true);
 		}
+		if (Class->IsDeployFire && !Class->IsGapGenerator && !Class->Is_Factory()) {
+			OutList.push_back(EventClass(Owner(), EventClass::DEPLOY, TargetClass(this)));
+			return(true);
+		}
 		if (Class->Is_Factory()) {
 			OutList.push_back(EventClass(Owner(), EventClass::PRIMARY, TargetClass(this)));
 			return(true);
@@ -3652,6 +3663,10 @@ int BuildingClass::Exit_Aircraft(TechnoClass * base)
 				air->Mark(MARK_UP);
 				air->PositionCoord = Docking_Coord_For(air);
 				air->Mark(MARK_DOWN);
+				if (Class->PhobosKeys.Docking_Dir(Find_Link_Index(air)) >= 0) {
+					air->PrimaryFacing.Set(air->Landing_Facing());
+					air->SecondaryFacing.Set(air->Landing_Facing());
+				}
 
 				AbstractClass * rally = Rally_Point_For(air);
 				if (rally != NULL) {
@@ -4050,7 +4065,7 @@ Coord BuildingClass::Door_Coord(Cell const & exitcell) const
 	}
 
 	Coord exitcoord = Coord(to, 0);
-	if ((Class->IsGDIBarracks && exitcell.X == cell.X + 1 && exitcell.Y == cell.Y + 2) ||
+	if (Class->PhobosKeys.BarracksExitCell || (Class->IsGDIBarracks && exitcell.X == cell.X + 1 && exitcell.Y == cell.Y + 2) ||
 			(Class->IsNODBarracks && exitcell.X == cell.X + 2 && exitcell.Y == cell.Y + 2) ||
 			(Class->IsYuriBarracks && exitcell.X == cell.X + 2 && exitcell.Y == cell.Y + 1)) {
 		exitcoord = exitcoord + Class->ExitCoordinate;
@@ -4563,6 +4578,9 @@ bool BuildingClass::Limbo(void)
 
 	if (!res) {
 		res = BASECLASS::Limbo();
+		if (res) {
+			Update_Obstacle(*this, true);
+		}
 
 		if (threatnode) {
 			House->Activate_Threat_Node();
@@ -5124,6 +5142,10 @@ ActionType BuildingClass::What_Action(ObjectClass const * object, bool disallow_
 
 	bool absorbed = Holds_Absorbed();
 	if (action == ACTION_SELF && (Occupants.Count() > 0 || absorbed)) {
+		if (StunDuration > 0 || House != PlayerPtr) {
+			action = ACTION_NONE;
+		}
+	} else if (action == ACTION_SELF && Class->IsDeployFire && !Class->IsGapGenerator && !Class->Is_Factory()) {
 		if (StunDuration > 0 || House != PlayerPtr) {
 			action = ACTION_NONE;
 		}
@@ -5842,6 +5864,9 @@ std::vector<BuildingClass::CapturedDocker> BuildingClass::Hand_Over_Occupants(Ho
 	**	gets captured as well.
 	*/
 	std::vector<CapturedDocker> captured_dockers;
+	if (!Class->PhobosKeys.SyncLinkedOwner.value_or(Rule->PhobosKeys.IsSyncLinkedOwner)) {
+		return(captured_dockers);
+	}
 	for (TechnoClass * docker : Linked_Objects()) {
 		// A trigger sprung by an earlier capture can remove a docker, which empties its slot.
 		if (!Contains_Link(docker)) {
@@ -6265,6 +6290,12 @@ int BuildingClass::Do_MISSION_GUARD(void)
 		}
 	}
 
+	// GuardRetryDelay and BuildingGuardRetryDelay (Phobos) set the wait of an armed structure.
+	std::vector<int> const & own = Class->PhobosKeys.GuardRetryDelay;
+	std::vector<int> const & delay = !own.empty() ? own : Rule->PhobosKeys.BuildingGuardRetryDelay;
+	if (!delay.empty()) {
+		return(std::max(1, delay.size() > 1 ? Random_Pick(std::min(delay[0], delay[1]), std::max(delay[0], delay[1])) : delay[0]));
+	}
 	return(Current_Mission_Control().AA_Delay() + Random_Pick(0, 2));
 }
 
@@ -6329,7 +6360,7 @@ int BuildingClass::Do_MISSION_CONSTRUCTION(void)
 				Grand_Opening();
 				Assign_Mission(MISSION_GUARD);
 				if (!Class->IsLaserFence) {
-					PrimaryFacing.Set(Class->StartFace);
+					PrimaryFacing.Set(Start_Face());
 				}
 				Class->Free_Buildup_Data();
 			}
@@ -6532,9 +6563,9 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 			 * A juggernaut must rotate back to its starting facing before the
 			 * deconstruction can proceed.
 			 */
-			if (Class->IsJuggernaut && (BarrelPitch.Current() != Class->StartPitch || PrimaryFacing.Current() != Class->StartFace)) {
+			if (Class->IsJuggernaut && (BarrelPitch.Current() != Class->StartPitch || PrimaryFacing.Current() != Start_Face())) {
 				BarrelPitch.Set_Desired(Class->StartPitch);
-				PrimaryFacing.Set_Desired(Class->StartFace);
+				PrimaryFacing.Set_Desired(Start_Face());
 				return(1);
 			}
 
@@ -6548,9 +6579,9 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 			// The flames of a damaged structure go out when its sale begins, while its other animations keep running unseen (BuildingClass::Mission_Selling, 0x449C30).
 			Remove_Damage_Fires();
 
-			if (Class->IsJuggernaut && (BarrelPitch.Current() != Class->StartPitch || PrimaryFacing.Current() != Class->StartFace)) {
+			if (Class->IsJuggernaut && (BarrelPitch.Current() != Class->StartPitch || PrimaryFacing.Current() != Start_Face())) {
 				BarrelPitch.Set_Desired(Class->StartPitch);
-				PrimaryFacing.Set_Desired(Class->StartFace);
+				PrimaryFacing.Set_Desired(Start_Face());
 				return(1);
 			}
 
@@ -6669,9 +6700,9 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 				// A deployed slave miner moving on to new ore packs up for any owner.
 				if (undeploys) {
 
-					if (Class->IsArtillary && (BarrelPitch.Current() != Class->StartPitch || PrimaryFacing.Current() != Class->StartFace)) {
+					if (Class->IsArtillary && (BarrelPitch.Current() != Class->StartPitch || PrimaryFacing.Current() != Start_Face())) {
 						BarrelPitch.Set_Desired(Class->StartPitch);
-						PrimaryFacing.Set_Desired(Class->StartFace);
+						PrimaryFacing.Set_Desired(Start_Face());
 						return(1);
 					}
 
@@ -8231,10 +8262,68 @@ int BuildingClass::Do_MISSION_UNLOAD(void)
 	// more drain, and a generator that is off stays uncharged (BuildingClass::Mission_Unload, 0x44D880).
 	if (Class->IsGapGenerator && Class->SuperGapRadiusInCells != 0) {
 		Toggle_Gap_Charge();
+	} else if (Class->IsDeployFire && !Class->IsGapGenerator) {
+		return(Deploy_Fire());
 	}
 
 	Assign_Mission(MISSION_GUARD);
 	return(1);
+}
+
+
+/// <summary>
+/// Fires the DeployFireWeapon of a DeployFire=yes structure at its own cell, as the owner's deploy order asks. It goes on
+/// until the structure gets another order, unless the weapon is a FireOnce one (Phobos).
+/// </summary>
+/// <returns>Returns with the frames until the next shot is tried: DeployFireDelay, or 14 to 16.</returns>
+int BuildingClass::Deploy_Fire(void)
+{
+	CellClass * const target = Get_Cell_Ptr();
+	if (TarCom != target) {
+		Assign_Target(target);
+	}
+	int const weapon = Class->DeployFireWeapon >= 0 ? Class->DeployFireWeapon : What_Weapon_Should_I_Use(target);
+	FireErrorType const error = Can_Fire(target, weapon);
+	bool is_over = error == FIRE_ILLEGAL || error == FIRE_CANT;
+	if (error == FIRE_OK && Fire_At(target, weapon) != NULL) {
+		WeaponTypeClass const * const fired = Get_Class_Weapon_Data(weapon)->Weapon;
+		AUTOTEST_LOG("deploy fire of %s frame %d\n", Class->Name(), Frame);
+		is_over = fired != NULL && fired->IsFireOnce;
+	}
+	if (is_over) {
+		Assign_Target(NULL);
+		Assign_Mission(MISSION_GUARD);
+		Commence();
+		return(1);
+	}
+	return(Class->PhobosKeys.DeployFireDelay ? std::max(1, *Class->PhobosKeys.DeployFireDelay) : Random_Pick(0, 2) + 14);
+}
+
+
+bool BuildingClass::Poses_Aircraft(void) const
+{
+	return(Class->PhobosKeys.DockingDefaultToPoseDir.value_or(Rule->PhobosKeys.DockingDefaultToPoseDir.value_or(false)));
+}
+
+
+/// <summary>
+/// The facing this structure's turret has once it is placed. StartFacing in the rules and BuildingStartFacing (Phobos) come
+/// before the StartFacing of its artwork. A random one is drawn once and kept.
+/// </summary>
+Dir256 BuildingClass::Start_Face(void)
+{
+	PhobosBuildingKeys const & keys = Class->PhobosKeys;
+	PhobosGlobalKeys const & rules = Rule->PhobosKeys;
+	if (keys.StartFacingRandom.value_or(rules.IsBuildingStartFacingRandom)) {
+		if (PhobosState.StartFacing < 0) {
+			PhobosState.StartFacing = Random_Pick(0, 255);
+		}
+		return(Dir256(PhobosState.StartFacing));
+	}
+	if (keys.StartFacing || rules.BuildingStartFacing) {
+		return(Dir256(keys.StartFacing.value_or(rules.BuildingStartFacing.value_or(0)) & 0xFF));
+	}
+	return(Class->StartFace);
 }
 
 
@@ -8765,7 +8854,13 @@ Cell BuildingClass::Find_Exit_Cell(TechnoClass const * techno) const
 	Cell const * ptr;
 	Cell origin = PositionCell;
 
-	if (Class->IsGDIBarracks) {
+	// BarracksExitCell (Phobos) comes before the cells of the three kinds of barracks.
+	if (Class->ToBuild == RTTI_INFANTRYTYPE && Class->PhobosKeys.BarracksExitCell) {
+		Cell const cell = origin + Cell(Class->PhobosKeys.BarracksExitCell->X, Class->PhobosKeys.BarracksExitCell->Y);
+		if (Map.In_Radar(cell) && techno->Can_Enter_Cell(&Map[cell]) == MOVE_OK) {
+			return(cell);
+		}
+	} else if (Class->IsGDIBarracks) {
 		Cell cell = origin + Cell(1,2);
 		if (Map.In_Radar(cell) && techno->Can_Enter_Cell(&Map[cell]) == MOVE_OK) {
 			return(cell);
@@ -9156,7 +9251,10 @@ void BuildingClass::Read_INI(CCINIClass const & ini)
 				b->Strength = strength;
 				if (b->Strength > b->Class->MaxStrength-3) b->Strength = b->Class->MaxStrength;
 
-				if (b->Unlimbo(cell, facing)) {
+				b->IsReadFromMap = true;
+				bool const placed = b->Unlimbo(cell, facing);
+				b->IsReadFromMap = false;
+				if (placed) {
 
 					// A structure of a campaign map keeps the map's own repair setting.
 					if (Session.Type == GAME_NORMAL) {
@@ -14236,6 +14334,15 @@ void BuildingClass::Custom_Spy_Effect(HouseClass * house, bool victim, bool spy)
 		if (house == PlayerPtr) {
 			house->Add_Super_Cameo(Class->SpySuperWeapon);
 		}
+	}
+
+	// SpyEffect.VictimSuperWeapon and SpyEffect.InfiltratorSuperWeapon (Phobos) go off at the structure at once.
+	Cell const center = Center_Coord().As_Cell();
+	if (Class->PhobosKeys.SpyVictimSuperWeapon != SUPER_NONE) {
+		House->SuperWeapon[Class->PhobosKeys.SpyVictimSuperWeapon]->Launch_And_Keep_Charge(center, House == PlayerPtr);
+	}
+	if (Class->PhobosKeys.SpyInfiltratorSuperWeapon != SUPER_NONE) {
+		house->SuperWeapon[Class->PhobosKeys.SpyInfiltratorSuperWeapon]->Launch_And_Keep_Charge(center, house == PlayerPtr);
 	}
 
 	if (Class->IsSpyRevealRadar && Class->IsRadar) {

@@ -179,6 +179,17 @@ void AlphaShapeClass::Update_All(void)
 }
 
 
+// NoAlphaImageOnBuildup (Phobos) leaves out the light of a structure that is still being built.
+static bool Is_Hidden_By_Buildup(ObjectClass const * owner)
+{
+	if (owner == NULL || owner->RTTI != RTTI_BUILDING) {
+		return(false);
+	}
+	BuildingClass const * const building = static_cast<BuildingClass const *>(owner);
+	return(building->CurrentMission == MISSION_CONSTRUCTION && building->Class->PhobosKeys.NoAlphaImageOnBuildup.value_or(Rule->PhobosKeys.IsNoAlphaImageOnBuildup));
+}
+
+
 /// <summary>
 /// Draws the alpha shapes that fall across a single map tile.
 /// This routine is the per cell counterpart to Draw_All. Each shape's light is blended
@@ -203,7 +214,7 @@ void AlphaShapeClass::Draw_In_Area(Point2D const & point, Rect const & cliprect)
 
 			if (r4.Is_Valid()) {
 				ShapeSet const * shape = AlphaShapes[i]->ImageData;
-				if (shape == NULL) {
+				if (shape == NULL || Is_Hidden_By_Buildup(AlphaShapes[i]->Owner)) {
 					continue;
 				}
 				Rect shape_rect = shape->Get_Rect(0);
@@ -262,17 +273,6 @@ void AlphaShapeClass::Draw_In_Area(Point2D const & point, Rect const & cliprect)
 }
 
 
-// NoAlphaImageOnBuildup (Phobos) leaves out the light of a structure that is still being built.
-static bool Is_Hidden_By_Buildup(ObjectClass const * owner)
-{
-	if (owner == NULL || owner->RTTI != RTTI_BUILDING) {
-		return(false);
-	}
-	BuildingClass const * const building = static_cast<BuildingClass const *>(owner);
-	return(building->CurrentMission == MISSION_CONSTRUCTION && building->Class->PhobosKeys.NoAlphaImageOnBuildup.value_or(Rule->PhobosKeys.IsNoAlphaImageOnBuildup));
-}
-
-
 /// <summary>
 /// Draws every alpha shape into the alpha buffer.
 /// This routine is used by the tactical map to lay down the light contribution of all
@@ -300,7 +300,7 @@ void AlphaShapeClass::Draw_All(Rect const & cliprect)
 					AlphaShapes[i]->ImageData = (ShapeSet const *)AlphaShapes[i]->Owner->Class_Of()->AlphaImageData;
 					shape = AlphaShapes[i]->ImageData;
 				}
-				if (shape == NULL) {
+				if (shape == NULL || Is_Hidden_By_Buildup(AlphaShapes[i]->Owner)) {
 					continue;
 				}
 				Rect shape_rect = shape->Get_Rect(0);

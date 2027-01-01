@@ -97,6 +97,15 @@ static int Hunter_Seeker_Setting(FootClass const * foot, int UnitTypeClass::* se
 /// The aircraft starts out grounded, idle, and with nowhere to be. It will not stir until
 /// the owning object hands it a destination.
 /// </summary>
+static DirType Landing_Facing_Of(FootClass * object, IFlyControl * control)
+{
+	if (object->RTTI == RTTI_AIRCRAFT) {
+		return(static_cast<AircraftClass *>(object)->Landing_Facing());
+	}
+	return(DirType(FacingType(control != NULL ? control->Landing_Direction() : 0)));
+}
+
+
 FlyLocomotionClass::FlyLocomotionClass(void) :
 	BASECLASS(),
 	DestinationCoord(COORD_NONE),
@@ -1180,7 +1189,7 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, Coord coord)
 		if (here.X != coord.X || here.Y != coord.Y) {
 			LinkedTo->PrimaryFacing.Set_Desired(Direction(here, coord));
 		} else {
-			LinkedTo->PrimaryFacing.Set_Desired(DirType(FacingType(flyctrl != NULL ? flyctrl->Landing_Direction() : 0)));
+			LinkedTo->PrimaryFacing.Set_Desired(Landing_Facing_Of(LinkedTo, flyctrl));
 		}
 	} else if (flyctrl == NULL || !flyctrl->Is_Locked()) {
 		DirType dir = Direction(LinkedTo->Center_Coord(), coord);
@@ -1213,10 +1222,7 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, Coord coord)
 			}
 
 		} else {
-			DirType land(DIR_N);
-			if (flyctrl != NULL) {
-				land = DirType(FacingType(flyctrl->Landing_Direction()));
-			}
+			DirType const land = Landing_Facing_Of(LinkedTo, flyctrl);
 			if (flyctrl == NULL || !flyctrl->Is_Locked()) {
 				LinkedTo->SecondaryFacing.Set_Desired(land);
 			}
@@ -1327,7 +1333,7 @@ int FlyLocomotionClass::Nearing_Target(bool stage_approach, Coord coord)
 				// approach, as far as it has come, instead of flying level until it is over the dock.
 				int const level = LinkedTo->TClass->Flight_Level();
 				bool const lined_up = !aircraft->Class->Extended_Rear_Approach()
-					|| std::abs((int)(short)(DirType(FacingType(aircraft->Landing_Direction())).As_Int() - LinkedTo->PrimaryFacing.Current().As_Int())) < 16384;
+					|| std::abs((int)(short)(aircraft->Landing_Facing().As_Int() - LinkedTo->PrimaryFacing.Current().As_Int())) < 16384;
 				if (dist < LinkedTo->TClass->SlowdownDistance && aircraft->Is_Heading_To_Dock() && lined_up) {
 					int const floor_level = DestinationCoord.Z - Map.Get_Height_GL(DestinationCoord) + 1;
 					FlightLevel = (int)((level - floor_level) * ((double)dist / LinkedTo->TClass->SlowdownDistance)) + floor_level;

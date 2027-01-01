@@ -1,0 +1,51 @@
+; Further structure keys of Phobos, with the rules in tests/autotest/phobos-structure-misc/.
+; Expected:
+;   StartFacing: turret 160 for NASAM. BuildingStartFacing of [General]: turret 96 for NAFLAK, which has no key of its own.
+;   BarracksExitCell: E1 leaves the barracks at 65,57 (67,58 without the key).
+;   DeployFireDelay: "deploy fire of PsBurner" every 20 frames until the stop order at 170.
+;   SpyEffect.*: PsVictim is fired by the Africans and PsInfiltrator by the Americans at NAPOWR once the spy is inside.
+;   AircraftDockingDir: the two Harriers on GAAIRC face 64 and 192.
+;   IsDestroyableObstacle: the cell of PsBarrier has passability 2 (something to shoot through) while it stands, and 0 after.
+;   RevealToAll.Radius=3: the enemy's GASPYSAT at 90,66 uncovers 37 cells for the player.
+;   BuildingRadioLink.SyncOwner=no: the Harrier on the airfield that changes hands at 1401 stays with the Africans.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-structure-misc.txt -Mods src-agent150/tests/autotest/phobos-structure-misc -Seconds 120 -Uncapped -Filter "AUTOTEST *(where|deploy|turretcoord|obstacle|shroud|padst|owns|transfer)|SUPER |Exception"
+30 own GACNST 60 50
+31 own GAPOWR 56 40
+32 own GAPOWR 56 44
+33 own GAPILE 66 56
+34 own GAAIRC 72 56
+35 own NASAM 62 38
+36 own GAPILL 64 38
+37 own NAFLAK 66 38
+38 own PsBurner 52 50
+39 credits 30000
+45 turretcoord NASAM
+45 turretcoord NAFLAK
+50 produce E1
+60 produce ORCA
+100 select PsBurner
+101 clickon PsBurner 52 50
+170 stop PsBurner
+175 enemy NAPOWR 74 40
+176 own SPY 74 43
+180 spy SPY 74 40
+70 where E1
+250 produce ORCA
+400 turretcoord ORCA
+410 own PsBarrier 50 46
+420 shroudhash
+421 enemy GASPYSAT 90 66
+425 shroudhash
+430 enemy GAAIRC 88 74
+440 enemy ORCA 89 74
+449 own GAPILL 92 62
+450 enemystrike ORCA 92 62
+690 kill PsBarrier 1
+700 where ORCA
+1000 where ORCA
+1400 padstate GAAIRC
+1401 transfer GAAIRC
+1410 padstate GAAIRC
+1411 owns Africans ORCA
+1412 owns Africans GAAIRC
+1420 quit

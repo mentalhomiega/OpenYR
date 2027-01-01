@@ -14,6 +14,7 @@
 
 #include "_map.h"
 #include "_rules.h"
+#include "animtype.h"
 #include "autotest.h"
 #include "building.h"
 #include "builtype.h"
@@ -28,6 +29,7 @@
 #include "rules.h"
 #include "savestream.h"
 #include "suprkeys.h"
+#include "suprtype.h"
 #include "techtype.h"
 #include "voc.h"
 #include "weapon.h"
@@ -40,6 +42,12 @@ bool PhobosBuildingKeys::ExcludedFactoriesExist = false;
 
 
 namespace {
+
+SuperWeaponType Super_Named(std::string const & name, SuperWeaponType fallback)
+{
+	return(name.empty() ? fallback : SuperWeaponTypeClass::From_Name(name.c_str()));
+}
+
 
 std::optional<bool> Get_Switch(CCINIClass const & ini, char const * section, char const * entry, std::optional<bool> fallback)
 {
@@ -115,6 +123,27 @@ void PhobosBuildingKeys::Read(CCINIClass const & ini, char const * section)
 	SellBuildupLength = ini.Get_Int(section, "SellBuildupLength", SellBuildupLength);
 	NoAlphaImageOnBuildup = Get_Switch(ini, section, "NoAlphaImageOnBuildup", NoAlphaImageOnBuildup);
 	IsDamageSoundDisabled = ini.Get_Bool(section, "DisableDamageSound", IsDamageSoundDisabled);
+	if (ini.Is_Present(section, "BarracksExitCell")) {
+		BarracksExitCell = ini.Get_Point(section, "BarracksExitCell", BarracksExitCell.value_or(TPoint2D<int>(0, 0)));
+	}
+	int const docks = std::max(1, ini.Get_Int(section, "NumberOfDocks", (int)DockingDirs.size()));
+	DockingDirs.resize(docks, -1);
+	DockingDirs[0] = ini.Get_Int(section, "AircraftDockingDir", DockingDirs[0]);
+	for (int dock = 0; dock < docks; dock++) {
+		char entry[32];
+		snprintf(entry, sizeof(entry), "AircraftDockingDir%d", dock);
+		DockingDirs[dock] = ini.Get_Int(section, entry, DockingDirs[dock]);
+	}
+	IsConsideredVehicle = Get_Switch(ini, section, "ConsideredVehicle", IsConsideredVehicle);
+	IsDestroyableObstacle = ini.Get_Bool(section, "IsDestroyableObstacle", IsDestroyableObstacle);
+	SyncLinkedOwner = Get_Switch(ini, section, "BuildingRadioLink.SyncOwner", SyncLinkedOwner);
+	RevealToAllRadius = Get_Number(ini, section, "RevealToAll.Radius", RevealToAllRadius);
+	DeployFireDelay = Get_Number(ini, section, "DeployFireDelay", DeployFireDelay);
+	GuardRetryDelay = Get_Int_Vector(ini, section, "GuardRetryDelay", GuardRetryDelay);
+	StartFacing = Get_Number(ini, section, "StartFacing", StartFacing);
+	StartFacingRandom = Get_Switch(ini, section, "StartFacing.Random", StartFacingRandom);
+	SpyVictimSuperWeapon = Super_Named(ini.Get_String(section, "SpyEffect.VictimSuperWeapon"), SpyVictimSuperWeapon);
+	SpyInfiltratorSuperWeapon = Super_Named(ini.Get_String(section, "SpyEffect.InfiltratorSuperWeapon"), SpyInfiltratorSuperWeapon);
 }
 
 
@@ -134,6 +163,7 @@ void PhobosBuildingKeys::Read_Art(CCINIClass const & art, char const * section)
 	IsRefineryNormalActiveAnim = art.Get_Bool(section, "Refinery.UseNormalActiveAnim", IsRefineryNormalActiveAnim);
 	IsZShapeMovedOnBuildup = art.Get_Bool(section, "ZShapePointMove.OnBuildup", IsZShapeMovedOnBuildup);
 	IsAnimDelayedBurst = art.Get_Bool(section, "IsAnimDelayedBurst", IsAnimDelayedBurst);
+	DockingDefaultToPoseDir = Get_Switch(art, section, "AircraftDockingDir.DefaultToPoseDir", DockingDefaultToPoseDir);
 }
 
 
@@ -194,13 +224,31 @@ void PhobosBuildingKeys::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RoofAnimPoweredLight);
 	stream.Serialize(RoofAnimPoweredEffect);
 	stream.Serialize(RoofAnimPoweredSpecial);
-	stream.Serialize(TurretFrames);
+	stream.Serialize(TurretFrames.Idle);
+	stream.Serialize(TurretFrames.LowPowerIdle);
+	stream.Serialize(TurretFrames.Firing);
+	stream.Serialize(TurretFrames.LowPowerFiring);
+	stream.Serialize(TurretFrames.IdleRate);
+	stream.Serialize(TurretFrames.FiringRate);
 	stream.Serialize(IsRefineryNormalActiveAnim);
 	stream.Serialize(IsZShapeMovedOnBuildup);
 	stream.Serialize(IsAnimDelayedBurst);
 	stream.Serialize(SellBuildupLength);
 	stream.Serialize(NoAlphaImageOnBuildup);
 	stream.Serialize(IsDamageSoundDisabled);
+	stream.Serialize(BarracksExitCell);
+	stream.Serialize(DockingDirs);
+	stream.Serialize(DockingDefaultToPoseDir);
+	stream.Serialize(IsConsideredVehicle);
+	stream.Serialize(IsDestroyableObstacle);
+	stream.Serialize(SyncLinkedOwner);
+	stream.Serialize(RevealToAllRadius);
+	stream.Serialize(DeployFireDelay);
+	stream.Serialize(GuardRetryDelay);
+	stream.Serialize(StartFacing);
+	stream.Serialize(StartFacingRandom);
+	stream.Serialize(SpyVictimSuperWeapon);
+	stream.Serialize(SpyInfiltratorSuperWeapon);
 }
 
 
@@ -223,6 +271,9 @@ void PhobosBuildingKeys::Compute_CRC(CRCEngine & crc) const
 	crc((int)UpgradedOwner);
 	crc(SellBuildupLength);
 	crc(IsAnimDelayedBurst);
+	crc(IsDestroyableObstacle);
+	crc((int)SpyVictimSuperWeapon);
+	crc((int)SpyInfiltratorSuperWeapon);
 }
 
 
@@ -231,7 +282,10 @@ void PhobosBuildingState::Serialize(SaveStreamClass & stream)
 	stream.Serialize(GrindingCredits);
 	stream.Serialize(GrindingShotFrame);
 	stream.Serialize(PadRepairFrame);
-	stream.Serialize(TurretAnim);
+	stream.Serialize(TurretAnim.IdleFrame);
+	stream.Serialize(TurretAnim.FiringFrame);
+	stream.Serialize(TurretAnim.Tick);
+	stream.Serialize(StartFacing);
 }
 
 
@@ -261,6 +315,15 @@ bool PhobosBuildingKeys::Has_Roof_Anim(void) const
 {
 	return(RoofAnim != NULL || RoofAnimDamaged != NULL || RoofAnimGarrisoned != NULL || RoofAnimX || RoofAnimY || RoofAnimYSort || RoofAnimZAdjust
 		|| RoofAnimPowered || RoofAnimPoweredLight || RoofAnimPoweredEffect || RoofAnimPoweredSpecial);
+}
+
+
+int PhobosBuildingKeys::Docking_Dir(int dock) const
+{
+	if (DockingDirs.empty()) {
+		return(-1);
+	}
+	return(DockingDirs[dock >= 0 && dock < (int)DockingDirs.size() ? dock : 0]);
 }
 
 
@@ -299,6 +362,29 @@ bool Is_Kept_Away(BuildingTypeClass const & type, Cell const & cell, HouseClass 
 		}
 	}
 	return(false);
+}
+
+
+void Update_Obstacle(BuildingClass const & obstacle, bool gone)
+{
+	if (!obstacle.Class->PhobosKeys.IsDestroyableObstacle) {
+		return;
+	}
+	Cell const origin = obstacle.Get_Cell();
+	for (Cell const * offset = obstacle.Class->Occupy_List(false); *offset != REFRESH_EOL; offset++) {
+		Cell const cell = origin + *offset;
+		if (!Map.In_Radar(cell)) {
+			continue;
+		}
+		Map[cell].Recalc_Attributes();
+		if (gone) {
+			Map.Update_Cell_Zone(cell);
+		} else {
+			Map.Update_Cell_Zone_Constructively(cell);
+		}
+		Map.Update_Cell_Subzones(cell);
+		AUTOTEST_LOG("obstacle %s at %d,%d passability %d\n", obstacle.Class->Name(), (int)cell.X, (int)cell.Y, (int)Map[cell].Passability);
+	}
 }
 
 

@@ -4717,6 +4717,10 @@ void CellClass::Recalc_Passability(void)
 	while (occupier != NULL) {
 		switch (occupier->Fetch_RTTI()) {
 			case RTTI_BUILDING:
+				if (((BuildingClass *)occupier)->Class->PhobosKeys.IsDestroyableObstacle) {
+					Passability = PASSABLE_BLOCKED;
+					return;
+				}
 				if (((BuildingClass *)occupier)->Class->IsFirestormWall) {
 					if (((BuildingClass *)occupier)->House->FirestormDefenseActivated) {
 						Passability = PASSABLE_NO;

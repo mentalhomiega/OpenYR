@@ -2511,7 +2511,7 @@ Coord AircraftClass::Rear_Approach_Point(Coord const & destination)
 	static const int step_y[8] = {-1, -1, 0, 1, 1, 1, 0, -1};
 
 	Coord const here = Get_Coord();
-	DirType const landing = DirType(FacingType(Landing_Direction()));
+	DirType const landing = Landing_Facing();
 	int const behind = (landing.As_Dir8() + 4) & 7;
 	int const toward = ::Direction(here, destination).As_Int() - landing.As_Int();
 	short const difference = (short)toward;
@@ -4511,12 +4511,32 @@ LONG AircraftClass::Landing_Direction(void)
 {
 	TechnoClass * tptr = Contact_With_Whom();
 	if (tptr != NULL) {
+		if (tptr->RTTI == RTTI_BUILDING && static_cast<BuildingClass *>(tptr)->Poses_Aircraft()) {
+			return(Rule->PoseDir);
+		}
 		return(tptr->PrimaryFacing.Current().As_Dir8());
 	}
 	if (Cargo.Is_Something_Attached()) {
 		return(SecondaryFacing.Current().As_Dir8());
 	}
 	return(Rule->PoseDir);
+}
+
+
+/// <summary>
+/// The facing this aircraft lands at, which AircraftDockingDir (Phobos) of its dock sets to any of 256 directions.
+/// </summary>
+DirType AircraftClass::Landing_Facing(void)
+{
+	TechnoClass const * const contact = Contact_With_Whom();
+	if (contact != NULL && contact->RTTI == RTTI_BUILDING) {
+		BuildingClass const * const dock = static_cast<BuildingClass const *>(contact);
+		int const dir = dock->Class->PhobosKeys.Docking_Dir(dock->Find_Link_Index(this));
+		if (dir >= 0) {
+			return(DirType(Dir256(dir & 0xFF)));
+		}
+	}
+	return(DirType(FacingType(Landing_Direction())));
 }
 
 

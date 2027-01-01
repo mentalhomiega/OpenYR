@@ -16,14 +16,17 @@
 #include <vector>
 
 #include "phobosrules.h"
+#include "point.h"
 #include "rtti.hh"
 #include "typelist.h"
+#include "super.hh"
 #include "voc.hh"
 
 class AnimTypeClass;
 class BuildingClass;
 class BuildingTypeClass;
 class CCINIClass;
+class Cell;
 class CRCEngine;
 class FootClass;
 class HouseClass;
@@ -138,6 +141,29 @@ struct PhobosBuildingKeys
 	int SellBuildupLength = 23;					// The buildup frames a structure that can undeploy plays as it is sold.
 	std::optional<bool> NoAlphaImageOnBuildup;
 	bool IsDamageSoundDisabled = false;
+
+	// BarracksExitCell: the cell, from the structure's own, that soldiers leave by.
+	std::optional<TPoint2D<int>> BarracksExitCell;
+
+	// AircraftDockingDir: the facing of an aircraft on each dock, 0 to 255, or -1 for a dock without one.
+	std::vector<int> DockingDirs;
+	std::optional<bool> DockingDefaultToPoseDir;
+	int Docking_Dir(int dock) const;
+
+	std::optional<bool> IsConsideredVehicle;	// ConsideredVehicle
+	bool IsDestroyableObstacle = false;
+	std::optional<bool> SyncLinkedOwner;		// BuildingRadioLink.SyncOwner
+	std::optional<int> RevealToAllRadius;
+	std::optional<int> DeployFireDelay;
+	std::vector<int> GuardRetryDelay;			// One number of frames, or the lowest and the highest.
+
+	// StartFacing: the facing, from 0 to 255, that the turret has once the structure is placed.
+	std::optional<int> StartFacing;
+	std::optional<bool> StartFacingRandom;
+
+	// SpyEffect: the superweapons that an infiltration fires at the structure, for its owner and for the spy's house.
+	SuperWeaponType SpyVictimSuperWeapon = SUPER_NONE;
+	SuperWeaponType SpyInfiltratorSuperWeapon = SUPER_NONE;
 };
 
 
@@ -170,6 +196,9 @@ bool Serves_As_Neighbour(BuildingTypeClass const & type, BuildingClass const & n
 // Is one of the house's Adjacent.Disallowed structures too near to the spot for a type with Adjacent.Disallowed.Prohibit?
 bool Is_Kept_Away(BuildingTypeClass const & type, Cell const & cell, HouseClass const & house);
 
+// Tells the pathfinder that an IsDestroyableObstacle structure now stands on its cells, or has left them.
+void Update_Obstacle(BuildingClass const & obstacle, bool gone);
+
 // Does the grinder take the object, by its Grinding.* keys? An ally's object is refused only by Grinding.AllowAllies=no.
 bool Grinder_Takes(BuildingClass const & grinder, FootClass const & object);
 
@@ -197,4 +226,7 @@ struct PhobosBuildingState
 
 	// TurretAnim: how far the turret's idle or firing frames have run.
 	PhobosRules::TurretAnimType TurretAnim;
+
+	// StartFacing: the facing drawn for this structure or given by its map, or -1.
+	int StartFacing = -1;
 };
