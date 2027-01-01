@@ -89,24 +89,6 @@ double Crit_Chance(WarheadTypeClass const * warhead, TechnoClass const * firer)
 }
 
 
-void Create_Crit_Blast_Anims(WarheadTypeClass const * warhead, AnimTypeClass const * chosen, Coord const & coord)
-{
-	CritRules const & crit = warhead->Crit;
-	if (!crit.Replaces_Blast_Anim() || !PhobosRules::Set_Or(crit.AnimListCreateAll, false) || !crit.AnimList.Is_In_List(chosen)) {
-		return;
-	}
-	bool skipped = false;
-	for (int index = 0; index < crit.AnimList.Count(); index++) {
-		AnimTypeClass const * const type = crit.AnimList[index];
-		if (type == chosen && !skipped) {
-			skipped = true;
-			continue;
-		}
-		new AnimClass(type, coord, 0, 1, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_WIN_REL|SHAPE_CENTER), Get_Explosion_Z(coord));
-	}
-}
-
-
 void Play_Crit_Chance_Anim(WarheadBurst const & burst)
 {
 	TypeList<AnimTypeClass const *> const & anims = burst.Warhead->Crit.ActiveChanceAnims;

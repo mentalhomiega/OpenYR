@@ -1463,6 +1463,7 @@ void TechnoTypeClass::Read_Abilities_INI(CCINIClass const & ini)
 	IsBunkerableAnyway = ini.Get_Bool(Name(), "BunkerableAnyway", IsBunkerableAnyway);
 	EngineerRepairAmount = ini.Get_Int(Name(), "EngineerRepairAmount", EngineerRepairAmount);
 	KeyTable::Read(WarheadVictim, ini, Name());
+	KeyTable::Read(Debris, ini, Name());
 	IsLightningRod = ini.Get_Bool(Name(), "LightningRod", IsLightningRod);
 	IsTrainable = ini.Get_Bool(Name(), "Trainable", IsTrainable);
 	IsCrew = ini.Get_Bool(Name(), "Crewed", IsCrew);
@@ -3269,6 +3270,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 		stream.Serialize(IsBunkerableAnyway);
 		stream.Serialize(EngineerRepairAmount);
 		KeyTable::Serialize(WarheadVictim, stream);
+		KeyTable::Serialize(Debris, stream);
 	}
 }
 
@@ -3293,6 +3295,7 @@ void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 {
 	BASECLASS::Compute_CRC(crc);
 	KeyTable::Compute_CRC(WarheadVictim, crc);
+	KeyTable::Compute_CRC(Debris, crc);
 	crc(IsDontScore);
 	crc(IsCanBeDriven);
 	crc(RadarJamRadius);

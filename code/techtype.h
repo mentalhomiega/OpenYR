@@ -851,6 +851,7 @@ class TechnoTypeClass : public ObjectTypeClass
 		int EngineerRepairAmount = 0;
 
 		WarheadVictimKeys WarheadVictim;
+		DebrisKeys Debris;
 
 		// A DistributedFire object spreads its shots across the targets around it.
 		bool IsDistributedFire;

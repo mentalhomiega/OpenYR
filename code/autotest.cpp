@@ -8473,9 +8473,11 @@ static void Detonate_Step(StepType const & step)
 		DebugString("AUTOTEST   detonate %s: no such warhead\n", step.Argument.c_str());
 		return;
 	}
+	std::string const last = Word(step.Words, 5);
+	where.Z += std::atoi(last.c_str());
 	DebugString("AUTOTEST   detonate %s at %d,%d damage %d by %s on %s\n", warhead->Name(), step.X, step.Y, damage, firer != NULL ? firer->TClass->Name() : "-",
 		target->As_TechnoClass() != NULL ? target->As_TechnoClass()->TClass->Name() : "the ground");
-	Detonate_Warhead_At(where, target, warhead, damage, firer, firer != NULL ? firer->House : NULL, Word(step.Words, 5) != "area", warhead->IsBright);
+	Detonate_Warhead_At(where, target, warhead, damage, firer, firer != NULL ? firer->House : NULL, last != "area", warhead->IsBright);
 }
 
 

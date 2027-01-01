@@ -288,6 +288,11 @@ class WarheadTypeClass : public AbstractTypeClass
 		WarheadKeys Keys;
 		WarheadEffectKeys Effects;
 		WarheadKillKeys Kills;
+		WarheadBlastKeys Blast;
+		DebrisKeys Debris;
+
+		// The bursts without animations left of AnimList.CreationInterval, for bursts that no object fired.
+		mutable int BlastAnimWait = 0;
 
 		// The weapon calls its firer's airstrike planes onto the target instead of hitting it.
 		bool IsAirstrike;

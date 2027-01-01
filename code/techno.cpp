@@ -171,6 +171,7 @@
 #include "_mixfile.h"
 #include "mixfile.h"
 #include "combat.h"
+#include "computerai.h"
 #include "data.h"
 #include "dbgprint.h"
 #include "debugmode.h"
@@ -244,6 +245,7 @@
 #include "armortypes.h"
 #include "warhead.h"
 #include "warheadeffects.h"
+#include "warheadblast.h"
 #include "warheadhit.h"
 #include "warheadkill.h"
 #include "warheadrules.h"
@@ -8487,10 +8489,10 @@ void TechnoClass::Spawn_Death_Debris(void)
 	 * animations come from DebrisAnims, or from MetallicDebris when the type has neither.
 	 */
 	if (TClass->MaxDebris > 0) {
-		int remaining = Scen->RandomNumber(TClass->MinDebris, TClass->MaxDebris - 1);
+		int remaining = Debris_Count(TClass->Debris, TClass->MinDebris, TClass->MaxDebris);
 
 		if (TClass->DebrisTypes.Count() > 0) {
-			Throw_Voxel_Debris(TClass->DebrisTypes, TClass->DebrisMaximums, remaining, Center_Coord(), House);
+			Throw_Counted_Debris(TClass->Debris, TClass->DebrisTypes, TClass->DebrisMaximums, remaining, Center_Coord(), House);
 		}
 
 		TypeList<AnimTypeClass const *> const & anims = TClass->DebrisAnims.Count() > 0 ? TClass->DebrisAnims : Rule->MetallicDebris;
@@ -13952,6 +13954,9 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	// BodyShape
 	stream.Serialize(TurretRecoil);
 	stream.Serialize(BarrelRecoil);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(BlastAnimWait);
+	}
 }
 
 

@@ -610,6 +610,9 @@ class TechnoClass :	public RadioClass,
 		bool IsAutoDeathPending;
 		bool IsAutoDeathTracked;
 
+		// The bursts without animations left of AnimList.CreationInterval (Phobos), over all the warheads this object fires.
+		int BlastAnimWait = 0;
+
 		/*
 		 * This is the countdown that keeps the targeting laser drawn from this object to
 		 * whatever it is shooting at. It is restarted with every shot, but only for the object

@@ -83,6 +83,7 @@
 #include "warheadrules.h"
 #include <map>
 #include "warhead.h"
+#include "warheadblast.h"
 #include "warheadeffects.h"
 #include "warheadhit.h"
 
@@ -918,6 +919,13 @@ bool Blast_Damage(Coord const & coord, int strength, TechnoClass * source, Warhe
 }
 
 
+// Whether a burst there splashes: a Conventional warhead on open water, low over it and not under a bridge.
+bool Is_Splash(WarheadTypeClass const * warhead, LandType land, Coord const & coord)
+{
+	return(land == LAND_WATER && warhead->IsConventional && !Map[coord].IsUnderBridge && coord.Z < Map.Get_Height_GL(coord) + 2 * LEVEL_LEPTON_H);
+}
+
+
 /***********************************************************************************************
  * Combat_Anim -- Determines explosion animation to play.                                      *
  *                                                                                             *
@@ -950,16 +958,20 @@ AnimTypeClass const * Combat_Anim(int damage, WarheadTypeClass const * warhead, 
 	**	For cases of no damage or invalid warhead, don't have any
 	**	animation effect at all.
 	*/
-	if (damage == 0 || warhead == NULL) {
+	if (warhead == NULL || (damage == 0 && !warhead->Blast.IsAnimWithoutDamage.value_or(Rule->WarheadDefault.General.IsAnimWithoutDamage))) {
 		return(NULL);
 	}
 
-	if (land == LAND_WATER && warhead->IsConventional && !Map[coord].IsUnderBridge && coord.Z < Map.Get_Height_GL(coord) + 2 * LEVEL_LEPTON_H) {
-		if (Rule->SplashList.Count()) {
-			int val = std::max(0, std::min(damage, DAMAGE_PER_SPLASH_ANIM * Rule->SplashList.Count() - 1));
-			return(Rule->SplashList[val / DAMAGE_PER_SPLASH_ANIM]);
+	if (Is_Splash(warhead, land, coord)) {
+		TypeList<AnimTypeClass const *> const & splashes = Splash_List(warhead);
+		if (splashes.Count() == 0) {
+			return(NULL);
 		}
-		return(NULL);
+		if (warhead->Blast.Splash.IsRandom) {
+			return(splashes[Random_Pick(0, splashes.Count() - 1)]);
+		}
+		int val = std::max(0, std::min(damage, DAMAGE_PER_SPLASH_ANIM * splashes.Count() - 1));
+		return(splashes[val / DAMAGE_PER_SPLASH_ANIM]);
 	}
 
 	if (warhead == Rule->LightningWarhead) {
@@ -970,7 +982,8 @@ AnimTypeClass const * Combat_Anim(int damage, WarheadTypeClass const * warhead, 
 	bool const crit_list = critical && warhead->Crit.Replaces_Blast_Anim();
 	TypeList<AnimTypeClass const *> const & set = crit_list ? warhead->Crit.AnimList : warhead->ExplosionSet;
 	if (set.Count()) {
-		if (warhead->Is_EM_Pulse() || (crit_list && PhobosRules::Set_Or(warhead->Crit.AnimListPickRandom, false))) {
+		bool const random = warhead->Blast.Anims.IsRandom;
+		if (warhead->Is_EM_Pulse() || (crit_list ? PhobosRules::Set_Or(warhead->Crit.AnimListPickRandom, random) : random)) {
 			return(set[Random_Pick(0, set.Count() - 1)]);
 		}
 		int val = std::max(0, std::min(damage, DAMAGE_PER_EXPLOSION_ANIM * set.Count() - 1));
@@ -994,8 +1007,13 @@ AnimTypeClass const * Combat_Anim(int damage, WarheadTypeClass const * warhead, 
 /// below the detail minimum. A flash that leaves out a channel is made whatever the detail level and frame count.</remarks>
 void Combat_Lighting(Coord coord, int damage, WarheadTypeClass const * warhead, bool forced, int disabled_channels)
 {
-	bool const detailed = Options.DetailLevel != 0 && Detail_Min_Frame_Rate() <= LastFramesPerSecond;
-	if ((detailed || (disabled_channels & 0xf) != 0) && (forced || warhead != NULL && warhead->IsBright)) {
+	if ((forced || warhead != NULL && warhead->IsBright) && Combat_Light_Shows(warhead, (disabled_channels & 0xf) != 0)) {
+		if (warhead != NULL && warhead->Blast.IsLightBlack) {
+			disabled_channels |= SpotLightClass::DISABLE_RED|SpotLightClass::DISABLE_GREEN|SpotLightClass::DISABLE_BLUE;
+		}
+		if (warhead != NULL && warhead->Blast.Changes_Light()) {
+			AUTOTEST_LOG("combat light %s channels %d\n", warhead->Name(), disabled_channels);
+		}
 		int const size = WarheadRules::Combat_Light_Size(damage, warhead != NULL ? warhead->CombatLightSize : 0.0f);
 		SpotLightClass * light = new SpotLightClass(coord, size);
 		light->Set_Disabled_Channels(disabled_channels);

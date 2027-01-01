@@ -611,7 +611,9 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 				if (own_death) {
 					int const sequence = warhead != NULL ? warhead->Kills.NotHumanSequence : -1;
 					DoType const death = sequence > 0 ? (DoType)(DO_GUN_DEATH + std::min(sequence, 5) - 1) : DO_GUN_DEATH;
-					AUTOTEST_LOG("death of %s with sequence %d\n", Class->Name(), death - DO_GUN_DEATH + 1);
+					if (sequence > 0) {
+						AUTOTEST_LOG("death of %s with sequence %d\n", Class->Name(), death - DO_GUN_DEATH + 1);
+					}
 					Do_Action(death, true);
 					if (infdeath == 8) {
 						Spawn_Virus_Cloud(PositionCoord);

@@ -107,6 +107,7 @@
 #include "voxdrsys.h"
 #include "projectilerules.h"
 #include "warhead.h"
+#include "warheadblast.h"
 #include "warheadeffects.h"
 #include "dbgprint.h"
 #include "ebolt.h"
@@ -1564,20 +1565,21 @@ void BulletClass::Trace_Shot(Coord const & blast, ObjectClass const * target, in
 static void Throw_Warhead_Debris(WarheadTypeClass const * warhead, Coord const & origin)
 {
 	int const types = warhead->DebrisTypes.Count();
-	int remaining = Scen->RandomNumber(warhead->MinDebris, warhead->MaxDebris - 1);
+	int remaining = Debris_Count(warhead->Debris, warhead->MinDebris, warhead->MaxDebris);
 	int voxels = 0;
 	int metallic = 0;
 
 	if (types > 0) {
-		voxels = Throw_Voxel_Debris(warhead->DebrisTypes, warhead->DebrisMaximums, remaining, origin, NULL);
+		voxels = Throw_Counted_Debris(warhead->Debris, warhead->DebrisTypes, warhead->DebrisMaximums, remaining, origin, NULL);
 	}
 
-	// Metallic pieces come from the rules list only when the warhead names no voxel type, and sit 20 leptons up.
-	if (types == 0 && remaining > 0 && Rule->MetallicDebris.Count() > 0) {
+	// Metallic pieces come from the DebrisAnims of the warhead or the rules list only when the warhead names no voxel type, and sit 20 leptons up.
+	TypeList<AnimTypeClass const *> const & anims = warhead->Blast.DebrisAnims.Count() > 0 ? warhead->Blast.DebrisAnims : Rule->MetallicDebris;
+	if (types == 0 && remaining > 0 && anims.Count() > 0) {
 		Coord const piece_origin = origin + Coord(0, 0, 20);
 		for (; remaining > 0; remaining--) {
-			int const pick = Scen->RandomNumber(0, Rule->MetallicDebris.Count() - 1);
-			new AnimClass(Rule->MetallicDebris[pick], piece_origin, 0, 1, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL), 0);
+			int const pick = Scen->RandomNumber(0, anims.Count() - 1);
+			new AnimClass(anims[pick], piece_origin, 0, 1, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL), 0);
 			metallic++;
 		}
 	}
@@ -1650,10 +1652,11 @@ void BulletClass::Detonate(Coord const & coord)
 	}
 
 	// The detonation starts a screen shake drawn from the warhead's Shake ranges (BulletClass::Detonate, 0x469210).
-	if (warhead->ShakeXlo != 0 || warhead->ShakeXhi != 0) {
+	bool const shakes = Shakes_Screen(warhead, coord);
+	if (shakes && (warhead->ShakeXlo != 0 || warhead->ShakeXhi != 0)) {
 		Map.ScreenX = NonCriticalRandomNumber(warhead->ShakeXlo, warhead->ShakeXhi);
 	}
-	if (warhead->ShakeYlo != 0 || warhead->ShakeYhi != 0) {
+	if (shakes && (warhead->ShakeYlo != 0 || warhead->ShakeYhi != 0)) {
 		Map.ScreenY = NonCriticalRandomNumber(warhead->ShakeYlo, warhead->ShakeYhi);
 	}
 
@@ -1705,7 +1708,7 @@ void BulletClass::Detonate(Coord const & coord)
 	*/
 	LandType land = LAND_NONE;
 	if (blast_coord.Z - Map.Get_Height_GL(blast_coord) < 2 * LEVEL_LEPTON_H) {
-		land = Map[(Coord const &)PositionCoord].Land_Type();
+		land = Burst_Land_Type(Warhead, PositionCoord, Map[(Coord const &)PositionCoord].Land_Type());
 	}
 
 	// gamemd selects the blast animation before it checks for a nullified shot, so an EMEffect warhead draws its random animation either way (BulletClass::Detonate, 0x469BCF).
@@ -1728,9 +1731,11 @@ void BulletClass::Detonate(Coord const & coord)
 	}
 
 	if (anim != NULL) {
-		AnimClass * aptr = new AnimClass(anim, blast_coord, 0, 1, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_WIN_REL|SHAPE_CENTER), Get_Explosion_Z(blast_coord));
-		if (critical && !nullified) {
-			Create_Crit_Blast_Anims(Warhead, anim, blast_coord);
+		bool shown = true;
+		if (nullified) {
+			new AnimClass(anim, blast_coord, 0, 1, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_WIN_REL|SHAPE_CENTER), Get_Explosion_Z(blast_coord));
+		} else {
+			shown = Create_Blast_Anims(Payback, Warhead, anim, blast_coord, Is_Splash(Warhead, land, PositionCoord), critical);
 		}
 		/*
 		**	Special case trap: if they're making the nuclear explosion,
@@ -1738,7 +1743,7 @@ void BulletClass::Detonate(Coord const & coord)
 		**	because nuke damage is done in the middle of the animation
 		**	and if there's no animation, there won't be any damage.
 		*/
-		if (!aptr && !nullified && Warhead == Rule->NukeWarhead) {
+		if (!shown && !nullified && Warhead == Rule->NukeWarhead) {
 			HousesType house = HOUSE_NONE;
 			if (Payback) {
 				house = Payback->House->Class->House;
@@ -1748,7 +1753,8 @@ void BulletClass::Detonate(Coord const & coord)
 	}
 
 	// Debris follows the blast. A nullified shot throws none, but the splitting below still runs, since gamemd repeats the clusters from BulletClass::Explode (BulletClass::Detonate, 0x469D06).
-	if (!nullified && warhead->MaxDebris > 0) {
+	bool const sinks = Map[(Coord const &)PositionCoord].Land_Type() == LAND_WATER && warhead->Blast.IsDebrisConventional.value_or(Rule->WarheadDefault.General.IsDebrisConventional);
+	if (!nullified && warhead->MaxDebris > 0 && !sinks) {
 		Throw_Warhead_Debris(warhead, PositionCoord);
 	}
 

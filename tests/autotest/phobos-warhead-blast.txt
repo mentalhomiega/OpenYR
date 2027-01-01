@@ -1,0 +1,42 @@
+; The Phobos keys for the animations, the light, the shake and the debris of a blast, with the rules of phobos-warhead-blast.ini.
+; Expected, by frame:
+;   50: TestAllWH plays all three animations, each 1 to 2 cells away, with a flash on channels 7 (black).
+;   60: TestTurnWH plays at its first and its fourth burst, 60 and 63, with adjust -5.
+;   70: TestSplashWH plays both splashes over water with adjust -40, and one EXPLOSML on land at 72.
+;   75: TestShipWH plays EXPLOSML on the ship, and H2O_EXP1 on the water beside it at 77.
+;   80: TestDeepWH plays nothing 300 leptons under the ground, and EXPLOSML at ground level at 82. TestRaisedWH plays at ground level from there.
+;   90: TestZeroWH plays EXPLOSML without damage. 92 and 94: TestDarkWH and TestLitWH have no flash.
+;   100: TestShakeWH is seen 1, and seen 0 at 102 on a cell far away.
+;   110: TestDebrisWH throws 2 of the first and 1 or 2 of the second type, and then stops. TestMetalWH throws 2 or 3 metallic pieces.
+;   115: TestDryWH throws none over water, and 2 or 3 on land at 117.
+;   120: the MTNK throws 2 of each of its types.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-warhead-blast.txt -Map XMP08T2.MAP -Seconds 60 -Uncapped -Filter "AUTOTEST *(detonate|blast anim|combat light|shake of|debris)|Exception"
+10 rules phobos-warhead-blast.ini
+30 command CenterBase
+35 reveal
+40 own DEST 88 65
+42 own MTNK 54 40
+50 detonate TestAllWH 60 40
+60 detonate TestTurnWH 60 40
+61 detonate TestTurnWH 60 40
+62 detonate TestTurnWH 60 40
+63 detonate TestTurnWH 60 40
+70 detonate TestSplashWH 85 65
+72 detonate TestSplashWH 60 40
+75 detonate TestShipWH 88 65
+77 detonate TestShipWH 85 65
+80 detonate TestDeepWH 60 40 -300
+82 detonate TestDeepWH 60 40
+84 detonate TestRaisedWH 60 40 -300
+90 detonate TestZeroWH:0 60 40
+92 detonate TestDarkWH 60 40
+94 detonate TestLitWH 60 40
+99 view 60 40
+100 detonate TestShakeWH 60 40
+102 detonate TestShakeWH 110 90
+110 detonate TestDebrisWH 60 40
+112 detonate TestMetalWH 60 40
+115 detonate TestDryWH 85 65
+117 detonate TestDryWH 60 40
+120 kill MTNK 1
+130 quit

@@ -73,9 +73,36 @@ struct WarheadGeneralDefaults
 	static void Each(SELF && self, VISIT && visit)
 	{
 		visit("AllowDamageOnSelf", self.IsFirerHurt);
+		visit("CreateAnimsOnZeroDamage", self.IsAnimWithoutDamage);
+		visit("Conventional.IgnoreUnits", self.IsShipsIgnored);
+		visit("Debris.Conventional", self.IsDebrisConventional);
+		visit("ShakeIsLocal", self.IsShakeLocal);
 	}
 
 	bool IsFirerHurt = false;
+	bool IsAnimWithoutDamage = false;
+	// Without the key a hit on a ship splashes, as with yes.
+	bool IsShipsIgnored = true;
+	bool IsDebrisConventional = false;
+	bool IsShakeLocal = false;
+};
+
+
+// The [AudioVisual] keys that a warhead without its own value follows.
+struct WarheadVisualDefaults
+{
+	template<class SELF, class VISIT>
+	static void Each(SELF && self, VISIT && visit)
+	{
+		visit("WarheadAnimZAdjust", self.AnimZAdjust);
+		visit("CombatLightDetailLevel", self.LightDetailLevel);
+		visit("CombatLightDetailLevel.CheckColored", self.IsLightDetailForColored);
+	}
+
+	int AnimZAdjust = -15;
+	// Without the key a flash needs a detail level above 0.
+	int LightDetailLevel = 1;
+	bool IsLightDetailForColored = false;
 };
 
 
@@ -85,6 +112,7 @@ struct WarheadDefaults
 	{
 		KeyTable::Read(Combat, ini, "CombatDamage");
 		KeyTable::Read(General, ini, "General");
+		KeyTable::Read(Visual, ini, "AudioVisual");
 	}
 
 	template<class S>
@@ -92,10 +120,12 @@ struct WarheadDefaults
 	{
 		KeyTable::Serialize(Combat, stream);
 		KeyTable::Serialize(General, stream);
+		KeyTable::Serialize(Visual, stream);
 	}
 
 	WarheadCombatDefaults Combat;
 	WarheadGeneralDefaults General;
+	WarheadVisualDefaults Visual;
 };
 
 
@@ -316,6 +346,91 @@ struct WarheadKillKeys
 
 	// The death sequence from 1 to 5 of a NotHuman soldier, or -1 for the usual one.
 	int NotHumanSequence = -1;
+};
+
+
+// How the pieces of a warhead or of a destroyed object are shared out over its DebrisTypes. Any of these keys makes the count run up
+// to MaxDebris itself rather than to one below it.
+struct DebrisKeys
+{
+	template<class SELF, class VISIT>
+	static void Each(SELF && self, VISIT && visit)
+	{
+		visit("DebrisTypes.Limit", self.IsLimited);
+		visit("DebrisMinimums", self.Minimums);
+	}
+
+	bool Is_Set(void) const {return(IsLimited.has_value() || !Minimums.empty());}
+
+	// Whether each type is thrown once at most, which is the rule for more than one type.
+	std::optional<bool> IsLimited;
+	std::vector<int> Minimums;
+};
+
+
+// The animations, the flash, the shake and the pieces of a blast.
+struct WarheadBlastKeys
+{
+	template<class SELF, class VISIT>
+	static void Each(SELF && self, VISIT && visit)
+	{
+		visit("AnimList.PickRandom", self.Anims.IsRandom);
+		visit("AnimList.CreateAll", self.Anims.IsAll);
+		visit("AnimList.CreationInterval", self.Anims.Interval);
+		visit("AnimList.ScatterMin", self.Anims.ScatterMin);
+		visit("AnimList.ScatterMax", self.Anims.ScatterMax);
+		visit("SplashList", self.Splashes);
+		visit("SplashList.PickRandom", self.Splash.IsRandom);
+		visit("SplashList.CreateAll", self.Splash.IsAll);
+		visit("SplashList.CreationInterval", self.Splash.Interval);
+		visit("SplashList.ScatterMin", self.Splash.ScatterMin);
+		visit("SplashList.ScatterMax", self.Splash.ScatterMax);
+		visit("CreateAnimsOnZeroDamage", self.IsAnimWithoutDamage);
+		visit("Conventional.IgnoreUnits", self.IsShipsIgnored);
+		visit("PlayAnimUnderground", self.IsAnimUnderground);
+		visit("PlayAnimAboveSurface", self.IsAnimRaised);
+		visit("AnimZAdjust", self.AnimZAdjust);
+		visit("ShakeIsLocal", self.IsShakeLocal);
+		visit("CombatLightDetailLevel", self.LightDetailLevel);
+		visit("CombatLightDetailLevel.CheckColored", self.IsLightDetailForColored);
+		visit("CombatLightChance", self.LightChance);
+		visit("CLIsBlack", self.IsLightBlack);
+		visit("Debris.Conventional", self.IsDebrisConventional);
+		visit("DebrisAnims", self.DebrisAnims);
+	}
+
+	bool Changes_Anims(void) const {return(Anims.Is_Set() || Splash.Is_Set() || !IsAnimUnderground || IsAnimRaised || AnimZAdjust.has_value());}
+	bool Changes_Light(void) const {return(LightChance < 1.0 || LightDetailLevel.has_value() || IsLightBlack);}
+
+	struct AnimRules
+	{
+		bool Is_Set(void) const {return(IsRandom || IsAll || Interval > 0 || Has_Scatter());}
+
+		// The scatter in cells, or below zero for none of its own.
+		bool Has_Scatter(void) const {return(ScatterMin >= 0.0 || ScatterMax >= 0.0);}
+
+		bool IsRandom = false;
+		bool IsAll = false;
+		int Interval = 0;
+		double ScatterMin = -1.0;
+		double ScatterMax = -1.0;
+	};
+
+	AnimRules Anims;
+	AnimRules Splash;
+	TypeList<AnimTypeClass const *> Splashes;
+	std::optional<bool> IsAnimWithoutDamage;
+	std::optional<bool> IsShipsIgnored;
+	bool IsAnimUnderground = true;
+	bool IsAnimRaised = false;
+	std::optional<int> AnimZAdjust;
+	std::optional<bool> IsShakeLocal;
+	std::optional<int> LightDetailLevel;
+	std::optional<bool> IsLightDetailForColored;
+	double LightChance = 1.0;
+	bool IsLightBlack = false;
+	std::optional<bool> IsDebrisConventional;
+	TypeList<AnimTypeClass const *> DebrisAnims;
 };
 
 

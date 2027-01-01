@@ -85,6 +85,3 @@ bool Crit_In_Progress(WarheadTypeClass const * warhead);
 
 // One critical hit of the burst on an object, when the roll lands and the object can take it. Returns whether it landed.
 bool Apply_Critical_Hit(WarheadBurst const & burst, TechnoClass * target, double chance, double roll);
-
-// With Crit.AnimList.CreateAll, plays the rest of Crit.AnimList beside the chosen blast animation of a critical hit.
-void Create_Crit_Blast_Anims(WarheadTypeClass const * warhead, AnimTypeClass const * chosen, Coord const & coord);

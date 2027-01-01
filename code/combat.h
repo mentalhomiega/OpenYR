@@ -48,6 +48,8 @@ BulletTypeClass const * Exploding_Projectile(void);
 int Cell_Spread_Count(int radius);
 Cell Cell_Spread_Offset(int index);
 
+// Whether a burst at the place shows a splash animation rather than one of the AnimList.
+bool Is_Splash(WarheadTypeClass const * warhead, LandType land, Coord const & coord);
 AnimTypeClass const * Combat_Anim(int damage, WarheadTypeClass const * warhead, LandType land, Coord const & coord, bool critical = false);
 void Combat_Lighting(Coord coord, int damage, WarheadTypeClass const * warhead, bool forced=false, int disabled_channels=0);
 // Damages one cell that a lightning bolt struck, and throws debris up if the cell changed.
