@@ -3366,6 +3366,24 @@ AirRate:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+AirShadowBaseScale:
+  key: AirShadowBaseScale
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DrawVisualKeys
+      member: AirShadowScale
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
 Airburst:
   key: Airburst
   scopes:
@@ -4034,6 +4052,39 @@ AirstrikeAttackVoice:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AirstrikeLineColor:
+  key: AirstrikeLineColor
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: color (R,G,B)
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: DrawVisualKeys
+      member: AirstrikeLineColor
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: color (R,G,B)
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: AirstrikeLineColor
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
 AirstrikeRechargeAnyTarget:
   key: AirstrikeRechargeAnyTarget
   scopes:
@@ -5478,6 +5529,78 @@ AmmoCrateDamage:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AmmoPipFrame:
+  key: AmmoPipFrame
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '13'
+      declared_in: TechnoDrawKeys
+      member: AmmoPipFrame
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
+AmmoPipOffset:
+  key: AmmoPipOffset
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: point (x,y)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: AmmoPipOffset
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
+AmmoPipSize:
+  key: AmmoPipSize
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: point (x,y)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: AmmoPipSize
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
+AmmoPipWrapStartFrame:
+  key: AmmoPipWrapStartFrame
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '14'
+      declared_in: TechnoDrawKeys
+      member: AmmoPipWrapFrame
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
 AmphibiousEnter:
   key: AmphibiousEnter
   scopes:
@@ -9682,6 +9805,42 @@ BarrelHoldFrames:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+BarrelOffset:
+  key: BarrelOffset
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: TechnoDrawArtKeys
+      member: BarrelOffset
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawArtKeys
+BarrelOverTurret:
+  key: BarrelOverTurret
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawArtKeys
+      member: IsBarrelOver
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawArtKeys
 BarrelParticle:
   key: BarrelParticle
   scopes:
@@ -13089,6 +13248,24 @@ BurstDelay3:
       source: code/unittype.cpp
       guard: null
     level: UnitTypeClass
+BurstPerTurret:
+  key: BurstPerTurret
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ExtraTurretKeys
+      member: null
+      source: code/phobosdraw.cpp
+      guard: null
+    level: ExtraTurretKeys
 ButtonList:
   key: ButtonList
   scopes:
@@ -25349,6 +25526,24 @@ Disguise:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+DisguiseBlinkingVisibility:
+  key: DisguiseBlinkingVisibility
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DrawGeneralKeys
+      member: DisguiseBlinkHouses
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawGeneralKeys
 DisguiseFakeBlinkTime:
   key: DisguiseFakeBlinkTime
   scopes:
@@ -26454,6 +26649,132 @@ DrawFlat:
       source: code/overtype.cpp
       guard: null
     level: OverlayTypeClass
+DrawInsignia.AdjustPos.Buildings:
+  key: DrawInsignia.AdjustPos.Buildings
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: point (x,y)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DrawVisualKeys
+      member: BuildingInsigniaOffset
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+DrawInsignia.AdjustPos.BuildingsAnchor:
+  key: DrawInsignia.AdjustPos.BuildingsAnchor
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DrawVisualKeys
+      member: BuildingInsigniaCorner
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+DrawInsignia.AdjustPos.Infantry:
+  key: DrawInsignia.AdjustPos.Infantry
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: point (x,y)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DrawVisualKeys
+      member: InfantryInsigniaOffset
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+DrawInsignia.AdjustPos.Units:
+  key: DrawInsignia.AdjustPos.Units
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: point (x,y)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DrawVisualKeys
+      member: UnitInsigniaOffset
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+DrawInsignia.OnlyOnSelected:
+  key: DrawInsignia.OnlyOnSelected
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: DrawVisualKeys
+      member: IsInsigniaForSelected
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+DrawInsignia.UsePixelSelectionBracketDelta:
+  key: DrawInsignia.UsePixelSelectionBracketDelta
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: DrawVisualKeys
+      member: IsInsigniaUsingBracketDelta
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+DrawTurretShadow:
+  key: DrawTurretShadow
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: DrawVisualKeys
+      member: IsTurretShadowed
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
 DrawType:
   key: DrawType
   scopes:
@@ -26472,6 +26793,24 @@ DrawType:
       source: code/lasertrail.cpp
       guard: null
     level: LaserTrailTypeClass
+DriveLocomotorMakesWake:
+  key: DriveLocomotorMakesWake
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: DrawVisualKeys
+      member: IsDriveWake
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
 DriverKilled.KeptPassengers:
   key: DriverKilled.KeptPassengers
   scopes:
@@ -29318,6 +29657,24 @@ EmissiveDebugView:
       source: code/options.cpp
       guard: null
     level: OptionsClass
+EmptyAmmoPipFrame:
+  key: EmptyAmmoPipFrame
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: TechnoDrawKeys
+      member: EmptyAmmoPipFrame
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
 EmptyReload:
   key: EmptyReload
   scopes:
@@ -29352,6 +29709,24 @@ EmptyReloadAmount:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+EmptySpawnsPipFrame:
+  key: EmptySpawnsPipFrame
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: TechnoDrawKeys
+      member: EmptySpawnPipFrame
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
 EnablePowerSurplus:
   key: EnablePowerSurplus
   scopes:
@@ -30543,6 +30918,24 @@ ExtraAircraftLight:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+ExtraBarrelCount:
+  key: ExtraBarrelCount
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ExtraTurretKeys
+      member: null
+      source: code/phobosdraw.cpp
+      guard: null
+    level: ExtraTurretKeys
 ExtraDamageStage:
   key: ExtraDamageStage
   scopes:
@@ -30945,6 +31338,24 @@ ExtraThreatCoefficient.InRangeDistance:
       source: code/phobostechno.cpp
       guard: null
     level: PhobosTechnoGlobals
+ExtraTurretCount:
+  key: ExtraTurretCount
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawArtKeys
+      member: Extra
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawArtKeys
 ExtraUnitLight:
   key: ExtraUnitLight
   scopes:
@@ -32078,7 +32489,7 @@ FireUp:
       kind: image
       fallback: object-type
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0'
       declared_in: InfantryTypeClass
@@ -32086,6 +32497,39 @@ FireUp:
       source: code/infatype.cpp
       guard: null
     level: InfantryTypeClass
+  - applies_to:
+    - TechnoType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '-1'
+      declared_in: TechnoDrawArtKeys
+      member: FireUp
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawArtKeys
+FireUp.ResetInRetarget:
+  key: FireUp.ResetInRetarget
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: TechnoDrawArtKeys
+      member: IsFireUpReset
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawArtKeys
 FireWhileMoving:
   key: FireWhileMoving
   scopes:
@@ -36424,6 +36868,42 @@ HeightBase:
       source: code/isotype.cpp
       guard: null
     level: IsometricTileTypeClass
+HeightShadowScaling:
+  key: HeightShadowScaling
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: DrawVisualKeys
+      member: IsShadowScaledByHeight
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+HeightShadowScaling.MinScale:
+  key: HeightShadowScaling.MinScale
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '0.0'
+      declared_in: DrawVisualKeys
+      member: LeastShadowScale
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
 Helipad:
   key: Helipad
   scopes:
@@ -36986,6 +37466,42 @@ HoverHeight:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+HoverLocomotionClassMakesWake:
+  key: HoverLocomotionClassMakesWake
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: DrawVisualKeys
+      member: IsHoverWake
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+HoverLocomotorMakesWake:
+  key: HoverLocomotorMakesWake
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: DrawVisualKeys
+      member: IsHoverWake
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
 HoverPad:
   key: HoverPad
   scopes:
@@ -42861,6 +43377,171 @@ JumpjetSpeed:
       source: code/warheadkeys.h
       guard: null
     level: WarheadHoldKeys
+JumpjetTilt:
+  key: JumpjetTilt
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: DrawVisualKeys
+      member: IsJumpjetTilted
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: IsJumpjetTilted
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
+JumpjetTilt.ForwardAccelFactor:
+  key: JumpjetTilt.ForwardAccelFactor
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: DrawVisualKeys
+      member: TiltForwardAccel
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: TiltForwardAccel
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
+JumpjetTilt.ForwardSpeedFactor:
+  key: JumpjetTilt.ForwardSpeedFactor
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: DrawVisualKeys
+      member: TiltForwardSpeed
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: TiltForwardSpeed
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
+JumpjetTilt.SidewaysRotationFactor:
+  key: JumpjetTilt.SidewaysRotationFactor
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: DrawVisualKeys
+      member: TiltSidewaysRotation
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: TiltSidewaysRotation
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
+JumpjetTilt.SidewaysSpeedFactor:
+  key: JumpjetTilt.SidewaysSpeedFactor
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: DrawVisualKeys
+      member: TiltSidewaysSpeed
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: TiltSidewaysSpeed
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
 JumpjetTurnRate:
   key: JumpjetTurnRate
   scopes:
@@ -43907,7 +44588,7 @@ LaserTargetColor:
       kind: literal
       name: AudioVisual
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0'
       declared_in: RulesClass
@@ -43915,6 +44596,21 @@ LaserTargetColor:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: LaserTargetColor
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
 LaserThickness:
   key: LaserThickness
   scopes:
@@ -46333,6 +47029,24 @@ MakesDisguise:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+MakesWake:
+  key: MakesWake
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: MakesWake
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
 Malicious:
   key: Malicious
   scopes:
@@ -51415,6 +52129,39 @@ NotHuman.DeathSequence:
       source: code/warheadkeys.h
       guard: null
     level: WarheadKillKeys
+NotHuman.RandomDeathSequence:
+  key: NotHuman.RandomDeathSequence
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: DrawGeneralKeys
+      member: IsDeathRandom
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawGeneralKeys
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: IsDeathRandom
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
 NotWorkingSound:
   key: NotWorkingSound
   scopes:
@@ -52383,6 +53130,39 @@ OnlyTargetHouseEnemy:
       source: code/teamtype.cpp
       guard: null
     level: TeamTypeClass
+OnlyUseLandSequences:
+  key: OnlyUseLandSequences
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: DrawGeneralKeys
+      member: IsOnlyLandSequences
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawGeneralKeys
+  - applies_to:
+    - TechnoType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawArtKeys
+      member: IsOnlyLandSequences
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawArtKeys
 Opacity:
   key: Opacity
   scopes:
@@ -53084,6 +53864,60 @@ OptionsChanged:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+OreGathering.Anims:
+  key: OreGathering.Anims
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: GatherAnims
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
+OreGathering.FramesPerDir:
+  key: OreGathering.FramesPerDir
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of integers
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: GatherFrames
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
+OreGathering.Tiberiums:
+  key: OreGathering.Tiberiums
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of integers
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: GatherTiberiums
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
 OrePurifier:
   key: OrePurifier
   scopes:
@@ -55635,6 +56469,42 @@ Pips:
       source: code/shieldtype.cpp
       guard: null
     level: ShieldTypeClass
+Pips.Ammo.Buildings.Size:
+  key: Pips.Ammo.Buildings.Size
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: point (x,y)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DrawVisualKeys
+      member: StructureAmmoPipSize
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+Pips.Ammo.Size:
+  key: Pips.Ammo.Size
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: point (x,y)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DrawVisualKeys
+      member: AmmoPipSize
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
 Pips.Background:
   key: Pips.Background
   scopes:
@@ -55689,6 +56559,42 @@ Pips.Building.Empty:
       source: code/shieldtype.cpp
       guard: null
     level: ShieldTypeClass
+Pips.Generic.Buildings.Size:
+  key: Pips.Generic.Buildings.Size
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: point (x,y)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DrawVisualKeys
+      member: StructurePipSize
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+Pips.Generic.Size:
+  key: Pips.Generic.Size
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: point (x,y)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DrawVisualKeys
+      member: PipSize
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
 Pips.HideIfNoStrength:
   key: Pips.HideIfNoStrength
   scopes:
@@ -55887,6 +56793,96 @@ Pips.Shield.Building.Empty:
       source: code/shieldtype.cpp
       guard: null
     level: ShieldDefaults
+Pips.Tiberiums.DisplayOrder:
+  key: Pips.Tiberiums.DisplayOrder
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: list of integers
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DrawVisualKeys
+      member: TiberiumPipOrder
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+Pips.Tiberiums.EmptyFrame:
+  key: Pips.Tiberiums.EmptyFrame
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: DrawVisualKeys
+      member: EmptyTiberiumPipFrame
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+Pips.Tiberiums.Frames:
+  key: Pips.Tiberiums.Frames
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: list of integers
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DrawVisualKeys
+      member: TiberiumPipFrames
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+Pips.Tiberiums.WeedEmptyFrame:
+  key: Pips.Tiberiums.WeedEmptyFrame
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DrawVisualKeys
+      member: EmptyWeedPipFrame
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+Pips.Tiberiums.WeedFrame:
+  key: Pips.Tiberiums.WeedFrame
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DrawVisualKeys
+      member: WeedPipFrame
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
 PipsDrawForAll:
   key: PipsDrawForAll
   scopes:
@@ -66082,6 +67078,39 @@ SecondaryFirePixelOffset:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+SecondaryFireSequenceLandOnly:
+  key: SecondaryFireSequenceLandOnly
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: DrawGeneralKeys
+      member: IsSecondaryFireLandOnly
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawGeneralKeys
+  - applies_to:
+    - TechnoType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawArtKeys
+      member: IsSecondaryFireLandOnly
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawArtKeys
 SecondaryProne:
   key: SecondaryProne
   scopes:
@@ -67188,6 +68217,78 @@ ShadowIndex:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+ShadowIndex.Frame:
+  key: ShadowIndex.Frame
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: TechnoDrawArtKeys
+      member: ShadowFrame
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawArtKeys
+ShadowIndices:
+  key: ShadowIndices
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of integers
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawArtKeys
+      member: ShadowLayers
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawArtKeys
+ShadowIndices.Frame:
+  key: ShadowIndices.Frame
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of integers
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawArtKeys
+      member: ShadowLayerFrames
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawArtKeys
+ShadowSizeCharacteristicHeight:
+  key: ShadowSizeCharacteristicHeight
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: ShadowHeight
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
 ShadowStacking:
   key: ShadowStacking
   scopes:
@@ -68163,6 +69264,42 @@ ShiftQueueCount:
       source: code/options.cpp
       guard: null
     level: OptionsClass
+ShipLocomotionClassMakesWake:
+  key: ShipLocomotionClassMakesWake
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: DrawVisualKeys
+      member: IsShipWake
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
+ShipLocomotorMakesWake:
+  key: ShipLocomotorMakesWake
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: DrawVisualKeys
+      member: IsShipWake
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
 ShipSinkingWeight:
   key: ShipSinkingWeight
   scopes:
@@ -68512,6 +69649,24 @@ ShowSidebarCounters:
       source: code/options.cpp
       guard: null
     level: OptionsClass
+ShowSpawnsPips:
+  key: ShowSpawnsPips
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: TechnoDrawKeys
+      member: IsShowingSpawnPips
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
 ShowSummary:
   key: ShowSummary
   scopes:
@@ -70989,6 +72144,60 @@ SpawnsParticle.RangeMinimum:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+SpawnsPipFrame:
+  key: SpawnsPipFrame
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '1'
+      declared_in: TechnoDrawKeys
+      member: SpawnPipFrame
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
+SpawnsPipOffset:
+  key: SpawnsPipOffset
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: point (x,y)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: SpawnPipOffset
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
+SpawnsPipSize:
+  key: SpawnsPipSize
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: point (x,y)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: SpawnPipSize
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
 SpawnsTiberium:
   key: SpawnsTiberium
   scopes:
@@ -80961,6 +82170,24 @@ TurretRotateSound:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+TurretShadow:
+  key: TurretShadow
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawArtKeys
+      member: IsTurretShadowed
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawArtKeys
 TurretSpins:
   key: TurretSpins
   scopes:
@@ -84655,7 +85882,7 @@ Wake:
       kind: literal
       name: General
     value_type: class
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: none
       declared_in: RulesClass
@@ -84675,6 +85902,57 @@ Wake:
       applies_to: *id117
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: Wake
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
+Wake.Grapple:
+  key: Wake.Grapple
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: GrappleWake
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
+Wake.Sinking:
+  key: Wake.Sinking
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: SinkingWake
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
 WakeAnim:
   key: WakeAnim
   scopes:
@@ -84710,6 +85988,24 @@ WalkFrames:
       source: code/unittype.cpp
       guard: null
     level: UnitTypeClass
+WalkLocomotorMakesWake:
+  key: WalkLocomotorMakesWake
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: DrawVisualKeys
+      member: IsWalkWake
+      source: code/phobosdraw.h
+      guard: null
+    level: DrawVisualKeys
 WalkRate:
   key: WalkRate
   scopes:
@@ -85385,6 +86681,42 @@ WaterImage:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+WaterImage.ConditionRed:
+  key: WaterImage.ConditionRed
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: RedWaterImage
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
+WaterImage.ConditionYellow:
+  key: WaterImage.ConditionYellow
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoDrawKeys
+      member: YellowWaterImage
+      source: code/phobosdraw.h
+      guard: null
+    level: TechnoDrawKeys
 WaterSet:
   key: WaterSet
   scopes:

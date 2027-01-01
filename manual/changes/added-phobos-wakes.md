@@ -8,7 +8,8 @@ targets:
   effect: changed
 - type: key
   id: Wake
-  effect: changed
+  scope: technotype
+  effect: added
 - type: key
   id: Wake.Grapple
   effect: added
@@ -25,7 +26,13 @@ targets:
   id: DriveLocomotorMakesWake
   effect: added
 - type: key
+  id: HoverLocomotionClassMakesWake
+  effect: added
+- type: key
   id: HoverLocomotorMakesWake
+  effect: added
+- type: key
+  id: ShipLocomotionClassMakesWake
   effect: added
 - type: key
   id: ShipLocomotorMakesWake

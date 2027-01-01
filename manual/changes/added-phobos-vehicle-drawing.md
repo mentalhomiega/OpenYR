@@ -8,11 +8,6 @@ targets:
   effect: changed
 - type: key
   id: AirstrikeLineColor
-  scope: global-rules
-  effect: added
-- type: key
-  id: AirstrikeLineColor
-  scope: technotype
   effect: added
 - type: key
   id: OreGathering.Anims
@@ -34,42 +29,25 @@ targets:
   effect: added
 - type: key
   id: JumpjetTilt
-  scope: global-rules
-  effect: added
-- type: key
-  id: JumpjetTilt
-  scope: technotype
   effect: added
 - type: key
   id: JumpjetTilt.ForwardAccelFactor
-  scope: global-rules
-  effect: added
-- type: key
-  id: JumpjetTilt.ForwardAccelFactor
-  scope: technotype
   effect: added
 - type: key
   id: JumpjetTilt.ForwardSpeedFactor
-  scope: global-rules
-  effect: added
-- type: key
-  id: JumpjetTilt.ForwardSpeedFactor
-  scope: technotype
   effect: added
 - type: key
   id: JumpjetTilt.SidewaysRotationFactor
-  scope: global-rules
   effect: added
 - type: key
-  id: JumpjetTilt.SidewaysRotationFactor
+  id: JumpjetTilt.SidewaysSpeedFactor
+  effect: added
+- type: key
+  id: FireUp
   scope: technotype
   effect: added
 - type: key
-  id: JumpjetTilt.SidewaysSpeedFactor
-  scope: global-rules
-  effect: added
-- type: key
-  id: JumpjetTilt.SidewaysSpeedFactor
+  id: LaserTargetColor
   scope: technotype
   effect: added
 credit: [MentalHomiega]

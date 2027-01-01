@@ -8,27 +8,12 @@ targets:
   effect: added
 - type: key
   id: NotHuman.RandomDeathSequence
-  scope: global-rules
-  effect: added
-- type: key
-  id: NotHuman.RandomDeathSequence
-  scope: technotype
   effect: added
 - type: key
   id: OnlyUseLandSequences
-  scope: global-rules
-  effect: added
-- type: key
-  id: OnlyUseLandSequences
-  scope: technotype
   effect: added
 - type: key
   id: SecondaryFireSequenceLandOnly
-  scope: global-rules
-  effect: added
-- type: key
-  id: SecondaryFireSequenceLandOnly
-  scope: technotype
   effect: added
 - type: key
   id: DisguiseBlinkingVisibility

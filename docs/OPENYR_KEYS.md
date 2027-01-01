@@ -36,8 +36,8 @@ The From column says where a key comes from:
 
 ## Contents
 
-- [Rules](#rules): 1895 entries
-- [Art](#art): 107 entries
+- [Rules](#rules): 1958 entries
+- [Art](#art): 120 entries
 - [Client settings](#client-settings): 102 entries
 - [UI.INI](#uiini): 54 entries
 - [Other game files](#other-game-files): 17 entries
@@ -1131,6 +1131,7 @@ Bounty.Value=200
 | [`AIGuardAreaTargetingDelay`](../manual/content/keys/aiguardareatargetingdelay--technotype.md) | The value of this key for all types applies | Frames between area-guard scans for computer-owned technos. | Phobos |
 | [`AINormalTargetingDelay`](../manual/content/keys/ainormaltargetingdelay--technotype.md) | The value of this key for all types applies | Frames between target scans for computer-owned technos. | Phobos |
 | [`AIParadropMission`](../manual/content/keys/aiparadropmission--technotype.md) | `none` | The mission an infantry or vehicle type takes up where it lands, for a computer player. | Phobos |
+| [`AirstrikeLineColor`](../manual/content/keys/airstrikelinecolor--technotype.md) | the value in `[AudioVisual]` | The color of the line from an airstrike designator to its target. | Phobos |
 | [`AllowAirstrike`](../manual/content/keys/allowairstrike.md) | `CanC4` for a structure | Whether the object can be marked for an airstrike. | Phobos |
 | [`Ammo.AddOnDeploy`](../manual/content/keys/ammo.addondeploy.md) | `0` | The shots it gains, or with a negative number loses, when it deploys. | Phobos |
 | [`Ammo.AutoConvertType`](../manual/content/keys/ammo.autoconverttype--technotype.md) | `none` | Type the unit turns into on an ammo-based conversion. | Phobos |
@@ -1138,6 +1139,10 @@ Bounty.Value=200
 | [`Ammo.AutoDeployMinimumAmount`](../manual/content/keys/ammo.autodeployminimumamount.md) | `none` | The vehicle deploys by itself when it has at least this many shots. | Phobos |
 | [`Ammo.DeployUnlockMaximumAmount`](../manual/content/keys/ammo.deployunlockmaximumamount.md) | `none` | The vehicle can only deploy with at most this many shots. | Phobos |
 | [`Ammo.DeployUnlockMinimumAmount`](../manual/content/keys/ammo.deployunlockminimumamount.md) | `none` | The vehicle can only deploy with at least this many shots. | Phobos |
+| [`AmmoPipFrame`](../manual/content/keys/ammopipframe.md) | `13` | The frame of `PIPS2.SHP` for a shot the object has. | Phobos |
+| [`AmmoPipOffset`](../manual/content/keys/ammopipoffset.md) | `0,0` | How far the ammunition pips are moved, in pixels. | Phobos |
+| [`AmmoPipSize`](../manual/content/keys/ammopipsize.md) | ``Pips.Ammo.Size`` | The step in pixels from one ammunition pip to the next. | Phobos |
+| [`AmmoPipWrapStartFrame`](../manual/content/keys/ammopipwrapstartframe.md) | `14` | The first frame of the pips with `PipWrap`. | Phobos |
 | [`AreaGuardRange`](../manual/content/keys/areaguardrange--technotype.md) | The guard range of the type counts for area guard too | Scan range used while the techno is on area guard, replacing GuardRange. | Phobos |
 | [`BuildLimitGroup.ExtraLimit.Types`](../manual/content/keys/buildlimitgroup.extralimit.types--technotype.md) | `none` | Owned types that raise the group limit. | Phobos |
 | [`BuildLimitGroup.Types`](../manual/content/keys/buildlimitgroup.types--technotype.md) | `none` | Other types whose owned count limits building this type. | Phobos |
@@ -1188,6 +1193,8 @@ Bounty.Value=200
 | [`DropPod.Trailer.SpawnDelay`](../manual/content/keys/droppod.trailer.spawndelay.md) | `6` | The frames between two animations of the trail. | Phobos |
 | [`DropPod.Weapon`](../manual/content/keys/droppod.weapon.md) | `DropPodWeapon` | The weapon the pod fires at its landing place. | Phobos |
 | [`DropPod.Weapon.HitLandOnly`](../manual/content/keys/droppod.weapon.hitlandonly.md) | `no` | Whether the weapon goes off once, where the pod lands. | Phobos |
+| [`EmptyAmmoPipFrame`](../manual/content/keys/emptyammopipframe.md) | `none` | The frame of `PIPS2.SHP` for a shot it has used. | Phobos |
+| [`EmptySpawnsPipFrame`](../manual/content/keys/emptyspawnspipframe.md) | `0` | The frame of the pip of a spawn that is away. | Phobos |
 | [`ExitThroughRoof`](../manual/content/keys/exitthroughroof.md) | `yes` with `JumpJet=yes` or `BalloonHover=yes` | Whether the factory opens its roof, not its door, for the unit. | Phobos |
 | [`Explodes.DuringBuildup`](../manual/content/keys/explodes.duringbuildup--technotype.md) | `yes` | Whether a structure with `Explodes=yes` also explodes while it is built up or sold. | Phobos |
 | [`ExtendedAircraftMissions.FastScramble`](../manual/content/keys/extendedaircraftmissions.fastscramble.md) | `ExtendedAircraftMissions` | The aircraft takes off at once when its airfield is destroyed, instead of dying with it. | Phobos |
@@ -1212,21 +1219,32 @@ Bounty.Value=200
 | [`IsSimpleDeployer.DisallowedLandTypes`](../manual/content/keys/issimpledeployer.disallowedlandtypes.md) | `none` | The kinds of land on which it cannot deploy, such as `road,clear`. | Phobos |
 | [`JumpjetClimbIgnoreBuilding`](../manual/content/keys/jumpjetclimbignorebuilding--technotype.md) | `no` | A jumpjet does not climb for structures. | Phobos |
 | [`JumpjetRotateOnCrash`](../manual/content/keys/jumpjetrotateoncrash.md) | `yes` | A jumpjet spins as it crashes. | Phobos |
+| [`JumpjetTilt`](../manual/content/keys/jumpjettilt--technotype.md) | the value in `[AudioVisual]` | Whether a flying vehicle leans forward as it moves and sideways as it turns. | Phobos |
+| [`JumpjetTilt.ForwardAccelFactor`](../manual/content/keys/jumpjettilt.forwardaccelfactor--technotype.md) | the value in `[AudioVisual]` | How much the acceleration adds to the forward lean. | Phobos |
+| [`JumpjetTilt.ForwardSpeedFactor`](../manual/content/keys/jumpjettilt.forwardspeedfactor--technotype.md) | the value in `[AudioVisual]` | How much the speed adds to the forward lean. | Phobos |
+| [`JumpjetTilt.SidewaysRotationFactor`](../manual/content/keys/jumpjettilt.sidewaysrotationfactor--technotype.md) | the value in `[AudioVisual]` | How much the turn adds to the sideways lean. | Phobos |
+| [`JumpjetTilt.SidewaysSpeedFactor`](../manual/content/keys/jumpjettilt.sidewaysspeedfactor--technotype.md) | the value in `[AudioVisual]` | How much the speed adds to the sideways lean. | Phobos |
 | [`KeepTargetOnMove`](../manual/content/keys/keeptargetonmove.md) | `no` | A vehicle that is sent elsewhere goes on firing at its target for as long as its weapon reaches it. | Phobos |
 | [`KeepTargetOnMove.ExtraDistance`](../manual/content/keys/keeptargetonmove.extradistance.md) | `0` | How much farther than its range the target can be, in cells. | Phobos |
 | [`KeepTargetOnMove.NoMorePursuit`](../manual/content/keys/keeptargetonmove.nomorepursuit.md) | `yes` | The vehicle does not follow the target when the move is over. | Phobos |
 | [`KeepTargetOnMove.Weapon`](../manual/content/keys/keeptargetonmove.weapon.md) | the one it would pick | The weapon slot that has to reach the target. | Phobos |
 | [`LandingAnim`](../manual/content/keys/landinganim.md) | the game's | The animation where the unit lands. | Phobos |
 | [`LandingDir`](../manual/content/keys/landingdir.md) | `PoseDir` | The facing at which an aircraft lands, from 0 to 255. | Phobos |
+| [`LaserTargetColor`](../manual/content/keys/lasertargetcolor--technotype.md) | The value in `[AudioVisual]` | The entry of `[ColorAdd]` that tints a structure this type marks for an airstrike. | Phobos |
+| [`MakesWake`](../manual/content/keys/makeswake.md) | the value of its locomotor in `[AudioVisual]` | Whether the object leaves a wake as it moves on water. | Phobos |
 | [`MultiWeapon`](../manual/content/keys/multiweapon--technotype.md) | `no` | Whether a type picks among the weapons `Weapon1` to `Weapon<WeaponCount>` without having a turret for each. | Phobos |
 | [`MultiWeapon.IsSecondary`](../manual/content/keys/multiweapon.issecondary.md) | every slot but the first | The slots that count as second weapons, for the sequences of a soldier and for keys about the secondary weapon. | Phobos |
 | [`MultiWeapon.SelectCount`](../manual/content/keys/multiweapon.selectcount.md) | `2` | How many of the weapons of a `MultiWeapon=yes` type take part in the choice. | Phobos |
 | [`NoAmmoWeapons`](../manual/content/keys/noammoweapons.md) | `none` | The weapon slots a type tries, first to last, while it is out of ammunition. | Phobos |
 | [`NoAmmoWeapons.IgnoreNeverUse`](../manual/content/keys/noammoweapons.ignoreneveruse.md) | `yes` | Whether `NoAmmoWeapons` can take weapons with `NeverUse=yes`. | Phobos |
+| [`NotHuman.RandomDeathSequence`](../manual/content/keys/nothuman.randomdeathsequence--technotype.md) | the value in `[General]` | Whether a `NotHuman=yes` soldier dies with a random one of its five death sequences. | Phobos |
 | [`NoTurret.TrackTarget`](../manual/content/keys/noturret.tracktarget--technotype.md) | `no` | A vehicle without a turret turns to its target while its weapon reloads. | Phobos |
 | [`OpenTopped.DecloakToFire`](../manual/content/keys/opentopped.decloaktofire--technotype.md) | The value of this key for all types applies | Whether a cloaked transport must uncloak for passengers to fire out. | Phobos |
 | [`OpenTopped.FireWhileMoving`](../manual/content/keys/opentopped.firewhilemoving--technotype.md) | The value of this key for all types applies | Lets passengers fire out while the transport moves (the weapon's FireWhileMoving must also allow it). | Phobos |
 | [`OpenTransport.FireWhileMoving`](../manual/content/keys/opentransport.firewhilemoving--technotype.md) | The value of this key for all types applies | Lets this passenger fire out of a moving transport. | Phobos |
+| [`OreGathering.Anims`](../manual/content/keys/oregathering.anims.md) | the sparkles of the game | The animations in front of the harvester while it gathers. | Phobos |
+| [`OreGathering.FramesPerDir`](../manual/content/keys/oregathering.framesperdir.md) | `15` | The frames of each of the eight facings in each entry of `OreGathering.Anims`. | Phobos |
+| [`OreGathering.Tiberiums`](../manual/content/keys/oregathering.tiberiums.md) | the first entry for every kind | The kind of ore each entry of `OreGathering.Anims` is for. | Phobos |
 | [`ParadropDelay`](../manual/content/keys/paradropdelay--technotype.md) | `5` | The frames between two paratroopers. | Phobos |
 | [`ParadropEndDelay`](../manual/content/keys/paradropenddelay--technotype.md) | `5` | The frames the plane flies on after the last paratrooper. | Phobos |
 | [`ParadropMission`](../manual/content/keys/paradropmission--technotype.md) | `none` | The mission an infantry or vehicle type takes up where it lands, for a human player. | Phobos |
@@ -1250,6 +1268,8 @@ Bounty.Value=200
 | [`ReloadInTransport`](../manual/content/keys/reloadintransport--technotype.md) | The value of this key for all types applies | An object with Ammo also reloads inside a transport. | Phobos |
 | [`RetreatToEdge`](../manual/content/keys/retreattoedge.md) | `default` | The map edge a plane of a paradrop or an airstrike leaves over: `owner`, `closest` or `random`. | Phobos |
 | [`RevealHouses`](../manual/content/keys/revealhouses--technotype.md) | the owner, and its allies with `AllyReveal` | The houses that see what the object sees, such as `owner`, `team`, `all` or `none`. | Phobos |
+| [`ShadowSizeCharacteristicHeight`](../manual/content/keys/shadowsizecharacteristicheight.md) | the height the type flies at | The height in leptons at which a shadow has the size `AirShadowBaseScale`. | Phobos |
+| [`ShowSpawnsPips`](../manual/content/keys/showspawnspips.md) | `yes` | Whether the object shows a pip for each spawned aircraft or missile. | Phobos |
 | [`Sinkable`](../manual/content/keys/sinkable--technotype.md) | as the game decides | Whether the unit sinks when it is destroyed on water. | Phobos |
 | [`Sinkable.SquidGrab`](../manual/content/keys/sinkable.squidgrab--technotype.md) | `yes` | Whether a ship sinks when a squid destroys it. | Phobos |
 | [`SinkSpeed`](../manual/content/keys/sinkspeed--technotype.md) | `5` | How many leptons a sinking unit goes down each frame. | Phobos |
@@ -1261,6 +1281,9 @@ Bounty.Value=200
 | [`SpawnFromEdge`](../manual/content/keys/spawnfromedge.md) | `default` | The map edge a plane for a paradrop or an airstrike comes from: `owner` for the edge of its owner, `closest` for the one closest to the target, or `random`. | Phobos |
 | [`SpawnHeight`](../manual/content/keys/spawnheight.md) | `none` | How high above the ground the plane of a paradrop or an airstrike appears, in leptons. | Phobos |
 | [`Spawns.Queue`](../manual/content/keys/spawns.queue--technotype.md) | `none` | Ordered list of aircraft types the spawner launches, so one spawner can carry mixed spawns. | Phobos |
+| [`SpawnsPipFrame`](../manual/content/keys/spawnspipframe.md) | `1` | The frame of the pip of a spawn that is ready. | Phobos |
+| [`SpawnsPipOffset`](../manual/content/keys/spawnspipoffset.md) | `0,0` | How far the spawn pips are moved, in pixels. | Phobos |
+| [`SpawnsPipSize`](../manual/content/keys/spawnspipsize.md) | ``Pips.Generic.Size`` | The step in pixels from one spawn pip to the next. | Phobos |
 | [`SubterraneanHeight`](../manual/content/keys/subterraneanheight--technotype.md) | `-256` | How deep a subterranean unit travels, in leptons. | Phobos |
 | [`SubterraneanSpeed`](../manual/content/keys/subterraneanspeed--technotype.md) | its own speed | How fast a subterranean unit travels below the ground. | Phobos |
 | [`SuppressKillWeapons`](../manual/content/keys/suppresskillweapons.md) | `no` | Whether the object sets off no `KillWeapon` as it is destroyed. | Phobos |
@@ -1273,9 +1296,14 @@ Bounty.Value=200
 | [`VeteranEmptyReload`](../manual/content/keys/veteranemptyreload--technotype.md) | The VeteranReload of the type, and then the general key, applies | Empty-clip reload-time multiplier granted by the EMPTY_RELOAD veteran or elite ability. | Phobos |
 | [`VoiceEnterGrinder`](../manual/content/keys/voiceentergrinder.md) | `VoiceEnter` | The reply of a unit that is sent into a grinder. | Phobos |
 | [`VoicePickup`](../manual/content/keys/voicepickup.md) | `VoiceMove` | The reply of a Carryall that is sent to pick up a vehicle. | Phobos |
+| [`Wake`](../manual/content/keys/wake--technotype.md) | `Wake` in `[General]` | The animation behind the object as it moves on water. | Phobos |
+| [`Wake.Grapple`](../manual/content/keys/wake.grapple.md) | `Wake` of the type | The animation around the object while a squid holds it. | Phobos |
+| [`Wake.Sinking`](../manual/content/keys/wake.sinking.md) | `Wake` of the type | The animation around the object as it sinks. | Phobos |
 | [`WarpAway`](../manual/content/keys/warpaway--technotype.md) | the value in `[General]` | The animation when the unit is erased from time. | Phobos |
 | [`WarpIn`](../manual/content/keys/warpin--technotype.md) | `WarpOut` in `[General]` | The animation where the unit appears. | Phobos |
 | [`WarpOut`](../manual/content/keys/warpout--technotype.md) | the value in `[General]` | The animation where the unit disappears. | Phobos |
+| [`WaterImage.ConditionRed`](../manual/content/keys/waterimage.conditionred.md) | ``WaterImage.ConditionYellow`` | The type a vehicle on water is drawn as at or below `ConditionRed`. | Phobos |
+| [`WaterImage.ConditionYellow`](../manual/content/keys/waterimage.conditionyellow.md) | `none` | The type a vehicle on water is drawn as at or below `ConditionYellow`. | Phobos |
 
 ### TechnoType, WarheadType
 
@@ -1759,6 +1787,8 @@ Bounty.Value=200
 | --- | --- | --- | --- |
 | [`AircraftDockingDir.DefaultToPoseDir`](../manual/content/keys/aircraftdockingdir.defaulttoposedir--global-rules.md) | no, it faces the way its dock does | Whether an aircraft on a dock without AircraftDockingDir faces `PoseDir`. | Phobos |
 | [`AircraftLevelLightMultiplier`](../manual/content/keys/aircraftlevellightmultiplier--global-rules.md) | `1.0` | Scales level lighting applied to aircraft. | Phobos |
+| [`AirShadowBaseScale`](../manual/content/keys/airshadowbasescale.md) | `0.5` with `PhobosRules=yes`, otherwise `1.0` | The size of the shadow of a `ConsideredAircraft=yes` voxel. | Phobos |
+| [`AirstrikeLineColor`](../manual/content/keys/airstrikelinecolor--global-rules.md) | `255,0,0` | The default of `AirstrikeLineColor` for the types that do not set it. | Phobos |
 | [`AirstrikeRechargeCue`](../manual/content/keys/airstrikerechargecue--global-rules.md) | auto, so the player decides | Turns the airstrike recharge cue on or off for every player. | OpenYR |
 | [`Anim.ShouldUseCellDrawer`](../manual/content/keys/anim.shouldusecelldrawer--global-rules.md) | `yes` | Default for the AnimType flag ShouldUseCellDrawer. | Phobos |
 | [`AnimationFires`](../manual/content/keys/animationfires.md) | `no` | Whether Flamer and Scorch animations, and damaged or destroyed structures, light SmallFire and LargeFire fires. | OpenYR |
@@ -1790,22 +1820,48 @@ Bounty.Value=200
 | [`DisplayIncome.Delay`](../manual/content/keys/displayincome.delay--global-rules.md) | `15` | The frames over which a structure's income is added up into one text, for building types that do not set DisplayIncome.Delay. | Phobos |
 | [`DrainMoneyDisplay.OnTarget`](../manual/content/keys/drainmoneydisplay.ontarget--global-rules.md) | `no` | Whether a drain shows its credit text over the drained structure as well, for drainer types that do not set DrainMoneyDisplay.OnTarget. | Phobos |
 | [`DrainMoneyDisplay.OnTarget.UseDisplayIncome`](../manual/content/keys/drainmoneydisplay.ontarget.usedisplayincome--global-rules.md) | `yes` | Whether the text over a drained structure follows that structure type's DisplayIncome.Houses and DisplayIncome.Offset, for drainer types that do not set it. | Phobos |
+| [`DrawInsignia.AdjustPos.Buildings`](../manual/content/keys/drawinsignia.adjustpos.buildings.md) | the place the game gives it | The place of the rank insignia of a structure, in pixels from the middle of the object. | Phobos |
+| [`DrawInsignia.AdjustPos.BuildingsAnchor`](../manual/content/keys/drawinsignia.adjustpos.buildingsanchor.md) | `none` | The corner of the box of a structure that `DrawInsignia.AdjustPos.Buildings` counts from: `Top`, `LeftTop`, `LeftBottom`, `Bottom`, `RightBottom` or `RightTop`. | Phobos |
+| [`DrawInsignia.AdjustPos.Infantry`](../manual/content/keys/drawinsignia.adjustpos.infantry.md) | the place the game gives it | The place of the rank insignia of a soldier, in pixels from the middle of the object. | Phobos |
+| [`DrawInsignia.AdjustPos.Units`](../manual/content/keys/drawinsignia.adjustpos.units.md) | the place the game gives it | The place of the rank insignia of a vehicle or an aircraft, in pixels from the middle of the object. | Phobos |
+| [`DrawInsignia.OnlyOnSelected`](../manual/content/keys/drawinsignia.onlyonselected.md) | `no` | Whether only selected objects show their rank. | Phobos |
+| [`DrawInsignia.UsePixelSelectionBracketDelta`](../manual/content/keys/drawinsignia.usepixelselectionbracketdelta.md) | `no` | Whether the insignia moves with `PixelSelectionBracketDelta` of the type. | Phobos |
+| [`DrawTurretShadow`](../manual/content/keys/drawturretshadow.md) | `no` | Whether the turrets of voxel vehicles have shadows. | Phobos |
+| [`DriveLocomotorMakesWake`](../manual/content/keys/drivelocomotormakeswake.md) | `yes` | Whether units that drive leave a wake on water. | Phobos |
 | [`EffectsOverBuildings`](../manual/content/keys/effectsoverbuildings--global-rules.md) | auto, so the player decides | Draws effects on a building in full, or cut as in the original game, for every player. | OpenYR |
 | [`FlyNoWobbles`](../manual/content/keys/flynowobbles--global-rules.md) | `no` | The default of `FlyNoWobbles` for the types that do not set it. | Phobos |
 | [`ForceShield.ExtraTintIntensity`](../manual/content/keys/forceshield.extratintintensity--global-rules.md) | `0.0` | Extra tint intensity applied to objects under a force shield. | Phobos |
+| [`HeightShadowScaling`](../manual/content/keys/heightshadowscaling.md) | `no` | Whether the shadow of a voxel in the air gets smaller with its height. | Phobos |
+| [`HeightShadowScaling.MinScale`](../manual/content/keys/heightshadowscaling.minscale.md) | `0.0` | The smallest size of a shadow with `HeightShadowScaling=yes`. | Phobos |
+| [`HoverLocomotionClassMakesWake`](../manual/content/keys/hoverlocomotionclassmakeswake.md) | `yes` | Another name for `HoverLocomotorMakesWake`, whether units that hover leave a wake on water. | Phobos |
+| [`HoverLocomotorMakesWake`](../manual/content/keys/hoverlocomotormakeswake.md) | `yes` | Whether units that hover leave a wake on water. | Phobos |
 | [`InfantryElectrocuted`](../manual/content/keys/infantryelectrocuted.md) | Inherited; see the page | The animation left where a warhead with InfDeath=5 kills an infantryman. | Ares |
 | [`IronCurtain.ExtraTintIntensity`](../manual/content/keys/ironcurtain.extratintintensity--global-rules.md) | `0.0` | Extra tint intensity applied to objects under the Iron Curtain. | Phobos |
 | [`IronCurtainFlash`](../manual/content/keys/ironcurtainflash--global-rules.md) | `yes` | Whether a hit on an Iron Curtained or force-shielded object makes a flash over it. | Ares |
 | [`JumpjetLevelLightMultiplier`](../manual/content/keys/jumpjetlevellightmultiplier--global-rules.md) | `0.0` | Scales level lighting applied to jumpjets. | Phobos |
+| [`JumpjetTilt`](../manual/content/keys/jumpjettilt--global-rules.md) | `no` | The default of `JumpjetTilt` for the types that do not set it. | Phobos |
+| [`JumpjetTilt.ForwardAccelFactor`](../manual/content/keys/jumpjettilt.forwardaccelfactor--global-rules.md) | `1.0` | The default of `JumpjetTilt.ForwardAccelFactor` for the types that do not set it. | Phobos |
+| [`JumpjetTilt.ForwardSpeedFactor`](../manual/content/keys/jumpjettilt.forwardspeedfactor--global-rules.md) | `1.0` | The default of `JumpjetTilt.ForwardSpeedFactor` for the types that do not set it. | Phobos |
+| [`JumpjetTilt.SidewaysRotationFactor`](../manual/content/keys/jumpjettilt.sidewaysrotationfactor--global-rules.md) | `1.0` | The default of `JumpjetTilt.SidewaysRotationFactor` for the types that do not set it. | Phobos |
+| [`JumpjetTilt.SidewaysSpeedFactor`](../manual/content/keys/jumpjettilt.sidewaysspeedfactor--global-rules.md) | `1.0` | The default of `JumpjetTilt.SidewaysSpeedFactor` for the types that do not set it. | Phobos |
 | [`KeepMoviesPlaying`](../manual/content/keys/keepmoviesplaying--global-rules.md) | auto, so the player decides | Keeps movies playing, or pauses them, when the game window loses focus, for every player. | OpenYR |
 | [`LightFlashAlphaImageDetailLevel`](../manual/content/keys/lightflashalphaimagedetaillevel--global-rules.md) | `0` | Detail level below which light-flash alpha images are not created. | Phobos |
 | [`MindControl.Permanent.ReplaceSilent`](../manual/content/keys/mindcontrol.permanent.replacesilent.md) | `no` | With yes, a permanent capture that takes an object from a conventional controller plays no release sound. | Phobos |
 | [`NoAlphaImageOnBuildup`](../manual/content/keys/noalphaimageonbuildup--global-rules.md) | `no` | Whether structures show their `AlphaImage` only once they are built. | Phobos |
 | [`Parasite.GrappleAnim`](../manual/content/keys/parasite.grappleanim--global-rules.md) | ``SQDG`` | The animation of a naval parasite that holds a ship. | Phobos |
+| [`Pips.Ammo.Buildings.Size`](../manual/content/keys/pips.ammo.buildings.size.md) | `4,2` | The step in pixels from one to the next of the ammunition pips of a structure. | Phobos |
+| [`Pips.Ammo.Size`](../manual/content/keys/pips.ammo.size.md) | `4,0` | The step in pixels from one to the next of the ammunition pips of a unit. | Phobos |
+| [`Pips.Generic.Buildings.Size`](../manual/content/keys/pips.generic.buildings.size.md) | `4,2` | The step in pixels from one to the next of the pips of a structure. | Phobos |
+| [`Pips.Generic.Size`](../manual/content/keys/pips.generic.size.md) | `4,0` | The step in pixels from one to the next of the pips of a unit. | Phobos |
 | [`Pips.Shield`](../manual/content/keys/pips.shield--global-rules.md) | frame 16 | The pips.shp frames of a shield strength bar on an object that is not a building, for shield types that do not say. | Phobos |
 | [`Pips.Shield.Background`](../manual/content/keys/pips.shield.background--global-rules.md) | `PIPBRD.SHP` | The SHP file drawn behind a shield strength bar, for shield types that do not say. | Phobos |
 | [`Pips.Shield.Building`](../manual/content/keys/pips.shield.building--global-rules.md) | frame 5 | The pips.shp frames of a shield strength bar beside a structure, for shield types that do not say. | Phobos |
 | [`Pips.Shield.Building.Empty`](../manual/content/keys/pips.shield.building.empty--global-rules.md) | `0` | The pips.shp frame of an empty shield pip beside a structure, for shield types that do not say. | Phobos |
+| [`Pips.Tiberiums.DisplayOrder`](../manual/content/keys/pips.tiberiums.displayorder.md) | as the game draws them, and `0,2,3,1` with `PhobosRules=yes` | The order of the kinds of ore in a row of pips. | Phobos |
+| [`Pips.Tiberiums.EmptyFrame`](../manual/content/keys/pips.tiberiums.emptyframe.md) | `0` | The frame of an ore pip that is empty. | Phobos |
+| [`Pips.Tiberiums.Frames`](../manual/content/keys/pips.tiberiums.frames.md) | `2`, and `5` for gems | The frame of the pips of each kind of ore. | Phobos |
+| [`Pips.Tiberiums.WeedEmptyFrame`](../manual/content/keys/pips.tiberiums.weedemptyframe.md) | `0` | The frame of an empty weed pip. | Phobos |
+| [`Pips.Tiberiums.WeedFrame`](../manual/content/keys/pips.tiberiums.weedframe.md) | `1` | The frame of a pip with weeds. | Phobos |
 | [`PoseDir.Field`](../manual/content/keys/posedir.field--global-rules.md) | `0` | Default facing for aircraft landing in the field. | Phobos |
 | [`PoseDir.Production`](../manual/content/keys/posedir.production--global-rules.md) | `0` | Default facing for newly produced aircraft. | Phobos |
 | [`Promote.EliteAnimation`](../manual/content/keys/promote.eliteanimation--global-rules.md) | `none` | The value of `Promote.EliteAnimation` for all that do not set it. | Phobos |
@@ -1816,16 +1872,19 @@ Bounty.Value=200
 | [`Ring1Glow`](../manual/content/keys/ring1glow.md) | `no` | Whether an animation of type RING1 is drawn as an expanding glow on the ground instead of its shape. | OpenYR |
 | [`Shield.ConditionRed`](../manual/content/keys/shield.conditionred--global-rules.md) | ConditionRed | The fraction of strength at or below which a shield counts as red, for shield types that do not say. | Phobos |
 | [`Shield.ConditionYellow`](../manual/content/keys/shield.conditionyellow--global-rules.md) | ConditionYellow | The fraction of strength at or below which a shield counts as yellow, for shield types that do not say. | Phobos |
+| [`ShipLocomotionClassMakesWake`](../manual/content/keys/shiplocomotionclassmakeswake.md) | `yes` | Another name for `ShipLocomotorMakesWake`, whether units that sail leave a wake on water. | Phobos |
+| [`ShipLocomotorMakesWake`](../manual/content/keys/shiplocomotormakeswake.md) | `yes` | Whether ships leave a wake on water. | Phobos |
 | [`StealthSpeakDelay`](../manual/content/keys/stealthspeakdelay.md) | `0` | Minutes the cloaked unit detected line waits before it may play again. | Ares |
 | [`SubterraneanSpeakDelay`](../manual/content/keys/subterraneanspeakdelay.md) | `0` | Minutes the subterranean unit detected line waits before it may play again. | Ares |
 | [`SuperWeaponSidebar.AllowByDefault`](../manual/content/keys/superweaponsidebar.allowbydefault.md) | `yes` | Whether a superweapon is listed in the superweapon sidebar when its own SuperWeaponSidebar.Allow does not say. | Phobos |
-| [`TimerBlinkColorScheme`](../manual/content/keys/timerblinkcolorscheme--global-rules.md) | The timer blinks in grey | The color scheme a timer blinks in when it runs out. | Phobos |
+| [`TimerBlinkColorScheme`](../manual/content/keys/timerblinkcolorscheme--global-rules.md) | The timer blinks in gray | The color scheme a timer blinks in when it runs out. | Phobos |
 | [`UseFixedVoxelLighting`](../manual/content/keys/usefixedvoxellighting--global-rules.md) | `no` | Uses a fixed light source for voxels. | Phobos |
 | [`VeteranFlashTimer`](../manual/content/keys/veteranflashtimer.md) | `0` | How many frames an object flashes after it becomes a veteran. | Ares |
 | [`VoxelLightSource`](../manual/content/keys/voxellightsource--global-rules.md) | The light of Yuri's Revenge stays | Sets the voxel light source direction. | Phobos |
 | [`VoxelShadeScale`](../manual/content/keys/voxelshadescale--global-rules.md) | `16` | Sets how many palette shade rows a voxel's diffuse and highlight brightness spans. | OpenYR |
 | [`VoxelSpecularFromView`](../manual/content/keys/voxelspecularfromview--global-rules.md) | `no` | Takes the viewer direction for the voxel highlight from the isometric view alone, not from the voxel's own transform. | OpenYR |
 | [`VoxelSpecularStrength`](../manual/content/keys/voxelspecularstrength--global-rules.md) | `3` | Sets the strength of the highlight that units, aircraft and buildings drawn as voxels take from the viewer's direction. | OpenYR |
+| [`WalkLocomotorMakesWake`](../manual/content/keys/walklocomotormakeswake.md) | `no` | Whether units that walk leave a wake on water. | Phobos |
 | [`WarheadAnimZAdjust`](../manual/content/keys/warheadanimzadjust.md) | `-15` | The `ZAdjust` of the animations of warheads without an `AnimZAdjust`. | Phobos |
 | [`WarheadParticleAlphaImageIsLightFlash`](../manual/content/keys/warheadparticlealphaimageislightflash--global-rules.md) | `no` | Treats alpha images of warhead particles as light flashes that players can hide. | Phobos |
 
@@ -1877,7 +1936,7 @@ Bounty.Value=200
 | [`Interceptor.GuardRange.IsCylindrical`](../manual/content/keys/interceptor.guardrange.iscylindrical--global-rules.md) | `no` | Whether guard ranges ignore height, for interceptors that do not say. | Phobos |
 | [`IvanBombAttachToCenter`](../manual/content/keys/ivanbombattachtocenter--global-rules.md) | `no` | Attaches Ivan bomb visuals to the object center. | Phobos |
 | [`MergeBuildingDamage`](../manual/content/keys/mergebuildingdamage--global-rules.md) | `no` | Whether a structure takes the damage to all its cells in reach as one hit. | Phobos |
-| [`MissileSpawnAttackCell`](../manual/content/keys/missilespawnattackcell--global-rules.md) | Yes when the rules are written for Phobos, as PhobosRules says, otherwise no | A spawned missile flies to the centre of the target cell. | Phobos |
+| [`MissileSpawnAttackCell`](../manual/content/keys/missilespawnattackcell--global-rules.md) | Yes when the rules are written for Phobos, as PhobosRules says, otherwise no | A spawned missile flies to the center of the target cell. | Phobos |
 | [`OpenTransport.DamageMultiplier`](../manual/content/keys/opentransport.damagemultiplier--global-rules.md) | `1.0` | `OpenTransport.DamageMultiplier` in `[CombatDamage]` multiplies the damage of a passenger's shots from an `OpenTopped=yes` transport, unless the passenger's own type sets ... | Phobos |
 | [`OpenTransport.RangeBonus`](../manual/content/keys/opentransport.rangebonus--global-rules.md) | `0` | `OpenTransport.RangeBonus` in `[CombatDamage]` is the range bonus, in whole cells, that a passenger adds for itself when firing from an `OpenTopped=yes` transport, unless its own ... | Phobos |
 | [`Parasite.DisableParticleSystem`](../manual/content/keys/parasite.disableparticlesystem--global-rules.md) | `no` | Whether the bites of the parasite make no sparks. | Phobos |
@@ -1980,6 +2039,7 @@ Bounty.Value=200
 | [`DiscardOn.ConsiderHarvestingAsStationary`](../manual/content/keys/discardon.considerharvestingasstationary--global-rules.md) | `yes` | Whether a harvesting object counts as stationary for DiscardOn, for effect types that do not say. | Phobos |
 | [`DiscardOn.MoveBasedOnDestination`](../manual/content/keys/discardon.movebasedondestination--global-rules.md) | `no` | Whether an object with a destination counts as moving for DiscardOn, for effect types that do not say. | Phobos |
 | [`DiscardOn.Sequences.Immediate`](../manual/content/keys/discardon.sequences.immediate--global-rules.md) | `yes` | Whether an infantry sequence discards an effect as it plays or when it ends, for effect types that do not say. | Phobos |
+| [`DisguiseBlinkingVisibility`](../manual/content/keys/disguiseblinkingvisibility.md) | `owner` | The houses that see a disguised object change between its disguise and itself. | Phobos |
 | [`DropPodMaximum`](../manual/content/keys/droppodmaximum.md) | `DropPodInfantryMaximum`, which starts at 5 | The Ares name of DropPodInfantryMaximum, the largest squad the Drop Pods superweapon drops. | Ares |
 | [`DropPodMinimum`](../manual/content/keys/droppodminimum.md) | `DropPodInfantryMinimum`, which starts at 3 | The Ares name of DropPodInfantryMinimum, the smallest squad the Drop Pods superweapon drops. | Ares |
 | [`DropPodTrailer`](../manual/content/keys/droppodtrailer--global-rules.md) | SMOKEY, and only while DropPodWeapon is set | The animation a falling drop pod leaves behind every six frames. | Ares |
@@ -2030,7 +2090,9 @@ Bounty.Value=200
 | [`NoQueueUpToEnter.Buildings`](../manual/content/keys/noqueueuptoenter.buildings--global-rules.md) | `no` | Global default for whether passengers board buildings without queuing. | Phobos |
 | [`NoQueueUpToUnload`](../manual/content/keys/noqueueuptounload--global-rules.md) | `no` | Whether vehicle transports unload all their passengers in one frame, for types that do not say. | Phobos |
 | [`NoQueueUpToUnload.Buildings`](../manual/content/keys/noqueueuptounload.buildings--global-rules.md) | `no` | Global default for whether passengers leave buildings without queuing. | Phobos |
+| [`NotHuman.RandomDeathSequence`](../manual/content/keys/nothuman.randomdeathsequence--global-rules.md) | `no` | The default of `NotHuman.RandomDeathSequence` for the types that do not set it. | Phobos |
 | [`NoTurret.TrackTarget`](../manual/content/keys/noturret.tracktarget--global-rules.md) | `no` | The default of `NoTurret.TrackTarget` for the types that do not set it. | Phobos |
+| [`OnlyUseLandSequences`](../manual/content/keys/onlyuselandsequences--global-rules.md) | `no` | The default of `OnlyUseLandSequences` for the types that do not set it. | Phobos |
 | [`OpenTopped.CheckTransportDisableWeapons`](../manual/content/keys/opentopped.checktransportdisableweapons--global-rules.md) | `no` | Whether passengers firing out of open-topped transports hold fire while the transport’s weapons are disabled, for transport types that do not say. | Phobos |
 | [`OpenTopped.DecloakToFire`](../manual/content/keys/opentopped.decloaktofire--global-rules.md) | `no` | The value of `OpenTopped.DecloakToFire` for all that do not set it. | Phobos |
 | [`OpenTopped.FireWhileMoving`](../manual/content/keys/opentopped.firewhilemoving--global-rules.md) | `yes` | The value of `OpenTopped.FireWhileMoving` for all that do not set it. | Phobos |
@@ -2060,6 +2122,7 @@ Bounty.Value=200
 | [`ROF.RandomDelay`](../manual/content/keys/rof.randomdelay--global-rules.md) | `0,2` | The value of `ROF.RandomDelay` for all that do not set it. | Phobos |
 | [`SaveVariablesOnScenarioEnd`](../manual/content/keys/savevariablesonscenarioend--global-rules.md) | `no` | Writes the local and global variables to locals.ini and globals.ini when the scenario ends. | Phobos |
 | [`ScriptedCameraHeight`](../manual/content/keys/scriptedcameraheight.md) | `900` | The height, in map pixels, that a scripted scene's zoom shows. | OpenYR |
+| [`SecondaryFireSequenceLandOnly`](../manual/content/keys/secondaryfiresequencelandonly--global-rules.md) | `no`, and `yes` with `PhobosRules=yes` | The default of `SecondaryFireSequenceLandOnly` for the types that do not set it. | Phobos |
 | [`SelfHealCap`](../manual/content/keys/selfhealcap.md) | `-1` | The share of maximum strength at which self-healing stops. | OpenTS |
 | [`SelfHealRate`](../manual/content/keys/selfhealrate.md) | `-1` | The interval between self-healing ticks. | OpenTS |
 | [`SelfHealStep`](../manual/content/keys/selfhealstep.md) | `1` | The strength one self-healing tick restores. | OpenTS |
@@ -2278,6 +2341,24 @@ Bounty.Value=200
 | Key | Default | Effect | From |
 | --- | --- | --- | --- |
 | [`Palette`](../manual/content/keys/palette--overlaytype.md) | `none` | The palette that the overlay is drawn with. | Ares |
+
+### TechnoType
+
+| Key | Default | Effect | From |
+| --- | --- | --- | --- |
+| [`BarrelOffset`](../manual/content/keys/barreloffset.md) | `0` | How far the first barrel is to the left of the middle of its turret, in leptons. | Phobos |
+| [`BarrelOverTurret`](../manual/content/keys/barreloverturret.md) | by the facing of the turret | Whether the barrels are drawn over the turret. | Phobos |
+| [`BurstPerTurret`](../manual/content/keys/burstperturret.md) | `0` | The shots of a burst each turret fires before the next one goes on. | Phobos |
+| [`ExtraBarrelCount`](../manual/content/keys/extrabarrelcount.md) | `0` | The number of barrels of each turret beside the first. | Phobos |
+| [`ExtraTurretCount`](../manual/content/keys/extraturretcount.md) | `0` | The number of turrets of a voxel vehicle beside its own. | Phobos |
+| [`FireUp`](../manual/content/keys/fireup--technotype.md) | The vehicle fires as its firing sequence starts | The frame of the firing sequence on which a vehicle with a shape fires. | Phobos |
+| [`FireUp.ResetInRetarget`](../manual/content/keys/fireup.resetinretarget.md) | `yes` | Whether a vehicle with `FireUp` starts its firing sequence again when it gets another target. | Phobos |
+| [`OnlyUseLandSequences`](../manual/content/keys/onlyuselandsequences--technotype.md) | the value in `[General]` | Whether a soldier that swims keeps its land sequences in water. | Phobos |
+| [`SecondaryFireSequenceLandOnly`](../manual/content/keys/secondaryfiresequencelandonly--technotype.md) | the value in `[General]` | Whether a swimming soldier fires its second weapon with its swimming attack, not with `SecondaryFire`. | Phobos |
+| [`ShadowIndex.Frame`](../manual/content/keys/shadowindex.frame.md) | `0` | The frame of the HVA file in which `ShadowIndex` casts its shadow. | Phobos |
+| [`ShadowIndices`](../manual/content/keys/shadowindices.md) | ``ShadowIndex`` | The sections of a voxel that cast its shadow. | Phobos |
+| [`ShadowIndices.Frame`](../manual/content/keys/shadowindices.frame.md) | `-1` | The frame of the HVA file for each section of `ShadowIndices`. | Phobos |
+| [`TurretShadow`](../manual/content/keys/turretshadow.md) | `DrawTurretShadow` in `[AudioVisual]` | Whether the turrets of the vehicle have shadows. | Phobos |
 
 ### TerrainType
 
