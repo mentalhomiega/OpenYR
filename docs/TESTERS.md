@@ -483,7 +483,7 @@ Mental Omega:
 - Online matches with a Foehn player went out of sync in Beta 37. We fixed the causes we found, but
   have not played one online since. If a match goes out of sync, send us the report from every player.
 - Co-op Attack on Buggy can stop moving forward in about one match in twenty, more often on Mental.
-  The map's own timers cause it, in the original too. Restart the mission.
+  The map's own timers cause it. The mission goes on by itself after 50 minutes of game time.
 - Co-op missions need two people. They cannot be won with a computer partner, as in Mental Omega itself.
 - Epsilon 22: Unthinkable [ETOTAL] is harder since Beta 37.1, because all of the enemy's landings now
   arrive.
