@@ -32,6 +32,8 @@
 
 #pragma once
 
+struct PhobosTechnoState;
+
 // An attack-move order is armed by the AttackMove command and used by the next left release on the map. A
 // ground order is an attack-move while the release uses it, while the attack-move key is held, or while Ctrl and Shift are held.
 extern bool AttackMoveArmed;
@@ -44,6 +46,7 @@ bool All_Selected_Can_Attack_Move(void);
 #include "_voxel.h"
 #include "audio/audiohandle.h"
 #include "attacheffect.h"
+#include "boxed.h"
 #include "capture.h"
 #include "disklaser.h"
 #include "slaveman.h"
@@ -402,6 +405,9 @@ class TechnoClass :	public RadioClass,
 
 		// The vehicle lost its driver to a weapon or a trigger and nobody has taken it over since (Ares KillDriver).
 		bool IsDriverKilled = false;
+
+		// What the object remembers for the keys in TClass->TechnoKeys.
+		Boxed<PhobosTechnoState> TechnoState;
 		AudioHandle BombSound;
 
 		/*

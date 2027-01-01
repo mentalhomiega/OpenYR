@@ -32,6 +32,7 @@
 #include "dbgprint.h"
 #include "findmake.h"
 #include "phobostarget.h"
+#include "phobostechno.h"
 #include "globals.h"
 #include "house.h"
 #include "houstype.h"
@@ -1147,6 +1148,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		Read_Destruction_INI(ini);
 		Read_Weapons_INI(ini);
 		Read_Transport_INI(ini);
+		TechnoKeys->Read(ini, Name(), RTTI);
 		Read_Gattling_INI(ini);
 		Read_Deploy_INI(ini);
 		Read_Turret_INI(ini);
@@ -3266,6 +3268,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		stream.Serialize(IsBunkerableAnyway);
 		stream.Serialize(EngineerRepairAmount);
+		TechnoKeys->Serialize(stream);
 	}
 }
 
@@ -3310,6 +3313,7 @@ void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 	crc(CloakingSpeed);
 	crc(DebrisTypes.Count());
 	AttachEffect.Compute_CRC(crc);
+	TechnoKeys->Compute_CRC(crc);
 	crc(Dock.Count());
 	crc(DebrisMaximums.Count());
 	crc((char*)&Locomotor, sizeof(Locomotor));

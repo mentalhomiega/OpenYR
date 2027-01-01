@@ -33,6 +33,7 @@
 #pragma once
 
 #include "advancedai/attackplan.h"
+#include "boxed.h"
 #include "ccini.h"
 #include "computerai.h"
 #include "face.h"
@@ -65,6 +66,7 @@ class VoxelAnimTypeClass;
 class WarheadTypeClass;
 class TerrainTypeClass;
 class WeaponTypeClass;
+struct PhobosTechnoGlobals;
 
 class DifficultyClass
 {
@@ -3458,6 +3460,9 @@ class RulesClass
 
 		// The superweapon and structure keys that Phobos adds to the rules' own sections.
 		PhobosGlobalKeys PhobosKeys;
+
+		// The values of the Phobos keys for objects that apply to the types without their own (phobostechno.h).
+		Boxed<PhobosTechnoGlobals> TechnoKeys;
 };
 
 

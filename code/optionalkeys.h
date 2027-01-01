@@ -34,6 +34,26 @@ namespace OptionalKeys
 		}
 	}
 
+	inline void Read(CCINIClass const & ini, char const * section, char const * entry, std::optional<double> & value)
+	{
+		if (ini.Is_Present(section, entry)) {
+			value = ini.Get_Double(section, entry, value.value_or(0.0));
+		}
+	}
+
+	// A distance that the key gives in cells, with a fraction, as leptons.
+	inline int Get_Leptons(CCINIClass const & ini, char const * section, char const * entry, int fallback)
+	{
+		return(ini.Is_Present(section, entry) ? (int)(ini.Get_Double(section, entry, 0.0) * 256.0) : fallback);
+	}
+
+	inline void Read_Leptons(CCINIClass const & ini, char const * section, char const * entry, std::optional<int> & value)
+	{
+		if (ini.Is_Present(section, entry)) {
+			value = Get_Leptons(ini, section, entry, 0);
+		}
+	}
+
 	// For the check of the rules in a network game: only a key that is set takes part, so rules without it keep their value.
 	template<class T>
 	void Add(CRCEngine & crc, std::optional<T> const & value)

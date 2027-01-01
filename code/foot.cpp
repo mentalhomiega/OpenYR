@@ -144,6 +144,7 @@
 #include "tiberium.h"
 #include "jumpjet.h"
 #include "phobosrules.h"
+#include "phobostechno.h"
 #include "unit.h"
 #include "walk.h"
 #include "unittype.h"
@@ -1607,6 +1608,7 @@ bool FootClass::Convert_Class(TechnoTypeClass const * type, void (* set_class)(F
 	// from a limited type it would stop for good at 0, since nothing reloads it (Phobos, TechnoExt::ConvertToType).
 	Ammo = std::min(Ammo, type->MaxAmmo);
 	IsCloakable = type->IsCloakable || IsCloakable;
+	Reset_Converted_Mind_Control(*this, *old_type);
 	Mark(MARK_CHANGE);
 	if (IsSelected && House != NULL && House->Is_Player_Control()) {
 		Map.Flag_To_Redraw(GS_REDRAW_DIRTY);
@@ -3969,7 +3971,11 @@ void FootClass::Assign_Destination(AbstractClass * target, bool)
 			PathDelay = 1;
 		}
 
-		Locomotion->Move_To(NavCom->Destination_Coord_For(this));
+		Coord where = NavCom->Destination_Coord_For(this);
+		if (SpawnOwner != NULL && NavCom == SpawnOwner) {
+			where += Spawner_Recycle_Offset(*SpawnOwner);
+		}
+		Locomotion->Move_To(where);
 
 	} else if (RTTI != RTTI_AIRCRAFT || (CurrentMission != MISSION_ATTACK && MissionQueue != MISSION_ATTACK) || TarCom == NULL) {
 		Locomotion->Stop_Moving();

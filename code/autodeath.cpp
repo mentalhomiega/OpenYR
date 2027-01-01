@@ -26,6 +26,7 @@
 #include "infantry.h"
 #include "limbobuilding.h"
 #include "phobostarget.h"
+#include "phobostechno.h"
 #include "rules.h"
 #include "techno.h"
 #include "techtype.h"
@@ -275,7 +276,11 @@ void AutoDeath_Owner_Changed(TechnoClass * techno, HouseClass const * from, Hous
 	if (!rules.Is_Set() || from == NULL || to == NULL || from == to) {
 		return;
 	}
-	if (techno->IsInLimbo && !PhobosRules::Set_Or(rules.AllowLimboed, Rule->IsAutoDeathAllowLimboed)) {
+	bool const reverting = techno->TechnoState->IsRevertingOwner;
+	if (reverting && techno->TClass->TechnoKeys->AutoDeathSparesRevert.value_or(Rule->TechnoKeys->IsAutoDeathSparingRevert)) {
+		return;
+	}
+	if (techno->IsInLimbo && !reverting && !PhobosRules::Set_Or(rules.AllowLimboed, Rule->IsAutoDeathAllowLimboed)) {
 		return;
 	}
 	bool const human_to_computer = PhobosRules::Set_Or(rules.OnOwnerChangeHumanToComputer, rules.OnOwnerChange);

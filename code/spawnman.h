@@ -79,7 +79,9 @@ class SpawnManagerClass
 			void Serialize(SaveStreamClass & stream);
 		};
 
-		AircraftClass * Create_Spawn(NodeType & node) const;
+		// The type of a new spawn by Spawns.Queue: the first entry that no living spawn accounts for, or Spawns (Phobos).
+		AircraftTypeClass const * Next_Spawn_Type(void) const;
+		AircraftClass * Create_Spawn(NodeType & node, AircraftTypeClass const * type) const;
 		void Launch(NodeType & node, int index);
 		void Lose_Node(NodeType & node);
 		void Release_To_Kamikaze(AircraftClass * unit);

@@ -155,6 +155,7 @@
 #include "partsys.h"
 #include "phobosobject.h"
 #include "phobosrules.h"
+#include "phobostechno.h"
 #include "productionrules.h"
 #include "revent.h"
 #include "rules.h"
@@ -1757,6 +1758,10 @@ void UnitClass::Resolve_Passengers_On_Death(TechnoClass * source, bool forced, b
 		});
 	}
 
+	Cargo.For_Each_Attached([](FootClass * passenger) {
+		Revert_Passenger_Owner(*passenger, false);
+	});
+
 	// The passengers of a vehicle that carries an Abductor weapon get out whatever the cause of its destruction (Ares).
 	bool const abductor = Class->Has_Abductor_Weapon();
 
@@ -2579,6 +2584,7 @@ bool UnitClass::Try_To_Deploy(void)
 					building->Veterancy = Veterancy;
 					building->Shield.Take_Over(building, Shield, false);
 					building->AttachedEffects.Phobos.Take_Over(building, this);
+					Hand_Over_Protection(*this, *building);
 					if (Are_Ares_Rules()) {
 						building->Take_Over_Bomb(*this);
 					}

@@ -207,6 +207,7 @@
 #include "partsys.h"
 #include "phobosobject.h"
 #include "phobosteamtarget.h"
+#include "phobostechno.h"
 #include "phobostarget.h"
 #include "productionrules.h"
 #include "psystype.h"
@@ -2774,7 +2775,7 @@ bool TechnoClass::Acquires_Curtained(WeaponTypeClass const & weapon) const
 
 bool TechnoClass::Acquires_Harmless(TechnoClass const * structure) const
 {
-	bool const fallback = !House->Is_Human_Player();
+	bool const fallback = House->Is_Human_Player() ? Rule->TechnoKeys->IsAcquiringHarmless : Rule->TechnoKeys->IsComputerAcquiringHarmless;
 	// The weapon is chosen only when one of them has the key.
 	if ((PrimaryWeapon == NULL || !PrimaryWeapon->Keys.IsAcquiringHarmless) && (SecondaryWeapon == NULL || !SecondaryWeapon->Keys.IsAcquiringHarmless)) {
 		return(fallback);
@@ -5015,6 +5016,7 @@ void TechnoClass::AI(void)
 	if (AutoDeath_AI(this)) {
 		return;
 	}
+	Techno_Keys_AI(*this);
 
 	Turret_Recoil_AI();
 
@@ -8080,6 +8082,7 @@ bool TechnoClass::Captured(HouseClass * newowner)
 				break;
 		}
 		House->WhoLastHurtMe = newowner->Class->House;
+		Techno_Keys_Owner_Changing(*this, *newowner);
 
 		if (!IsInLimbo) {
 			Mark(MARK_UP);
@@ -8120,6 +8123,7 @@ bool TechnoClass::Captured(HouseClass * newowner)
 			Radar_Untrack();
 			Radar_Track();
 		}
+		Techno_Keys_Owner_Changed(*this);
 
 		return(true);
 	}
@@ -8209,6 +8213,8 @@ bool TechnoClass::Set_Owning_House(HouseClass * newowner, bool announce)
 		}
 	}
 
+	Techno_Keys_Owner_Changing(*this, *newowner);
+
 	HouseClass * const oldowner = House;
 	if (!IsInLimbo) {
 		Mark(MARK_UP);
@@ -8267,6 +8273,7 @@ bool TechnoClass::Set_Owning_House(HouseClass * newowner, bool announce)
 		Radar_Track();
 		Look(false);
 	}
+	Techno_Keys_Owner_Changed(*this);
 	return(true);
 }
 
@@ -13949,6 +13956,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		FiringState.Serialize(stream);
 		stream.Serialize(IsDriverKilled);
+		TechnoState->Serialize(stream);
 		if (stream.Is_Loading() && FiringState.Is_Anim_Holder()) {
 			Track_Anim_Holder(this);
 		}

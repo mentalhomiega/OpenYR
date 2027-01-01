@@ -425,6 +425,16 @@ void CaptureManagerClass::Handle_Overload(void)
 
 
 // Is an InfiniteMindControl firer holding more than its weapon's Damage?
+void CaptureManagerClass::Set_Limit(int maxnodes, bool infinite)
+{
+	while (!infinite && Controlled_Count() > maxnodes) {
+		Free_Unit(Nodes.back().Unit);
+	}
+	MaxControlNodes = maxnodes;
+	IsInfinite = infinite;
+}
+
+
 bool CaptureManagerClass::Is_Overloading(void) const
 {
 	return(IsInfinite && (int)Nodes.size() > MaxControlNodes);

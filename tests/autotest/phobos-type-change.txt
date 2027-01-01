@@ -1,0 +1,31 @@
+; Changes of type with the keys of Phobos in phobos-type-change.ini.
+; Expected:
+;   Ammo.AutoConvert: "Convert: MTNK becomes LTNK" once the second shot is out, and not before.
+;   Convert.Health: "HTNK becomes APOC" at 211, at half of its health, and not at 200 with 60 percent left.
+;   Convert.HumanToComputer and .ComputerToHuman: "HTK becomes FV" at 230 as it goes to the computer, and "FV becomes HTK" at 240 as it comes back.
+;   Convert.Deploy and .Undeploy: "E1 becomes GGI" once as it has deployed, and "GGI becomes E1" once after it got up.
+;   Convert.ResetMindControl: "converted SREF controls 1 of 1" after the Mastermind took two tanks.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-type-change.txt -Seconds 90 -Uncapped -StopAfterSteps -Filter "Convert: |converted|AUTOTEST (transfer|lose|fire)|Exception"
+0 rules phobos-type-change.ini
+30 reveal
+40 own MTNK 60 36
+41 own HTNK 64 42
+42 own HTK 60 48
+43 own E1 56 42
+44 own MIND 70 48
+45 enemy MTNK 72 50
+46 enemy LTNK 74 48
+90 firelog 1
+100 forceattack MTNK 64 36
+130 attack MIND 72 50
+160 attack MIND 74 48
+200 hurt HTNK 60
+210 hurt HTNK 50
+230 lose HTK
+240 transfer FV
+300 select E1
+301 command DeployObject
+420 select GGI
+421 command DeployObject
+520 hurt MIND 40
+540 quit

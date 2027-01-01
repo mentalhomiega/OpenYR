@@ -561,11 +561,22 @@ void Test_Attached_Effect_Rules(void)
 	Check(Effect_Weapon_Range(256, {}, -3.0) == 0, "the range never drops below 0");
 }
 
+
+void Test_Ammo_Limits(void)
+{
+	using namespace PhobosRules;
+	Check(Ammo_In_Limits(3, -1, -1), "no limit holds nothing back");
+	Check(Ammo_In_Limits(0, -1, 0) && !Ammo_In_Limits(1, -1, 0), "the most ammunition for a change");
+	Check(Ammo_In_Limits(5, 5, -1) && !Ammo_In_Limits(4, 5, -1), "the least ammunition for a change");
+	Check(Ammo_In_Limits(3, 2, 4) && !Ammo_In_Limits(1, 2, 4) && !Ammo_In_Limits(5, 2, 4), "ammunition between two limits");
+}
+
 }
 
 
 int main(void)
 {
+	Test_Ammo_Limits();
 	Test_Burst_Delay();
 	Test_Affected_Lists();
 	Test_Target_Filters();

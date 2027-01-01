@@ -300,7 +300,7 @@ Bounty.Value=200
 | [`Rubble.Destroyed.Strength`](../manual/content/keys/rubble.destroyed.strength--buildingtype.md) | 0, full strength | The strength the structure Rubble.Destroyed puts in this structure's place starts with. | Ares |
 | [`SecretLab.GenerateOnCapture`](../manual/content/keys/secretlab.generateoncapture.md) | `no` | With yes, this tech secret lab draws a new item each time a playing country takes it, under Ares rules. | Ares |
 | [`SecretLab.PossibleBoons`](../manual/content/keys/secretlab.possibleboons.md) | [General] SecretInfantry, SecretUnits and SecretBuildings | The items this tech secret lab may draw under Ares rules, in place of the [General] secret lists. | Ares |
-| [`SellBuildupLength`](../manual/content/keys/sellbuilduplength.md) | `23` | The buildup frames that this structure plays before it turns into its vehicle. | Phobos |
+| [`SellBuildupLength`](../manual/content/keys/sellbuilduplength.md) | `23` | How many frames of its buildup this structure plays in reverse when it is sold. | Phobos |
 | [`SellTime`](../manual/content/keys/selltime.md) | The construction animation's timing from BuildupTime | How long a structure of this type takes to play its sell animation, in game minutes. | Ares |
 | [`SolidHeight`](../manual/content/keys/solidheight.md) | 0, so the building is not solid | How many cells of a building's height stop a SubjectToBuildings projectile. | Ares |
 | [`SortCameoAsBaseDefense`](../manual/content/keys/sortcameoasbasedefense.md) | Follows `IsBaseDefense=` | Sorts a BuildingType's cameo into the base-defense group of the structures strip. | OpenTS |

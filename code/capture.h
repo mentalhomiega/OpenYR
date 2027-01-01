@@ -35,6 +35,8 @@ class CaptureManagerClass
 		void Free_Unit(TechnoClass * unit, bool silent = false);
 		void Free_All(void);
 		void Handle_Overload(void);
+		// Takes over the limits of other weapons, and lets go of the units taken last that are too many for them.
+		void Set_Limit(int maxnodes, bool infinite);
 		bool Is_Overloading(void) const;
 		bool Cannot_Control_Any_More(void) const;
 		int Controlled_Count(void) const {return((int)Nodes.size());}

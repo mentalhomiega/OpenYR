@@ -534,6 +534,12 @@ namespace PhobosRules
 		return((ratio > 0.0 ? ratio > minimum : ratio >= minimum) && ratio <= maximum);
 	}
 
+	// Whether a count of ammunition is within Ammo.AutoConvertMinimumAmount and MaximumAmount; below zero is no limit.
+	constexpr bool Ammo_In_Limits(int ammo, int minimum, int maximum)
+	{
+		return((minimum < 0 || ammo >= minimum) && (maximum < 0 || ammo <= maximum));
+	}
+
 	// The conditions an attached effect ends on (DiscardOn).
 	enum EffectDiscard : unsigned {
 		DISCARD_ENTRY = 0x1,

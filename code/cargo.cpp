@@ -40,6 +40,7 @@
 
 #include "foot.h"
 #include "mono.h"
+#include "phobostechno.h"
 
 
 #ifdef _DEBUG
@@ -164,6 +165,7 @@ FootClass * CargoClass::Detach_Object(void)
 		Set_Ref(unit, unit->Next, 0);
 		Referrer_Removed(Holder, unit);
 		Quantity--;
+		Revert_Passenger_Owner(*(FootClass *)unit, true);
 	}
 	return((FootClass *)unit);
 }

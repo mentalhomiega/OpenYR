@@ -46,6 +46,22 @@ void Play_Random_Anim(TypeList<AnimTypeClass const *> const & anims, TechnoClass
 }
 
 
+AnimClass * Play_Random_Anim(TypeList<AnimTypeClass const *> const & anims, Coord const & where, HouseClass const * house, TechnoClass * attach_to)
+{
+	if (anims.Count() == 0) {
+		return(nullptr);
+	}
+	AnimClass * const anim = new AnimClass(anims[Scen->RandomNumber(0, anims.Count() - 1)], where);
+	if (house != nullptr) {
+		anim->OwnerHouse = house->HeapID;
+	}
+	if (attach_to != nullptr) {
+		anim->Attach_To(attach_to);
+	}
+	return(anim);
+}
+
+
 double Damage_Armor_Multiplier(TechnoClass const * owner)
 {
 	double multiplier = owner->House->Country_Armor_Multiplier(owner->TClass) * owner->ArmorBias * owner->AttachedEffects.Armor_Multiplier();

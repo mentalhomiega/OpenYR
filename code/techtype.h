@@ -23,6 +23,7 @@ class ShapeSet;
 #include "attacheffect.h"
 #include "attackmove.h"
 #include "autodeath.h"
+#include "boxed.h"
 #include "flyingtext.h"
 #include "effecttype.h"
 #include "classids.h"
@@ -44,6 +45,7 @@ class ShapeSet;
 
 class VoxelAnimTypeClass;
 class UnitTypeClass;
+struct PhobosTechnoKeys;
 class ParticleSystemTypeClass;
 class AnimTypeClass;
 class WeaponTypeClass;
@@ -848,6 +850,9 @@ class TechnoTypeClass : public ObjectTypeClass
 		// EngineerRepairAmount (Phobos), on the engineer or the structure it repairs: the strength restored, or below zero the
 		// percentage of the full strength. 0 restores everything.
 		int EngineerRepairAmount = 0;
+
+		// The keys that Phobos adds for objects of every kind (phobostechno.h).
+		Boxed<PhobosTechnoKeys> TechnoKeys;
 
 		// A DistributedFire object spreads its shots across the targets around it.
 		bool IsDistributedFire;

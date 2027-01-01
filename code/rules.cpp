@@ -51,6 +51,7 @@
 #include "armortypes.h"
 #include "effecttype.h"
 #include "phobostarget.h"
+#include "phobostechno.h"
 #include "rules.h"
 #include "mpmode.h"
 
@@ -1467,6 +1468,7 @@ bool RulesClass::Addition(CCINIClass const & ini)
 	Radiation(ini);
 	Elevation_Model(ini);
 	PhobosKeys.Read(ini);
+	TechnoKeys->Read(ini);
 
 	// A shield type's keys can name animations and weapons, so it is read after the object types and before the late types.
 	Read_Shield_Types(ini);
@@ -4635,6 +4637,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	}
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		stream.Serialize(PhobosKeys);
+		TechnoKeys->Serialize(stream);
 		ProjectileDefault.Serialize(stream);
 		WeaponDefault.Serialize(stream);
 	}

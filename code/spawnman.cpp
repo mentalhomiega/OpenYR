@@ -28,7 +28,9 @@
 #include "house.h"
 #include "inline.h"
 #include "map.h"
+#include "phobosobject.h"
 #include "phobosrules.h"
+#include "phobostechno.h"
 #include "rules.h"
 #include "savestream.h"
 #include "techno.h"
@@ -70,21 +72,44 @@ SpawnManagerClass::SpawnManagerClass(TechnoClass * owner, AircraftTypeClass * ty
 	ReloadRate(reloadrate)
 {
 	Nodes.resize(std::max(count, 0));
+	PhobosTechnoKeys const & keys = *Owner->TClass->TechnoKeys;
+	int index = 0;
 	for (NodeType & node : Nodes) {
-		Set_Ref(Owner, node.Unit, Create_Spawn(node));
-		node.Status = node.Unit != NULL ? NODE_IDLE : NODE_DEAD;
-		node.Start_Timer(0);
+		// InitialSpawnsNumber (Phobos) leaves the other places to be filled after the regeneration delay.
+		if (keys.InitialSpawns && index >= *keys.InitialSpawns) {
+			node.Start_Timer(RegenRate);
+		} else {
+			Set_Ref(Owner, node.Unit, Create_Spawn(node, index < keys.SpawnQueue.Count() ? keys.SpawnQueue[index] : SpawnType));
+			node.Status = node.Unit != NULL ? NODE_IDLE : NODE_DEAD;
+			node.Start_Timer(0);
+		}
+		index++;
 	}
 	NextUpdateFrame = Frame + 20;
 }
 
 
-AircraftClass * SpawnManagerClass::Create_Spawn(NodeType & node) const
+AircraftTypeClass const * SpawnManagerClass::Next_Spawn_Type(void) const
 {
-	if (SpawnType == NULL || Owner == NULL) {
+	TypeList<AircraftTypeClass const *> queue = Owner->TClass->TechnoKeys->SpawnQueue;
+	if (queue.Count() == 0) {
+		return(SpawnType);
+	}
+	for (NodeType const & node : Nodes) {
+		if (node.Unit != NULL) {
+			queue.Delete(node.Unit->Class);
+		}
+	}
+	return(queue.Count() > 0 ? queue[0] : SpawnType);
+}
+
+
+AircraftClass * SpawnManagerClass::Create_Spawn(NodeType & node, AircraftTypeClass const * type) const
+{
+	if (type == NULL || Owner == NULL) {
 		return(NULL);
 	}
-	AircraftClass * unit = (AircraftClass *)SpawnType->Create_One_Of(Owner->House);
+	AircraftClass * unit = (AircraftClass *)type->Create_One_Of(Owner->House);
 	if (unit == NULL) {
 		return(NULL);
 	}
@@ -305,7 +330,9 @@ void SpawnManagerClass::Launch(NodeType & node, int index)
 	Coord const center = Owner->Center_Coord();
 	AUTOTEST_LOG("spawnlaunch %s from %s index %d offset %d,%d,%d at %d,%d,%d from center %d,%d,%d\n", unit->Class->Name(), Owner->TClass->Name(), index,
 		base.X, base.Y, base.Z, coord.X, coord.Y, coord.Z, coord.X - center.X, coord.Y - center.Y, coord.Z - center.Z);
-	bool const placed = unit->Unlimbo(coord, Owner->PrimaryFacing.Current().As_Dir256());
+	PhobosTechnoKeys const & keys = *Owner->TClass->TechnoKeys;
+	bool const by_turret = Owner->Is_Turret_Equipped() && keys.SpawnerUsesTurretFacing.value_or(Rule->TechnoKeys->IsSpawnerUsingTurretFacing);
+	bool const placed = unit->Unlimbo(coord, (by_turret ? Owner->SecondaryFacing : Owner->PrimaryFacing).Current().As_Dir256());
 	if (sets_burst) {
 		Owner->BurstIndex = 0;
 	}
@@ -328,6 +355,10 @@ void SpawnManagerClass::Launch(NodeType & node, int index)
 		unit->Locomotion->Move_To(Aim_Coord(*Target));
 		Coord const target_coord = Aim_Coord(*Target);
 		DebugString("Spawn: %s launches %s at %d,%d\n", Owner->TClass->Name(), unit->Class->Name(), target_coord.As_Cell().X, target_coord.As_Cell().Y);
+	} else if (keys.SpawnerAttacksAtOnce.value_or(Rule->TechnoKeys->IsSpawnerAttackingAtOnce)) {
+		unit->Assign_Target(Target);
+		unit->Assign_Mission(MISSION_ATTACK);
+		DebugString("Spawn: %s launches %s facing %d at its target\n", Owner->TClass->Name(), unit->Class->Name(), (int)unit->PrimaryFacing.Current().As_Dir256());
 	} else {
 		unit->Assign_Destination(&Map[Adjacent_Cell(Owner->Get_Cell(), FACING_N)]);
 		unit->Assign_Mission(MISSION_MOVE);
@@ -354,10 +385,20 @@ void SpawnManagerClass::Take_New_Target(void)
 /// </summary>
 void SpawnManagerClass::AI(void)
 {
-	if (Owner == NULL || Frame < NextUpdateFrame) {
+	if (Owner == NULL) {
+		return;
+	}
+	PhobosTechnoKeys const & keys = *Owner->TClass->TechnoKeys;
+	if (keys.IsSpawnerRangeLimited && Target != NULL && Owner->Distance(Target) > Spawner_Range_Limit(*Owner)) {
+		Reset_Target();
+	}
+	if (Frame < NextUpdateFrame) {
 		return;
 	}
 	NextUpdateFrame = Frame + 10;
+	if (keys.SpawnerDelay && Status == STATUS_LAUNCHING && Docked_Count() != 0) {
+		NextUpdateFrame = Frame + std::min(*keys.SpawnerDelay, 10);
+	}
 
 	// gamemd's SpawnManagerClass::Update (0x6B7230) holds a missile while the owner's locomotor reports
 	// motion (ILocomotion slots 0x10 and 0x80), and holds every spawn while a locomotor attack has the
@@ -386,7 +427,7 @@ void SpawnManagerClass::AI(void)
 					break;
 				}
 				// gamemd reads MissileSpawn from the launching object's type (0x6B7392), not from the spawn's type.
-				NextSpawnFrame = Frame + (Owner->TClass->IsMissileSpawn ? 9 : 20);
+				NextSpawnFrame = Frame + keys.SpawnerDelay.value_or(Owner->TClass->IsMissileSpawn ? 9 : 20);
 				Launch(node, index);
 				break;
 
@@ -407,6 +448,9 @@ void SpawnManagerClass::AI(void)
 				if (Target == NULL) {
 					Send_Home(unit);
 					node.Status = NODE_RETURNING;
+				} else if (keys.SpawnerAttacksAtOnce.value_or(Rule->TechnoKeys->IsSpawnerAttackingAtOnce)) {
+					unit->Assign_Target(Target);
+					unit->Assign_Mission(MISSION_ATTACK);
 				} else {
 					// The spawns gather in the cell south of their owner until the last one is out (0x6B7230, status 2).
 					unit->Assign_Destination(&Map[Adjacent_Cell(Owner->Get_Cell(), FACING_S)]);
@@ -441,7 +485,9 @@ void SpawnManagerClass::AI(void)
 				}
 				// An aircraft docks once it is in its owner's cell and has come down to within 20 leptons of the
 				// owner's height (SpawnManagerClass::Update, 0x6B7230, status 4).
-				if (unit->Get_Cell() == Owner->Get_Cell() && unit->Get_Coord().Z - Owner->Get_Coord().Z < 20) {
+				if (Spawner_Recycles(*Owner, *unit)) {
+					AUTOTEST_LOG("spawndock %s into %s at distance %d\n", unit->Class->Name(), Owner->TClass->Name(), Distance(unit->Get_Coord(), Owner->Get_Coord()));
+					Play_Random_Anim(keys.SpawnerRecycleAnims, unit->Get_Coord(), unit->House);
 					unit->Limbo();
 					node.Status = NODE_RELOADING;
 					node.Start_Timer(ReloadRate);
@@ -461,7 +507,7 @@ void SpawnManagerClass::AI(void)
 
 			case NODE_DEAD:
 				if (node.Is_Timer_Expired()) {
-					Set_Ref(Owner, node.Unit, Create_Spawn(node));
+					Set_Ref(Owner, node.Unit, Create_Spawn(node, Next_Spawn_Type()));
 					if (node.Unit != NULL) {
 						node.Status = NODE_IDLE;
 					}

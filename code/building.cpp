@@ -166,6 +166,7 @@
 #include "partsys.h"
 #include "phobosobject.h"
 #include "phobostarget.h"
+#include "phobostechno.h"
 #include "psystype.h"
 #include "playerdisplay.h"
 #include "queue.h"
@@ -3627,6 +3628,11 @@ int BuildingClass::Exit_Object_Toward(TechnoClass * base, Cell const & wanted)
 			return(Exit_Aircraft(base));
 
 		case RTTI_INFANTRY:
+			if (Class->IsCloning) {
+				Weaken_Clone(*this, *base);
+			}
+			return(Exit_Foot(base, wanted));
+
 		case RTTI_UNIT:
 			return(Exit_Foot(base, wanted));
 
@@ -6769,6 +6775,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 							unit->Veterancy.Experience = Veterancy.Experience;
 							unit->Shield.Take_Over(unit, Shield, false);
 							unit->AttachedEffects.Phobos.Take_Over(unit, this);
+							Hand_Over_Protection(*this, *unit);
 							if (Are_Ares_Rules()) {
 								unit->Take_Over_Bomb(*this);
 							}
