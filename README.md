@@ -23,8 +23,8 @@ Arts, and it contains no game assets: you need your own copy of Yuri's Revenge t
 - Matches with other people from the Multiplayer menu, over a local network or CnCNet. The
   CnCNet lobby built into the game is experimental. It and LAN games seat up to 16 players;
   rooms of the CnCNet client take 8.
-- Mods and mission packs, installed and turned on under Options > Mods. OpenYR reads many of the keys that Ares and
-  Phobos add for mods such as Mental Omega; they change nothing in the stock game. The
+- Mods and mission packs, installed and turned on under Options > Mods. OpenYR reads the keys that Ares and
+  Phobos add, so mods made for either can be tried; they change nothing in the stock game. The
   [INI checker](docs/INICHECK.md) lists the keys of a rules file that OpenYR does not read.
 - [Replays](docs/REPLAYS.md) of skirmishes and multiplayer matches, [color-blind correction](docs/COLOURBLIND.md) and
   [rebindable keys](docs/KEYBINDS.md).
