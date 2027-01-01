@@ -364,6 +364,8 @@ bool AircraftTypeClass::Read_INI(CCINIClass const & ini)
 			MissileTrailerAnim = ini.Get_String(Name(), "Missile.TrailerAnim");
 		}
 		MissileTrailerSeparation = ini.Get_Int(Name(), "Missile.TrailerSeparation", MissileTrailerSeparation);
+		IsMissileCruise = ini.Get_Bool(Name(), "Missile.Cruise", IsMissileCruise);
+		MissileTakeOffSeparation = ini.Get_Int(Name(), "Missile.TakeOffSeparation", MissileTakeOffSeparation);
 		return(true);
 	}
 	return(false);
@@ -399,6 +401,9 @@ void AircraftTypeClass::Compute_CRC(CRCEngine & crc) const
 		crc(MissileFlight.Damage);
 		crc(MissileFlight.EliteDamage);
 		crc(MissileTrailerSeparation);
+	}
+	if (IsMissileCruise) {
+		crc(IsMissileCruise);
 	}
 }
 
@@ -458,6 +463,10 @@ void AircraftTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(MissileTakeOffAnim);
 	stream.Serialize(MissileTrailerAnim);
 	stream.Serialize(MissileTrailerSeparation);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(IsMissileCruise);
+		stream.Serialize(MissileTakeOffSeparation);
+	}
 }
 
 

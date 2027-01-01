@@ -46,8 +46,13 @@ class RocketLocomotionClass : public LocomotionClass
 			STATE_CLIMB,
 			STATE_CRUISE,
 			STATE_DIVE,
+			STATE_RISE,
 		};
 
+		bool Is_Cruise_Missile(void) const;
+		bool Is_Spawner_Elite(void) const;
+		void Take_Off(void);
+		void Trail_Smoke(void);
 		bool Timer_Expired(void) const;
 		double Timer_Progress(void) const;
 		void Start_Timer(int frames);
@@ -56,6 +61,7 @@ class RocketLocomotionClass : public LocomotionClass
 		bool Is_Impact_Due(void);
 		void Explode(void);
 		void Move_Along(void);
+		void Move_To_Coord(Coord const & coord);
 
 		// The point the missile flies to and explodes at.
 		Coord DestinationCoord;
@@ -64,7 +70,7 @@ class RocketLocomotionClass : public LocomotionClass
 		int MissionState;
 		FrameCountdown Timer;
 
-		// The frame the next trail puff is due.
+		// The frame the next trail puff is due, or the next take-off animation of a cruise missile.
 		int NextTrailFrame;
 
 		// The speed in leptons per frame, and the climb angle in radians, positive upward.

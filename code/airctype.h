@@ -54,6 +54,11 @@ class AircraftTypeClass : public TechnoTypeClass
 		std::string MissileTrailerAnim;
 		int MissileTrailerSeparation;
 
+		// Missile.Cruise (Phobos): the missile rises straight up before it climbs, as the CMisl of [General] does. Its take-off
+		// animation is played every Missile.TakeOffSeparation frames until the climb, for the CMisl as well.
+		bool IsMissileCruise = false;
+		int MissileTakeOffSeparation = 24;
+
 		/*
 		 * Can this aircraft lift a vehicle and ferry it elsewhere? A carryall offers the
 		 * "tote" action over a friendly vehicle and carries its cargo slung underneath.

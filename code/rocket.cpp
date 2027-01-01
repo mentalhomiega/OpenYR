@@ -44,6 +44,12 @@ RulesClass::RocketTypeStruct const & Rocket_Settings(FootClass const * object)
 	return(rocket != NULL ? *rocket : Rule->DMisl);
 }
 
+
+char const * Take_Off_Anim(AircraftTypeClass const & type)
+{
+	return(type.MissileTakeOffAnim.empty() ? "V3TAKOFF" : type.MissileTakeOffAnim.c_str());
+}
+
 }
 
 
@@ -95,7 +101,7 @@ bool RocketLocomotionClass::Is_Moving(void)
 
 bool RocketLocomotionClass::Is_Airborne(void) const
 {
-	return(MissionState >= STATE_CLIMB);
+	return(MissionState >= STATE_CLIMB && MissionState <= STATE_DIVE);
 }
 
 
@@ -114,11 +120,13 @@ void RocketLocomotionClass::Move_To(Coord to)
 	if (MissionState != STATE_NONE || to == COORD_NONE) {
 		return;
 	}
+	// The missile lies at its first pitch from the start, and one without a pause tilts at once (gamemd 0x6632E0).
+	RulesClass::RocketTypeStruct const & rocket = Rocket_Settings(LinkedTo);
 	DestinationCoord = to;
-	MissionState = STATE_PAUSE;
+	MissionState = rocket.PauseFrames != 0 ? STATE_PAUSE : STATE_TILT;
 	CurrentSpeed = 0.0;
-	CurrentPitch = 0.0f;
-	Start_Timer(Rocket_Settings(LinkedTo).PauseFrames);
+	CurrentPitch = float(rocket.PitchInitial * M_PI_2);
+	Start_Timer(rocket.PauseFrames != 0 ? rocket.PauseFrames : rocket.TiltFrames);
 }
 
 
@@ -171,7 +179,50 @@ void RocketLocomotionClass::Start_Timer(int frames)
 
 
 /// <summary>
-/// Flies the missile one frame through its pause, tilt, climb, cruise and dive phases
+/// Tells whether the missile rises straight up out of its launcher before it climbs, as the CMisl of [General] does.
+/// Missile.Cruise (Phobos) lets any other missile do the same.
+/// </summary>
+bool RocketLocomotionClass::Is_Cruise_Missile(void) const
+{
+	AircraftTypeClass const * type = static_cast<AircraftTypeClass const *>(LinkedTo->TClass);
+	return(type->IsMissileCruise || type == Rule->CMisl.Type);
+}
+
+
+bool RocketLocomotionClass::Is_Spawner_Elite(void) const
+{
+	return(LinkedTo->SpawnOwner != NULL && LinkedTo->SpawnOwner->Veterancy.Is_Elite());
+}
+
+
+/// <summary>
+/// Starts the climb at the final pitch, with the sound of the launch (gamemd 0x6625F9 and 0x662797).
+/// </summary>
+void RocketLocomotionClass::Take_Off(void)
+{
+	CurrentPitch = float(Rocket_Settings(LinkedTo).PitchFinal * M_PI_2);
+	MissionState = STATE_CLIMB;
+	Sound_Effect(LinkedTo->TClass->AuxSound1, LinkedTo->Get_Coord());
+}
+
+
+/// <summary>
+/// Plays the take-off animation of a cruise missile again and again until it climbs, Missile.TakeOffSeparation frames
+/// apart (gamemd 0x662369 and 0x6624EA, with a fixed 24 frames).
+/// </summary>
+void RocketLocomotionClass::Trail_Smoke(void)
+{
+	if (Frame < NextTrailFrame) {
+		return;
+	}
+	AircraftTypeClass const * type = static_cast<AircraftTypeClass const *>(LinkedTo->TClass);
+	Spawn_Named_Anim(Take_Off_Anim(*type), LinkedTo->Get_Coord(), 2, -10);
+	NextTrailFrame = Frame + type->MissileTakeOffSeparation;
+}
+
+
+/// <summary>
+/// Flies the missile one frame through its pause, tilt or rise, climb, cruise and dive phases
 /// (RocketLocomotionClass::Process, 0x6622C0), and detonates it when it reaches its
 /// target's height or the ground.
 /// </summary>
@@ -191,25 +242,39 @@ bool RocketLocomotionClass::Process(void)
 	switch (MissionState) {
 		case STATE_PAUSE:
 			CurrentSpeed = 0.0;
-			IsSpawnerElite = LinkedTo->SpawnOwner != NULL && LinkedTo->SpawnOwner->Veterancy.Is_Elite();
+			IsSpawnerElite = Is_Spawner_Elite();
+			if (Is_Cruise_Missile()) {
+				Trail_Smoke();
+			}
 			if (Timer_Expired()) {
-				MissionState = STATE_TILT;
+				MissionState = Is_Cruise_Missile() ? STATE_RISE : STATE_TILT;
 				Start_Timer(rocket.TiltFrames);
 			}
 			break;
 
 		case STATE_TILT:
 			CurrentSpeed = 0.0;
+			IsSpawnerElite = Is_Spawner_Elite();
 			if (!Timer_Expired()) {
 				double const progress = Timer_Progress();
 				CurrentPitch = float((rocket.PitchInitial + (rocket.PitchFinal - rocket.PitchInitial) * progress) * M_PI_2);
 				break;
 			}
-			CurrentPitch = float(rocket.PitchFinal * M_PI_2);
-			MissionState = STATE_CLIMB;
-			// The takeoff starts two frames into its life, with a ZAdjust of -10 (gamemd 0x66238A).
-			Spawn_Named_Anim(type->MissileTakeOffAnim.empty() ? "V3TAKOFF" : type->MissileTakeOffAnim.c_str(), position, 2, -10);
-			Sound_Effect(LinkedTo->TClass->AuxSound1, position);
+			// The takeoff starts two frames into its life, with a ZAdjust of -10 (gamemd 0x6627E5).
+			Take_Off();
+			Spawn_Named_Anim(Take_Off_Anim(*type), position, 2, -10);
+			break;
+
+		// A cruise missile rises by RaiseRate each frame, which takes TiltFrames, and then climbs as any other (gamemd 0x6624C8).
+		case STATE_RISE:
+			IsSpawnerElite = Is_Spawner_Elite();
+			Trail_Smoke();
+			if (!Timer_Expired()) {
+				Move_To_Coord(position + Coord(0, 0, rocket.RaiseRate));
+				break;
+			}
+			Take_Off();
+			NextTrailFrame = Frame;
 			break;
 
 		case STATE_CLIMB:
@@ -327,8 +392,12 @@ bool RocketLocomotionClass::Is_Impact_Due(void)
 /// </summary>
 void RocketLocomotionClass::Move_Along(void)
 {
-	Coord const coord = Ahead_Coord(int(CurrentSpeed));
+	Move_To_Coord(Ahead_Coord(int(CurrentSpeed)));
+}
 
+
+void RocketLocomotionClass::Move_To_Coord(Coord const & coord)
+{
 	if (Map.In_Radar(coord.As_Cell())) {
 		LinkedTo->Mark(MARK_UP);
 		LinkedTo->Set_Coord(coord);

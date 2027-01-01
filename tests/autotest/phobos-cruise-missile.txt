@@ -1,0 +1,83 @@
+; Missile.Cruise and Missile.TakeOffSeparation (Phobos), with the rules of phobos-cruise-missile.ini. A Dreadnought whose DMISL is a cruise missile and a
+; V3 launcher whose V3ROCKET is not one fire at the same time. A cruise missile rises straight up by RaiseRate each frame for TiltFrames (phase 6)
+; and then climbs (phase 3), with a V3TAKOFF every 20 frames until it does.
+; Expected: the DMISL goes through the phases 1, 6, 3 and keeps its cell in phase 6 while its height grows by 4 a frame. The V3ROCKET has phase 2 and never 6.
+;   The V3TAKOFF lines name the DMISL's place every 20 frames.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-cruise-missile.txt -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST   (rocket|airborne|liveanim)|Exception"
+5 rules phobos-cruise-missile.ini
+10 command CenterBase
+30 reveal
+40 own V3 60 30
+41 face 64 60 30
+42 neutral HTNK 70 30
+43 own DRED 66 62
+50 spawn GAPILL 66 80
+60 strike DRED 66 80
+60 strike V3 70 30
+64 airborne DMISL
+64 airborne V3ROCKET
+64 liveanims V3TAKOFF
+72 airborne DMISL
+72 airborne V3ROCKET
+72 liveanims V3TAKOFF
+80 airborne DMISL
+80 airborne V3ROCKET
+80 liveanims V3TAKOFF
+88 airborne DMISL
+88 airborne V3ROCKET
+88 liveanims V3TAKOFF
+96 airborne DMISL
+96 airborne V3ROCKET
+96 liveanims V3TAKOFF
+104 airborne DMISL
+104 airborne V3ROCKET
+104 liveanims V3TAKOFF
+112 airborne DMISL
+112 airborne V3ROCKET
+112 liveanims V3TAKOFF
+120 airborne DMISL
+120 airborne V3ROCKET
+120 liveanims V3TAKOFF
+128 airborne DMISL
+128 airborne V3ROCKET
+128 liveanims V3TAKOFF
+136 airborne DMISL
+136 airborne V3ROCKET
+136 liveanims V3TAKOFF
+144 airborne DMISL
+144 airborne V3ROCKET
+144 liveanims V3TAKOFF
+152 airborne DMISL
+152 airborne V3ROCKET
+152 liveanims V3TAKOFF
+160 airborne DMISL
+160 airborne V3ROCKET
+160 liveanims V3TAKOFF
+168 airborne DMISL
+168 airborne V3ROCKET
+168 liveanims V3TAKOFF
+176 airborne DMISL
+176 airborne V3ROCKET
+176 liveanims V3TAKOFF
+184 airborne DMISL
+184 airborne V3ROCKET
+184 liveanims V3TAKOFF
+192 airborne DMISL
+192 airborne V3ROCKET
+192 liveanims V3TAKOFF
+200 airborne DMISL
+200 airborne V3ROCKET
+200 liveanims V3TAKOFF
+208 airborne DMISL
+208 airborne V3ROCKET
+208 liveanims V3TAKOFF
+216 airborne DMISL
+216 airborne V3ROCKET
+216 liveanims V3TAKOFF
+224 airborne DMISL
+224 airborne V3ROCKET
+224 liveanims V3TAKOFF
+232 airborne DMISL
+232 airborne V3ROCKET
+232 liveanims V3TAKOFF
+260 quit
