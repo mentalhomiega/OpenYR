@@ -5802,7 +5802,8 @@ int InfantryClass::Do_Guard_Deploy(void)
 			WeaponTypeClass const * weapon = Get_Class_Weapon_Data(Class->DeployFireWeapon)->Weapon;
 			int const threshold = weapon != NULL ? weapon->RadLevel / 3 : 0;
 			Cell const cell = Get_Cell();
-			int const level = RadSiteClass::Level_Centered_On(cell);
+			int const spread = weapon != NULL && weapon->WarheadPtr != NULL ? (int)weapon->WarheadPtr->CellSpread : 0;
+			int const level = RadSiteClass::Level_Centered_On(cell, spread, weapon != NULL ? weapon->RadType : RadiationTypes::GENERAL);
 			if (level < 0 || level < threshold) {
 				Assign_Target(&Map[cell]);
 				if (Can_Fire(TarCom, Class->DeployFireWeapon) == FIRE_OK) {

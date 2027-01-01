@@ -171,6 +171,7 @@
 #include "queue.h"
 #include "referrers.h"
 #include "revent.h"
+#include "radsite.h"
 #include "rules.h"
 #include "side.h"
 #include "savestream.h"
@@ -1947,6 +1948,13 @@ void BuildingClass::AI(void)
 	Update_Service_State();
 
 	Update_Damage_Fires();
+
+	if (Rule->RadiationKinds.Reaches_Buildings()) {
+		RadSiteClass::Radiate_Building(this);
+		if (!IsActive) {
+			return;
+		}
+	}
 
 	// Three charging soldiers overpower the structure; one is enough while its house has full power (BuildingClass::Update, 0x43FB20).
 	if (Class->IsOverpowerable) {

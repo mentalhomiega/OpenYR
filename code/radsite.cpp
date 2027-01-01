@@ -13,12 +13,20 @@
 
 #include "_map.h"
 #include "_rules.h"
+#include "autotest.h"
+#include "building.h"
+#include "bullet.h"
 #include "cell.h"
+#include "computerai.h"
 #include "globals.h"
+#include "foot.h"
+#include "house.h"
+#include "houstype.h"
 #include "light.h"
 #include "map.h"
 #include "rules.h"
 #include "savestream.h"
+#include "warhead.h"
 
 #include <algorithm>
 #include <cmath>
@@ -28,9 +36,11 @@ DynamicVectorClass<RadSiteClass *> RadSiteClass::Sites;
 
 namespace {
 
-// Rules delays of zero would divide by zero; they count as one frame.
-int Level_Delay(void) { return(std::max(Rule->RadLevelDelay, 1)); }
-int Light_Delay(void) { return(std::max(Rule->RadLightDelay, 1)); }
+// A site found under a shot takes its level on top: any site on the cell, or with radiation types one of the same kind and reach.
+bool Is_Same_Kind(int site_type, int site_spread, int type, int spread)
+{
+	return(!Rule->RadiationKinds.Is_Custom() || (site_type == type && site_spread == spread));
+}
 
 }
 
@@ -40,15 +50,19 @@ int Light_Delay(void) { return(std::max(Rule->RadLightDelay, 1)); }
 /// 0x469210). A site already centered on that cell takes the new level on top of what it has
 /// left; otherwise a new site starts with a reach of spread cells.
 /// </summary>
-void RadSiteClass::Irradiate(Coord const & where, int spread, int level)
+void RadSiteClass::Irradiate(Coord const & where, int spread, int level, int type, HouseClass * house, TechnoClass * firer)
 {
 	if (level <= 0) {
 		return;
 	}
 	Cell const cell = where.As_Cell();
+	bool const custom = Rule->RadiationKinds.Is_Custom();
+	RadiationValues const values = Rule->RadiationKinds.Values(type);
 	for (int index = 0; index < Sites.Count(); index++) {
-		if (Sites[index]->BaseCell == cell) {
-			Sites[index]->Add(level);
+		RadSiteClass * const site = Sites[index];
+		bool const same_firer = site->Firer == NULL || firer == NULL || site->Firer == firer;
+		if (site->BaseCell == cell && Is_Same_Kind(site->Type, site->Spread, type, spread) && same_firer) {
+			site->Add(custom ? std::min(level, values.LevelMax - site->Level_Left()) : level);
 			return;
 		}
 	}
@@ -57,8 +71,11 @@ void RadSiteClass::Irradiate(Coord const & where, int spread, int level)
 	site->BaseCell = cell;
 	site->Spread = spread;
 	site->SpreadInLeptons = spread * CELL_LEPTON_W + CELL_LEPTON_W / 2;
-	site->RadLevel = level;
-	site->RadDuration = Rule->RadDurationMultiple * level;
+	site->Type = type;
+	site->House = values.IsOwned ? house : NULL;
+	site->Firer = values.IsInvokerKept ? firer : NULL;
+	site->RadLevel = custom ? std::min(level, values.LevelMax) : level;
+	site->RadDuration = values.DurationMultiple * site->RadLevel;
 	site->RadTimeLeft = site->RadDuration;
 	site->Light = NULL;
 	Sites.Add(site);
@@ -68,17 +85,23 @@ void RadSiteClass::Irradiate(Coord const & where, int spread, int level)
 
 /// <summary>
 /// Returns the level left in the site centered on the cell (RadSiteClass::GetRadLevel, 0x65B510),
-/// or -1 when no site is centered there.
+/// or -1 when no site is centered there. With radiation types, only a site of the same kind and reach counts.
 /// </summary>
-int RadSiteClass::Level_Centered_On(Cell const & cell)
+int RadSiteClass::Level_Centered_On(Cell const & cell, int spread, int type)
 {
 	for (int index = 0; index < Sites.Count(); index++) {
 		RadSiteClass const * site = Sites[index];
-		if (site->BaseCell == cell) {
-			return(site->RadDuration > 0 ? site->RadLevel * site->RadTimeLeft / site->RadDuration : 0);
+		if (site->BaseCell == cell && Is_Same_Kind(site->Type, site->Spread, type, spread)) {
+			return(site->Level_Left());
 		}
 	}
 	return(-1);
+}
+
+
+int RadSiteClass::Level_Left(void) const
+{
+	return(RadDuration > 0 ? RadLevel * RadTimeLeft / RadDuration : 0);
 }
 
 
@@ -117,15 +140,17 @@ void RadSiteClass::Change_Cells(double factor)
 /// </summary>
 void RadSiteClass::Activate(void)
 {
-	LevelTimer = Level_Delay();
-	LightTimer = Light_Delay();
+	RadiationValues const values = Rule->RadiationKinds.Values(Type);
+	LevelTimer = values.LevelDelay;
+	LightTimer = values.LightDelay;
+	StepsLeft = -1;
 
-	Intensity = (int)std::min(RadLevel * Rule->RadLightFactor, 2000.0);
-	Red = (int)std::min(Rule->RadColor.Get_Red() * 1000 / 255 * Rule->RadTintFactor, 2000.0);
-	Green = (int)std::min(Rule->RadColor.Get_Green() * 1000 / 255 * Rule->RadTintFactor, 2000.0);
-	Blue = (int)std::min(Rule->RadColor.Get_Blue() * 1000 / 255 * Rule->RadTintFactor, 2000.0);
-	LevelSteps = std::max(RadDuration / Level_Delay(), 1);
-	IntensityDecrement = Intensity / std::max(RadDuration / Light_Delay(), 1);
+	Intensity = (int)std::min(RadLevel * values.LightFactor, 2000.0);
+	Red = (int)std::min(values.Color.Get_Red() * 1000 / 255 * values.TintFactor, 2000.0);
+	Green = (int)std::min(values.Color.Get_Green() * 1000 / 255 * values.TintFactor, 2000.0);
+	Blue = (int)std::min(values.Color.Get_Blue() * 1000 / 255 * values.TintFactor, 2000.0);
+	LevelSteps = std::max(RadDuration / values.LevelDelay, 1);
+	IntensityDecrement = Intensity / std::max(RadDuration / values.LightDelay, 1);
 
 	if (Light == NULL) {
 		Light = new LightSourceClass(Map[BaseCell].Center_Coord(), SpreadInLeptons, Intensity, Red, Green, Blue);
@@ -147,10 +172,11 @@ void RadSiteClass::Activate(void)
 /// </summary>
 void RadSiteClass::Add(int level)
 {
-	int const left = RadDuration > 0 ? RadLevel * RadTimeLeft / RadDuration : 0;
-	Change_Cells(-(double)(RadTimeLeft / Level_Delay() + 1) / LevelSteps);
+	RadiationValues const values = Rule->RadiationKinds.Values(Type);
+	int const left = Level_Left();
+	Change_Cells(-(double)(RadTimeLeft / values.LevelDelay + 1) / LevelSteps);
 	RadLevel = left + level;
-	RadDuration = Rule->RadDurationMultiple * RadLevel;
+	RadDuration = values.DurationMultiple * RadLevel;
 	RadTimeLeft = RadDuration;
 	Activate();
 }
@@ -166,7 +192,8 @@ bool RadSiteClass::Update(void)
 	RadTimeLeft--;
 	if (--LevelTimer <= 0) {
 		Change_Cells(-1.0 / LevelSteps);
-		LevelTimer = Level_Delay();
+		LevelTimer = Rule->RadiationKinds.Values(Type).LevelDelay;
+		StepsLeft = RadTimeLeft / LevelTimer;
 	}
 	if (--LightTimer <= 0 && Light != NULL && RadDuration > 0) {
 		Light->Intensity = std::max(Light->Intensity - IntensityDecrement, 0);
@@ -174,9 +201,113 @@ bool RadSiteClass::Update(void)
 		Light->GreenTint = Green * std::max(RadTimeLeft, 0) / RadDuration;
 		Light->BlueTint = Blue * std::max(RadTimeLeft, 0) / RadDuration;
 		Light->Recalculate_Affected_Cells(true);
-		LightTimer = Light_Delay();
+		LightTimer = Rule->RadiationKinds.Values(Type).LightDelay;
 	}
 	return(RadTimeLeft < 1);
+}
+
+
+// The level an object on the cell takes from this site: the whole share until the site's first step down, then the share of the
+// steps left.
+int RadSiteClass::Level_At(Cell const & cell) const
+{
+	double const share = Share(cell);
+	return(std::max(StepsLeft < 0 ? (int)share : (int)(share / LevelSteps * StepsLeft), 0));
+}
+
+
+// Deals one dose of the site's radiation. Returns false when the object did not live through it.
+bool RadSiteClass::Hurt(TechnoClass * object, int damage) const
+{
+	RadiationValues const values = Rule->RadiationKinds.Values(Type);
+	int const before = object->Strength;
+	AUTOTEST_LOG("radiation %s reaches %s %s with %d by %s of %s\n", Rule->RadiationKinds.Name(Type), object->Class_Of()->Name(), object->House->Class->Name(), damage,
+		Firer != NULL ? Firer->Class_Of()->Name() : "-", House != NULL ? House->Class->Name() : "-");
+	if (values.IsWarheadDetonated) {
+		Detonate_Warhead_At(object->Center_Coord(), object, values.SiteWarhead, damage, Firer, House, values.IsWarheadDetonatedFull, values.SiteWarhead->IsBright);
+		return(object->IsActive && object->Strength > 0);
+	}
+	ResultType const result = object->Take_Damage(damage, 0, values.SiteWarhead, Firer, false, true, House);
+	AUTOTEST_LOG("radiation took %d\n", before - (int)object->Strength);
+	return(result != RESULT_DESTROYED);
+}
+
+
+// Applies the sites that reach a cell to an object on it: type by type, the strongest site first, until LevelMax of the type is
+// reached. counts limits how often a site hurts a structure. Returns false when the object died.
+bool RadSiteClass::Radiate(TechnoClass * object, Cell const & cell, std::map<RadSiteClass const *, int> * counts)
+{
+	struct Dose
+	{
+		RadSiteClass const * Site;
+		int Level;
+	};
+	std::vector<std::vector<Dose>> doses;
+
+	for (int index = 0; index < Sites.Count(); index++) {
+		RadSiteClass const * const site = Sites[index];
+		if (abs(site->BaseCell.X - cell.X) > site->Spread || abs(site->BaseCell.Y - cell.Y) > site->Spread) {
+			continue;
+		}
+		int const level = site->Level_At(cell);
+		RadiationValues const values = Rule->RadiationKinds.Values(site->Type);
+		int const delay = counts != NULL ? values.BuildingApplicationDelay : values.ApplicationDelay;
+		if (level <= 0 || values.SiteWarhead == NULL || delay <= 0 || Frame % delay != 0) {
+			continue;
+		}
+		if (counts != NULL && values.BuildingDamageMaxCount > 0) {
+			if ((*counts)[site] >= values.BuildingDamageMaxCount) {
+				continue;
+			}
+			(*counts)[site]++;
+		}
+		auto const same = std::ranges::find_if(doses, [site](std::vector<Dose> const & entry) {return(entry.front().Site->Type == site->Type);});
+		if (same != doses.end()) {
+			same->push_back({site, level});
+		} else {
+			doses.push_back({{site, level}});
+		}
+	}
+
+	for (std::vector<Dose> & type : doses) {
+		std::ranges::stable_sort(type, [](Dose const & left, Dose const & right) {return(left.Level > right.Level);});
+		RadiationValues const values = Rule->RadiationKinds.Values(type.front().Site->Type);
+		int left = values.LevelMax;
+		for (Dose const & dose : type) {
+			if (!dose.Site->Hurt(object, (int)(std::min(dose.Level, left) * values.LevelFactor))) {
+				return(false);
+			}
+			if (dose.Level >= left) {
+				break;
+			}
+			left -= dose.Level;
+		}
+	}
+	return(true);
+}
+
+
+void RadSiteClass::Radiate_Foot(FootClass * foot)
+{
+	if (Sites.Count() > 0 && !foot->IsBeingWarpedOut) {
+		Radiate(foot, foot->Get_Cell(), NULL);
+	}
+}
+
+
+void RadSiteClass::Radiate_Building(BuildingClass * building)
+{
+	if (Sites.Count() == 0 || building->IsInLimbo || building->IsBeingWarpedOut || building->Is_Immune_To_Radiation()) {
+		return;
+	}
+	std::map<RadSiteClass const *, int> counts;
+	Cell const corner = building->Get_Cell();
+	for (Cell const * offset = building->Occupy_List(); *offset != REFRESH_EOL; offset++) {
+		Cell const cell = corner + *offset;
+		if (Map.In_Radar(cell) && !Radiate(building, cell, &counts)) {
+			return;
+		}
+	}
 }
 
 
@@ -211,6 +342,9 @@ void RadSiteClass::Detach_All(void const * target)
 		if (Sites[index]->Light == target) {
 			Sites[index]->Light = NULL;
 		}
+		if (Sites[index]->Firer == target) {
+			Sites[index]->Firer = NULL;
+		}
 	}
 }
 
@@ -233,6 +367,12 @@ void RadSiteClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(LightTimer);
 	// gamemd's RadSiteClass::Load restarts both timers, so there a loaded site fades one step on its first update.
 	stream.Serialize(Light);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(Type);
+		stream.Serialize(StepsLeft);
+		stream.Serialize(House);
+		stream.Serialize(Firer);
+	}
 }
 
 

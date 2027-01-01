@@ -1658,7 +1658,7 @@ void BulletClass::Detonate(Coord const & coord)
 
 	// A weapon with RadLevel leaves radiation reaching its warhead's CellSpread (BulletClass::Detonate, 0x469210).
 	if (Weapon != NULL && Weapon->RadLevel > 0) {
-		RadSiteClass::Irradiate(coord, (int)warhead->CellSpread, Weapon->RadLevel);
+		RadSiteClass::Irradiate(coord, (int)warhead->CellSpread, Weapon->RadLevel, Weapon->RadType, Payback != NULL ? Payback->House : CreditedHouse, Payback);
 	}
 
 	warhead->Transact_Money(coord, Payback != NULL ? Payback->House : CreditedHouse, Payback);

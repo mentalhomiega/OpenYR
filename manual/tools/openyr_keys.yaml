@@ -462,6 +462,7 @@ records:
   added-unload-keys: Phobos
   added-warhead-disguise-mind-control-removal: Phobos
   floating-credit-text: Phobos
+  added-phobos-radiation-types: Phobos
   phobos-more-mo-keys: Phobos
 
 # Records whose keys gamemd reads. The index leaves them out.

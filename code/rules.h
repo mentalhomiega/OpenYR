@@ -39,6 +39,7 @@
 #include "flyingtext.h"
 #include "mission.hh"
 #include "phobosglobals.h"
+#include "radtype.h"
 #include "tunnelnet.h"
 
 #include "diff.hh"
@@ -3454,6 +3455,9 @@ class RulesClass
 
 		// The superweapon and structure keys that Phobos adds to the rules' own sections.
 		PhobosGlobalKeys PhobosKeys;
+
+		// The [RadiationTypes] a weapon's RadType names, and the keys Phobos adds to [Radiation].
+		RadiationTypes RadiationKinds;
 };
 
 

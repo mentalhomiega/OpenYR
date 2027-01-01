@@ -49654,7 +49654,7 @@ RadApplicationDelay:
       kind: literal
       name: Radiation
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0'
       declared_in: RulesClass
@@ -49662,6 +49662,87 @@ RadApplicationDelay:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: ApplicationDelay
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+RadApplicationDelay.Building:
+  key: RadApplicationDelay.Building
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: Radiation
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: BuildingApplicationDelay
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: BuildingApplicationDelay
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+RadBuildingDamageMaxCount:
+  key: RadBuildingDamageMaxCount
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: Radiation
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: BuildingDamageMaxCount
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: BuildingDamageMaxCount
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
 RadCannonTurretIndex:
   key: RadCannonTurretIndex
   scopes:
@@ -49706,7 +49787,7 @@ RadColor:
       kind: literal
       name: Radiation
     value_type: color (R,G,B)
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: 0,0,0
       declared_in: RulesClass
@@ -49714,6 +49795,21 @@ RadColor:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: color (R,G,B)
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: Color
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
 RadDurationMultiple:
   key: RadDurationMultiple
   scopes:
@@ -49724,7 +49820,7 @@ RadDurationMultiple:
       kind: literal
       name: Radiation
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0'
       declared_in: RulesClass
@@ -49732,6 +49828,87 @@ RadDurationMultiple:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: DurationMultiple
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+RadHasInvoker:
+  key: RadHasInvoker
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: Radiation
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: IsInvokerKept
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: IsInvokerKept
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+RadHasOwner:
+  key: RadHasOwner
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: Radiation
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: IsOwned
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: IsOwned
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
 RadLevel:
   key: RadLevel
   scopes:
@@ -49759,7 +49936,7 @@ RadLevelDelay:
       kind: literal
       name: Radiation
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0'
       declared_in: RulesClass
@@ -49767,6 +49944,21 @@ RadLevelDelay:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: LevelDelay
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
 RadLevelFactor:
   key: RadLevelFactor
   scopes:
@@ -49777,7 +49969,7 @@ RadLevelFactor:
       kind: literal
       name: Radiation
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0.0'
       declared_in: RulesClass
@@ -49785,6 +49977,21 @@ RadLevelFactor:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: LevelFactor
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
 RadLevelMax:
   key: RadLevelMax
   scopes:
@@ -49795,7 +50002,7 @@ RadLevelMax:
       kind: literal
       name: Radiation
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0'
       declared_in: RulesClass
@@ -49803,6 +50010,21 @@ RadLevelMax:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: LevelMax
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
 RadLightDelay:
   key: RadLightDelay
   scopes:
@@ -49813,7 +50035,7 @@ RadLightDelay:
       kind: literal
       name: Radiation
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0'
       declared_in: RulesClass
@@ -49821,6 +50043,21 @@ RadLightDelay:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: LightDelay
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
 RadLightFactor:
   key: RadLightFactor
   scopes:
@@ -49831,7 +50068,7 @@ RadLightFactor:
       kind: literal
       name: Radiation
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0.0'
       declared_in: RulesClass
@@ -49839,6 +50076,21 @@ RadLightFactor:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: LightFactor
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
 RadSiteWarhead:
   key: RadSiteWarhead
   scopes:
@@ -49849,7 +50101,7 @@ RadSiteWarhead:
       kind: literal
       name: Radiation
     value_type: class
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: none
       declared_in: RulesClass
@@ -49857,6 +50109,87 @@ RadSiteWarhead:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: SiteWarhead
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+RadSiteWarhead.Detonate:
+  key: RadSiteWarhead.Detonate
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: Radiation
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: IsWarheadDetonated
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: IsWarheadDetonated
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+RadSiteWarhead.Detonate.Full:
+  key: RadSiteWarhead.Detonate.Full
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: Radiation
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: IsWarheadDetonatedFull
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: IsWarheadDetonatedFull
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
 RadTintFactor:
   key: RadTintFactor
   scopes:
@@ -49867,7 +50200,7 @@ RadTintFactor:
       kind: literal
       name: Radiation
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0.0'
       declared_in: RulesClass
@@ -49875,6 +50208,38 @@ RadTintFactor:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: TintFactor
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+RadType:
+  key: RadType
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: null
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
 Radar:
   key: Radar
   scopes:
@@ -68161,6 +68526,24 @@ UseFireParticles:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+UseGlobalRadApplicationDelay:
+  key: UseGlobalRadApplicationDelay
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: Radiation
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypes
+      member: IsGlobalDelay
+      source: code/radtype.cpp
+      guard: null
+    level: RadiationTypes
 UseIonStorms:
   key: UseIonStorms
   scopes:
