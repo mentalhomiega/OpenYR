@@ -325,6 +325,8 @@ void PumpGameopts(bool force, bool now)
 			_last_scenario_file_length = Session.ScenarioFileLength;
 			_last_scenario_is_official = Session.ScenarioIsOfficial;
 
+			SendPublicGameopts(("R" + Net2_Away_Text()).c_str());
+
 			char buffer[MAX_GAMEOPT_LENGTH];
 			memset(buffer, '\0', sizeof(buffer));
 
@@ -357,6 +359,9 @@ void SendPublicGameopts(char const * options)
 	packet.Options.Color = Session.ColorIdx;
 	packet.Options.NameCRC = Compute_Name_CRC(Session.GameName);
 	for (int i = 1; i < Session.Players.Count(); i++) {
+		if (Session.Players[i]->Player.IsAway) {
+			continue;
+		}
 		DebugString("Sending public game options to %s\n", Session.Players[i]->Name);
 		Ipx.Send_Global_Message(&packet, sizeof(packet), 1, &Session.Players[i]->Address);
 		Call_Back();
@@ -487,6 +492,12 @@ bool DecodePubGameopt(char * options, char * name)
 	if (token[0] == 'A') {
 		int status = atol(&token[1]);
 		Net2SetAccept(name, status);
+		free(string);
+		return(false);
+	}
+
+	if (token[0] == 'R') {
+		Net2_Take_Away_Text(token + 1);
 		free(string);
 		return(false);
 	}
@@ -1221,7 +1232,12 @@ void Send_Preview_To_Guests(void)
 {
 	CDTimerClass<SystemTimerClass> response_timer;
 
-	if (MultiplayerMapPreview != NULL && stricmp(Session.ScenarioFileName, RANDOM_MAP_FILE_NAME) == 0 && Session.Players.Count() > 1) {
+	int guests = 0;
+	for (int i = 1; i < Session.Players.Count(); i++) {
+		guests += !Session.Players[i]->Player.IsAway;
+	}
+
+	if (MultiplayerMapPreview != NULL && stricmp(Session.ScenarioFileName, RANDOM_MAP_FILE_NAME) == 0 && guests > 0) {
 		DebugString("Starting map preview upload\n");
 
 		GlobalPacketType packet;
@@ -1233,8 +1249,10 @@ void Send_Preview_To_Guests(void)
 		response_timer = TIMER_SECOND * 20;
 
 		for (int i = 1; i < Session.Players.Count(); i++) {
-			Ipx.Send_Global_Message(&packet, sizeof(packet), 1, &Session.Players[i]->Address);
-			Call_Back();
+			if (!Session.Players[i]->Player.IsAway) {
+				Ipx.Send_Global_Message(&packet, sizeof(packet), 1, &Session.Players[i]->Address);
+				Call_Back();
+			}
 		}
 
 		while (Ipx.Global_Num_Send() != 0 && response_timer) {
@@ -1248,9 +1266,9 @@ void Send_Preview_To_Guests(void)
 			int num_responses = 0;
 
 			response_timer = TIMER_SECOND * 30;
-			DebugString("Waiting for %d players to signal ready to receive\n", Session.Players.Count() - 1);
+			DebugString("Waiting for %d players to signal ready to receive\n", guests);
 
-			while (num_responses < Session.Players.Count() - 1 && response_timer) {
+			while (num_responses < guests && response_timer) {
 
 				Call_Back();
 
@@ -1273,7 +1291,7 @@ void Send_Preview_To_Guests(void)
 				}
 			}
 
-			if (num_responses == Session.Players.Count() - 1) {
+			if (num_responses == guests) {
 				if (MultiplayerMapPreview != NULL) {
 					DebugString("Creating low-res preview image\n");
 

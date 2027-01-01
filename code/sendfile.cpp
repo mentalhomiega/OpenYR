@@ -423,7 +423,9 @@ bool Send_Remote_File ( char const *file_name, bool send_to_all, bool show_progr
 	int const count = send_to_all ? Session.Players.Count() - 1 : Session.RequestCount;
 	for (int i = 0; i < count; i++) {
 		NodeNameType const & player = *Session.Players[send_to_all ? i + 1 : Session.ScenarioRequests[i]];
-		guests.push_back(FileGuestType{player.Address, player.Name});
+		if (!player.Player.IsAway) {
+			guests.push_back(FileGuestType{player.Address, player.Name});
+		}
 	}
 
 	Ipx.Global_Forget_Given_Up();

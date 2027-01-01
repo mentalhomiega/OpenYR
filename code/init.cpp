@@ -1263,6 +1263,9 @@ restart:
 	} else {
 		selection = SEL_MULTIPLAYER_GAME;
 	}
+	if (Session.Type != GAME_IPX) {
+		Net2_Forget_Room();
+	}
 
 	/*
 	**	Main menu processing; only do this if we're not in editor mode.

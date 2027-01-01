@@ -36,6 +36,6 @@ ui text #table
 ui shot lan-surrender-guest-score
 ui wait 3000
 ui click continue
-ui waitfor new 60
+ui waitfor accept 60
 ui wait 1500
 ui quit
