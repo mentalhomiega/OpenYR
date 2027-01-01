@@ -103,6 +103,7 @@
 #include "techno.h"
 #include "tracker.h"
 #include "unit.h"
+#include "unittype.h"
 #include "vanim.h"
 #include "voxdrsys.h"
 #include "projectilerules.h"
@@ -1594,6 +1595,17 @@ static bool Is_In_Own_Bunker(TechnoClass const * unit)
 }
 
 
+// Whether the object is a ship on the surface. A shell that bursts on one shows its explosion and no splash (BulletClass::Detonate, 0x469B6F).
+static bool Is_Ship_Afloat(ObjectClass const * object)
+{
+	if (object == NULL || object->RTTI != RTTI_UNIT) {
+		return(false);
+	}
+	UnitTypeClass const * const type = static_cast<UnitClass const *>(object)->Class;
+	return(type->IsNaval && !type->IsUnderwater);
+}
+
+
 /// <summary>
 /// Detonates a projectile that was never launched, with its position set to the blast point first so the land
 /// type, animation, debris, shrapnel, airburst and split read the blast point rather than cell 0,0.
@@ -1628,6 +1640,7 @@ void BulletClass::Detonate(Coord const & coord)
 
 	WarheadTypeClass * warhead = Warhead;
 	bool nullified = false;
+	bool is_blast_dealt = false;
 	if (AutoTest_Active() && stricmp(warhead->Name(), "NUKE") == 0) {
 		DebugString("AUTOTEST nuke detonates at frame %d at %d,%d,%d\n", Frame, coord.X, coord.Y, coord.Z);
 	}
@@ -1679,6 +1692,7 @@ void BulletClass::Detonate(Coord const & coord)
 		*/
 		// A projectile with no firer that carries a house, as an animation's Weapon does, attacks for that house.
 		nullified = Explosion_Damage(coord, Strength, Payback, warhead, true, Payback != NULL ? Payback->House : CreditedHouse, NULL, Class, Payback == NULL);
+		is_blast_dealt = true;
 		if (!IsActive) return;
 	}
 
@@ -1699,6 +1713,9 @@ void BulletClass::Detonate(Coord const & coord)
 	LandType land = LAND_NONE;
 	if (blast_coord.Z - Map.Get_Height_GL(blast_coord) < 2 * LEVEL_LEPTON_H) {
 		land = Map[(Coord const &)PositionCoord].Land_Type();
+	}
+	if (is_blast_dealt && !nullified && land == LAND_WATER && Is_Ship_Afloat(Map[(Coord const &)PositionCoord].Cell_Occupier())) {
+		land = LAND_NONE;
 	}
 
 	// gamemd selects the blast animation before it checks for a nullified shot, so an EMEffect warhead draws its random animation either way (BulletClass::Detonate, 0x469BCF).
