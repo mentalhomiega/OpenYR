@@ -624,6 +624,13 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 
 	if (target == NULL) return(0);
 
+	if (CellClass const * const wall_cell = target->As_CellClass()) {
+		int const slot = Weapon_Slot_For_Wall(*this, *wall_cell);
+		if (slot >= 0) {
+			return(slot);
+		}
+	}
+
 	// A Phobos interceptor shoots at a projectile with its Interceptor.Weapon.
 	if (TClass->Interceptor.IsInterceptor && target->Fetch_RTTI() == RTTI_BULLET) {
 		return(TClass->Interceptor.Weapon);
@@ -706,7 +713,7 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 
 	// A weapon whose CanTarget, CanTargetHouses or attached effect requirements refuse the target leaves it to the
 	// other, the second weapon tested first (Phobos).
-	if (!second->Allows_Target(this, target)) {
+	if (!second->Allows_Target(this, target) || Keeps_First_Weapon(*this, *first, *second, target)) {
 		return(0);
 	}
 	if (!first->Allows_Target(this, target)) {
@@ -5523,7 +5530,7 @@ FireErrorType TechnoClass::Weapon_Target_Refusal(WeaponTypeClass const * weapon,
 		return(FIRE_ILLEGAL);
 	}
 
-	if (IsBerzerk && techno != NULL && techno->TClass->IsBerserkFriendly) {
+	if (IsBerzerk && techno != NULL && (techno->TClass->IsBerserkFriendly || !Phobos_House_Allowed(Rule->TechnoKeys->BerserkTargetHouses, House, techno->House))) {
 		return(FIRE_ILLEGAL);
 	}
 
@@ -6846,6 +6853,9 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 	if (weapon->Bullet != NULL && FiringState.Is_Shot_Delayed(*this, *weapon, which)) {
 		return(NULL);
 	}
+	if (Recount_Burst(*this, *weapon)) {
+		return(NULL);
+	}
 
 	// A spray or area shot strikes elsewhere, but its AttachEffect.* keys act on the object it was aimed at.
 	AbstractClass * const aimed = target;
@@ -7564,7 +7574,8 @@ ActionType TechnoClass::What_Action(Cell const & cell, bool check_fog, bool disa
 		}
 
 		if (ctrldown || (optr != NULL && optr->IsLegalTarget) || destroyable || legal || rock_target) {
-			WarheadTypeClass const * warhead = Get_Class_Weapon_Data(0)->Weapon->WarheadPtr;
+			WeaponTypeClass const * const wall_weapon = Get_Class_Weapon_Data(0)->Weapon;
+			WarheadTypeClass const * warhead = (optr != NULL && optr->IsWall ? Weapon_For_Wall(*this, *optr, wall_weapon) : wall_weapon)->WarheadPtr;
 			bool isally = (cellptr->Owner != HOUSE_NONE) && !Houses[cellptr->Owner]->Is_Ally(House);
 
 			VeinholeMonsterClass * monster = VeinholeMonsterClass::Get_Monster_At(cell);
@@ -7923,7 +7934,7 @@ int TechnoClass::Weapon_Range(int which) const
 				range = std::min(range, primary->Range);
 			}
 		});
-		return(AttachedEffects.Phobos.Weapon_Range(range, weapon));
+		return(AttachedEffects.Phobos.Weapon_Range(Veteran_Weapon_Range(*this, range), weapon));
 	}
 	return(Modified_Weapon_Range(weapon));
 }
@@ -7939,7 +7950,7 @@ int TechnoClass::Modified_Weapon_Range(WeaponTypeClass const * weapon) const
 	if (IsInOpenToppedTransport && Transporter != NULL && PhobosRules::Set_Or(Transporter->TClass->OpenToppedUseTransportRangeModifiers, Rule->IsOpenToppedUseTransportRangeModifiers)) {
 		source = Transporter;
 	}
-	return(source->AttachedEffects.Phobos.Weapon_Range(weapon->Range, weapon));
+	return(source->AttachedEffects.Phobos.Weapon_Range(Veteran_Weapon_Range(*source, weapon->Range), weapon));
 }
 
 /***************************************************************************
@@ -11186,6 +11197,8 @@ void TechnoClass::Stop_Turret_Sound(void)
 /// </summary>
 void TechnoClass::Gattling_Rate_Up(int frames)
 {
+	TechnoState->GattlingIdleFrames = 0;
+	TechnoState->IsGattlingSlowing = false;
 	int const * stages = Gattling_Stages();
 	int const last = std::min<int>(TClass->WeaponStages, TechnoTypeClass::WEAPON_STAGE_COUNT) - 1;
 	int const value = GattlingValue;
@@ -11221,10 +11234,11 @@ void TechnoClass::Gattling_Rate_Down(int frames)
 	GattlingSound.End_Looping();
 	IsGattlingSoundPlaying = false;
 
-	int const drop = TClass->RateDown * frames;
-	GattlingValue -= drop;
-	if (GattlingValue < 0 || drop == 0) {
-		GattlingValue = 0;
+	if (std::optional<int> const drop = Gattling_Drop(*this, frames)) {
+		GattlingValue -= *drop;
+		if (GattlingValue < 0 || *drop == 0) {
+			GattlingValue = 0;
+		}
 	}
 
 	int const stage = CurrentGattlingStage;
@@ -15362,15 +15376,16 @@ void TechnoClass::Reload_Ammunition(void)
 /// </summary>
 void TechnoClass::Start_Reloading(void)
 {
+	Share_Ammunition(*this);
 	if (Ammo >= TClass->MaxAmmo) {
 		return;
 	}
 	if (Ammo == 0 && TClass->EmptyReloadDelay != -1) {
-		Reload = TClass->EmptyReloadDelay;
+		Reload = Veteran_Reload_Delay(*this, TClass->EmptyReloadDelay, true);
 		return;
 	}
 	int const steps = TClass->PipWrap == 0 ? 1 : Ammo / TClass->PipWrap;
-	Reload = TClass->ReloadDelay + TClass->ReloadIncrement * steps * steps;
+	Reload = Veteran_Reload_Delay(*this, TClass->ReloadDelay + TClass->ReloadIncrement * steps * steps, false);
 }
 
 

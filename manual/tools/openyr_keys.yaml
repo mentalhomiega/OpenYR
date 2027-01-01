@@ -457,6 +457,9 @@ records:
   added-phobos-trajectories: Phobos
   added-phobos-weapon-beams: Phobos
   added-phobos-transport-passengers: Phobos
+  added-phobos-open-transports: Phobos
+  added-phobos-target-search: Phobos
+  added-phobos-weapon-choice: Phobos
   added-phobos-type-changes: Phobos
   added-phobos-carriers: Phobos
   added-phobos-weapon-firing: Phobos

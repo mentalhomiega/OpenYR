@@ -49,6 +49,11 @@ enum AbilityType {
 	ABILITY_CRIT_IMMUNE,
 	ABILITY_CRIT_CHANCE,
 
+	// Phobos: VeteranReload, VeteranEmptyReload and VeteranRange apply to the object.
+	ABILITY_RELOAD,
+	ABILITY_EMPTY_RELOAD,
+	ABILITY_RANGE,
+
 	ABILITY_COUNT,
 	ABILITY_FIRST = 0
 };
@@ -79,7 +84,12 @@ struct AbilityFlagsType {
 		template<typename S>
 		void Serialize(S & stream)
 		{
-			stream.Serialize(AbilitiesFlag);
+			for (int type = ABILITY_FIRST; type < ABILITY_COUNT; type++) {
+				// The last three came with save revision 191.
+				if (type < ABILITY_RELOAD || stream.Revision() >= 191) {
+					stream.Serialize(AbilitiesFlag[type]);
+				}
+			}
 		}
 
 	private:

@@ -5226,7 +5226,7 @@ bool UnitClass::Overlay_Blocks_Entry(CellClass const * cellptr, MoveType & retva
 				}
 			} else {
 				if (Is_Weapon_Equipped()) {
-					WarheadTypeClass const * whead = PrimaryWeapon->WarheadPtr;
+					WarheadTypeClass const * whead = Weapon_For_Wall(*this, *optr, PrimaryWeapon)->WarheadPtr;
 
 					if (whead->IsWallDestroyer || (whead->IsWoodDestroyer && optr->Armor == ARMOR_WOOD)) {
 						if (House->Is_Ally(cellptr->Owner)) {

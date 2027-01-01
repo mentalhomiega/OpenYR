@@ -22,7 +22,11 @@
 #include "crc.h"
 #include "optionalkeys.h"
 #include "phobosrules.h"
+#include "overtype.h"
+#include "phoboseffect.h"
+#include "bullettype.h"
 #include "phobostarget.h"
+#include "psystype.h"
 #include "autotest.h"
 #include "capture.h"
 #include "findmake.h"
@@ -180,6 +184,29 @@ void PhobosTechnoKeys::Visit(KEYS & keys, VISITOR && visit)
 	visit(keys.AreaGuardRange);
 	visit(keys.MaxGuardRange);
 	visit(keys.ZoneScan);
+	visit(keys.SelectsWeaponForWalls);
+	visit(keys.IsSecondWeaponHeldBack);
+	visit(keys.IsSecondWeaponFreeForAir);
+	visit(keys.GattlingRateDownDelay);
+	visit(keys.IsGattlingResetWithTarget);
+	visit(keys.GattlingCoverValue);
+	visit(keys.GattlingCoverAmmo);
+	visit(keys.RecountsBurst);
+	visit(keys.StopsRearmUnderEMP);
+	visit(keys.StopsRearmWarped);
+	visit(keys.StopsReloadUnderEMP);
+	visit(keys.StopsReloadWarped);
+	visit(keys.VeteranReload);
+	visit(keys.VeteranEmptyReload);
+	visit(keys.VeteranRange);
+	visit(keys.IsAmmoShared);
+	visit(keys.AmmoSharedGroup);
+	visit(keys.OverloadCount);
+	visit(keys.OverloadDamage);
+	visit(keys.OverloadFrames);
+	visit(keys.OverloadDeathSound);
+	visit(keys.OverloadSparks);
+	visit(keys.OverloadSparkCount);
 }
 
 
@@ -219,6 +246,17 @@ void PhobosTechnoGlobals::Visit(KEYS & keys, VISITOR && visit)
 	visit(keys.IsSpreadingTargeting);
 	visit(keys.IsSpreadingComputerTargetingOnly);
 	visit(keys.IsSearchingFullRange);
+	visit(keys.IsSelectingWeaponForWalls);
+	visit(keys.IsRecountingBurst);
+	visit(keys.IsRearmStoppedUnderEMP);
+	visit(keys.IsRearmStoppedWarped);
+	visit(keys.IsReloadStoppedUnderEMP);
+	visit(keys.IsReloadStoppedWarped);
+	visit(keys.VeteranReload);
+	visit(keys.VeteranEmptyReload);
+	visit(keys.VeteranRange);
+	visit(keys.OverloadSparkCount);
+	visit(keys.BerserkTargetHouses);
 }
 
 
@@ -288,6 +326,30 @@ void PhobosTechnoKeys::Read(CCINIClass const & ini, char const * section, RTTITy
 
 	static constexpr PhobosRules::FlagName ZONE_SCANS[] = {{"same", ZONE_SCAN_SAME}, {"any", ZONE_SCAN_ANY}, {"inrange", ZONE_SCAN_IN_RANGE}};
 	ZoneScan = (ZoneScanType)Get_Phobos_Choice(ini, section, "TargetZoneScanType", ZoneScan, ZONE_SCANS);
+
+	OptionalKeys::Read(ini, section, "AllowWeaponSelectAgainstWalls", SelectsWeaponForWalls);
+	IsSecondWeaponHeldBack = ini.Get_Bool(section, "NoSecondaryWeaponFallback", IsSecondWeaponHeldBack);
+	IsSecondWeaponFreeForAir = ini.Get_Bool(section, "NoSecondaryWeaponFallback.AllowAA", IsSecondWeaponFreeForAir);
+	GattlingRateDownDelay = ini.Get_Int(section, "RateDown.Delay", GattlingRateDownDelay);
+	IsGattlingResetWithTarget = ini.Get_Bool(section, "RateDown.Reset", IsGattlingResetWithTarget);
+	GattlingCoverValue = ini.Get_Int(section, "RateDown.Cover.Value", GattlingCoverValue);
+	GattlingCoverAmmo = ini.Get_Int(section, "RateDown.Cover.AmmoBelow", GattlingCoverAmmo);
+	OptionalKeys::Read(ini, section, "RecountBurst", RecountsBurst);
+	OptionalKeys::Read(ini, section, "NoRearm.UnderEMP", StopsRearmUnderEMP);
+	OptionalKeys::Read(ini, section, "NoRearm.Temporal", StopsRearmWarped);
+	OptionalKeys::Read(ini, section, "NoReload.UnderEMP", StopsReloadUnderEMP);
+	OptionalKeys::Read(ini, section, "NoReload.Temporal", StopsReloadWarped);
+	OptionalKeys::Read(ini, section, "VeteranReload", VeteranReload);
+	OptionalKeys::Read(ini, section, "VeteranEmptyReload", VeteranEmptyReload);
+	OptionalKeys::Read(ini, section, "VeteranRange", VeteranRange);
+	IsAmmoShared = ini.Get_Bool(section, "Ammo.Shared", IsAmmoShared);
+	AmmoSharedGroup = ini.Get_Int(section, "Ammo.Shared.Group", AmmoSharedGroup);
+	OverloadCount = ini.Get_IntList(section, "Overload.Count", OverloadCount);
+	OverloadDamage = ini.Get_IntList(section, "Overload.Damage", OverloadDamage);
+	OverloadFrames = ini.Get_IntList(section, "Overload.Frames", OverloadFrames);
+	OverloadDeathSound = ini.Get_VocType(section, "Overload.DeathSound", OverloadDeathSound);
+	OverloadSparks = TGet_Class(ini, section, "Overload.ParticleSys", OverloadSparks);
+	OptionalKeys::Read(ini, section, "Overload.ParticleSysCount", OverloadSparkCount);
 }
 
 
@@ -352,6 +414,18 @@ void PhobosTechnoGlobals::Read(CCINIClass const & ini)
 	IsSpreadingTargeting = ini.Get_Bool(GENERAL, "DistributeTargetingFrame", IsSpreadingTargeting);
 	IsSpreadingComputerTargetingOnly = ini.Get_Bool(GENERAL, "DistributeTargetingFrame.AIOnly", IsSpreadingComputerTargetingOnly);
 	IsSearchingFullRange = ini.Get_Bool(GENERAL, "DisableOveroptimizationInTargeting", IsSearchingFullRange);
+
+	IsSelectingWeaponForWalls = ini.Get_Bool(COMBAT, "AllowWeaponSelectAgainstWalls", IsSelectingWeaponForWalls);
+	IsRecountingBurst = ini.Get_Bool(GENERAL, "RecountBurst", IsRecountingBurst);
+	IsRearmStoppedUnderEMP = ini.Get_Bool(GENERAL, "NoRearm.UnderEMP", IsRearmStoppedUnderEMP);
+	IsRearmStoppedWarped = ini.Get_Bool(GENERAL, "NoRearm.Temporal", IsRearmStoppedWarped);
+	IsReloadStoppedUnderEMP = ini.Get_Bool(GENERAL, "NoReload.UnderEMP", IsReloadStoppedUnderEMP);
+	IsReloadStoppedWarped = ini.Get_Bool(GENERAL, "NoReload.Temporal", IsReloadStoppedWarped);
+	VeteranReload = ini.Get_Double(GENERAL, "VeteranReload", VeteranReload);
+	OptionalKeys::Read(ini, GENERAL, "VeteranEmptyReload", VeteranEmptyReload);
+	VeteranRange = ini.Get_Double(GENERAL, "VeteranRange", VeteranRange);
+	OverloadSparkCount = ini.Get_Int(COMBAT, "Overload.ParticleSysCount", OverloadSparkCount);
+	BerserkTargetHouses = Get_Phobos_Flags(ini, COMBAT, "BerzerkTargeting", BerserkTargetHouses, PhobosRules::HOUSE_NAMES);
 }
 
 
@@ -372,6 +446,232 @@ void PhobosTechnoState::Serialize(SaveStreamClass & stream)
 	stream.Serialize(LastTargetZ);
 	stream.Serialize(LastTargetAge);
 	stream.Serialize(IsTargetingSpread);
+	stream.Serialize(GattlingIdleFrames);
+	stream.Serialize(IsGattlingSlowing);
+	stream.Serialize(GattlingTargetID);
+	stream.Serialize(BurstWeapon);
+}
+
+
+// The first or second weapon the object fires now, as its turret or its gattling stage gives it, or -1 when it has none.
+static int Current_Weapon_Slot(TechnoClass const & object, bool is_second)
+{
+	if (object.TClass->Has_Multiple_Turrets() && !object.TClass->IsGattling) {
+		return(is_second ? -1 : std::max(object.CurrentWeaponNumber, 0));
+	}
+	return((object.TClass->IsGattling ? object.CurrentGattlingStage * 2 : 0) + (is_second ? 1 : 0));
+}
+
+
+static bool Selects_Weapon_For_Walls(TechnoTypeClass const & type)
+{
+	return(type.TechnoKeys->SelectsWeaponForWalls.value_or(Rule->TechnoKeys->IsSelectingWeaponForWalls));
+}
+
+
+static bool Breaks_Wall(WeaponTypeClass const * weapon, OverlayTypeClass const & wall)
+{
+	return(weapon != NULL && weapon->WarheadPtr != NULL
+		&& (weapon->WarheadPtr->IsWallDestroyer || (weapon->WarheadPtr->IsWoodDestroyer && wall.Armor == ARMOR_WOOD)));
+}
+
+
+// Do the attached effects of the object itself forbid it this weapon?
+static bool Effects_Forbid_Weapon(TechnoClass const & object, WeaponTypeClass const * weapon)
+{
+	return(weapon != NULL && weapon->EffectRequire.IsCheckOnFirer
+		&& !Effect_Requirements_Allow(weapon->EffectRequire, weapon->WarheadPtr, &object, &object));
+}
+
+
+// Is the weapon the one an object without ammunition still fires, or may it fire any?
+static bool Is_No_Ammo_Weapon(TechnoClass const & object, int slot)
+{
+	TechnoTypeClass const & type = *object.TClass;
+	return(type.MaxAmmo > 0 && object.Ammo <= type.NoAmmoAmount && (type.NoAmmoWeapon == slot || type.NoAmmoWeapon == -1));
+}
+
+
+static int Wall_Weapon_Slot(TechnoClass const & object, OverlayTypeClass const & wall)
+{
+	int const first_slot = Current_Weapon_Slot(object, false);
+	int const second_slot = Current_Weapon_Slot(object, true);
+	if (second_slot < 0) {
+		return(first_slot);
+	}
+	WeaponTypeClass const * const first = object.Get_Class_Weapon_Data(first_slot)->Weapon;
+	bool const is_first_forbidden = Effects_Forbid_Weapon(object, first);
+	if (Breaks_Wall(first, wall) && !Is_No_Ammo_Weapon(object, 1) && !is_first_forbidden) {
+		return(first_slot);
+	}
+	WeaponTypeClass const * const second = object.Get_Class_Weapon_Data(second_slot)->Weapon;
+	if (Breaks_Wall(second, wall) && !Effects_Forbid_Weapon(object, second)
+		&& (!object.TClass->TechnoKeys->IsSecondWeaponHeldBack || is_first_forbidden)) {
+		return(second_slot);
+	}
+	return(first_slot);
+}
+
+
+WeaponTypeClass const * Weapon_For_Wall(TechnoClass const & object, OverlayTypeClass const & wall, WeaponTypeClass const * otherwise)
+{
+	if (!Selects_Weapon_For_Walls(*object.TClass)) {
+		return(otherwise);
+	}
+	WeaponTypeClass const * const weapon = object.Get_Class_Weapon_Data(Wall_Weapon_Slot(object, wall))->Weapon;
+	return(weapon != NULL ? weapon : otherwise);
+}
+
+
+int Weapon_Slot_For_Wall(TechnoClass const & object, CellClass const & cell)
+{
+	if (!Selects_Weapon_For_Walls(*object.TClass) || cell.Overlay == OVERLAY_NONE) {
+		return(-1);
+	}
+	OverlayTypeClass const & wall = *OverlayTypes[cell.Overlay];
+	if (!wall.IsWall || cell.OverlayData / 16 == wall.DamageLevels) {
+		return(-1);
+	}
+	return(Wall_Weapon_Slot(object, wall));
+}
+
+
+bool Keeps_First_Weapon(TechnoClass const & object, WeaponTypeClass const & first, WeaponTypeClass const & second, AbstractClass const * target)
+{
+	PhobosTechnoKeys const & keys = *object.TClass->TechnoKeys;
+	if (!keys.IsSecondWeaponHeldBack || Is_No_Ammo_Weapon(object, 1)) {
+		return(false);
+	}
+	TechnoClass const * const techno = target->As_TechnoClass();
+	if (keys.IsSecondWeaponFreeForAir && techno != NULL && techno->In_Air() && second.Bullet != NULL && second.Bullet->IsAntiAircraft) {
+		return(false);
+	}
+	return(Effect_Requirements_Allow(first.EffectRequire, first.WarheadPtr, &object, target));
+}
+
+
+std::optional<int> Gattling_Drop(TechnoClass & object, int frames)
+{
+	TechnoTypeClass const & type = *object.TClass;
+	PhobosTechnoKeys const & keys = *type.TechnoKeys;
+	if (keys.GattlingRateDownDelay < 0) {
+		return(std::nullopt);
+	}
+	PhobosTechnoState & state = *object.TechnoState;
+	state.GattlingIdleFrames += frames;
+	int const due = state.GattlingIdleFrames - (state.IsGattlingSlowing ? 0 : keys.GattlingRateDownDelay);
+	if (due <= 0 && frames != 0) {
+		return(std::nullopt);
+	}
+	state.GattlingIdleFrames = 0;
+	state.IsGattlingSlowing = true;
+	return(frames != 0 ? (object.Ammo <= keys.GattlingCoverAmmo ? keys.GattlingCoverValue : type.RateDown) * due : 0);
+}
+
+
+// RateDown.Reset: a gattling weapon without a target, or with another one, starts again at its first stage.
+static void Reset_Gattling_With_Target(TechnoClass & object)
+{
+	PhobosTechnoState & state = *object.TechnoState;
+	int const target = object.TarCom != NULL ? object.TarCom->Fetch_ID() : -1;
+	if (object.TarCom != NULL && target == state.GattlingTargetID) {
+		return;
+	}
+	state.GattlingTargetID = target;
+	state.GattlingIdleFrames = 0;
+	state.IsGattlingSlowing = false;
+	if (object.CurrentGattlingStage != 0) {
+		object.Reset_Gattling();
+	}
+	object.GattlingValue = 0;
+}
+
+
+bool Recount_Burst(TechnoClass & object, WeaponTypeClass const & weapon)
+{
+	if (!object.TClass->TechnoKeys->RecountsBurst.value_or(Rule->TechnoKeys->IsRecountingBurst)) {
+		return(false);
+	}
+	WeaponTypeClass const * const last = object.TechnoState->BurstWeapon;
+	object.TechnoState->BurstWeapon = &weapon;
+	if (object.BurstIndex == 0 || last == &weapon) {
+		return(false);
+	}
+	int const shots = object.BurstIndex;
+	object.BurstIndex = 0;
+	if (last == NULL || last->Burst <= 0) {
+		return(false);
+	}
+	int const wait = PhobosRules::Burst_Part_Delay(shots, last->Burst, last->ROF, object.AttachedEffects.ROF_Multiplier()) - (Frame - object.LastFireFrame);
+	if (wait <= 0) {
+		return(false);
+	}
+	object.ChargeTurretDelay = wait;
+	object.Arm = wait;
+	AUTOTEST_LOG("burst of %s ends after %d shots, %d frames to wait\n", object.TClass->Name(), shots, wait);
+	return(true);
+}
+
+
+void Share_Ammunition(TechnoClass & transport)
+{
+	TechnoTypeClass const & type = *transport.TClass;
+	if (!type.TechnoKeys->IsAmmoShared || !type.IsOpenTopped || type.MaxAmmo <= 0) {
+		return;
+	}
+	int const group = type.TechnoKeys->AmmoSharedGroup;
+	transport.Cargo.For_Each_Attached([&](FootClass * passenger) {
+		PhobosTechnoKeys const & keys = *passenger->TClass->TechnoKeys;
+		if (keys.IsAmmoShared && (group < 0 || group == keys.AmmoSharedGroup) && transport.Ammo > 0 && passenger->Ammo < passenger->TClass->MaxAmmo) {
+			transport.Ammo--;
+			passenger->Ammo++;
+			AUTOTEST_LOG("%s takes a shot from %s: %d and %d left\n", passenger->TClass->Name(), type.Name(), passenger->Ammo, transport.Ammo);
+		}
+	});
+}
+
+
+int Veteran_Reload_Delay(TechnoClass const & object, int delay, bool is_empty)
+{
+	if (delay <= 0 || !object.Has_Ability(is_empty ? ABILITY_EMPTY_RELOAD : ABILITY_RELOAD)) {
+		return(delay);
+	}
+	PhobosTechnoKeys const & keys = *object.TClass->TechnoKeys;
+	PhobosTechnoGlobals const & rules = *Rule->TechnoKeys;
+	double const multiplier = is_empty
+		? keys.VeteranEmptyReload.value_or(rules.VeteranEmptyReload.value_or(rules.VeteranReload))
+		: keys.VeteranReload.value_or(rules.VeteranReload);
+	return(std::max(1, (int)(delay * multiplier)));
+}
+
+
+int Veteran_Weapon_Range(TechnoClass const & object, int range)
+{
+	// A range of -512 reaches everywhere.
+	if (range == -512 || !object.Has_Ability(ABILITY_RANGE)) {
+		return(range);
+	}
+	return((int)(range * std::max(object.TClass->TechnoKeys->VeteranRange.value_or(Rule->TechnoKeys->VeteranRange), 0.0)));
+}
+
+
+// NoRearm and NoReload: gives a timer back the frame that has just passed.
+static void Hold_Timers(TechnoClass & object)
+{
+	bool const is_warped = object.IsBeingWarpedOut;
+	if (!is_warped && object.StunDuration <= 0 && !object.IsDeactivated) {
+		return;
+	}
+	PhobosTechnoKeys const & keys = *object.TClass->TechnoKeys;
+	PhobosTechnoGlobals const & rules = *Rule->TechnoKeys;
+	bool const holds_arm = is_warped ? keys.StopsRearmWarped.value_or(rules.IsRearmStoppedWarped) : keys.StopsRearmUnderEMP.value_or(rules.IsRearmStoppedUnderEMP);
+	bool const holds_reload = is_warped ? keys.StopsReloadWarped.value_or(rules.IsReloadStoppedWarped) : keys.StopsReloadUnderEMP.value_or(rules.IsReloadStoppedUnderEMP);
+	if (holds_arm && object.Arm.Value() > 0) {
+		object.Arm = object.Arm.Value() + 1;
+	}
+	if (holds_reload && object.Reload.Value() > 0) {
+		object.Reload = object.Reload.Value() + 1;
+	}
 }
 
 
@@ -548,6 +848,10 @@ void Techno_Keys_AI(TechnoClass & object)
 	if (ExtraThreatValues(*object.TClass).ByLastTarget != 0.0) {
 		Remember_Last_Target(object);
 	}
+	if (object.TClass->IsGattling && object.TClass->TechnoKeys->IsGattlingResetWithTarget) {
+		Reset_Gattling_With_Target(object);
+	}
+	Hold_Timers(object);
 	if (!object.Is_Foot()) {
 		return;
 	}

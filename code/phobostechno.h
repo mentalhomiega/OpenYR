@@ -18,6 +18,7 @@
 #include "phobosrules.h"
 #include "point.h"
 #include "typelist.h"
+#include "voc.hh"
 
 class AircraftClass;
 class AircraftTypeClass;
@@ -27,7 +28,10 @@ class CRCEngine;
 class Coord;
 class SaveStreamClass;
 class TechnoClass;
+class CellClass;
 class ObjectClass;
+class OverlayTypeClass;
+class ParticleSystemTypeClass;
 class TechnoTypeClass;
 class WeaponTypeClass;
 class FootClass;
@@ -139,6 +143,45 @@ struct PhobosTechnoKeys
 	};
 	ZoneScanType ZoneScan = ZONE_SCAN_SAME;
 
+	// Which of two weapons fires: at walls by what their warheads do to them, and with NoSecondaryWeaponFallback the second one
+	// only when the first has no ammunition, or at aircraft with .AllowAA.
+	std::optional<bool> SelectsWeaponForWalls;
+	bool IsSecondWeaponHeldBack = false;
+	bool IsSecondWeaponFreeForAir = false;
+
+	// RateDown: the frames before a gattling weapon slows down, whether it stops as its target is lost or another one is chosen,
+	// and the rate that replaces RateDown with no more than this much ammunition left.
+	int GattlingRateDownDelay = 0;
+	bool IsGattlingResetWithTarget = false;
+	int GattlingCoverValue = 0;
+	int GattlingCoverAmmo = -2;
+
+	// RecountBurst: does a change of weapon within a burst start a new burst, after the delay of the shots that were fired?
+	std::optional<bool> RecountsBurst;
+
+	// NoRearm and NoReload: what stands still under an EMP and while the object is being warped out.
+	std::optional<bool> StopsRearmUnderEMP;
+	std::optional<bool> StopsRearmWarped;
+	std::optional<bool> StopsReloadUnderEMP;
+	std::optional<bool> StopsReloadWarped;
+
+	// The RELOAD, EMPTY_RELOAD and RANGE abilities multiply the delays and the range by these.
+	std::optional<double> VeteranReload;
+	std::optional<double> VeteranEmptyReload;
+	std::optional<double> VeteranRange;
+
+	// Ammo.Shared: the passengers of an open transport load from its ammunition, those of its group when it has one.
+	bool IsAmmoShared = false;
+	int AmmoSharedGroup = -1;
+
+	// Overload: the values of a mind controller for the rules' OverloadCount and its companions.
+	TypeList<int> OverloadCount;
+	TypeList<int> OverloadDamage;
+	TypeList<int> OverloadFrames;
+	VocType OverloadDeathSound = VOC_NONE;
+	ParticleSystemTypeClass const * OverloadSparks = nullptr;
+	std::optional<int> OverloadSparkCount;
+
 	template<class KEYS, class VISITOR>
 	static void Visit(KEYS & keys, VISITOR && visit);
 };
@@ -193,6 +236,19 @@ struct PhobosTechnoGlobals
 	// DisableOveroptimizationInTargeting: a search goes on to its full range when it has found a target nearby.
 	bool IsSearchingFullRange = false;
 
+	bool IsSelectingWeaponForWalls = false;
+	bool IsRecountingBurst = false;
+	bool IsRearmStoppedUnderEMP = false;
+	bool IsRearmStoppedWarped = false;
+	bool IsReloadStoppedUnderEMP = false;
+	bool IsReloadStoppedWarped = false;
+	double VeteranReload = 1.0;
+	std::optional<double> VeteranEmptyReload;
+	double VeteranRange = 1.0;
+	int OverloadSparkCount = 5;
+	// BerzerkTargeting: the houses a berserk object can fire at, as PhobosRules::AffectedHouse flags.
+	unsigned BerserkTargetHouses = PhobosRules::HOUSE_ALL;
+
 	template<class KEYS, class VISITOR>
 	static void Visit(KEYS & keys, VISITOR && visit);
 };
@@ -223,6 +279,15 @@ struct PhobosTechnoState
 
 	// DistributeTargetingFrame sets the first look for a target once.
 	bool IsTargetingSpread = false;
+
+	// RateDown.Delay: the frames since the gattling weapon stopped, and whether it has begun to slow down.
+	int GattlingIdleFrames = 0;
+	bool IsGattlingSlowing = false;
+	// RateDown.Reset: the target the weapon turns for. Only compared, never followed.
+	int GattlingTargetID = -1;
+
+	// RecountBurst: the weapon of the burst.
+	WeaponTypeClass const * BurstWeapon = nullptr;
 };
 
 
@@ -251,6 +316,29 @@ bool Passenger_Decloaks_Transport(TechnoClass const & passenger);
 
 // Do the passengers of the transport take over the target it is given?
 bool Passengers_Share_Target(TechnoClass const & transport);
+
+// The weapon the object uses against the wall, or the given one without AllowWeaponSelectAgainstWalls.
+WeaponTypeClass const * Weapon_For_Wall(TechnoClass const & object, OverlayTypeClass const & wall, WeaponTypeClass const * otherwise);
+
+// The slot of the weapon the object fires at the wall in the cell, or -1 when the usual selection applies.
+int Weapon_Slot_For_Wall(TechnoClass const & object, CellClass const & cell);
+
+// Does NoSecondaryWeaponFallback keep the first weapon for a target that both weapons allow?
+bool Keeps_First_Weapon(TechnoClass const & object, WeaponTypeClass const & first, WeaponTypeClass const & second, AbstractClass const * target);
+
+// How much a gattling weapon loses after this many frames without firing, or nothing while RateDown.Delay holds it.
+std::optional<int> Gattling_Drop(TechnoClass & object, int frames);
+
+// RecountBurst: the object is about to fire the weapon. True when it has to wait for the rest of a burst of another weapon first.
+bool Recount_Burst(TechnoClass & object, WeaponTypeClass const & weapon);
+
+// Gives each passenger with Ammo.Shared one shot from the ammunition of its transport.
+void Share_Ammunition(TechnoClass & transport);
+
+// The reload delay and the weapon range of an object whose rank has the ability for it.
+int Veteran_Reload_Delay(TechnoClass const & object, int delay, bool is_empty);
+int Veteran_Weapon_Range(TechnoClass const & object, int range);
+
 
 // The ExtraThreat keys: what the target is worth to the object beyond its usual threat.
 double Extra_Threat(TechnoClass const & object, ObjectClass & target);

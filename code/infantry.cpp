@@ -2403,7 +2403,7 @@ bool InfantryClass::Overlay_Blocks_Entry(CellClass const * cellptr, MoveType & r
 				**	If the wall can be destroyed, then return this fact instead of
 				**	a complete failure to enter.
 				*/
-				if (Is_Weapon_Equipped() && PrimaryWeapon->Is_Wall_Destroyer()) {
+				if (Is_Weapon_Equipped() && Weapon_For_Wall(*this, otype, PrimaryWeapon)->Is_Wall_Destroyer()) {
 					if (House->Is_Ally(cellptr->Owner)) {
 						retval = MOVE_FRIENDLY_DESTROYABLE;
 					} else {

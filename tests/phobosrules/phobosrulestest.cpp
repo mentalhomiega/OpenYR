@@ -582,6 +582,15 @@ void Test_Turn_Between(void)
 }
 
 
+void Test_Burst_Part_Delay(void)
+{
+	using namespace PhobosRules;
+	Check(Burst_Part_Delay(2, 4, 100, 1.0) == 50, "half a burst takes half of the delay");
+	Check(Burst_Part_Delay(1, 3, 100, 1.0) == 33, "the part is rounded down");
+	Check(Burst_Part_Delay(1, 2, 100, 0.5) == 25, "a faster firer waits less");
+}
+
+
 void Test_Either_Of(void)
 {
 	using namespace PhobosRules;
@@ -600,6 +609,7 @@ int main(void)
 {
 	Test_Ammo_Limits();
 	Test_Either_Of();
+	Test_Burst_Part_Delay();
 	Test_Turn_Between();
 	Test_Burst_Delay();
 	Test_Affected_Lists();
