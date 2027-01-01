@@ -1709,6 +1709,7 @@ void BulletClass::Detonate(Coord const & coord)
 
 	WarheadTypeClass * warhead = Warhead;
 	bool nullified = false;
+	bool is_blast_dealt = false;
 	if (AutoTest_Active() && stricmp(warhead->Name(), "NUKE") == 0) {
 		DebugString("AUTOTEST nuke detonates at frame %d at %d,%d,%d\n", Frame, coord.X, coord.Y, coord.Z);
 	}
@@ -1767,6 +1768,7 @@ void BulletClass::Detonate(Coord const & coord)
 		*/
 		// A projectile with no firer that carries a house, as an animation's Weapon does, attacks for that house.
 		nullified = Blast_Damage(coord, Strength, Payback, warhead, true, Payback != NULL ? Payback->House : CreditedHouse, NULL, Class, Payback == NULL);
+		is_blast_dealt = true;
 		if (!IsActive) return;
 	}
 
@@ -1791,7 +1793,10 @@ void BulletClass::Detonate(Coord const & coord)
 	*/
 	LandType land = LAND_NONE;
 	if (blast_coord.Z - Map.Get_Height_GL(blast_coord) < 2 * LEVEL_LEPTON_H) {
-		land = Burst_Land_Type(Warhead, PositionCoord, Map[(Coord const &)PositionCoord].Land_Type());
+		land = Map[(Coord const &)PositionCoord].Land_Type();
+	}
+	if (is_blast_dealt && !nullified) {
+		land = Burst_Land_Type(Warhead, PositionCoord, land);
 	}
 
 	// gamemd selects the blast animation before it checks for a nullified shot, so an EMEffect warhead draws its random animation either way (BulletClass::Detonate, 0x469BCF).

@@ -87,8 +87,8 @@ struct WarheadGeneralDefaults
 	bool IsFirerHurt = false;
 	int ThreatDelay = 0;
 	bool IsAnimWithoutDamage = false;
-	// Without the key a hit on a ship splashes, as with yes.
-	bool IsShipsIgnored = true;
+	// Without the key a hit on a ship shows an explosion, as in gamemd.
+	bool IsShipsIgnored = false;
 	bool IsDebrisConventional = false;
 	bool IsShakeLocal = false;
 };

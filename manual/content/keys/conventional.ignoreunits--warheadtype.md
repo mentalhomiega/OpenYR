@@ -8,9 +8,9 @@ when_omitted:
   value: "the value in `[General]`"
 ---
 
-`Conventional.IgnoreUnits` is a Phobos key. With `no` a hit on a ship plays `AnimList`.
+`Conventional.IgnoreUnits` is a Phobos key. With `yes` a hit on a ship splashes as one on open water does. Otherwise it plays `AnimList`.
 
 ```ini title="rulesmd.ini"
 [MyWarhead] ; example WarheadType
-Conventional.IgnoreUnits=no
+Conventional.IgnoreUnits=yes
 ```
