@@ -18,7 +18,7 @@ ui wait 1000
 ui choose Leftovers test
 ui wait 800
 ui press Start
-ui waitfor more 60
+ui waitfor resume 60
 ui briefing
 60 log after game: the mission runs
 90 command Options
