@@ -6551,7 +6551,7 @@ void UnitClass::Overrun_Square(Cell const & cell, bool threaten)
 
 				// Crushing a vehicle rocks the crusher back once, as TryCrushCell does.
 				if (crushed_vehicle && RockingForwardsPerFrame == 0.0f && Class->Unit.Motion.IsTiltingOnVehicles.value_or(true)) {
-					RockingForwardsPerFrame = (float)Class->Unit.Motion.CrushTilt.value_or(-0.05);
+					RockingForwardsPerFrame = (float)Class->Unit.Motion.CrushTilt.value_or(-0.05f);
 				}
 			}
 

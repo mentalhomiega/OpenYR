@@ -162,7 +162,7 @@ struct MotionKeys
 	std::optional<bool> IsTiltingOnVehicles;
 	std::optional<bool> IsTiltingOnOverlays;
 	std::optional<double> CrushTilt;
-	double CrushOverlayTilt = 0.02;
+	double CrushOverlayTilt = 0.02f;
 	std::optional<bool> IsHoverDrownable;
 	// From 0 to 1 a share of the full strength, below 0 a share of the strength left, above 1 points.
 	std::optional<double> FallDamage;

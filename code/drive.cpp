@@ -1142,7 +1142,7 @@ bool DriveLocomotionClass::While_Moving(bool just_started)
 								LinkedTo->IsCrushing = true;
 							}
 							if (LinkedTo->TClass->IsTiltsWhenCrushes) {
-								LinkedTo->RockingForwardsPerFrame = (float)LinkedTo->TClass->Unit.Motion.CrushTilt.value_or(Class_ID() == ClassID_ShipLocomotion ? -0.02 : -0.05);
+								LinkedTo->RockingForwardsPerFrame = (float)LinkedTo->TClass->Unit.Motion.CrushTilt.value_or(Class_ID() == ClassID_ShipLocomotion ? -0.02f : -0.05f);
 							}
 						}
 					}
