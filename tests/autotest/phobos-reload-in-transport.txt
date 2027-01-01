@@ -1,0 +1,25 @@
+; ReloadInTransport (Phobos), with the rules of phobos-reload-in-transport.ini. An E1 and an E2, both with 10 rounds of which 1 is left, ride in a Flak Track.
+; Expected: the E1, which has the key, has one round more every 30 frames aboard until it has 10, and the E2 keeps the number it came aboard with.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-reload-in-transport.txt -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST   (ammo|where)|Exception"
+0 rules phobos-reload-in-transport.ini
+30 reveal
+40 own HTK 60 44
+41 own E1 61 45
+42 own E2 59 45
+45 setammo E1 1
+46 setammo E2 1
+47 enter E1 60 44
+47 enter E2 60 44
+120 where E1
+120 where E2
+122 ammo E1
+122 ammo E2
+162 ammo E1
+162 ammo E2
+202 ammo E1
+202 ammo E2
+242 ammo E1
+242 ammo E2
+282 ammo E1
+282 ammo E2
+330 quit

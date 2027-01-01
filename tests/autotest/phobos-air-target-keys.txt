@@ -1,0 +1,50 @@
+; AAOnly, FallingDownTargetingFix and AIAirTargetingFix (Phobos), with the rules of phobos-air-target-keys.ini. A SAM of the computer, whose missile takes
+; air targets alone, stands below soldiers that drop on parachutes. An MTNK with an AAOnly gun and an HTNK with the same gun without the key stand beside an
+; enemy tank. Last, a computer HTK looks over the whole map for air and infantry targets (flags 12) while a Rocketeer of the player hovers.
+; Expected: the SAM takes an E1 as its target while it falls (without FallingDownTargetingFix it never does, see aa-paradrop-target). The HTNK shoots at the
+;   LTNK and the MTNK never does, not even on an attack order. The threatscan of the HTK names JUMPJET.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-air-target-keys.txt -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST   (where|airborne|threatscan)|AUTOTEST fire frame|Exception"
+0 rules phobos-air-target-keys.ini
+5 view 62 24
+6 reveal
+40 spawn GAPOWR 56 18
+41 spawn NASAM 60 22
+50 grant ParaDropSpecial
+55 fire ParaDropSpecial 62 24
+60 own MTNK 80 50
+61 own HTNK 80 54
+62 enemy LTNK 83 52
+120 where MTNK
+120 where HTNK
+130 strike MTNK 83 52
+150 where MTNK
+300 own JUMPJET 90 70
+370 spawn HTK 90 78
+380 airborne JUMPJET
+380 threatscan HTK 12
+400 where NASAM
+420 where NASAM
+440 where NASAM
+460 where NASAM
+480 where NASAM
+500 where NASAM
+520 where NASAM
+540 where NASAM
+560 where NASAM
+580 where NASAM
+600 where NASAM
+620 where NASAM
+640 where NASAM
+660 where NASAM
+680 where NASAM
+700 where NASAM
+720 where NASAM
+740 where NASAM
+760 where NASAM
+780 where NASAM
+800 where NASAM
+820 where NASAM
+840 where NASAM
+860 where NASAM
+880 where NASAM
+970 quit

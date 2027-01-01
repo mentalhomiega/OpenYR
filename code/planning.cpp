@@ -16,6 +16,7 @@
 #include "_tactica.h"
 #include "aircraft.h"
 #include "airctype.h"
+#include "building.h"
 #include "cell.h"
 #include "csf.h"
 #include "dbgprint.h"
@@ -99,6 +100,9 @@ char const * Planning_Unplannable_Label(ObjectClass const * object)
 		return(NULL);
 	}
 	if (object->RTTI == RTTI_BUILDING) {
+		if (Rule->PhobosKeys.IsBuildingWaypoints) {
+			return(NULL);
+		}
 		return(PLANNING_MSG_NO_BUILDINGS);
 	}
 	return(PLANNING_MSG_NO_UNKNOWNS);
@@ -192,6 +196,11 @@ bool Planning_Selection_Over_House_Limit(void)
 		if (object->Is_Foot()) {
 			FootClass const * foot = static_cast<FootClass const *>(object);
 			if (foot->House == PlayerPtr && foot->PlannedOrders.Count() == 0) {
+				unplanned++;
+			}
+		} else if (object->RTTI == RTTI_BUILDING) {
+			BuildingClass const * building = static_cast<BuildingClass const *>(object);
+			if (building->House == PlayerPtr && building->Plan.Orders.Count() == 0) {
 				unplanned++;
 			}
 		}

@@ -718,7 +718,7 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 	TechnoClass const * techno = target->As_TechnoClass();
 
 	if (TClass->IsGattling) {
-		if (second->Bullet != NULL && second->Bullet->IsAntiAircraft && techno != NULL && techno->In_Air()) {
+		if (second->Bullet != NULL && techno != NULL && Is_Shot_At_Layer(*second->Bullet, *techno)) {
 			return(CurrentGattlingStage * 2 + 1);
 		}
 		return(CurrentGattlingStage * 2);
@@ -774,7 +774,7 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 	if (!techno->In_Air() && TClass->LandTargeting == 2) {
 		return(1);
 	}
-	if (second->Bullet != NULL && second->Bullet->IsAntiAircraft && techno->In_Air()) {
+	if (second->Bullet != NULL && Is_Shot_At_Layer(*second->Bullet, *techno) && (techno->In_Air() || first->Bullet == NULL || !first->Bullet->Keys.IsAntiUnderground)) {
 		return(1);
 	}
 	return(0);
@@ -2978,7 +2978,7 @@ bool TechnoClass::Passes_Candidate_Tests(ThreatType method, int mask, int range,
 		return(false);
 	}
 
-	if (object->HeightAGL < -20) {
+	if (object->HeightAGL < -20 && !(method & THREAT_UNDERGROUND)) {
 		return(false);
 	}
 
@@ -3789,6 +3789,12 @@ AbstractClass * TechnoClass::Greatest_Threat_Scan(ThreatType method, Coord const
 		*/
 		if (method & THREAT_AIR) {
 			Scan_Threats_Air(method, mask, range, onlyenemy, bestobject, bestval);
+			if (Rule->PhobosKeys.IsFallingTargetingFixed && method == (THREAT_AIR|THREAT_RANGE)) {
+				Scan_Threats_Falling(method, range, onlyenemy, bestobject, bestval);
+			}
+		}
+		if (method & THREAT_UNDERGROUND) {
+			Scan_Threats_Underground(method, range, onlyenemy, bestobject, bestval);
 		}
 
 		/*
@@ -3807,6 +3813,9 @@ AbstractClass * TechnoClass::Greatest_Threat_Scan(ThreatType method, Coord const
 
 	} else {
 		Scan_Threats_Full(method, mask, onlyenemy, zone, coord, bestobject, bestval);
+		if (method & THREAT_UNDERGROUND) {
+			Scan_Threats_Underground(method, -1, onlyenemy, bestobject, bestval);
+		}
 	}
 
 	BEnd(BENCH_GREATEST_THREAT);
@@ -3857,6 +3866,47 @@ void TechnoClass::Scan_Threats_Air(ThreatType method, int mask, int range, bool 
 					bestval = value;
 				}
 			}
+		}
+	}
+}
+
+
+/// <summary>
+/// Looks for a target among the objects that fall or sink on a parachute.
+/// Adapted from Phobos (GPL-3.0), its FallingDownTargetingFix key.
+/// </summary>
+void TechnoClass::Scan_Threats_Falling(ThreatType method, int range, bool onlyenemy, ObjectClass const *& bestobject, int & bestval) const
+{
+	int const mask = (1 << RTTI_INFANTRY)|(1 << RTTI_UNIT)|(1 << RTTI_AIRCRAFT);
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass const * const object = Technos[index];
+		int value = 0;
+		if (object->IsFalling && !object->IsInLimbo && (!onlyenemy || object->House->HeapID == House->Enemy) &&
+			Evaluate_Object(method, mask, range, object, value) && value > bestval) {
+
+			bestobject = object;
+			bestval = value;
+		}
+	}
+}
+
+
+/// <summary>
+/// Looks for a target among the units that move below the ground, which no cell holds.
+/// Adapted from Phobos (GPL-3.0), its AU key.
+/// </summary>
+void TechnoClass::Scan_Threats_Underground(ThreatType method, int range, bool onlyenemy, ObjectClass const *& bestobject, int & bestval) const
+{
+	int const mask = (1 << RTTI_INFANTRY)|(1 << RTTI_UNIT)|(1 << RTTI_AIRCRAFT);
+	for (int index = 0; index < Map.Layer[LAYER_UNDERGROUND].Count(); index++) {
+		TechnoClass const * const object = Map.Layer[LAYER_UNDERGROUND][index]->As_TechnoClass();
+		int value = 0;
+		if (object != NULL && (!onlyenemy || object->House->HeapID == House->Enemy) &&
+			(!(method & THREAT_ALLIES) || House->Is_Ally(object->House)) &&
+			Evaluate_Object(method, mask, range, object, value) && value > bestval) {
+
+			bestobject = object;
+			bestval = value;
 		}
 	}
 }
@@ -4052,7 +4102,9 @@ void TechnoClass::Scan_Threats_Full(ThreatType method, int mask, bool onlyenemy,
 	**	than aircraft.
 	*/
 	int index;
-	if (mask & (1L << RTTI_AIRCRAFT)) {
+	// AIAirTargetingFix (Phobos): with air targets wanted, one pass takes what is on the ground and in the air.
+	bool const takes_air = Rule->PhobosKeys.IsAIAirTargetingFixed && (mask & (1 << RTTI_AIRCRAFT)) != 0;
+	if ((mask & (1L << RTTI_AIRCRAFT)) && !Rule->PhobosKeys.IsAIAirTargetingFixed) {
 		for (index = 0; index < Aircraft.Count(); index++) {
 			TechnoClass * object = Aircraft[index];
 
@@ -4086,7 +4138,7 @@ void TechnoClass::Scan_Threats_Full(ThreatType method, int mask, bool onlyenemy,
 			TechnoClass * object = Technos[index];
 
 			int value = 0;
-			if (object->Layer == LAYER_GROUND &&
+			if ((object->Layer == LAYER_GROUND || (takes_air && object->Layer != LAYER_UNDERGROUND)) &&
 				(!onlyenemy || object->House->HeapID == House->Enemy) &&
 				(!(method & THREAT_ALLIES) || House->Is_Ally(object->House)) &&
 				Evaluate_Object(method, mask, -1, object, value, zone, coord)) {
@@ -5843,6 +5895,11 @@ FireErrorType TechnoClass::Can_Fire(AbstractClass * target, int which) const
 		return(LocomotorTarget == target ? FIRE_REARM : FIRE_ILLEGAL);
 	}
 
+	// gamemd fires an AA projectile at anything that is not on the ground, and Phobos asks for AU below it (0x6FC749).
+	if (Is_Tunneling(target) && !weapon->Bullet->Keys.IsAntiUnderground && (Are_Phobos_Rules() || !weapon->Bullet->IsAntiAircraft)) {
+		return(FIRE_ILLEGAL);
+	}
+
 	// While a magnetron holds a vehicle, it fires at a structure, or at a new target once its beam is gone
 	// (TechnoClass::GetFireError, 0x6FC0B0).
 	if (weapon->IsMagBeam && LocomotorTarget != NULL && (techno == NULL || techno->RTTI != RTTI_BUILDING) && (Wave != NULL || LocomotorTarget == target)) {
@@ -5853,6 +5910,11 @@ FireErrorType TechnoClass::Can_Fire(AbstractClass * target, int which) const
 	// NavalTargeting and LandTargeting, so an AG=no projectile such as ASWVirt still fires at a submarine on water.
 	if (techno == NULL && !target->In_Air() && !weapon->Bullet->IsAntiGround) {
 		return(FIRE_ILLEGAL);
+	}
+
+	// AAOnly (Phobos). An object with LandTargeting=1 has been refused before.
+	if (TClass->LandTargeting != 1 && weapon->Bullet->IsAntiAircraft && weapon->Bullet->Keys.IsAntiAirOnly && !target->In_Air() && !Is_Tunneling(target)) {
+		return(FIRE_CANT);
 	}
 
 	check_rearm = true;
@@ -6732,8 +6794,8 @@ bool TechnoClass::Launch_Pitch(BulletClass const * bullet, int which, int max_sp
 		double const gravity = bullet->Class->Pull();
 		int planar = Point2D(displacement).Gamemd_Length();
 		valid_arc = Calculate_Projectile_Pitch(Should_Use_High_Arc(which), max_speed, planar, displacement.Z, gravity, pitch);
-	} else if (bullet->Class->Keys.VerticalInitialFacing.value_or(false)) {
-		// VerticalInitialFacing=yes (Phobos): nose down at a lower target, and level at any other.
+	} else if (bullet->Class->Keys.VerticalInitialFacing.value_or(bullet->Class->IsVertical && !bullet->Class->IsVoxel && Are_Phobos_Rules())) {
+		// VerticalInitialFacing=yes (Phobos, which sets it for a Vertical projectile too): nose down at a lower target, and level at any other.
 		pitch = bullet->TarCom->Center_Coord().Z < Center_Coord().Z ? DirType(-M_PI / 2) : DirType(0.0);
 		AUTOTEST_LOG("VerticalInitialFacing of %s: %s\n", bullet->Class->Name(), pitch == DirType(0.0) ? "level" : "down");
 	} else if (bullet->Class->IsVoxel && !bullet->Class->Keys.VerticalInitialFacing.has_value()) {
@@ -7022,6 +7084,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 	DirType pitch((DirType(DIR_E)-DirType(DIR_STEP_256)).As_Int());
 	bool const valid_arc = Launch_Pitch(bullet, which, max_speed, displacement, turret_coord, pitch);
 	velocity.Set_Pitch(pitch);
+	Straighten_Arc(*bullet->Class, weapon->IsLobber, displacement, velocity);
 
 	// Launch_Direction has moved fire_coord for a dropping projectile, which starts at the firer's center (TechnoClass::Fire, 0x6FF00C).
 	if (!valid_arc || !bullet->Unlimbo(fire_coord, velocity)) {
@@ -7496,7 +7559,8 @@ ActionType TechnoClass::What_Action(ObjectClass const * object, bool disallow_fo
 		bool const friendly_fire = cursor_keys.IsAttackingFriends.value_or(TClass->IsAttackFriendlies)
 			|| (cursor_keys.IsAttackCursorOnFriends.value_or(TClass->IsAttackCursorOnFriendlies) && !ivan_transport) || sonic_parasite;
 
-		if (object->Not_Underground() && House->Is_Player_Control() && (ctrldown || ((!House->Is_Ally(object) || friendly_fire) && (!fooled || friendly_fire))) && (ctrldown || object->Class_Of()->IsLegalTarget || terrain_target)) {
+		bool const is_reachable = object->Not_Underground() || (cursor_weapon != NULL && cursor_weapon->Bullet != NULL && cursor_weapon->Bullet->Keys.IsAntiUnderground);
+		if (is_reachable && House->Is_Player_Control() && (ctrldown || ((!House->Is_Ally(object) || friendly_fire) && (!fooled || friendly_fire))) && (ctrldown || object->Class_Of()->IsLegalTarget || terrain_target)) {
 
 			if ((Is_Weapon_Equipped() && !TClass->IsNoManualFire) ||
 					(RTTI == RTTI_INFANTRY &&
@@ -8044,11 +8108,20 @@ int TechnoClass::Weapon_Range(int which) const
 /// </summary>
 int TechnoClass::Modified_Weapon_Range(WeaponTypeClass const * weapon) const
 {
+	return(Modified_Range(weapon->Range, weapon));
+}
+
+
+/// <summary>
+/// The range of a weapon, or the ProjectileRange of one, with the same modifiers.
+/// </summary>
+int TechnoClass::Modified_Range(int range, WeaponTypeClass const * weapon) const
+{
 	TechnoClass const * source = this;
 	if (IsInOpenToppedTransport && Transporter != NULL && PhobosRules::Set_Or(Transporter->TClass->OpenToppedUseTransportRangeModifiers, Rule->IsOpenToppedUseTransportRangeModifiers)) {
 		source = Transporter;
 	}
-	return(source->AttachedEffects.Phobos.Weapon_Range(Veteran_Weapon_Range(*source, weapon->Range), weapon));
+	return(source->AttachedEffects.Phobos.Weapon_Range(Veteran_Weapon_Range(*source, range), weapon));
 }
 
 /***************************************************************************
@@ -8265,7 +8338,7 @@ bool TechnoClass::Set_Owning_House(HouseClass * newowner, bool announce)
 
 	AutoDeath_Owner_Changed(this, House, newowner);
 	if (House != NULL) {
-		AttachedEffects.Phobos.Note_Owner_Change(House->Is_Human_Player(), newowner->Is_Human_Player());
+		AttachedEffects.Phobos.Note_Owner_Change(this, House->Is_Human_Player(), newowner->Is_Human_Player());
 	}
 
 	if (IsSelected && House == PlayerPtr) {

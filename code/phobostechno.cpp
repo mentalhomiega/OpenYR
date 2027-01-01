@@ -218,6 +218,7 @@ void PhobosTechnoKeys::Visit(KEYS & keys, VISITOR && visit)
 	visit(keys.StopsRearmWarped);
 	visit(keys.StopsReloadUnderEMP);
 	visit(keys.StopsReloadWarped);
+	visit(keys.ReloadsInTransport);
 	visit(keys.VeteranReload);
 	visit(keys.VeteranEmptyReload);
 	visit(keys.VeteranRange);
@@ -333,6 +334,7 @@ void PhobosTechnoGlobals::Visit(KEYS & keys, VISITOR && visit)
 	visit(keys.IsRearmStoppedWarped);
 	visit(keys.IsReloadStoppedUnderEMP);
 	visit(keys.IsReloadStoppedWarped);
+	visit(keys.IsReloadingInTransport);
 	visit(keys.VeteranReload);
 	visit(keys.VeteranEmptyReload);
 	visit(keys.VeteranRange);
@@ -550,6 +552,7 @@ void PhobosTechnoKeys::Read(CCINIClass const & ini, char const * section, RTTITy
 	OptionalKeys::Read(ini, section, "NoRearm.Temporal", StopsRearmWarped);
 	OptionalKeys::Read(ini, section, "NoReload.UnderEMP", StopsReloadUnderEMP);
 	OptionalKeys::Read(ini, section, "NoReload.Temporal", StopsReloadWarped);
+	OptionalKeys::Read(ini, section, "ReloadInTransport", ReloadsInTransport);
 	OptionalKeys::Read(ini, section, "VeteranReload", VeteranReload);
 	OptionalKeys::Read(ini, section, "VeteranEmptyReload", VeteranEmptyReload);
 	OptionalKeys::Read(ini, section, "VeteranRange", VeteranRange);
@@ -684,6 +687,7 @@ void PhobosTechnoGlobals::Read(CCINIClass const & ini)
 	IsRearmStoppedWarped = ini.Get_Bool(GENERAL, "NoRearm.Temporal", IsRearmStoppedWarped);
 	IsReloadStoppedUnderEMP = ini.Get_Bool(GENERAL, "NoReload.UnderEMP", IsReloadStoppedUnderEMP);
 	IsReloadStoppedWarped = ini.Get_Bool(GENERAL, "NoReload.Temporal", IsReloadStoppedWarped);
+	IsReloadingInTransport = ini.Get_Bool(GENERAL, "ReloadInTransport", IsReloadingInTransport);
 	VeteranReload = ini.Get_Double(GENERAL, "VeteranReload", VeteranReload);
 	OptionalKeys::Read(ini, GENERAL, "VeteranEmptyReload", VeteranEmptyReload);
 	VeteranRange = ini.Get_Double(GENERAL, "VeteranRange", VeteranRange);
@@ -847,7 +851,7 @@ bool Keeps_First_Weapon(TechnoClass const & object, WeaponTypeClass const & firs
 		return(false);
 	}
 	TechnoClass const * const techno = target->As_TechnoClass();
-	if (keys.IsSecondWeaponFreeForAir && techno != NULL && techno->In_Air() && second.Bullet != NULL && second.Bullet->IsAntiAircraft) {
+	if (keys.IsSecondWeaponFreeForAir && techno != NULL && second.Bullet != NULL && Is_Shot_At_Layer(*second.Bullet, *techno)) {
 		return(false);
 	}
 	return(Effect_Requirements_Allow(first.EffectRequire, first.WarheadPtr, &object, target));
@@ -959,6 +963,12 @@ int Veteran_Weapon_Range(TechnoClass const & object, int range)
 }
 
 
+bool Reloads_In_Transport(TechnoTypeClass const & type)
+{
+	return(type.MaxAmmo > 0 && type.TechnoKeys->ReloadsInTransport.value_or(Rule->TechnoKeys->IsReloadingInTransport));
+}
+
+
 // NoRearm and NoReload: gives a timer back the frame that has just passed.
 static void Hold_Timers(TechnoClass & object)
 {
@@ -976,6 +986,17 @@ static void Hold_Timers(TechnoClass & object)
 	if (holds_reload && object.Reload.Value() > 0) {
 		object.Reload = object.Reload.Value() + 1;
 	}
+}
+
+
+// ReloadInTransport: the passengers of a transport on the map count their reload timers as they do outside.
+static void Reload_Passengers(TechnoClass & carrier)
+{
+	carrier.Cargo.For_Each_Attached([](FootClass * passenger) {
+		if (passenger->RTTI != RTTI_AIRCRAFT && Reloads_In_Transport(*passenger->TClass)) {
+			passenger->Reload_Ammunition();
+		}
+	});
 }
 
 
@@ -1156,6 +1177,7 @@ void Techno_Keys_AI(TechnoClass & object)
 		Reset_Gattling_With_Target(object);
 	}
 	Hold_Timers(object);
+	Reload_Passengers(object);
 	if (!object.Is_Foot()) {
 		return;
 	}

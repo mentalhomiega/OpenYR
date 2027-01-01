@@ -36,6 +36,7 @@ enum ThreatType {
 	THREAT_ALLIES=0x4000,       /// Scan for allies?
 	THREAT_OCCUPIABLE=0x8000,   /// Consider structures soldiers can garrison a greater target?
 	THREAT_TECH=0x10000,        /// Consider structures that need an engineer to capture a greater target?
+	THREAT_UNDERGROUND=0x20000, // Scan for units below the ground too (AU of Phobos)?
 };
 
 #define THREAT_GROUND	(THREAT_VEHICLES|THREAT_BUILDINGS|THREAT_INFANTRY)

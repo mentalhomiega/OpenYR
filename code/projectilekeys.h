@@ -10,6 +10,8 @@
 
 #pragma once
 
+#include "coord.h"
+
 #include <optional>
 
 class AbstractClass;
@@ -18,6 +20,8 @@ class CCINIClass;
 class CellClass;
 class CRCEngine;
 class SaveStreamClass;
+template<class T> class TVelocity3D;
+class BulletTypeClass;
 class WeaponTypeClass;
 
 
@@ -62,6 +66,19 @@ struct ProjectileKeys
 	// VerticalInitialFacing: whether the projectile starts nose down.
 	std::optional<bool> VerticalInitialFacing;
 
+	// AU: the projectile is fired at units that move below the ground.
+	bool IsAntiUnderground = false;
+	// AAOnly: an AA projectile is fired at nothing on the ground.
+	bool IsAntiAirOnly = false;
+
+	// Arcing.AllowElevationInaccuracy: an arc to a higher or lower target comes down beside it, as in gamemd.
+	std::optional<bool> ArcingElevationInaccurate;
+	// Vertical.AircraftFix: a Vertical projectile of an aircraft falls straight down.
+	std::optional<bool> VerticalAircraftFix;
+
+	// Shrapnel.ObeyWarheadTriggerConditions: a unit the warhead does not act on causes no shrapnel, radiation or blast.
+	std::optional<bool> ShrapnelObeyWarheadConditions;
+
 	// ZAdjust of the art section: a negative number draws the picture nearer to the viewer, as for an animation.
 	int ZAdjust = 0;
 
@@ -79,6 +96,11 @@ struct ProjectileKeys
 };
 
 
+// Arcing.AllowElevationInaccuracy=no: turns the velocity of an arcing projectile so that it comes down at the distance to
+// its target, however high that lies. Any other projectile keeps its velocity.
+void Straighten_Arc(BulletTypeClass const & type, bool is_lobber, Coord const & distance, TVelocity3D<double> & velocity);
+
+
 /*
  * The keys of the general sections that stand in for a projectile's own.
  */
@@ -86,10 +108,14 @@ struct ProjectileDefaults
 {
 	bool IsShrapnelUseWeaponTargeting = false;
 	bool IsShrapnelIgnoreHitBuildings = false;
+	bool IsShrapnelObeyWarheadConditions = true;
 	bool IsAirburstUseFiringEffects = false;
 	bool IsAirburstHeadToTarget = false;
 	bool IsReturnWeaponApplyFirepowerMult = false;
 	bool IsMissileKeepTargetCoord = false;
+	bool IsArcingElevationInaccurate = true;
+	// Unset, Phobos rules straighten the fall and other rules do not.
+	std::optional<bool> VerticalAircraftFix;
 
 	void Read_CombatDamage(CCINIClass const & ini, char const * section);
 	void Read_General(CCINIClass const & ini, char const * section);

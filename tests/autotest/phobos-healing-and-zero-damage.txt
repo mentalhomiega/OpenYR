@@ -1,0 +1,22 @@
+; ApplyModifiersOnNegativeDamage and CanC4.AllowZeroDamage (Phobos), with the rules of phobos-healing-and-zero-damage.ini. Both warheads have Verses of 50%
+; against the tank and 0% against the two structures, which have CanC4=no.
+; Expected: 100 points of healing by TestHealWH, which has the key, give the tank 50, and by TestPlainWH 100. A hit of 10 takes one point from the GAPILL and
+;   none from the NALASR, which has CanC4.AllowZeroDamage.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-healing-and-zero-damage.txt -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST   (where|hit)|DAMAGETRACE|AUTOTEST hit|Exception"
+0 rules phobos-healing-and-zero-damage.ini
+30 reveal
+40 own HTNK 60 44
+41 own GAPILL 66 44
+42 own NALASR 70 44
+45 hurt HTNK 20
+50 damagetrace HTNK
+60 hit HTNK:TestHealWH -100
+70 hit HTNK:TestPlainWH -100
+75 damagetrace -
+80 damagetrace GAPILL
+85 hit GAPILL:TestPlainWH 10
+90 damagetrace -
+91 damagetrace NALASR
+95 hit NALASR:TestPlainWH 10
+96 where NALASR
+100 quit

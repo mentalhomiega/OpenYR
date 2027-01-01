@@ -81,6 +81,8 @@ void PhobosBuildingKeys::Read(CCINIClass const & ini, char const * section)
 	GrindingSound = ini.Get_VocType(section, "Grinding.Sound", GrindingSound);
 	GrindingWeapon = SuperKeyParse::Weapon_Made(ini.Get_String(section, "Grinding.Weapon"), GrindingWeapon);
 	GrindingWeaponCredits = ini.Get_Int(section, "Grinding.Weapon.RequiredCredits", GrindingWeaponCredits);
+	IsZeroDamageAllowed = ini.Get_Bool(section, "CanC4.AllowZeroDamage", IsZeroDamageAllowed);
+	IsSoldUndeployed = ini.Get_Bool(section, "UndeploysInto.Sellable", IsSoldUndeployed);
 	SuperKeyParse::Building_List(ini.Get_String(section, "PowerPlantEnhancer.PowerPlants"), EnhancedPlants);
 	EnhancerRange = ini.Get_Double(section, "PowerPlantEnhancer.Range", EnhancerRange);
 	EnhancerAmount = ini.Get_Int(section, "PowerPlantEnhancer.Amount", EnhancerAmount);
@@ -180,6 +182,8 @@ void PhobosBuildingKeys::Serialize(SaveStreamClass & stream)
 	stream.Serialize(GrindingSound);
 	stream.Serialize(GrindingWeapon);
 	stream.Serialize(GrindingWeaponCredits);
+	stream.Serialize(IsZeroDamageAllowed);
+	stream.Serialize(IsSoldUndeployed);
 	stream.Serialize(EnhancedPlants);
 	stream.Serialize(EnhancerRange);
 	stream.Serialize(EnhancerAmount);
@@ -262,6 +266,8 @@ void PhobosBuildingKeys::Compute_CRC(CRCEngine & crc) const
 	crc(GrindingAllowTypes.Count());
 	crc(GrindingDisallowTypes.Count());
 	crc(GrindingWeaponCredits);
+	if (IsZeroDamageAllowed) crc(IsZeroDamageAllowed);
+	if (IsSoldUndeployed) crc(IsSoldUndeployed);
 	crc(EnhancedPlants.Count());
 	crc(EnhancerAmount);
 	crc(EnhancerMaxCount);

@@ -369,8 +369,13 @@ void SpawnManagerClass::Launch(NodeType & node, int index)
 	if (node.IsMissile) {
 		Take_New_Target();
 		unit->Assign_Mission(MISSION_SLEEP);
-		unit->Locomotion->Move_To(Aim_Coord(*Target));
-		Coord const target_coord = Aim_Coord(*Target);
+		// MissileSpawnAttackCell (Phobos) sends the missile to the cell the target is in. A structure stays the target itself.
+		bool const to_cell = Target->RTTI != RTTI_BUILDING && Rule->PhobosKeys.Is_Missile_Sent_To_Cell();
+		Coord const target_coord = to_cell ? Map[Target->Center_Coord()].Center_Coord() : Aim_Coord(*Target);
+		unit->Locomotion->Move_To(target_coord);
+		if (to_cell) {
+			AUTOTEST_LOG("missile sent to %d,%d,%d\n", target_coord.X, target_coord.Y, target_coord.Z);
+		}
 		DebugString("Spawn: %s launches %s at %d,%d\n", Owner->TClass->Name(), unit->Class->Name(), target_coord.As_Cell().X, target_coord.As_Cell().Y);
 	} else if (keys.SpawnerAttacksAtOnce.value_or(Rule->TechnoKeys->IsSpawnerAttackingAtOnce)) {
 		unit->Assign_Target(Target);

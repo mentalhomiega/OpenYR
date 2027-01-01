@@ -4767,6 +4767,29 @@ struct Leg
 
 static void Collect_Planned_Legs(Tactical & tactical, std::vector<Leg> & legs)
 {
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass const * building = Buildings[index];
+		if (building->House != PlayerPtr || building->IsInLimbo) {
+			continue;
+		}
+		// Each shot of a structure leaves from where it stands.
+		for (int order = 0; order < building->Plan.Orders.Count(); order++) {
+			Coord to;
+			if (Planned_Place_Coord(building->Plan.Orders[order].Place(), to)) {
+				Leg leg;
+				tactical.Coord_To_Pixel(building->Center_Coord(), leg.From);
+				tactical.Coord_To_Pixel(to, leg.To);
+				leg.From += Point2D(TacticalRect.X, TacticalRect.Y);
+				leg.To += Point2D(TacticalRect.X, TacticalRect.Y);
+				leg.Mission = building->Plan.Orders[order].Mission;
+				leg.IsSelected = building->IsSelected;
+				leg.IsRunning = building->Plan.IsRunning;
+				leg.Owner = House_Display_RGB(building->House);
+				legs.push_back(leg);
+			}
+		}
+	}
+
 	for (int footindex = 0; footindex < Feet.Count(); footindex++) {
 		FootClass * foot = Feet[footindex];
 		if (foot->House != PlayerPtr || !foot->IsActive || foot->IsInLimbo) {
@@ -5341,7 +5364,9 @@ std::vector<Tactical::SuperTimerLine> Tactical::Super_Timer_Lines(void) const
 			// A ready weapon's timer blinks once a second between the house colour and a grey (the original blinks
 			// between the house colour and a palette entry of its scheme).
 			ColorScheme * scheme = ColorSchemes[House_Display_Scheme(house)];
-			ColorScheme * const grey = Fetch_Scheme_By_Name("Grey");
+			// TimerBlinkColorScheme (Phobos) names another scheme.
+			std::string const & blink = Rule->PhobosKeys.TimerBlinkScheme;
+			ColorScheme * const grey = Fetch_Scheme_By_Name(blink.empty() ? "Grey" : blink.c_str());
 			if (left <= 0 && ((Frame / TICKS_PER_SECOND) & 1) && grey != NULL) {
 				scheme = grey;
 			}

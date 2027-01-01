@@ -4413,9 +4413,13 @@ void DisplayClass::Active_Click(ObjectClass * object, Cell cell, ActionType acti
 					movers.Add(CurrentObject[index]);
 				}
 			} else {
+				// A structure plans attacks alone, so a planning click on the ground gives it no other order (BuildingWaypoints, Phobos).
 				ObjectClass * tobject = CurrentObject[index];
-				tobject->Active_Click_With(tobject->What_Action(cell), cell, false);
-				AllowVoice = false;
+				ActionType const order = tobject->What_Action(cell);
+				if (!IsPlanningMode || tobject->RTTI != RTTI_BUILDING || order == ACTION_ATTACK) {
+					tobject->Active_Click_With(order, cell, false);
+					AllowVoice = false;
+				}
 			}
 		}
 

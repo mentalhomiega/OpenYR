@@ -1,0 +1,39 @@
+; BuildingWaypoints (Phobos), with the rules of phobos-structure-plans.ini: a Grand Cannon takes attack orders in planning mode and carries them out in turn.
+; Expected: two orders at 120 that wait for the commit, a click on the ground that adds none, and from 131 on the HTNK as target, then the MTNK once the HTNK is gone.
+;   At 800 the plan is done. At 821 a normal order clears the new plan.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-structure-plans.txt -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST   (planstate|click)|Planning message|Exception"
+5 rules phobos-structure-plans.ini
+30 command CenterBase
+35 reveal
+40 own GTGCAN 60 44
+41 neutral HTNK 68 44
+42 neutral MTNK 60 52
+100 planning 1
+110 clickon GTGCAN 68 44
+111 clickon GTGCAN 60 52
+112 clickcell GTGCAN 50 44
+120 planstate GTGCAN
+130 planning 0
+132 planstate GTGCAN
+200 planstate GTGCAN
+250 planstate GTGCAN
+300 planstate GTGCAN
+350 planstate GTGCAN
+400 planstate GTGCAN
+450 planstate GTGCAN
+500 planstate GTGCAN
+550 planstate GTGCAN
+600 planstate GTGCAN
+650 planstate GTGCAN
+700 planstate GTGCAN
+750 planstate GTGCAN
+800 planstate GTGCAN
+801 neutral HTNK 68 44
+802 neutral MTNK 60 52
+810 planning 1
+811 clickon GTGCAN 68 44
+812 planstate GTGCAN
+815 planning 0
+820 clickon GTGCAN 60 52
+822 planstate GTGCAN
+830 quit

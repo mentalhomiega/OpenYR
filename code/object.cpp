@@ -1794,7 +1794,7 @@ ResultType ObjectClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 		**	A building whose type has CanC4=no takes at least one point even when armor
 		**	reduces the hit to nothing (ObjectClass::Take_Damage, 0x5F5390).
 		*/
-		if (RTTI == RTTI_BUILDING && !((BuildingClass *)this)->Class->IsCanC4 && damage < 1) {
+		if (RTTI == RTTI_BUILDING && !((BuildingClass *)this)->Class->IsCanC4 && !((BuildingClass *)this)->Class->PhobosKeys.IsZeroDamageAllowed && damage < 1) {
 			damage = 1;
 		}
 		if (damage == 0) return(RESULT_NONE);

@@ -161,14 +161,15 @@ namespace {
 
 
 	/// <summary>
-	/// Drops the planned orders of the object an event acts on. A building holds no plan in this build,
-	/// so for a building the call changes nothing. Called before the event's own checks, as
+	/// Drops the planned orders of the object an event acts on. Called before the event's own checks, as
 	/// EventClass::Execute calls ClearPlanningTokens (0x6386E0) on the looked-up object.
 	/// </summary>
 	void Clear_Planning(TechnoClass * techno)
 	{
 		if (techno != NULL && techno->Is_Foot()) {
 			static_cast<FootClass *>(techno)->Clear_Planned_Orders();
+		} else if (techno != NULL && techno->RTTI == RTTI_BUILDING) {
+			static_cast<BuildingClass *>(techno)->Plan.Clear();
 		}
 	}
 
@@ -1363,7 +1364,7 @@ void EventClass::Execute(void)
 		// Appends one planned order to a unit; the unit runs its queue after PLAN_COMMIT.
 		case PLAN_ORDER:
 			techno = Data.MegaMission.Whom.As_Techno();
-			if (techno != NULL && techno->IsActive && techno->Is_Foot() && Planning_Unplannable_Label(techno) == NULL && techno->House == house) {
+			if (techno != NULL && techno->IsActive && Planning_Unplannable_Label(techno) == NULL && techno->House == house) {
 				if (Data.MegaMission.Mission == MISSION_NONE || !NetSemantic::Mission_Is_Valid(Data.MegaMission.Mission, MISSION_NONE, MISSION_COUNT)) {
 					Log_Event_Rejection(EventRejectReason::InvalidPlannedOrder, Type, ID, Data.MegaMission.Mission);
 					break;
@@ -1372,8 +1373,13 @@ void EventClass::Execute(void)
 				order.Mission = (MissionType)Data.MegaMission.Mission;
 				order.Target = Data.MegaMission.Target;
 				order.Destination = Data.MegaMission.Destination;
-				FootClass * foot = (FootClass *)techno;
-				PlannedOrderBlock const block = foot->Planned_Order_Block();
+				FootClass * const foot = techno->Is_Foot() ? static_cast<FootClass *>(techno) : NULL;
+				BuildingClass * const structure = foot == NULL ? static_cast<BuildingClass *>(techno) : NULL;
+				if (structure != NULL && order.Mission != MISSION_ATTACK) {
+					Log_Event_Rejection(EventRejectReason::InvalidPlannedOrder, Type, ID, Data.MegaMission.Mission);
+					break;
+				}
+				PlannedOrderBlock const block = foot != NULL ? foot->Planned_Order_Block() : structure->Plan.Block(*structure);
 				if (block != PLANNED_ORDER_OPEN) {
 					Log_Event_Rejection(EventRejectReason::PlannedOrderLimit, Type, ID, Data.MegaMission.Mission);
 					if (house == PlayerPtr) {
@@ -1382,8 +1388,12 @@ void EventClass::Execute(void)
 				} else {
 					// gamemd checks the count before it appends (ProcessCommand, 0x6383B4), so the order that fills the plan shows the node maximum.
 					bool const ends_path = Planned_Order_Is_Terminal(order.Mission) || Planned_Order_Is_Continual(order.Mission, order.Target);
-					bool const fills_plan = foot->PlannedOrders.Count() == PLANNED_ORDER_LIMIT - 1;
-					foot->Add_Planned_Order(order);
+					bool const fills_plan = (foot != NULL ? foot->PlannedOrders : structure->Plan.Orders).Count() == PLANNED_ORDER_LIMIT - 1;
+					if (foot != NULL) {
+						foot->Add_Planned_Order(order);
+					} else {
+						structure->Plan.Orders.Add(order);
+					}
 					if (house == PlayerPtr) {
 						if (ends_path) {
 							Planning_Frame_Cue(PLANNING_MSG_POST_TERMINATING);

@@ -206,6 +206,8 @@ struct PhobosTechnoKeys
 	std::optional<bool> StopsRearmWarped;
 	std::optional<bool> StopsReloadUnderEMP;
 	std::optional<bool> StopsReloadWarped;
+	// ReloadInTransport: a passenger with ammunition reloads in its transport.
+	std::optional<bool> ReloadsInTransport;
 
 	// The RELOAD, EMPTY_RELOAD and RANGE abilities multiply the delays and the range by these.
 	std::optional<double> VeteranReload;
@@ -359,6 +361,7 @@ struct PhobosTechnoGlobals
 	bool IsRearmStoppedWarped = false;
 	bool IsReloadStoppedUnderEMP = false;
 	bool IsReloadStoppedWarped = false;
+	bool IsReloadingInTransport = false;
 	double VeteranReload = 1.0;
 	std::optional<double> VeteranEmptyReload;
 	double VeteranRange = 1.0;
@@ -501,6 +504,8 @@ bool Recount_Burst(TechnoClass & object, WeaponTypeClass const & weapon);
 void Share_Ammunition(TechnoClass & transport);
 
 // The reload delay and the weapon range of an object whose rank has the ability for it.
+// ReloadInTransport: does the type have ammunition that is reloaded in a transport?
+bool Reloads_In_Transport(TechnoTypeClass const & type);
 int Veteran_Reload_Delay(TechnoClass const & object, int delay, bool is_empty);
 int Veteran_Weapon_Range(TechnoClass const & object, int range);
 

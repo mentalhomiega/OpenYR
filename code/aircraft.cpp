@@ -120,6 +120,7 @@
 #include "map.h"
 #include "mono.h"
 #include "partsys.h"
+#include "phobosgeneral.h"
 #include "phobostechno.h"
 #include "planeentry.h"
 #include "queue.h"
@@ -1171,7 +1172,10 @@ BulletClass * AircraftClass::Fire_At(AbstractClass * target, int which)
 
 	if (bullet) {
 
-		if (bullet->Class->ROT == 0 && bullet->Trajectory == nullptr && !bullet->ParachuteFall) {
+		// Vertical.AircraftFix (Phobos): a Vertical projectile keeps the fall that TechnoClass::Fire_At gave it.
+		ProjectileDefaults const & defaults = Rule->ProjectileDefault;
+		bool const falls_straight = bullet->Class->IsVertical && bullet->Class->Keys.VerticalAircraftFix.value_or(defaults.VerticalAircraftFix.value_or(Are_Phobos_Rules()));
+		if (bullet->Class->ROT == 0 && bullet->Trajectory == nullptr && !bullet->ParachuteFall && !falls_straight) {
 			bullet->Velocity.Set_Speed(Locomotion->Apparent_Speed());
 			bullet->Velocity.Set_Pitch(DIR_E);
 			bullet->Velocity.Set_Yaw(SecondaryFacing.Current());

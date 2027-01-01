@@ -1,0 +1,31 @@
+; AU (Phobos), with the rules of phobos-anti-underground.ini: LTNKs of the computer dig past two tanks of the player. The HTNK has a sensor and
+; a first weapon with AU, and the MTNK has the same sensor and a weapon without AU. The APOC has AU on its second weapon only.
+; Expected: fire lines of the HTNK and of the second weapon of the APOC while the LTNKs are underground ("airborne LTNK ... layer 0"), none of the MTNK,
+;   and damage lines for the LTNK from TestDeepWH. Without AU=yes nobody fires until an LTNK comes up.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-anti-underground.txt -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST fire frame|AUTOTEST   airborne|DAMAGETRACE|blast Test|Exception"
+10 rules phobos-anti-underground.ini
+30 command CenterBase
+35 reveal
+40 own HTNK 62 44
+41 own MTNK 62 52
+42 own APOC 70 48
+44 enemy LTNK 50 48
+45 damagetrace LTNK
+60 cmove LTNK 90 48
+100 airborne LTNK
+120 airborne LTNK
+140 airborne LTNK
+160 airborne LTNK
+180 airborne LTNK
+200 airborne LTNK
+220 airborne LTNK
+240 airborne LTNK
+260 airborne LTNK
+280 airborne LTNK
+300 airborne LTNK
+320 airborne LTNK
+340 airborne LTNK
+360 airborne LTNK
+380 airborne LTNK
+400 airborne LTNK
+430 quit

@@ -107,6 +107,7 @@ class BulletClass : public ObjectClass
 		void Set_Bullet_Data(BulletTypeClass const *type, AbstractClass *target, TechnoClass *payback, int strength, WarheadTypeClass const *warhead, int max_speed, bool bright);
 		bool Is_Forced_To_Explode(Coord & coord) const;
 		bool Target_Is_Airborne(void) const;
+		int Flight_Range(void) const;
 		void Bullet_Explodes(bool forced);
 		void Trace_Shot(Coord const & blast, ObjectClass const * target, int strength_before) const;
 		virtual int Shape_Number(void) const;
@@ -134,6 +135,7 @@ class BulletClass : public ObjectClass
 		void Shrapnel(void);
 		void Nuke_Maker(void);
 		void Direct_Rock(void);
+		bool Is_Target_Refused(WarheadTypeClass const & warhead) const;
 		bool Apply_Warhead_Effect(Coord const & coord, WarheadTypeClass * warhead, bool direct_rocks);
 		void Web(Coord const & coord);
 		void Airburst(void);

@@ -315,7 +315,7 @@ bool Can_Be_Attacked(FootClass const & leader, TechnoClass const & object, bool 
 	}
 	if (!is_infiltrator) {
 		WeaponTypeClass const * weapon = leader.Get_Class_Weapon_Data(leader.What_Weapon_Should_I_Use(const_cast<TechnoClass *>(&object)))->Weapon;
-		if (weapon == NULL || weapon->Bullet == NULL || !(object.In_Air() ? weapon->Bullet->IsAntiAircraft : weapon->Bullet->IsAntiGround)) {
+		if (weapon == NULL || weapon->Bullet == NULL || !(object.In_Air() ? weapon->Bullet->IsAntiAircraft : weapon->Bullet->IsAntiGround && !weapon->Bullet->Keys.IsAntiAirOnly)) {
 			return(false);
 		}
 		if (weapon->WarheadPtr != NULL && weapon->WarheadPtr->Versus(object.Targeting_Armor(weapon->WarheadPtr)) == 0.0) {
@@ -522,7 +522,7 @@ bool Has_Armed_Member(TeamClass const & team)
 bool Can_Aim_At(TechnoClass const & object, bool is_airborne)
 {
 	for (WeaponTypeClass const * weapon : {object.Get_Primary_Weapon(), object.Get_Secondary_Weapon()}) {
-		if (weapon != NULL && weapon->Bullet != NULL && (is_airborne ? weapon->Bullet->IsAntiAircraft : weapon->Bullet->IsAntiGround)) {
+		if (weapon != NULL && weapon->Bullet != NULL && (is_airborne ? weapon->Bullet->IsAntiAircraft : weapon->Bullet->IsAntiGround && !weapon->Bullet->Keys.IsAntiAirOnly)) {
 			return(true);
 		}
 	}

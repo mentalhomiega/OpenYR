@@ -425,8 +425,13 @@ namespace {
 			Planning_Refusal(label);
 			return(false);
 		}
-		FootClass const * foot = static_cast<FootClass *>(techno);
-		if (PlannedOrderBlock const block = foot->Planned_Order_Block(); block != PLANNED_ORDER_OPEN) {
+		// A structure plans attacks alone (BuildingWaypoints, Phobos).
+		bool const is_building = techno->RTTI == RTTI_BUILDING;
+		if (is_building && mission != MISSION_ATTACK) {
+			return(false);
+		}
+		PlannedOrderBlock const block = is_building ? static_cast<BuildingClass *>(techno)->Plan.Block(*static_cast<BuildingClass *>(techno)) : static_cast<FootClass *>(techno)->Planned_Order_Block();
+		if (block != PLANNED_ORDER_OPEN) {
 			Planning_Refusal(Planned_Order_Block_Label(block));
 			return(false);
 		}

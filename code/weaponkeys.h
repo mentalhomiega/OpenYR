@@ -68,6 +68,9 @@ struct WeaponKeys
 	bool IsDelaySkippedInTransport = false;
 	// TurretRecoil.Suppress: a shot does not push the barrel back.
 	bool IsRecoilSuppressed = false;
+
+	// ProjectileRange.ApplyModifiers: what lengthens or shortens the weapon's Range does the same to its ProjectileRange.
+	std::optional<bool> ProjectileRangeModified;
 	bool IsDelayAnimAttached = true;
 	bool IsDelayAnimOnTurret = true;
 	bool IsDelayAnimCentered = false;
@@ -212,6 +215,8 @@ struct WeaponDefaults
 	bool IsTargetingCurtainedForAI = false;
 	bool IsAcquiringCurtained = true;
 	bool IsAmbientSparingTarget = false;
+	// Unset, the modifiers count in Phobos rules only.
+	std::optional<bool> ProjectileRangeModified;
 
 	int BoltZAdjust = 0;
 	int LaserZAdjust = 0;

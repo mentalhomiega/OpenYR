@@ -1,0 +1,21 @@
+; DiscardOn.OwnerChange.IgnoreRevertOnExit (Phobos), with the rules of phobos-revert-keeps-effect.ini. Two soldiers with an effect that a change of owner ends
+; ride in a Flak Track that goes to the computer, and return to the player as they leave it.
+; Expected: both keep the effect while aboard, as Phobos lets no change of owner end an effect inside a transport. At 250 the E1 has lost TestEnds
+;   and the E2, whose effect has the key, still has TestStays.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-revert-keeps-effect.txt -Seconds 120 -Uncapped -StopAfterSteps -Filter "syncowner|AUTOTEST (lose|embark)|AUTOTEST   (where|effectheld)|Exception"
+0 rules phobos-revert-keeps-effect.ini
+30 reveal
+40 own HTK 60 36
+41 own E1 61 37
+42 own E2 59 37
+45 effectheld E1 TestEnds
+46 enter E1 60 36
+46 enter E2 60 36
+150 lose HTK
+160 effectheld E1 TestEnds
+160 effectheld E2 TestStays
+170 unload 60 36
+250 where E1
+250 effectheld E1 TestEnds
+250 effectheld E2 TestStays
+260 quit

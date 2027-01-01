@@ -1,0 +1,21 @@
+; NoQueueUpToEnter.Buildings and NoQueueUpToUnload.Buildings (Phobos), with the rules of phobos-no-queue-structures.ini: three Grizzlies (MTNK) go into a
+; Service Depot with UnitAbsorb and come out again. NoQueueUpToEnter itself is no, which the .Buildings key overrides.
+; Expected: no MTNK is "queued-to GADEPT", unlike in unit-absorb-queue.txt. All three are inside (limbo) by 600, and after the unload at 620 all three
+;   are out at 626.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-no-queue-structures.txt -Map XMP29U2.MAP -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST   (queued|where)|AUTOTEST enter|Exception"
+5 rules phobos-no-queue-structures.ini
+30 command CenterBase
+300 own GADEPT 60 22
+302 own MTNK 60 28
+303 own MTNK 62 28
+304 own MTNK 64 28
+306 reveal
+340 enter MTNK 60 22
+342 queued MTNK
+400 queued MTNK
+400 where MTNK
+600 where MTNK
+620 unload 60 22
+626 where MTNK
+700 where MTNK
+701 quit

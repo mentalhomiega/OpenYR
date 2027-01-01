@@ -550,11 +550,14 @@ ThreatType WeaponTypeClass::Allowed_Threats(void) const
 		return(THREAT_VEHICLES);
 	}
 	ThreatType threat = THREAT_NORMAL;
-	if (Bullet->IsAntiAircraft) {
+	if (Bullet->IsAntiAircraft || Bullet->Keys.IsAntiAirOnly) {
 		threat = ThreatType(threat | THREAT_AIR);
 	}
-	if (Bullet->IsAntiGround) {
+	if (Bullet->IsAntiGround && !Bullet->Keys.IsAntiAirOnly) {
 		threat = ThreatType(threat | THREAT_INFANTRY|THREAT_VEHICLES|THREAT_BOATS|THREAT_BUILDINGS);
+	}
+	if (Bullet->Keys.IsAntiUnderground) {
+		threat = ThreatType(threat | THREAT_UNDERGROUND);
 	}
 	return(threat);
 }

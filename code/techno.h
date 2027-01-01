@@ -256,6 +256,8 @@ class TechnoClass :	public RadioClass,
 		void Draw_Ammo_Pips(int pips, Point2D const & xy, Point2D const & offset, ShapeSet const * pips2, Rect const & rect) const;
 		void Draw_Charge_Pips(int pips, Point2D const & xy, Point2D const & offset, ShapeSet const * pip_shapes, Rect const & rect) const;
 		void Draw_Group_Number(Point2D const & bottomleft, Rect const & rect) const;
+		void Scan_Threats_Falling(ThreatType method, int range, bool onlyenemy, ObjectClass const *& bestobject, int & bestval) const;
+		void Scan_Threats_Underground(ThreatType method, int range, bool onlyenemy, ObjectClass const *& bestobject, int & bestval) const;
 		void Scan_Threats_Air(ThreatType method, int mask, int range, bool onlyenemy, ObjectClass const *& bestobject, int & bestval) const;
 		bool Scan_Threats_Ring(ThreatType method, int mask, int range, int crange, Cell const & cell, bool onlyenemy, int zone, ObjectClass const *& bestobject, int & bestval, AbstractClass *& found) const;
 		void Scan_Threats_Full(ThreatType method, int mask, bool onlyenemy, int zone, Coord const & coord, ObjectClass const *& bestobject, int & bestval) const;
@@ -1093,6 +1095,7 @@ class TechnoClass :	public RadioClass,
 		int Estimated_Damage(TechnoClass const * target, WeaponTypeClass const * weapon) const;
 		virtual int Weapon_Range(int which) const override;
 		int Modified_Weapon_Range(WeaponTypeClass const * weapon) const;
+		int Modified_Range(int range, WeaponTypeClass const * weapon) const;
 		bool Acquires_Curtained(WeaponTypeClass const & weapon) const;
 		bool Attacks_Friends(TechnoClass const * target = nullptr) const;
 		// Whether the object picks an unarmed structure as a target on its own.
