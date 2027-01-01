@@ -43,3 +43,4 @@ An aircraft goes on with its attack run while a shot waits, so a long wait can c
 |---|---|---|
 | `FeedbackWeapon` | none | This weapon goes off at the firer with every shot. A firer inside an open-topped transport needs `FireInTransport=yes` on it. |
 | `FireOnce.ResetSequence` | `yes` | With `no`, a soldier plays its firing sequence to the end after a `FireOnce=yes` shot. |
+| `TurretRecoil.Suppress` | `no` | The barrel does not recoil from a shot of this weapon. |
