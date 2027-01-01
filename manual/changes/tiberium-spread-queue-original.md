@@ -13,4 +13,4 @@ credit:
 - MentalHomiega
 ---
 
-Harvested cells use up spreads of their ore field again, as in Yuri's Revenge, so a field that is being mined grows back more slowly and matches bring in less money. `[General] TiberiumSpreadFix=yes` keeps ore spreading at full speed.
+Harvested cells use up spreads of their ore field again by default, as in Yuri's Revenge, so a field that is being mined grows back more slowly and matches bring in less money. Earlier versions dropped such cells from the spread queue. `[General] TiberiumSpreadFix=yes` keeps that behavior, and ore spreads at full speed.
