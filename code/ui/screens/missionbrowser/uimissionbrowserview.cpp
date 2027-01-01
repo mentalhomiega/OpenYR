@@ -48,6 +48,9 @@ class UIMissionBrowserViewClass : public UIRmlViewClass
 			Model.DirtyVariable("playable");
 			Model.DirtyVariable("haspreview");
 			Model.DirtyVariable("custom");
+			Model.DirtyVariable("packchoices");
+			Model.DirtyVariable("packchoice");
+			Model.DirtyVariable("packcount");
 			Model.DirtyVariable("empty");
 			Model.DirtyVariable("emptynote");
 			Model.DirtyVariable("hasmission");
@@ -92,6 +95,9 @@ class UIMissionBrowserViewClass : public UIRmlViewClass
 				&& model.Bind("playable", &state.Playable)
 				&& model.Bind("haspreview", &state.HasPreview)
 				&& model.Bind("custom", &state.Custom)
+				&& model.Bind("packchoices", &state.PackChoices)
+				&& model.Bind("packchoice", &state.PackChoice)
+				&& model.Bind("packcount", &state.PackCount)
 				&& model.Bind("empty", &state.Empty)
 				&& model.Bind("emptynote", &state.EmptyNote)
 				&& model.Bind("hasmission", &state.HasMission));

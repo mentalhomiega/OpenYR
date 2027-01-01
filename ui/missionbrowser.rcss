@@ -75,7 +75,7 @@ body.missionbrowser #content
 #empty
 {
 	position: absolute;
-	top: 56dp;
+	top: 118dp;
 	left: 19dp;
 	right: 19dp;
 }
@@ -109,6 +109,55 @@ body.missionbrowser #content
 {
 	margin-top: 8dp;
 	height: 466dp;
+}
+
+/* On the Custom side the pack selector and the line with its count stand above a shorter list. */
+#missions.packs
+{
+	height: 404dp;
+}
+
+#packs
+{
+	display: flex;
+	margin-top: 8dp;
+	height: 30dp;
+}
+
+#packs #pack
+{
+	flex: 1 1 0;
+	height: 28dp;
+}
+
+#packs #pack selectbox
+{
+	max-height: 360dp;
+}
+
+#packs #pack option, #packs #pack selectvalue
+{
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* A long name ends before the arrow. */
+#packs #pack selectvalue { padding-right: 32dp; }
+
+#packline
+{
+	display: flex;
+	height: 24dp;
+	line-height: 24dp;
+}
+
+#packcount
+{
+	flex: 1 1 0;
+	font-size: var(--font-small);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 #missions .item

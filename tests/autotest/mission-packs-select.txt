@@ -1,0 +1,49 @@
+; The pack selector with the packs of mission-packs.txt: one entry for all packs and one for each, the number of missions below it,
+; each pack keeping the mission last selected in it, also when the browser is closed and opened again, and the mission selected
+; on the Campaign side left alone.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent125/tests/autotest/mission-packs-select.txt -Build agent125 -Menus -MenuStyle Modern -Mods "src-agent125/tests/autotest/mission-packs/PackA,src-agent125/tests/autotest/mission-packs/PackB,src-agent125/tests/autotest/mission-packs/PackC" -Width 1280 -Height 720 -Seconds 150 -Filter "AUTOTEST ui problems|AUTOTEST selected|AUTOTEST value|UISCRIPT choose|UISCRIPT press|Mission browser|\[Mods\]|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui press Campaign
+ui waitfor missions
+ui wait 1500
+ui press Custom
+ui wait 800
+ui value pack
+ui selected missions
+ui shot select-all
+ui problems
+ui set pack 1
+ui wait 600
+ui selected missions
+ui wkey down
+ui wait 300
+ui selected missions
+ui shot select-alpha
+ui set pack 2
+ui wait 600
+ui selected missions
+ui shot select-beta
+ui set pack 1
+ui wait 600
+ui selected missions
+ui press Campaign
+ui wait 500
+ui selected missions
+ui press Cancel
+ui wait 1000
+ui press Campaign
+ui waitfor missions
+ui wait 1500
+ui selected missions
+ui press Custom
+ui wait 800
+ui value pack
+ui selected missions
+ui set pack 2
+ui wait 600
+ui selected missions
+ui problems
+ui quit

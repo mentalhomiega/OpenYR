@@ -2487,6 +2487,12 @@ body.missionbrowser #missions
 	height: 438dp;
 }
 
+body.missionbrowser #missions.packs
+{
+	margin-top: 4dp;
+	height: 378dp;
+}
+
 body.missionbrowser #missions .item.header
 {
 	color: var(--t-text-hot, #ffffff);

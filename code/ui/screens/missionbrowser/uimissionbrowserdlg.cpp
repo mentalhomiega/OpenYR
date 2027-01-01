@@ -11,6 +11,7 @@
 #include "_deploymentconfig.h"
 #include "deploymentconfig.h"
 
+#include "_rules.h"
 #include "campaign.h"
 #include "campaignname.hh"
 #include "ccfile.h"
@@ -352,13 +353,13 @@ void Build_Custom_Side(UIMissionBrowserState & state, CCINIClass const & ra2_mis
 	for (ModClass const & pack : packs) {
 		if (!pack.MissionListFile.empty()) {
 			MissionListType const list = UI_Mission_Browser_Name_Pack_List(Mission_List_Load(pack.MissionListFile, pack.MissionListJoinWraps), pack.Name);
-			int const placed = UI_Mission_Browser_Apply_List(state, list, pack.Folder);
+			int const placed = UI_Mission_Browser_Apply_List(state, list, pack.Folder, pack.Name);
 			DebugString("Mission browser: pack %s lists %d missions, %d of them placed.\n", pack.Name.c_str(), (int)list.Missions.size(), placed);
 		}
 		if (!pack.MissionGroupsFile.empty()) {
 			MissionGroupsType groups = Mission_Groups_Load(pack.MissionGroupsFile);
 			groups.Groups = UI_Mission_Browser_Name_Pack_List(groups.Groups, pack.Name);
-			int const placed = UI_Mission_Browser_Apply_Groups(state, groups, pack.Folder);
+			int const placed = UI_Mission_Browser_Apply_Groups(state, groups, pack.Folder, pack.Name);
 			DebugString("Mission browser: pack %s groups %d missions and names %d epilogues.\n", pack.Name.c_str(), placed, (int)groups.Epilogues.size());
 		}
 		UI_Mission_Browser_Place_Rest(state, pack.Folder, pack.Name);
@@ -371,6 +372,85 @@ void Build_Custom_Side(UIMissionBrowserState & state, CCINIClass const & ra2_mis
 	} else if (state.Missions.empty()) {
 		state.Empty = "No missions";
 	}
+}
+
+
+/// <summary>
+/// The selector's packs, each with the mission last selected in it. The player's settings keep the pack chosen last and those
+/// missions in [MissionPacks], by the folder's own name; a folder with an equals sign in its name cannot be a key there.
+/// </summary>
+char const * const PACK_SECTION = "MissionPacks";
+char const * const PACK_CHOSEN = "Shown";
+
+
+std::string Pack_Key(std::string const & folder)
+{
+	std::string const own = Mod_Folder_Own_Name(folder);
+	return(own.find('=') == std::string::npos ? "Last." + own : std::string());
+}
+
+
+void Load_Packs(UIMissionBrowserState & state)
+{
+	for (ModClass const & mod : Active_Mission_Packs()) {
+		UIBrowserPack pack;
+		pack.Folder = mod.Folder;
+		pack.Name = mod.Name;
+		std::string const key = Pack_Key(mod.Folder);
+		if (!key.empty()) {
+			pack.LastMission = ConfigINI.Get_String(PACK_SECTION, key.c_str(), "");
+		}
+		state.Packs.push_back(pack);
+	}
+	std::stable_sort(state.Packs.begin(), state.Packs.end(), [](UIBrowserPack const & left, UIBrowserPack const & right) {
+		return(_stricmp(left.Name.c_str(), right.Name.c_str()) < 0);
+	});
+}
+
+
+void Remember_Packs(UIMissionBrowserState const & state)
+{
+	if (state.Packs.empty()) {
+		return;
+	}
+	std::string const shown = Mod_Folder_Own_Name(state.PackShown);
+	if (shown.empty()) {
+		ConfigINI.Clear(PACK_SECTION, PACK_CHOSEN);
+	} else if (state.Packs.size() > 1) {
+		ConfigINI.Put_String(PACK_SECTION, PACK_CHOSEN, shown.c_str());
+	}
+	for (UIBrowserPack const & pack : state.Packs) {
+		std::string const key = Pack_Key(pack.Folder);
+		if (!key.empty() && !pack.LastMission.empty()) {
+			ConfigINI.Put_String(PACK_SECTION, key.c_str(), pack.LastMission.c_str());
+		}
+	}
+}
+
+
+/// <summary>
+/// Shows the pack chosen last time, or all of them, with the mission last selected there.
+/// </summary>
+void Show_Remembered_Pack(UIMissionBrowserState & state)
+{
+	std::string const chosen = ConfigINI.Get_String(PACK_SECTION, PACK_CHOSEN, "");
+	auto const pack = std::find_if(state.Packs.begin(), state.Packs.end(), [&chosen](UIBrowserPack const & each) {
+		return(!chosen.empty() && _stricmp(Mod_Folder_Own_Name(each.Folder).c_str(), chosen.c_str()) == 0);
+	});
+	UI_Mission_Browser_Show_Pack(state, pack != state.Packs.end() ? pack->Folder : std::string());
+
+	auto const is_last = [&state](UIBrowserMission const & mission, std::string const & key) {
+		return(UI_Mission_Browser_In_Pack_Shown(state, mission) && _stricmp(mission.Key.c_str(), key.c_str()) == 0);
+	};
+	std::string last = Options.LastMission;
+	for (UIBrowserPack const & each : state.Packs) {
+		if (_stricmp(each.Folder.c_str(), state.PackShown.c_str()) == 0) {
+			last = each.LastMission;
+		}
+	}
+	auto const mission = std::find_if(state.Missions.begin(), state.Missions.end(), [&](UIBrowserMission const & each) { return(is_last(each, last)); });
+	state.Selected = mission != state.Missions.end() ? (int)(mission - state.Missions.begin()) : UI_Mission_Browser_First_Playable(state);
+	UI_Mission_Browser_Build_Groups(state);
 }
 
 
@@ -418,6 +498,7 @@ UIMissionBrowserState Mission_Browser_State(void)
 	campaign.ShowProgress = UI_Mission_Progress_In_Force();
 
 	UIMissionBrowserState custom;
+	custom.ShowProgress = campaign.ShowProgress;
 	Build_Campaign_Side(campaign, ra2_missions);
 	Build_Custom_Side(custom, ra2_missions);
 	Restore_Mod_File_Order();
@@ -425,7 +506,8 @@ UIMissionBrowserState Mission_Browser_State(void)
 	bool const in_campaign = Select_Remembered(campaign);
 	bool const in_custom = Select_Remembered(custom);
 	UI_Mission_Browser_Build_Groups(campaign);
-	UI_Mission_Browser_Build_Groups(custom);
+	Load_Packs(custom);
+	Show_Remembered_Pack(custom);
 
 	// The side on show is the one that holds the remembered mission; the other keeps its own selection for the toggle.
 	return(UI_Mission_Browser_Join_Sides(std::move(campaign), std::move(custom), in_custom && !in_campaign));
@@ -571,6 +653,7 @@ std::optional<int> UI_Mission_Browser_Dialog(void)
 	if (Index_In_Range(final_state.Selected, final_state.Missions.size())) {
 		Options.LastMission = final_state.Missions[final_state.Selected].Key;
 	}
+	Remember_Packs(final_state);
 
 	if (!played) {
 		Options.Save_Settings();

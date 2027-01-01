@@ -519,6 +519,91 @@ void Test_Empty_Custom_Side(void)
 }
 
 
+// Two packs, one with two headings, and a third that has no mission left.
+UIMissionBrowserState Pack_State(void)
+{
+	UIMissionBrowserState state;
+	state.Missions = {
+		Make_Mission("A1", "M1.MAP", UI_BROWSER_OTHER, true, 1),
+		Make_Mission("A2", "M2.MAP", UI_BROWSER_OTHER, true, 2),
+		Make_Mission("SAME", "M1.MAP", UI_BROWSER_OTHER, false, 3),
+		Make_Mission("B2", "M2.MAP", UI_BROWSER_OTHER, true, 4),
+	};
+	state.Missions[0].Pack = state.Missions[1].Pack = "Mods\\A\\";
+	state.Missions[2].Pack = state.Missions[3].Pack = "Mods\\B\\";
+	state.Missions[3].Completed = true;
+	state.Packs = { UIBrowserPack{"Mods\\A\\", "Alpha", "A2"}, UIBrowserPack{"Mods\\B\\", "Beta", ""}, UIBrowserPack{"Mods\\C\\", "Gamma", ""} };
+	MissionListType list;
+	list.Headings = { "One", "Two" };
+	list.Missions.resize(2);
+	list.Missions[0].Scenario = "M1.MAP";
+	list.Missions[0].Title = "First";
+	list.Missions[1].Scenario = "M2.MAP";
+	list.Missions[1].Title = "Second";
+	list.Missions[1].Heading = 1;
+	UI_Mission_Browser_Apply_List(state, UI_Mission_Browser_Name_Pack_List(list, "Alpha"), "Mods\\A\\", "Alpha");
+	UI_Mission_Browser_Place_Rest(state, "Mods\\B\\", "Beta");
+	return(state);
+}
+
+
+void Test_Pack_Selector(void)
+{
+	UIMissionBrowserState custom = Pack_State();
+	UI_Mission_Browser_Show_Pack(custom, "");
+	Check(custom.PackChoices.size() == 4 && custom.PackChoices[0].Label == "All packs" && custom.PackChoices[2].Label == "Beta" && custom.PackChoice == 0,
+		"the selector has one entry for all packs and one for each");
+	Check(custom.PackCount == "4 missions", "the count says how many missions all packs have");
+	custom.Selected = UI_Mission_Browser_First_Playable(custom);
+	UI_Mission_Browser_Build_Groups(custom);
+
+	FakeServiceClass service;
+	UIMissionBrowserState campaign = Sample_State();
+	campaign.ShowProgress = true;
+	UIMissionBrowserPresenterClass browser(service, UI_Mission_Browser_Join_Sides(campaign, custom, true));
+	Check(browser.State.Custom && browser.State.Title == "First" && browser.State.Rows.size() == 7, "all packs are listed under three headings");
+	Check(browser.State.Rows[0].Text == "[-] Alpha: One (0 / 1 completed)", "a heading names its pack while all packs show");
+
+	browser.Execute(UIIntent{"pack", 1, std::string()});
+	Check(browser.State.PackShown == "Mods\\A\\" && browser.State.Rows.size() == 4 && browser.State.Rows[0].Text == "[-] One (0 / 1 completed)",
+		"one pack alone shows its own headings without its name");
+	Check(browser.State.PackCount == "2 missions, 0 won", "the count is that of the pack");
+	Check(browser.State.Title == "Second", "the mission last selected in the pack is selected again");
+
+	browser.Execute(UIIntent{"pack", 2, std::string()});
+	Check(browser.State.Rows.size() == 3 && browser.State.Missions[browser.State.Selected].Key == "B2", "a pack with no remembered mission selects the first that can start");
+	Check(browser.State.PackCount == "2 missions, 1 won", "won missions are counted for the pack");
+	Check(browser.State.Packs[1].LastMission == "B2", "the selected mission is kept for its pack");
+	int const shows = service.Shows;
+	browser.Execute(UIIntent{"pack", 2, std::string()});
+	Check(service.Shows == shows, "the choice that is in force changes nothing");
+
+	browser.Execute(UIIntent{"pack", 3, std::string()});
+	Check(browser.State.Rows.empty() && !browser.State.HasMission && !browser.State.Playable && browser.State.PackCount == "0 missions, 0 won", "a pack without missions shows none");
+	browser.Execute(UIIntent{"pack", 0, std::string()});
+	Check(browser.State.Rows.size() == 7 && browser.State.HasMission, "all packs are back");
+
+	browser.Execute(UIIntent{"side", 0, std::string()});
+	Check(!browser.State.Custom && browser.State.Missions.size() == 5, "the Campaign side is not filtered");
+	browser.Execute(UIIntent{"pack", 2, std::string()});
+	Check(browser.State.PackChoice == 0, "the selector does nothing on the Campaign side");
+}
+
+
+void Test_One_And_No_Pack(void)
+{
+	UIMissionBrowserState one = Pack_State();
+	one.Packs.resize(1);
+	one.Missions.erase(one.Missions.begin() + 2, one.Missions.end());
+	UI_Mission_Browser_Show_Pack(one, "");
+	Check(one.PackChoices.size() == 1 && one.PackChoices[0].Label == "Alpha" && one.PackShown == "Mods\\A\\", "one pack is the only entry and is chosen");
+
+	UIMissionBrowserState none;
+	UI_Mission_Browser_Show_Pack(none, "Mods\\A\\");
+	Check(none.PackChoices.size() == 1 && none.PackChoices[0].Label == "No packs" && none.PackShown.empty() && none.PackCount.empty(), "no pack gives one entry that says so");
+}
+
+
 int main(void)
 {
 	Test_Packs_Keep_Their_Own_Missions();

@@ -138,6 +138,18 @@ struct UIBrowserRow
 };
 
 
+// A mission pack the Custom side's selector offers.
+struct UIBrowserPack
+{
+	// The pack's folder, which its missions carry as UIBrowserMission::Pack.
+	std::string Folder;
+	std::string Name;
+
+	// The mission last selected in the pack, by its key, which choosing the pack selects again.
+	std::string LastMission;
+};
+
+
 // What one side of the list holds: the main game's missions (Campaign) or those of the active mission packs (Custom). The
 // state keeps the side on show in its own members and the other side in Other, and the toggle swaps them.
 struct UIBrowserSideType
@@ -147,6 +159,10 @@ struct UIBrowserSideType
 
 	// The headings of the mod's mission list, in order. They make the first groups when the list is in use.
 	std::vector<std::string> ListHeadings;
+
+	// The same headings without the name of their mission pack, for a list that shows one pack alone. An empty one, or a
+	// heading past the end, shows as it is in ListHeadings.
+	std::vector<std::string> PackHeadings;
 
 	// The mission the briefing shows, as an index into Missions, or -1 for none.
 	int Selected = -1;
@@ -166,6 +182,18 @@ struct UIMissionBrowserState
 
 	// The headings of the mod's mission list, in order. They make the first groups when the list is in use.
 	std::vector<std::string> ListHeadings;
+	std::vector<std::string> PackHeadings;
+
+	// The mission packs of the Custom side by name, and the folder of the one it shows alone; empty shows them all.
+	std::vector<UIBrowserPack> Packs;
+	std::string PackShown;
+
+	// The selector: "All packs" and each pack, or the one pack there is, with the place of the one chosen.
+	std::vector<UIChoice> PackChoices;
+	int PackChoice = 0;
+
+	// How many missions the chosen pack or all of them have and how many are won, in words.
+	std::string PackCount;
 
 	// The mission the briefing shows, as an index into Missions, or -1 for none.
 	int Selected = -1;
@@ -244,6 +272,8 @@ class UIMissionBrowserPresenterClass : public UIPresenterClass
 		void Select(int index);
 		void Toggle(int group);
 		void Switch_Side(void);
+		void Show_Pack(int choice);
+		void Clear_Mission(void);
 		UIMissionBrowserServiceClass & Service;
 };
 
@@ -263,6 +293,17 @@ void UI_Mission_Browser_Switch_Side(UIMissionBrowserState & state);
 // share is taken from the Campaign side.
 /// </summary>
 UIMissionBrowserState UI_Mission_Browser_Join_Sides(UIMissionBrowserState campaign, UIMissionBrowserState custom, bool show_custom);
+
+/// <summary>
+// Shows one pack of the Custom side alone, by its folder, or every pack for an empty or unknown one: builds the groups and the
+// selector's entries and count. The side on show must be the Custom side, or a state that is still to be joined as one.
+/// </summary>
+void UI_Mission_Browser_Show_Pack(UIMissionBrowserState & state, std::string const & folder);
+
+/// <summary>
+// Whether the list shows the mission: every one of the Campaign side, and on the Custom side those of the pack shown.
+/// </summary>
+bool UI_Mission_Browser_In_Pack_Shown(UIMissionBrowserState const & state, UIBrowserMission const & mission);
 
 /// <summary>
 // Names a mission pack's list for the browser: the headings take the pack's name ("Pack: Heading"), or the name alone when the
@@ -313,14 +354,15 @@ std::string UI_Mission_Browser_Group_Name(UIMissionBrowserState const & state, U
 // does not name, which keep their order and their own groups. A mission the list turns off cannot start. A list entry
 // that names no mission is passed over. Returns how many missions the list placed.
 /// </summary>
-int UI_Mission_Browser_Apply_List(UIMissionBrowserState & state, MissionListType const & list, std::string const & pack = std::string());
+// For a pack's list named by UI_Mission_Browser_Name_Pack_List, pack_name is the name it put before the headings.
+int UI_Mission_Browser_Apply_List(UIMissionBrowserState & state, MissionListType const & list, std::string const & pack = std::string(), std::string const & pack_name = std::string());
 
 /// <summary>
 // Puts the mod's own grouping over the missions. The epilogues it declares are taken out of the list, since they are movies
 // and not missions. Each mission it names, that the mission list did not already place, joins its heading, after the
 // mission list's headings and in the grouping's order. Returns how many missions it placed.
 /// </summary>
-int UI_Mission_Browser_Apply_Groups(UIMissionBrowserState & state, MissionGroupsType const & groups, std::string const & pack = std::string());
+int UI_Mission_Browser_Apply_Groups(UIMissionBrowserState & state, MissionGroupsType const & groups, std::string const & pack = std::string(), std::string const & pack_name = std::string());
 
 /// <summary>
 // Splits a briefing into paragraphs at its blank lines, each one trimmed and with its single line breaks kept. An empty
