@@ -49,6 +49,7 @@
 #include "animtype.h"
 #include "bullettype.h"
 #include "combat.h"
+#include "computerai.h"
 #include "dbgprint.h"
 #include "computerai.h"
 #include "findmake.h"
@@ -310,6 +311,9 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 		IsRadBeam = ini.Get_Bool(IniName, "IsRadBeam", IsRadBeam);
 		IsRadEruption = ini.Get_Bool(IniName, "IsRadEruption", IsRadEruption);
 		RadLevel = ini.Get_Int(IniName, "RadLevel", RadLevel);
+		if (ini.Is_Present(IniName, "RadType")) {
+			RadType = Rule->RadiationKinds.Find_Or_Make(ini, ini.Get_String(IniName, "RadType").c_str());
+		}
 		IsLimboLaunch = ini.Get_Bool(IniName, "LimboLaunch", IsLimboLaunch);
 		IsFireOnce = ini.Get_Bool(IniName, "FireOnce", IsFireOnce);
 		IsAbductor = ini.Get_Bool(IniName, "Abductor", IsAbductor);
@@ -613,6 +617,9 @@ void WeaponTypeClass::Compute_CRC(CRCEngine &crc) const
 	crc(IsRadBeam);
 	crc(IsRadEruption);
 	crc(RadLevel);
+	if (RadType != RadiationTypes::GENERAL) {
+		crc(Rule->RadiationKinds.Name(RadType));
+	}
 	crc(IsLimboLaunch);
 	crc(IsFireOnce);
 	crc(IsLaser);
@@ -786,6 +793,7 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(EmissiveStrength);
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		Keys.Serialize(stream);
+		stream.Serialize(RadType);
 	}
 	// IvanImageData -- found again from IvanImage the first time a bomb of this weapon is drawn.
 	// IvanImageLooked

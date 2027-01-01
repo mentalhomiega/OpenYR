@@ -11,6 +11,7 @@
 
 #include "autotest.h"
 #include "dbgprint.h"
+#include "droppedfile.h"
 #include "gamewindow.h"
 #include "hangwatch.h"
 #include "resource.h"
@@ -197,6 +198,9 @@ void Handle_SDL_Event(SDL_Event const & sdlevent)
 	}
 
 	std::vector<WindowEvent> events;
+	if (sdlevent.type == SDL_EVENT_DROP_FILE && sdlevent.drop.data != NULL) {
+		Dropped_File_Set(sdlevent.drop.data);
+	}
 	Window_Events_From_SDL(sdlevent, Pixel_Density(), _Input.Modifiers(), events);
 	for (WindowEvent & event : events) {
 		if (event.Type == WINDOW_EVENT_KEY_DOWN && continued) {

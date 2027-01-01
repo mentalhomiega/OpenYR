@@ -10,6 +10,7 @@
 #include "launcher_content.h"
 
 #include "launcher_core.h"
+#include "launcher_pack.h"
 #include "launcher_system.h"
 #include "setup_core.h"
 #include "setup_files.h"
@@ -1365,7 +1366,32 @@ ResultType Copy_Offer(DataType const & data, OfferType const & offer, std::wstri
 }
 
 
-bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std::uint64_t limit, std::wstring & error, ContinueType const & keep_going)
+std::wstring Safe_Zip_Path(std::string const & name)
+{
+	return Safe_Entry_Path(name).generic_wstring();
+}
+
+
+// Whether an install copies or unpacks the file: never a program, and only what belongs to a mod whose files are known.
+static bool Is_Wanted(ModType const & mod, std::wstring const & relative)
+{
+	if (Is_Program_File(relative)) {
+		return false;
+	}
+	if (mod.Root.has_value()) {
+		std::wstring const prefix = mod.Root->empty() ? std::wstring() : *mod.Root + L"/";
+		if (!Same_Text(relative.substr(0, prefix.size()), prefix)) {
+			return false;
+		}
+		return !mod.LeaveOut || !mod.LeaveOut(relative.substr(prefix.size()));
+	}
+	fs::path const path = fs::path(relative).make_preferred();
+	return mod.Files.empty() || Same_Text(path.filename().wstring(), L"mod.ini") || setup::Path_Matches_Below(mod.Files, path.wstring());
+}
+
+
+bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std::uint64_t limit, std::wstring & error, ContinueType const & keep_going,
+	std::function<bool(std::wstring const & relative)> const & wanted)
 {
 	error.clear();
 	if (limit == 0) {
@@ -1388,7 +1414,7 @@ bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std
 	std::uint64_t total = 0;
 	for (mz_uint index = 0; keep_going && index < mz_zip_reader_get_num_files(&zip); index++) {
 		mz_zip_archive_file_stat stat{};
-		if (mz_zip_reader_file_stat(&zip, index, &stat)) {
+		if (mz_zip_reader_file_stat(&zip, index, &stat) && (!wanted || wanted(Safe_Zip_Path(stat.m_filename)))) {
 			total += stat.m_uncomp_size;
 		}
 	}
@@ -1417,6 +1443,12 @@ bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std
 			break;
 		}
 
+		bool const is_folder = mz_zip_reader_is_file_a_directory(&zip, index);
+		if (!is_folder && wanted && !wanted(relative.generic_wstring())) {
+			setup::Log_Line(L"  left out " + relative.wstring());
+			continue;
+		}
+
 		unpacked += stat.m_uncomp_size;
 		if (unpacked > limit) {
 			ok = false;
@@ -1426,8 +1458,11 @@ bool Extract_Zip(std::wstring const & zip_path, std::wstring const & folder, std
 
 		fs::path const target = fs::path(folder) / relative;
 		std::error_code made;
-		if (mz_zip_reader_is_file_a_directory(&zip, index)) {
-			fs::create_directories(target, made);
+		if (is_folder) {
+			// A folder of a pack is made with its first file, so one whose files are all left out is not there.
+			if (!wanted) {
+				fs::create_directories(target, made);
+			}
 			continue;
 		}
 
@@ -1491,6 +1526,13 @@ static std::wstring Join_Names(std::vector<std::wstring> const & names)
 		text += (text.empty() ? L"" : L", ") + name;
 	}
 	return text;
+}
+
+
+// What is said of a source that holds neither a mod.ini nor a file the mod is known by.
+static std::wstring Not_The_Mod_Text(ModType const & mod)
+{
+	return L"It does not look like " + mod.Name + L": there is no mod.ini and none of " + Join_Names(mod.Markers) + L" near the top of the file.";
 }
 
 
@@ -1704,22 +1746,34 @@ static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & place
 	std::wstring const merged = stage + L"\\merged";
 	std::error_code made;
 	std::wstring root = unpack;
+	if (mod.Root.has_value()) {
+		root = (fs::path(unpack) / fs::path(*mod.Root).make_preferred()).wstring();
+		for (auto const & added : mod.Added) {
+			fs::path const file = fs::path(root) / fs::path(added.first).make_preferred();
+			fs::create_directories(file.parent_path(), made);
+			if (!Write_To_Disk(file.wstring(), added.second)) {
+				Remove_All(unpack);
+				error = L"Could not write " + file.filename().wstring() + L" of " + mod.Name + L".";
+				return ResultType::Failed;
+			}
+		}
+	}
 	std::vector<fs::path> entries;
 	for (fs::directory_iterator it(fs::path(unpack), made), end; !made && it != end; it.increment(made)) {
 		entries.push_back(it->path());
 	}
 	if (entries.empty()) {
 		Remove_All(unpack);
-		error = L"There are no files to install.";
+		error = require_ini && !add && !mod.Markers.empty() ? Not_The_Mod_Text(mod) : std::wstring(L"There are no files to install.");
 		return ResultType::Failed;
 	}
 
 	std::wstring const target = places.Mods + L"\\" + mod.Folder;
 	// A patch may hold nothing but one of the mod's folders, which then does not wrap it.
 	Drop_Blank_Manifest(mod, unpack);
-	bool const top_folder = entries.size() == 1 && fs::is_directory(entries.front(), made) && !(add && Is_Mod_Subfolder(mod, target, entries.front().filename().wstring()));
-	if (fs::exists(fs::path(unpack) / L"mod.ini", made)) {
-		root = unpack;
+	bool const top_folder = !mod.Root.has_value() && entries.size() == 1 && fs::is_directory(entries.front(), made) && !(add && Is_Mod_Subfolder(mod, target, entries.front().filename().wstring()));
+	if (mod.Root.has_value() || fs::exists(fs::path(unpack) / L"mod.ini", made)) {
+		// The root is known.
 	} else if (top_folder) {
 		root = entries.front().wstring();
 		Drop_Blank_Manifest(mod, root);
@@ -1742,7 +1796,7 @@ static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & place
 			Remove_All(unpack);
 			error = mod.Markers.empty()
 				? L"There is no mod.ini at the top of the file or in its single top folder, so it does not look like a mod."
-				: L"It does not look like " + mod.Name + L": there is no mod.ini and none of " + Join_Names(mod.Markers) + L" near the top of the file.";
+				: Not_The_Mod_Text(mod);
 			return ResultType::Failed;
 		}
 	}
@@ -1809,11 +1863,13 @@ static bool Copy_Mod_Folder(ModType const & mod, fs::path const & from, fs::path
 			continue;
 		}
 		if (entry.is_directory(failed)) {
-			fs::create_directories(target, failed);
+			if (!mod.Root.has_value()) {
+				fs::create_directories(target, failed);
+			}
 		} else if (entry.is_regular_file(failed)) {
 			// Files that are not the mod's are not even copied. The exact filter runs on the mod root afterwards.
 			fs::path const below = fs::relative(entry.path(), from);
-			if (!mod.Files.empty() && !Same_Text(below.filename().wstring(), L"mod.ini") && !setup::Path_Matches_Below(mod.Files, below.wstring())) {
+			if (!Is_Wanted(mod, below.generic_wstring())) {
 				left_out.push_back(below.wstring());
 				continue;
 			}
@@ -1905,7 +1961,7 @@ static ResultType Install_Mod_From_Path_Steps(ModType const & mod, PlacesType co
 	auto const keep_going = Progress_Gate(options, stage_name);
 	bool const unpacked = is_folder
 		? Copy_Mod_Folder(mod, fs::path(path), fs::path(unpack), mod.UnpackedLimit != 0 ? mod.UnpackedLimit : DefaultUnpackedLimit, error, keep_going)
-		: Extract_Zip(path, unpack, mod.UnpackedLimit, error, keep_going);
+		: Extract_Zip(path, unpack, mod.UnpackedLimit, error, keep_going, [&mod](std::wstring const & relative) { return Is_Wanted(mod, relative); });
 	if (!unpacked) {
 		Remove_All(stage);
 		return error.empty() && options.Cancelled && options.Cancelled() ? ResultType::Cancelled : ResultType::Failed;

@@ -294,6 +294,9 @@ class BuildingClass : public TechnoClass
 		*/
 		bool IsSurvivorless;
 
+		// A PreventCrewEscape warhead (Phobos) destroyed the structure, so no crew comes out. Passengers and occupants still do.
+		bool IsCrewTrapped = false;
+
 		/*
 		**	These state control variables are used by the obelisk for the charging
 		**	animation.

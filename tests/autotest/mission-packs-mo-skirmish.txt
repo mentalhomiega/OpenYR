@@ -1,0 +1,65 @@
+; A Mental Omega skirmish before and after a mission of a big mission pack (Foehn Rising), whose rules, art, AI, sounds, texts and
+; archives differ from Mental Omega's: "typesread 3" says "sync same as the first" and "image same as the first", and the last
+; two hashes equal the first two. The second game runs with the pack's content ("typesread 2" differs).
+; Run: scripts/run_autotest.ps1 -Script src-agent125/tests/autotest/mission-packs-mo-skirmish.txt -Build agent125 -Menus -MenuStyle Modern -Settings "[Options]`r`nDebugMode=yes" -Mods "MentalOmega,mods/FoehnRising" -Seconds 400 -Filter "AUTOTEST (typesread|packstate|hash|ui|typeart|selected)|now those|Exception"
+ui waitfor backdrop 90
+ui wait 2000
+ui press Single Player
+ui waitbutton Skirmish 60
+ui wait 500
+ui press Skirmish
+ui waitfor ok 60
+ui wait 1500
+ui click ok
+0 continuelose
+0 typesread
+10 hash
+20 packstate Name:E1
+20 typeart
+100 hash
+110 command Options
+110 waitgame 100000
+ui waitfor abort 200
+ui wait 700
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui waitfor backdrop 60
+ui wait 2000
+ui click cancel
+ui wait 1000
+ui waitbutton Campaign 60
+ui press Campaign
+ui waitfor missions 60
+ui wait 1000
+ui press Custom
+ui wait 1500
+ui selected missions
+ui press Start
+20 packstate Name:E1
+40 command QuickSave
+60 command QuickLoad
+70 packstate Name:E1
+90 command Options
+90 waitgame 100000
+ui waitfor abort 200
+ui wait 700
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui waitfor backdrop 60
+ui wait 2000
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor ok 60
+ui wait 1500
+ui click ok
+10 hash
+20 packstate Name:E1
+20 typeart
+100 hash
+110 quit

@@ -1,0 +1,32 @@
+; Radiation types of Phobos, with the rules of phobos-radiation.ini. A Grizzly tank leaves TestOwnedRad on an enemy power plant and a
+; Rhino tank, a Lasher tank leaves TestBlastRad on enemy soldiers.
+; Expected:
+;   "radiation TestOwnedRad reaches HTNK ... by MTNK of" the player's country every 20 frames and "reaches GAPOWR" every 30, twice for each
+;     site, with at most 15 points a dose (RadLevelMax 150 times RadLevelFactor 0.1), falling every 40 frames until the site is gone after 150.
+;   "took 0" for the player's own tank beside them, as the warhead has AffectsAllies=no and the site knows its owner.
+;   "radiation TestBlastRad reaches E2 ... by - of -" every 50 frames, and each hit shows a TWLT036 animation.
+;   After the Grizzly dies at 90 its site goes on with "by - of" the same house.
+;   Without the keys every site is plain radiation: no "radiation" line, and the power plant is not hurt.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-radiation.txt -Seconds 60 -Uncapped -Filter "AUTOTEST *(radiation|fire )|where|anims|savetrip [a-z]+:|differs|Exception"
+1 savetrip radiation 70 40
+1 savetrip quit
+10 rules phobos-radiation.ini
+12 firelog 1
+30 command CenterBase
+35 reveal
+40 grantunit MTNK 54 38
+41 grantunit LTNK 54 34
+42 grantunit MTNK 61 39
+46 enemy HTNK 62 38
+47 enemy GAPOWR 62 40
+48 enemy E2 62 32
+49 enemy E2 63 32
+50 forceattack MTNK 62 39
+50 forceattack LTNK 62 32
+90 kill MTNK 1
+110 where GAPOWR
+115 where MTNK
+121 where HTNK
+151 liveanims TWLT036
+230 where GAPOWR
+240 quit

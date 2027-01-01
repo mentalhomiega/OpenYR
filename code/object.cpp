@@ -144,6 +144,7 @@
 #include "tevent.h"
 #include "tracker.h"
 #include "watchview.h"
+#include "warhead.h"
 
 #include <algorithm>
 #include <cmath>
@@ -1924,8 +1925,10 @@ ResultType ObjectClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 				}
 			}
 
+			// A Nonprovocative warhead (Phobos) springs neither of the two events.
+			bool const provokes = warhead == NULL || !warhead->Keys.IsNonprovocative;
 			if (IsActive) {
-				if (source) {
+				if (source && provokes) {
 					if (Tag && result != RESULT_DESTROYED) {
 						Tag->Spring(TEVENT_ATTACKED, this, CELL_NONE, 0, source);
 					}
@@ -1933,7 +1936,7 @@ ResultType ObjectClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 			}
 
 			if (IsActive) {
-				if (source) {
+				if (source && provokes) {
 					if (Tag && result != RESULT_DESTROYED) {
 						Tag->Spring(TEVENT_ATTACKED_BY, this, CELL_NONE, 0, source);
 					}

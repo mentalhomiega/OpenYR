@@ -21,7 +21,7 @@ None of this is saved. A new game or a loaded save starts with every switch off,
 
 Full power makes the player's power count as full, so production runs at full speed and structures stay online. The raw power output shown on the sidebar does not change, and a blackout or a drained power plant still takes that plant offline.
 
-Invulnerable units blocks damage to the player's units and buildings. Healing still applies, and other houses take damage as usual.
+Invulnerable units blocks damage to the player's units and buildings, and to those of a house the mission lets the player command (`PlayerControl=yes` in the map). Those units also cannot be erased by a temporal weapon, taken over by mind control, abducted or robbed of their driver. Healing still applies, trigger actions that destroy or hand over units still work, and other houses take damage as usual.
 
 Heal selected restores full strength to the player's selected units and buildings. Promote selected raises the selected trainable units by one rank, from rookie to veteran and from veteran to elite. Destroy selected destroys the selected units and buildings through the normal death path, and invulnerable units does not stop it.
 

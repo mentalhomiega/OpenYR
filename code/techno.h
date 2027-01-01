@@ -300,7 +300,10 @@ class TechnoClass :	public RadioClass,
 		void Update_Threat_In_Cell(void);
 		void Release_Held_Vehicle(TechnoClass * holder);
 		void Release_Locomotor(bool clear_target);
-		void Imbue_Locomotor(TechnoClass * source, ClassID const & locomotor);
+		void Imbue_Locomotor(TechnoClass * source, WarheadTypeClass const * warhead);
+
+		// What divides the damage of a hit with the warhead from that house: the country, the crates, the attached effects and the rank.
+		double Armor_Multiplier_Against(WarheadTypeClass const * warhead, HouseClass const * attacker);
 		void Clear_Direct_Rocker_Link(void);
 
 		// The frame this object can call its next airstrike, and the planes of the strike still out.
@@ -621,6 +624,18 @@ class TechnoClass :	public RadioClass,
 		int AutoDeathFrame;
 		bool IsAutoDeathPending;
 		bool IsAutoDeathTracked;
+
+		// The bursts without animations left of AnimList.CreationInterval (Phobos), over all the warheads this object fires.
+		int BlastAnimWait = 0;
+
+		// MindControl.ThreatDelay (Phobos): the frame from which the former allies of a unit under mind control aim at it on their own.
+		int ControlledThreatFrame = 0;
+		bool Is_Spared_After_Capture(TechnoClass const * shooter) const;
+
+		// The number of times the selection was cleared when the object left the map with a shot that it was selected for, or -1. It is
+		// selected again on landing when the selection was not cleared since (Phobos UnlimboDetonate). Not part of the simulation.
+		int SelectionAtShot = -1;
+		bool Is_Selected_When_Landed(void);
 
 		/*
 		 * This is the countdown that keeps the targeting laser drawn from this object to
@@ -1068,6 +1083,7 @@ class TechnoClass :	public RadioClass,
 		virtual BulletClass * Fire_At(AbstractClass * target, int which=0);
 		void Fire_Shots_At(AbstractClass * target, int which);
 		int Fire_Damage(WeaponTypeClass const * weapon) const;
+		double Firepower_Multiplier(void) const;
 		int Estimated_Damage(TechnoClass const * target, WeaponTypeClass const * weapon) const;
 		virtual int Weapon_Range(int which) const override;
 		int Modified_Weapon_Range(WeaponTypeClass const * weapon) const;

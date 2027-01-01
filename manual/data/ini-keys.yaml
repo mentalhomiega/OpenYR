@@ -2716,6 +2716,42 @@ AffectTypes:
       source: code/effecttype.cpp
       guard: null
     level: EffectTypeClass
+AffectsAbovePercent:
+  key: AffectsAbovePercent
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '0.0'
+      declared_in: WarheadKeys
+      member: AffectsAbovePercent
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+AffectsAir:
+  key: AffectsAir
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadKeys
+      member: IsAffectsAir
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 AffectsAllies:
   key: AffectsAllies
   scopes:
@@ -2734,6 +2770,24 @@ AffectsAllies:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+AffectsBelowPercent:
+  key: AffectsBelowPercent
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: WarheadKeys
+      member: AffectsBelowPercent
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 AffectsEnemies:
   key: AffectsEnemies
   scopes:
@@ -2751,6 +2805,111 @@ AffectsEnemies:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+AffectsGround:
+  key: AffectsGround
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadKeys
+      member: IsAffectsGround
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+AffectsInvokerOnly:
+  key: AffectsInvokerOnly
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadKeys
+      member: IsAffectsInvokerOnly
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+AffectsInvokerOnly.IgnoreInvokerState:
+  key: AffectsInvokerOnly.IgnoreInvokerState
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadCombatDefaults
+      member: IsInvokerStateIgnored
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: IsInvokerStateIgnored
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+AffectsInvokerOnly.Reverse:
+  key: AffectsInvokerOnly.Reverse
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadKeys
+      member: IsAffectsInvokerOnlyReversed
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+AffectsNeutral:
+  key: AffectsNeutral
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadKeys
+      member: IsAffectsNeutral
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 AffectsOwner:
   key: AffectsOwner
   scopes:
@@ -2786,6 +2945,42 @@ AffectsTarget:
       source: code/effecttype.cpp
       guard: null
     level: EffectTypeClass
+AffectsUnderground:
+  key: AffectsUnderground
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadKeys
+      member: IsAffectsUnderground
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+AffectsVeterancy:
+  key: AffectsVeterancy
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: AffectsVeterancy
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 Agent:
   key: Agent
   scopes:
@@ -3688,6 +3883,39 @@ AllowBypassBuildLimit:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AllowDamageOnSelf:
+  key: AllowDamageOnSelf
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadGeneralDefaults
+      member: IsFirerHurt
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadGeneralDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: IsFirerHurt
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 AllowParallelAIQueues:
   key: AllowParallelAIQueues
   scopes:
@@ -4134,6 +4362,24 @@ AltPalette:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+AltPalette.ApplyLighting:
+  key: AltPalette.ApplyLighting
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimPlaceKeys
+      member: IsAltPaletteLit
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
 AlternateTheaterArt:
   key: AlternateTheaterArt
   scopes:
@@ -4338,6 +4584,21 @@ Ammo:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '0'
+      declared_in: WarheadEffectKeys
+      member: Ammo
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
 AmmoCrateDamage:
   key: AmmoCrateDamage
   scopes:
@@ -4488,6 +4749,60 @@ AnimAux2:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+AnimCraterDestroyTiberium:
+  key: AnimCraterDestroyTiberium
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: AnimGeneralDefaults
+      member: IsTiberiumDestroyed
+      source: code/animkeys.h
+      guard: null
+    level: AnimGeneralDefaults
+AnimDamage.ApplyFirepowerMult:
+  key: AnimDamage.ApplyFirepowerMult
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimCombatDefaults
+      member: IsFirepowerUsed
+      source: code/animkeys.h
+      guard: null
+    level: AnimCombatDefaults
+AnimDamage.DealtByInvoker:
+  key: AnimDamage.DealtByInvoker
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimCombatDefaults
+      member: IsDealtByInvoker
+      source: code/animkeys.h
+      guard: null
+    level: AnimCombatDefaults
 AnimHigh:
   key: AnimHigh
   scopes:
@@ -4555,6 +4870,96 @@ AnimList:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+AnimList.CreateAll:
+  key: AnimList.CreateAll
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadBlastKeys
+      member: IsAll
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
+AnimList.CreationInterval:
+  key: AnimList.CreationInterval
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: WarheadBlastKeys
+      member: Interval
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
+AnimList.PickRandom:
+  key: AnimList.PickRandom
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadBlastKeys
+      member: IsRandom
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
+AnimList.ScatterMax:
+  key: AnimList.ScatterMax
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '-1.0'
+      declared_in: WarheadBlastKeys
+      member: ScatterMax
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
+AnimList.ScatterMin:
+  key: AnimList.ScatterMin
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '-1.0'
+      declared_in: WarheadBlastKeys
+      member: ScatterMin
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
 AnimLow:
   key: AnimLow
   scopes:
@@ -4621,6 +5026,24 @@ AnimToInfantry:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AnimZAdjust:
+  key: AnimZAdjust
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadBlastKeys
+      member: AnimZAdjust
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
 Animation:
   key: Animation
   scopes:
@@ -4903,6 +5326,39 @@ ApplyDamage:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+ApplyPerTargetEffectsOnDetonate:
+  key: ApplyPerTargetEffectsOnDetonate
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadCombatDefaults
+      member: IsPerTargetAtBurst
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadEffectKeys
+      member: IsPerTargetAtBurst
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
 ApproachTarget.PursuitTarget:
   key: ApproachTarget.PursuitTarget
   scopes:
@@ -6684,6 +7140,42 @@ AttachEffects.AttachOnOwnerChange:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AttachFireAnimsToParent:
+  key: AttachFireAnimsToParent
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: IsAttached
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
+AttachedAnimPosition:
+  key: AttachedAnimPosition
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimPlaceKeys
+      member: Attached
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
 AttachedParticleSystem:
   key: AttachedParticleSystem
   scopes:
@@ -6704,6 +7196,20 @@ AttachedParticleSystem:
 AttachedSystem:
   key: AttachedSystem
   scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: AttachedSystem
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
   - applies_to: *id001
     file: rules.ini
     section:
@@ -10304,6 +10810,42 @@ BuildingRepairedSound:
       source: code/phobosbuilding.cpp
       guard: null
     level: PhobosBuildingKeys
+BuildingSell:
+  key: BuildingSell
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadEffectKeys
+      member: IsSell
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+BuildingSell.IgnoreUnsellable:
+  key: BuildingSell.IgnoreUnsellable
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadEffectKeys
+      member: IsSellForced
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
 BuildingSlam:
   key: BuildingSlam
   scopes:
@@ -10376,6 +10918,42 @@ BuildingTypeSelectable:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+BuildingUndeploy:
+  key: BuildingUndeploy
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadEffectKeys
+      member: IsUndeploy
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+BuildingUndeploy.Leave:
+  key: BuildingUndeploy.Leave
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadEffectKeys
+      member: IsUndeployLeaving
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
 BuildingWithPipGroupNumberOffset:
   key: BuildingWithPipGroupNumberOffset
   scopes:
@@ -11003,6 +11581,24 @@ CLDisableRed:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+CLIsBlack:
+  key: CLIsBlack
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadBlastKeys
+      member: IsLightBlack
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
 CMislAcceleration:
   key: CMislAcceleration
   scopes:
@@ -11828,6 +12424,24 @@ CanHideThings:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+CanKill:
+  key: CanKill
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadKeys
+      member: IsDeadly
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 CanOccupyFire:
   key: CanOccupyFire
   scopes:
@@ -12235,6 +12849,24 @@ CellSpread:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+CellSpread.Cylinder:
+  key: CellSpread.Cylinder
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadKeys
+      member: IsCylinder
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 CellSpread.MaxAffect:
   key: CellSpread.MaxAffect
   scopes:
@@ -12269,6 +12901,60 @@ ChainReaction:
       source: code/overtype.cpp
       guard: null
     level: OverlayTypeClass
+ChangeOwner:
+  key: ChangeOwner
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadEffectKeys
+      member: IsChangeOwner
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+ChangeOwner.MindControlAnim:
+  key: ChangeOwner.MindControlAnim
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadEffectKeys
+      member: OwnerAnim
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+ChangeOwner.SetAsMindControl:
+  key: ChangeOwner.SetAsMindControl
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadEffectKeys
+      member: IsOwnerMindControl
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
 Channels:
   key: Channels
   scopes:
@@ -14281,6 +14967,90 @@ CombatAlert.UseFeedbackVoice:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+CombatLightChance:
+  key: CombatLightChance
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: WarheadBlastKeys
+      member: LightChance
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
+CombatLightDetailLevel:
+  key: CombatLightDetailLevel
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '1'
+      declared_in: WarheadVisualDefaults
+      member: LightDetailLevel
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadVisualDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadBlastKeys
+      member: LightDetailLevel
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
+CombatLightDetailLevel.CheckColored:
+  key: CombatLightDetailLevel.CheckColored
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadVisualDefaults
+      member: IsLightDetailForColored
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadVisualDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadBlastKeys
+      member: IsLightDetailForColored
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
 CombatLightSize:
   key: CombatLightSize
   scopes:
@@ -14554,6 +15324,24 @@ ConsideredVehicle:
       source: code/phobosbuilding.cpp
       guard: null
     level: PhobosBuildingKeys
+ConstrainFireAnimsToCellSpots:
+  key: ConstrainFireAnimsToCellSpots
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: IsOnCellSpots
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
 Construction:
   key: Construction
   scopes:
@@ -14675,6 +15463,39 @@ Conventional:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+Conventional.IgnoreUnits:
+  key: Conventional.IgnoreUnits
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadGeneralDefaults
+      member: IsShipsIgnored
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadGeneralDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadBlastKeys
+      member: IsShipsIgnored
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
 Convert.AffectedHouses:
   key: Convert.AffectedHouses
   scopes:
@@ -15466,6 +16287,24 @@ Crater:
       source: code/smudtype.cpp
       guard: null
     level: SmudgeTypeClass
+Crater.DestroyTiberium:
+  key: Crater.DestroyTiberium
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimImpactKeys
+      member: IsTiberiumDestroyed
+      source: code/animkeys.h
+      guard: null
+    level: AnimImpactKeys
 CraterLevel:
   key: CraterLevel
   scopes:
@@ -15567,6 +16406,57 @@ CreateAircraftSound:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+CreateAnimsOnZeroDamage:
+  key: CreateAnimsOnZeroDamage
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadGeneralDefaults
+      member: IsAnimWithoutDamage
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadGeneralDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadBlastKeys
+      member: IsAnimWithoutDamage
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
+CreateGap:
+  key: CreateGap
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: WarheadEffectKeys
+      member: GapRange
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
 CreateInfantrySound:
   key: CreateInfantrySound
   scopes:
@@ -17655,6 +18545,60 @@ Damage:
       source: code/tiberium.cpp
       guard: null
     level: TiberiumClass
+Damage.ApplyFirepowerMult:
+  key: Damage.ApplyFirepowerMult
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimDamageKeys
+      member: IsFirepowerUsed
+      source: code/animkeys.h
+      guard: null
+    level: AnimDamageKeys
+Damage.ApplyOncePerLoop:
+  key: Damage.ApplyOncePerLoop
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimDamageKeys
+      member: IsOncePerLoop
+      source: code/animkeys.h
+      guard: null
+    level: AnimDamageKeys
+Damage.DealtByInvoker:
+  key: Damage.DealtByInvoker
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimDamageKeys
+      member: IsDealtByInvoker
+      source: code/animkeys.h
+      guard: null
+    level: AnimDamageKeys
 Damage.Delay:
   key: Damage.Delay
   scopes:
@@ -17724,6 +18668,90 @@ DamageAirThreshold:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+DamageAlliesMultiplier:
+  key: DamageAlliesMultiplier
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: WarheadCombatDefaults
+      member: AlliesMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: AlliesMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+DamageAlliesMultiplier.Berzerk:
+  key: DamageAlliesMultiplier.Berzerk
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadCombatDefaults
+      member: BerzerkAlliesMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: BerzerkAlliesMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+DamageAlliesMultiplier.NotAffectsEnemies:
+  key: DamageAlliesMultiplier.NotAffectsEnemies
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadCombatDefaults
+      member: SparingAlliesMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
 DamageDelay:
   key: DamageDelay
   scopes:
@@ -17742,6 +18770,72 @@ DamageDelay:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+DamageEnemiesMultiplier:
+  key: DamageEnemiesMultiplier
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: WarheadCombatDefaults
+      member: EnemiesMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: EnemiesMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+DamageEnemiesMultiplier.Berzerk:
+  key: DamageEnemiesMultiplier.Berzerk
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadCombatDefaults
+      member: BerzerkEnemiesMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: BerzerkEnemiesMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 DamageFireTypes:
   key: DamageFireTypes
   scopes:
@@ -17777,6 +18871,90 @@ DamageLevels:
       source: code/overtype.cpp
       guard: null
     level: OverlayTypeClass
+DamageOwnerMultiplier:
+  key: DamageOwnerMultiplier
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: WarheadCombatDefaults
+      member: OwnerMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: OwnerMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+DamageOwnerMultiplier.Berzerk:
+  key: DamageOwnerMultiplier.Berzerk
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadCombatDefaults
+      member: BerzerkOwnerMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: BerzerkOwnerMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+DamageOwnerMultiplier.NotAffectsEnemies:
+  key: DamageOwnerMultiplier.NotAffectsEnemies
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadCombatDefaults
+      member: SparingOwnerMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
 DamageParticleSystems:
   key: DamageParticleSystems
   scopes:
@@ -17910,6 +19088,24 @@ DamageSound:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+DamageSourceHealthMultiplier:
+  key: DamageSourceHealthMultiplier
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '0.0'
+      declared_in: WarheadKeys
+      member: SourceHealthMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 DamageSparks:
   key: DamageSparks
   scopes:
@@ -17944,6 +19140,24 @@ DamageSparksParticleSystems:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+DamageTargetHealthMultiplier:
+  key: DamageTargetHealthMultiplier
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '0.0'
+      declared_in: WarheadKeys
+      member: TargetHealthMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 DamageToFirestormDamageCoefficient:
   key: DamageToFirestormDamageCoefficient
   scopes:
@@ -18247,6 +19461,39 @@ Debris.Chance:
       source: code/tiberium.cpp
       guard: null
     level: TiberiumClass
+Debris.Conventional:
+  key: Debris.Conventional
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadGeneralDefaults
+      member: IsDebrisConventional
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadGeneralDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadBlastKeys
+      member: IsDebrisConventional
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
 DebrisAnims:
   key: DebrisAnims
   scopes:
@@ -18256,7 +19503,7 @@ DebrisAnims:
       kind: identifier
       source: object-type
     value_type: list of AnimTypes
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: ''
       declared_in: TechnoTypeClass
@@ -18264,6 +19511,21 @@ DebrisAnims:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadBlastKeys
+      member: DebrisAnims
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
 DebrisMaximums:
   key: DebrisMaximums
   scopes:
@@ -18295,6 +19557,25 @@ DebrisMaximums:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+DebrisMinimums:
+  key: DebrisMinimums
+  scopes:
+  - applies_to:
+    - TechnoType
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of integers
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DebrisKeys
+      member: Minimums
+      source: code/warheadkeys.h
+      guard: null
+    level: DebrisKeys
 DebrisTypes:
   key: DebrisTypes
   scopes:
@@ -18326,6 +19607,25 @@ DebrisTypes:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+DebrisTypes.Limit:
+  key: DebrisTypes.Limit
+  scopes:
+  - applies_to:
+    - TechnoType
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DebrisKeys
+      member: IsLimited
+      source: code/warheadkeys.h
+      guard: null
+    level: DebrisKeys
 DebugKeysEnabled:
   key: DebugKeysEnabled
   scopes:
@@ -19648,6 +20948,42 @@ DestroyableCliffs:
       source: code/isotype.cpp
       guard: null
     level: IsometricTileTypeClass
+DetachOnCloak:
+  key: DetachOnCloak
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: AnimVisibilityKeys
+      member: IsDetachedOnCloak
+      source: code/animkeys.h
+      guard: null
+    level: AnimVisibilityKeys
+DetachedReport:
+  key: DetachedReport
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: sound
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimImpactKeys
+      member: DetachedReport
+      source: code/animkeys.h
+      guard: null
+    level: AnimImpactKeys
 DetailBufferZoneWidth:
   key: DetailBufferZoneWidth
   scopes:
@@ -19840,6 +21176,132 @@ Detonate.Weapon:
       source: code/suprphobos.cpp
       guard: null
     level: PhobosSuperKeys
+DetonateOnAllMapObjects:
+  key: DetonateOnAllMapObjects
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadShotKeys
+      member: IsEverywhere
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadShotKeys
+DetonateOnAllMapObjects.AffectTypes:
+  key: DetonateOnAllMapObjects.AffectTypes
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of TechnoTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadShotKeys
+      member: EverywhereTypes
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadShotKeys
+DetonateOnAllMapObjects.AffectsHouse:
+  key: DetonateOnAllMapObjects.AffectsHouse
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadShotKeys
+      member: EverywhereHouses
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadShotKeys
+DetonateOnAllMapObjects.AffectsTarget:
+  key: DetonateOnAllMapObjects.AffectsTarget
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected targets
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadShotKeys
+      member: EverywhereTargets
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadShotKeys
+DetonateOnAllMapObjects.Full:
+  key: DetonateOnAllMapObjects.Full
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadShotKeys
+      member: IsEverywhereFull
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadShotKeys
+DetonateOnAllMapObjects.IgnoreTypes:
+  key: DetonateOnAllMapObjects.IgnoreTypes
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of TechnoTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadShotKeys
+      member: EverywhereSpared
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadShotKeys
+DetonateOnAllMapObjects.RequireVerses:
+  key: DetonateOnAllMapObjects.RequireVerses
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadShotKeys
+      member: IsEverywhereByVerses
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadShotKeys
 DetonationAltitude:
   key: DetonationAltitude
   scopes:
@@ -24969,6 +26431,24 @@ ExpireWeapon.UseInvokerAsOwner:
       source: code/effecttype.cpp
       guard: null
     level: EffectTypeClass
+ExplodeOnWater:
+  key: ExplodeOnWater
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimImpactKeys
+      member: IsExplodingOnWater
+      source: code/animkeys.h
+      guard: null
+    level: AnimImpactKeys
 ExplodeTurretIndex:
   key: ExplodeTurretIndex
   scopes:
@@ -25354,6 +26834,24 @@ ExtraPower:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+ExtraShadow:
+  key: ExtraShadow
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: AnimImpactKeys
+      member: IsFlightShadowDrawn
+      source: code/animkeys.h
+      guard: null
+    level: AnimImpactKeys
 ExtraUnitLight:
   key: ExtraUnitLight
   scopes:
@@ -26197,6 +27695,24 @@ FireAngle:
       applies_to: *id003
     precedence: read more than once -- the art.ini value is applied last and overrides the others
     level: TechnoTypeClass
+FireAnimDisallowedLandTypes:
+  key: FireAnimDisallowedLandTypes
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: RefusedLands
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
 FireInTransport:
   key: FireInTransport
   scopes:
@@ -30239,6 +31755,24 @@ HideIfNoOre:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+HideIfNoOre.Threshold:
+  key: HideIfNoOre.Threshold
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: AnimPlaceKeys
+      member: OreThreshold
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
 High:
   key: High
   scopes:
@@ -35454,6 +36988,114 @@ IvanBomb.Detachable:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+IvanBomb.Detonate:
+  key: IvanBomb.Detonate
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadEffectKeys
+      member: IsSetOffBombs
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+IvanBomb.Detonate.AffectTypes:
+  key: IvanBomb.Detonate.AffectTypes
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of TechnoTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadEffectKeys
+      member: SetOffPlanters
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+IvanBomb.Detonate.AffectsParasite:
+  key: IvanBomb.Detonate.AffectsParasite
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadEffectKeys
+      member: IsSetOffOnParasites
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+IvanBomb.Detonate.PenetratesGarrison:
+  key: IvanBomb.Detonate.PenetratesGarrison
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadEffectKeys
+      member: IsSetOffInGarrisons
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+IvanBomb.Detonate.PenetratesTransport:
+  key: IvanBomb.Detonate.PenetratesTransport
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadEffectKeys
+      member: IsSetOffInTransports
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+IvanBomb.Detonate.SameInvokerOnly:
+  key: IvanBomb.Detonate.SameInvokerOnly
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadEffectKeys
+      member: IsSetOffOwnOnly
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
 IvanBomb.DetonateOnSell:
   key: IvanBomb.DetonateOnSell
   scopes:
@@ -35671,7 +37313,7 @@ JumpjetAccel:
       kind: identifier
       source: object-type
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: TechnoTypeClass
@@ -35679,6 +37321,21 @@ JumpjetAccel:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: JumpjetAccel
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
 JumpjetClimb:
   key: JumpjetClimb
   scopes:
@@ -35688,7 +37345,7 @@ JumpjetClimb:
       kind: identifier
       source: object-type
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: TechnoTypeClass
@@ -35696,6 +37353,21 @@ JumpjetClimb:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: JumpjetClimb
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
 JumpjetCrash:
   key: JumpjetCrash
   scopes:
@@ -35705,7 +37377,7 @@ JumpjetCrash:
       kind: identifier
       source: object-type
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: TechnoTypeClass
@@ -35713,6 +37385,21 @@ JumpjetCrash:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: JumpjetCrash
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
 JumpjetDeviation:
   key: JumpjetDeviation
   scopes:
@@ -35722,7 +37409,7 @@ JumpjetDeviation:
       kind: identifier
       source: object-type
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: TechnoTypeClass
@@ -35730,6 +37417,21 @@ JumpjetDeviation:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: JumpjetDeviation
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
 JumpjetHeight:
   key: JumpjetHeight
   scopes:
@@ -35739,7 +37441,7 @@ JumpjetHeight:
       kind: identifier
       source: object-type
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: TechnoTypeClass
@@ -35747,6 +37449,21 @@ JumpjetHeight:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: JumpjetHeight
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
 JumpjetNoWobbles:
   key: JumpjetNoWobbles
   scopes:
@@ -35756,7 +37473,7 @@ JumpjetNoWobbles:
       kind: identifier
       source: object-type
     value_type: boolean
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: TechnoTypeClass
@@ -35764,6 +37481,21 @@ JumpjetNoWobbles:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: IsJumpjetNoWobbles
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
 JumpjetSpeed:
   key: JumpjetSpeed
   scopes:
@@ -35773,7 +37505,7 @@ JumpjetSpeed:
       kind: identifier
       source: object-type
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: TechnoTypeClass
@@ -35781,6 +37513,21 @@ JumpjetSpeed:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: JumpjetSpeed
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
 JumpjetTurnRate:
   key: JumpjetTurnRate
   scopes:
@@ -35790,7 +37537,7 @@ JumpjetTurnRate:
       kind: identifier
       source: object-type
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: TechnoTypeClass
@@ -35798,6 +37545,21 @@ JumpjetTurnRate:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: JumpjetTurnRate
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
 JumpjetWobbles:
   key: JumpjetWobbles
   scopes:
@@ -35807,7 +37569,7 @@ JumpjetWobbles:
       kind: identifier
       source: object-type
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: TechnoTypeClass
@@ -35815,6 +37577,21 @@ JumpjetWobbles:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: JumpjetWobbles
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
 KeepAlive:
   key: KeepAlive
   scopes:
@@ -35968,6 +37745,114 @@ KillDriver.RemoveVeterancy:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+KillWeapon:
+  key: KillWeapon
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKillKeys
+      member: Weapon
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKillKeys
+KillWeapon.AffectsHouse:
+  key: KillWeapon.AffectsHouse
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKillKeys
+      member: Houses
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKillKeys
+KillWeapon.AffectsTarget:
+  key: KillWeapon.AffectsTarget
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected targets
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKillKeys
+      member: Targets
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKillKeys
+KillWeapon.OnFirer:
+  key: KillWeapon.OnFirer
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKillKeys
+      member: FirerWeapon
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKillKeys
+KillWeapon.OnFirer.AffectsHouse:
+  key: KillWeapon.OnFirer.AffectsHouse
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKillKeys
+      member: FirerHouses
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKillKeys
+KillWeapon.OnFirer.AffectsTarget:
+  key: KillWeapon.OnFirer.AffectsTarget
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected targets
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKillKeys
+      member: FirerTargets
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKillKeys
 Land:
   key: Land
   scopes:
@@ -36037,6 +37922,78 @@ LargeFire:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+LargeFireAnims:
+  key: LargeFireAnims
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: LargeAnims
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
+LargeFireChances:
+  key: LargeFireChances
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: percent list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: LargeChances
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
+LargeFireCount:
+  key: LargeFireCount
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: LargeCount
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
+LargeFireDistances:
+  key: LargeFireDistances
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: percent list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: LargeDistances
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
 LargeSidebarStrips:
   key: LargeSidebarStrips
   scopes:
@@ -36425,6 +38382,24 @@ Layer:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+Layer.UseObjectLayer:
+  key: Layer.UseObjectLayer
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimPlaceKeys
+      member: IsObjectLayer
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
 LeadershipRating:
   key: LeadershipRating
   scopes:
@@ -39370,6 +41345,39 @@ MenuTheme:
       source: code/options.cpp
       guard: null
     level: OptionsClass
+MergeBuildingDamage:
+  key: MergeBuildingDamage
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadCombatDefaults
+      member: IsBuildingDamageMerged
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: IsBuildingDamageMerged
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 Message.Abort:
   key: Message.Abort
   scopes:
@@ -40014,6 +42022,24 @@ MindControl:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+MindControl.Anim:
+  key: MindControl.Anim
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: ControlAnim
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
 MindControl.IgnoreSize:
   key: MindControl.IgnoreSize
   scopes:
@@ -40081,6 +42107,39 @@ MindControl.Permanent.ReplaceSilent:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+MindControl.ThreatDelay:
+  key: MindControl.ThreatDelay
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '0'
+      declared_in: WarheadGeneralDefaults
+      member: ThreatDelay
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadGeneralDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: ThreatDelay
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
 MindControlAttackLineFrames:
   key: MindControlAttackLineFrames
   scopes:
@@ -42880,6 +44939,24 @@ NonVehicle:
       source: code/unittype.cpp
       guard: null
     level: UnitTypeClass
+Nonprovocative:
+  key: Nonprovocative
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadKeys
+      member: IsNonprovocative
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 Normal:
   key: Normal
   scopes:
@@ -43043,6 +45120,24 @@ NotHuman:
       source: code/infatype.cpp
       guard: null
     level: InfantryTypeClass
+NotHuman.DeathSequence:
+  key: NotHuman.DeathSequence
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: WarheadKillKeys
+      member: NotHumanSequence
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKillKeys
 NotWorkingSound:
   key: NotWorkingSound
   scopes:
@@ -45296,6 +47391,108 @@ Parasite:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+Parasite.CullingTarget:
+  key: Parasite.CullingTarget
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected targets
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: ParasiteCulls
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
+Parasite.DisableParticleSystem:
+  key: Parasite.DisableParticleSystem
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadCombatDefaults
+      member: IsParasiteSparkless
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: IsParasiteSparkless
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
+Parasite.GrappleAnim:
+  key: Parasite.GrappleAnim
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: class
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadVisualDefaults
+      member: GrappleAnim
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadVisualDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: GrappleAnim
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
+Parasite.ParticleSystem:
+  key: Parasite.ParticleSystem
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: ParasiteSystem
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
 Parasiteable:
   key: Parasiteable
   scopes:
@@ -46003,6 +48200,195 @@ PenetratesIronCurtain:
       source: code/effecttype.cpp
       guard: null
     level: EffectTypeClass
+PenetratesTransport.CleanSound:
+  key: PenetratesTransport.CleanSound
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: sound
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadEffectKeys
+      member: TransportCleanSound
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+PenetratesTransport.DamageAll:
+  key: PenetratesTransport.DamageAll
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadEffectKeys
+      member: IsTransportDamageAll
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+PenetratesTransport.DamageMultiplier:
+  key: PenetratesTransport.DamageMultiplier
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: WarheadEffectKeys
+      member: TransportDamageMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: WarheadVictimKeys
+      member: TransportDamageMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadVictimKeys
+PenetratesTransport.FatalRate:
+  key: PenetratesTransport.FatalRate
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '0.0'
+      declared_in: WarheadEffectKeys
+      member: TransportFatalRate
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+PenetratesTransport.FatalRateMultiplier:
+  key: PenetratesTransport.FatalRateMultiplier
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: WarheadVictimKeys
+      member: TransportFatalRateMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadVictimKeys
+PenetratesTransport.Level:
+  key: PenetratesTransport.Level
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '10'
+      declared_in: WarheadCombatDefaults
+      member: TransportLevel
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '0'
+      declared_in: WarheadEffectKeys
+      member: TransportLevel
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadVictimKeys
+      member: TransportLevel
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadVictimKeys
+PenetratesTransport.PassThrough:
+  key: PenetratesTransport.PassThrough
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: WarheadEffectKeys
+      member: TransportPassThrough
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+PenetratesTransport.PassThroughMultiplier:
+  key: PenetratesTransport.PassThroughMultiplier
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: WarheadVictimKeys
+      member: TransportPassThroughMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadVictimKeys
 Percent:
   key: Percent
   scopes:
@@ -46547,6 +48933,42 @@ PlacementDelay:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+PlayAnimAboveSurface:
+  key: PlayAnimAboveSurface
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadBlastKeys
+      member: IsAnimRaised
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
+PlayAnimUnderground:
+  key: PlayAnimUnderground
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadBlastKeys
+      member: IsAnimUnderground
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
 PlayIntro:
   key: PlayIntro
   scopes:
@@ -47965,6 +50387,60 @@ PreventAttackMove:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+PreventCrewEscape:
+  key: PreventCrewEscape
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadKillKeys
+      member: IsCrewTrapped
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKillKeys
+PreventOccupantEscape:
+  key: PreventOccupantEscape
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadKillKeys
+      member: IsOccupantsTrapped
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKillKeys
+PreventPassengerEscape:
+  key: PreventPassengerEscape
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadKillKeys
+      member: IsPassengersTrapped
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKillKeys
 PreventScatter:
   key: PreventScatter
   scopes:
@@ -49283,6 +51759,39 @@ Psychedelic:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+Psychedelic.StackingMode:
+  key: Psychedelic.StackingMode
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: string
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadCombatDefaults
+      member: BerzerkStacking
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: BerzerkStacking
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
 PsychicDamage:
   key: PsychicDamage
   scopes:
@@ -49654,7 +52163,7 @@ RadApplicationDelay:
       kind: literal
       name: Radiation
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0'
       declared_in: RulesClass
@@ -49662,6 +52171,87 @@ RadApplicationDelay:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: ApplicationDelay
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+RadApplicationDelay.Building:
+  key: RadApplicationDelay.Building
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: Radiation
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: BuildingApplicationDelay
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: BuildingApplicationDelay
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+RadBuildingDamageMaxCount:
+  key: RadBuildingDamageMaxCount
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: Radiation
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: BuildingDamageMaxCount
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: BuildingDamageMaxCount
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
 RadCannonTurretIndex:
   key: RadCannonTurretIndex
   scopes:
@@ -49706,7 +52296,7 @@ RadColor:
       kind: literal
       name: Radiation
     value_type: color (R,G,B)
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: 0,0,0
       declared_in: RulesClass
@@ -49714,6 +52304,21 @@ RadColor:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: color (R,G,B)
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: Color
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
 RadDurationMultiple:
   key: RadDurationMultiple
   scopes:
@@ -49724,7 +52329,7 @@ RadDurationMultiple:
       kind: literal
       name: Radiation
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0'
       declared_in: RulesClass
@@ -49732,6 +52337,87 @@ RadDurationMultiple:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: DurationMultiple
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+RadHasInvoker:
+  key: RadHasInvoker
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: Radiation
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: IsInvokerKept
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: IsInvokerKept
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+RadHasOwner:
+  key: RadHasOwner
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: Radiation
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: IsOwned
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: IsOwned
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
 RadLevel:
   key: RadLevel
   scopes:
@@ -49759,7 +52445,7 @@ RadLevelDelay:
       kind: literal
       name: Radiation
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0'
       declared_in: RulesClass
@@ -49767,6 +52453,21 @@ RadLevelDelay:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: LevelDelay
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
 RadLevelFactor:
   key: RadLevelFactor
   scopes:
@@ -49777,7 +52478,7 @@ RadLevelFactor:
       kind: literal
       name: Radiation
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0.0'
       declared_in: RulesClass
@@ -49785,6 +52486,21 @@ RadLevelFactor:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: LevelFactor
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
 RadLevelMax:
   key: RadLevelMax
   scopes:
@@ -49795,7 +52511,7 @@ RadLevelMax:
       kind: literal
       name: Radiation
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0'
       declared_in: RulesClass
@@ -49803,6 +52519,21 @@ RadLevelMax:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: LevelMax
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
 RadLightDelay:
   key: RadLightDelay
   scopes:
@@ -49813,7 +52544,7 @@ RadLightDelay:
       kind: literal
       name: Radiation
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0'
       declared_in: RulesClass
@@ -49821,6 +52552,21 @@ RadLightDelay:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: LightDelay
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
 RadLightFactor:
   key: RadLightFactor
   scopes:
@@ -49831,7 +52577,7 @@ RadLightFactor:
       kind: literal
       name: Radiation
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0.0'
       declared_in: RulesClass
@@ -49839,6 +52585,21 @@ RadLightFactor:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: LightFactor
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
 RadSiteWarhead:
   key: RadSiteWarhead
   scopes:
@@ -49849,7 +52610,7 @@ RadSiteWarhead:
       kind: literal
       name: Radiation
     value_type: class
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: none
       declared_in: RulesClass
@@ -49857,6 +52618,87 @@ RadSiteWarhead:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: SiteWarhead
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+RadSiteWarhead.Detonate:
+  key: RadSiteWarhead.Detonate
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: Radiation
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: IsWarheadDetonated
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: IsWarheadDetonated
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+RadSiteWarhead.Detonate.Full:
+  key: RadSiteWarhead.Detonate.Full
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: Radiation
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: IsWarheadDetonatedFull
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: IsWarheadDetonatedFull
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
 RadTintFactor:
   key: RadTintFactor
   scopes:
@@ -49867,7 +52709,7 @@ RadTintFactor:
       kind: literal
       name: Radiation
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0.0'
       declared_in: RulesClass
@@ -49875,6 +52717,38 @@ RadTintFactor:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - RadiationType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypeKeys
+      member: TintFactor
+      source: code/radtype.h
+      guard: null
+    level: RadiationTypeKeys
+RadType:
+  key: RadType
+  scopes:
+  - applies_to: *id006
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponTypeClass
+      member: null
+      source: code/weapon.cpp
+      guard: null
+    level: WeaponTypeClass
 Radar:
   key: Radar
   scopes:
@@ -51602,6 +54476,60 @@ RemoveMindControl.Silent:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+RemoveParasite:
+  key: RemoveParasite
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: IsParasiteRemoved
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
+RemoveParasite.Allow:
+  key: RemoveParasite.Allow
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of TechnoTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: RemovedParasites
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
+RemoveParasite.Disallow:
+  key: RemoveParasite.Disallow
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of TechnoTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: KeptParasites
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
 RenderFrameRate:
   key: RenderFrameRate
   scopes:
@@ -52250,6 +55178,24 @@ Respawn.Weapon:
       source: code/shieldtype.cpp
       guard: null
     level: ShieldTypeClass
+RestrictVisibilityIfCloaked:
+  key: RestrictVisibilityIfCloaked
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimVisibilityKeys
+      member: IsHiddenWithCloaked
+      source: code/animkeys.h
+      guard: null
+    level: AnimVisibilityKeys
 Retaliate:
   key: Retaliate
   scopes:
@@ -52319,6 +55265,165 @@ RetargetSelf.Probability:
       source: code/bullettype.cpp
       guard: null
     level: BulletTypeClass
+ReturnWarhead:
+  key: ReturnWarhead
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadEffectKeys
+      member: ReturnWarhead
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+ReturnWarhead.AffectsHouse:
+  key: ReturnWarhead.AffectsHouse
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadEffectKeys
+      member: ReturnHouses
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+ReturnWarhead.AffectsTarget:
+  key: ReturnWarhead.AffectsTarget
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected targets
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadEffectKeys
+      member: ReturnTargets
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+ReturnWarhead.ApplyChancePerTarget:
+  key: ReturnWarhead.ApplyChancePerTarget
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadCombatDefaults
+      member: IsReturnChancePerTarget
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadEffectKeys
+      member: IsReturnChancePerTarget
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+ReturnWarhead.Chance:
+  key: ReturnWarhead.Chance
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: WarheadEffectKeys
+      member: ReturnChance
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+ReturnWarhead.Damage:
+  key: ReturnWarhead.Damage
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: WarheadEffectKeys
+      member: ReturnDamage
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+ReturnWarhead.FullDetonation:
+  key: ReturnWarhead.FullDetonation
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadEffectKeys
+      member: IsReturnFull
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
+Reveal:
+  key: Reveal
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: WarheadEffectKeys
+      member: RevealRange
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
 RevealByHeight:
   key: RevealByHeight
   scopes:
@@ -52538,6 +55643,24 @@ Reverse:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+ReverseEngineer:
+  key: ReverseEngineer
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadEffectKeys
+      member: IsReverseEngineer
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
 ReverseEngineersVictims:
   key: ReverseEngineersVictims
   scopes:
@@ -52624,6 +55747,42 @@ Rocker:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+Rocker.AmplitudeMultiplier:
+  key: Rocker.AmplitudeMultiplier
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: WarheadKeys
+      member: RockerAmplitudeMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+Rocker.AmplitudeOverride:
+  key: Rocker.AmplitudeOverride
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: RockerAmplitudeOverride
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 Rocks:
   key: Rocks
   scopes:
@@ -55982,6 +59141,39 @@ ShadowTiles:
       source: code/isotype.cpp
       guard: null
     level: IsometricTileTypeClass
+ShakeIsLocal:
+  key: ShakeIsLocal
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadGeneralDefaults
+      member: IsShakeLocal
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadGeneralDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadBlastKeys
+      member: IsShakeLocal
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
 ShakeScreen:
   key: ShakeScreen
   scopes:
@@ -58024,6 +61216,78 @@ SmallFire:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+SmallFireAnims:
+  key: SmallFireAnims
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: SmallAnims
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
+SmallFireChances:
+  key: SmallFireChances
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: percent list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: SmallChances
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
+SmallFireCount:
+  key: SmallFireCount
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: SmallCount
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
+SmallFireDistances:
+  key: SmallFireDistances
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: percent list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimFireKeys
+      member: SmallDistances
+      source: code/animkeys.h
+      guard: null
+    level: AnimFireKeys
 SmallVisceroid:
   key: SmallVisceroid
   scopes:
@@ -60081,6 +63345,42 @@ SpiralRadius:
       source: code/psystype.cpp
       guard: null
     level: ParticleSystemTypeClass
+SplashAnims:
+  key: SplashAnims
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimImpactKeys
+      member: Splashes
+      source: code/animkeys.h
+      guard: null
+    level: AnimImpactKeys
+SplashAnims.PickRandom:
+  key: SplashAnims.PickRandom
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimImpactKeys
+      member: IsSplashRandom
+      source: code/animkeys.h
+      guard: null
+    level: AnimImpactKeys
 SplashList:
   key: SplashList
   scopes:
@@ -60091,7 +63391,7 @@ SplashList:
       kind: literal
       name: CombatDamage
     value_type: typelist
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: ''
       declared_in: RulesClass
@@ -60099,6 +63399,111 @@ SplashList:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadBlastKeys
+      member: Splashes
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
+SplashList.CreateAll:
+  key: SplashList.CreateAll
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadBlastKeys
+      member: IsAll
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
+SplashList.CreationInterval:
+  key: SplashList.CreationInterval
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: WarheadBlastKeys
+      member: Interval
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
+SplashList.PickRandom:
+  key: SplashList.PickRandom
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadBlastKeys
+      member: IsRandom
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
+SplashList.ScatterMax:
+  key: SplashList.ScatterMax
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '-1.0'
+      declared_in: WarheadBlastKeys
+      member: ScatterMax
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
+SplashList.ScatterMin:
+  key: SplashList.ScatterMin
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '-1.0'
+      declared_in: WarheadBlastKeys
+      member: ScatterMin
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadBlastKeys
 Splits:
   key: Splits
   scopes:
@@ -63382,6 +66787,42 @@ SupportPowersTab:
       source: code/optionsettings.cpp
       guard: null
     level: OptionsClass
+SuppressKillWeapons:
+  key: SuppressKillWeapons
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadVictimKeys
+      member: IsKillWeaponsSuppressed
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadVictimKeys
+SuppressKillWeapons.Types:
+  key: SuppressKillWeapons.Types
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of WeaponTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadVictimKeys
+      member: SuppressedKillWeapons
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadVictimKeys
 SuppressReflectDamage:
   key: SuppressReflectDamage
   scopes:
@@ -64307,6 +67748,24 @@ TaskForce:
       source: code/teamtype.cpp
       guard: null
     level: TeamTypeClass
+Taunt:
+  key: Taunt
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadEffectKeys
+      member: IsTaunt
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadEffectKeys
 TeamDelays:
   key: TeamDelays
   scopes:
@@ -64572,6 +68031,72 @@ Temporal:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+Temporal.ApplyMultiplier:
+  key: Temporal.ApplyMultiplier
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadCombatDefaults
+      member: IsWarpMultiplied
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: IsWarpMultiplied
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
+Temporal.ApplyVersus:
+  key: Temporal.ApplyVersus
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadCombatDefaults
+      member: IsWarpByVersus
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadHoldKeys
+      member: IsWarpByVersus
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadHoldKeys
 Temporal.HealthFactor:
   key: Temporal.HealthFactor
   scopes:
@@ -64892,6 +68417,24 @@ Theater:
     note: read twice from the same [Map] entry into the same scenario member, once as the scenario is
       set up and once as the map is read
     level: ScenarioClass
+TheaterPalette:
+  key: TheaterPalette
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimPlaceKeys
+      member: IsTheaterPalette
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
 Theme:
   key: Theme
   scopes:
@@ -65695,6 +69238,42 @@ Tiled:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+Tiled.AlignToCenter:
+  key: Tiled.AlignToCenter
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimPlaceKeys
+      member: IsTiledFromCenter
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
+Tiled.Interval:
+  key: Tiled.Interval
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: AnimPlaceKeys
+      member: TileInterval
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
 TilesInSet:
   key: TilesInSet
   scopes:
@@ -66230,6 +69809,23 @@ Trailer:
       source: code/bullettype.cpp
       guard: null
     level: BulletTypeClass
+Trailer.SpawnDelay:
+  key: Trailer.SpawnDelay
+  scopes:
+  - applies_to: *id024
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: VoxelAnimTypeClass
+      member: TrailerDelay
+      source: code/vanimtype.cpp
+      guard: null
+    level: VoxelAnimTypeClass
 TrailerAnim:
   key: TrailerAnim
   scopes:
@@ -66396,6 +69992,24 @@ Translucency:
       source: code/ptype.cpp
       guard: null
     level: ParticleTypeClass
+Translucency.Cloaked:
+  key: Translucency.Cloaked
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimVisibilityKeys
+      member: CloakedTranslucency
+      source: code/animkeys.h
+      guard: null
+    level: AnimVisibilityKeys
 TranslucencyDetailLevel:
   key: TranslucencyDetailLevel
   scopes:
@@ -67923,6 +71537,78 @@ Unkillable:
       source: code/effecttype.cpp
       guard: null
     level: EffectTypeClass
+UnlimboDetonate:
+  key: UnlimboDetonate
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadShotKeys
+      member: IsFirerLanded
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadShotKeys
+UnlimboDetonate.ForceLocation:
+  key: UnlimboDetonate.ForceLocation
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadShotKeys
+      member: IsFirerForced
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadShotKeys
+UnlimboDetonate.KeepSelected:
+  key: UnlimboDetonate.KeepSelected
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadShotKeys
+      member: IsFirerSelectionKept
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadShotKeys
+UnlimboDetonate.KeepTarget:
+  key: UnlimboDetonate.KeepTarget
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadShotKeys
+      member: IsFirerTargetKept
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadShotKeys
 UnloadingClass:
   key: UnloadingClass
   scopes:
@@ -68161,6 +71847,24 @@ UseFireParticles:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+UseGlobalRadApplicationDelay:
+  key: UseGlobalRadApplicationDelay
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: Radiation
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: RadiationTypes
+      member: IsGlobalDelay
+      source: code/radtype.cpp
+      guard: null
+    level: RadiationTypes
 UseIonStorms:
   key: UseIonStorms
   scopes:
@@ -69543,6 +73247,42 @@ VisibleLoad:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+VisibleTo:
+  key: VisibleTo
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimVisibilityKeys
+      member: VisibleTo
+      source: code/animkeys.h
+      guard: null
+    level: AnimVisibilityKeys
+VisibleTo.ConsiderInvokerAsOwner:
+  key: VisibleTo.ConsiderInvokerAsOwner
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimVisibilityKeys
+      member: IsInvokerOwner
+      source: code/animkeys.h
+      guard: null
+    level: AnimVisibilityKeys
 VoiceAirstrikeAbort:
   key: VoiceAirstrikeAbort
   scopes:
@@ -70237,6 +73977,24 @@ Wake:
       applies_to: *id117
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
+WakeAnim:
+  key: WakeAnim
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimImpactKeys
+      member: Wakes
+      source: code/animkeys.h
+      guard: null
+    level: AnimImpactKeys
 WalkFrames:
   key: WalkFrames
   scopes:
@@ -70512,6 +74270,42 @@ Warhead:
       source: code/tiberium.cpp
       guard: null
     level: TiberiumClass
+Warhead.Detonate:
+  key: Warhead.Detonate
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimImpactKeys
+      member: IsWarheadDetonated
+      source: code/animkeys.h
+      guard: null
+    level: AnimImpactKeys
+WarheadAnimZAdjust:
+  key: WarheadAnimZAdjust
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-15'
+      declared_in: WarheadVisualDefaults
+      member: AnimZAdjust
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadVisualDefaults
 WarpAway:
   key: WarpAway
   scopes:
@@ -72397,6 +76191,113 @@ WreckReleasesPassengers:
       source: code/unittype.cpp
       guard: null
     level: UnitTypeClass
+XDrawOffset:
+  key: XDrawOffset
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: AnimPlaceKeys
+      member: XOffset
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
+XDrawOffset.ApplyBracketHeight:
+  key: XDrawOffset.ApplyBracketHeight
+  scopes:
+  - applies_to: *id009
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimTypeClass
+      member: Place.IsXFromBracket
+      source: code/animtype.cpp
+      guard: null
+    level: AnimTypeClass
+XDrawOffset.ApplyBracketWidth:
+  key: XDrawOffset.ApplyBracketWidth
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimPlaceKeys
+      member: IsXFromBracket
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
+XDrawOffset.BracketAdjust:
+  key: XDrawOffset.BracketAdjust
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: AnimPlaceKeys
+      member: XAdjust
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
+XDrawOffset.BracketAdjust.Buildings:
+  key: XDrawOffset.BracketAdjust.Buildings
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimPlaceKeys
+      member: XAdjustBuildings
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
+XDrawOffset.InvertBracketShift:
+  key: XDrawOffset.InvertBracketShift
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimPlaceKeys
+      member: IsXInverted
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
 XVelocity:
   key: XVelocity
   scopes:
@@ -72448,6 +76349,78 @@ YDrawOffset:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+YDrawOffset.ApplyBracketHeight:
+  key: YDrawOffset.ApplyBracketHeight
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimPlaceKeys
+      member: IsYFromBracket
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
+YDrawOffset.BracketAdjust:
+  key: YDrawOffset.BracketAdjust
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: AnimPlaceKeys
+      member: YAdjust
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
+YDrawOffset.BracketAdjust.Buildings:
+  key: YDrawOffset.BracketAdjust.Buildings
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: AnimPlaceKeys
+      member: YAdjustBuildings
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
+YDrawOffset.InvertBracketShift:
+  key: YDrawOffset.InvertBracketShift
+  scopes:
+  - applies_to:
+    - AnimType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: AnimPlaceKeys
+      member: IsYInverted
+      source: code/animkeys.h
+      guard: null
+    level: AnimPlaceKeys
 YSortAdjust:
   key: YSortAdjust
   scopes:

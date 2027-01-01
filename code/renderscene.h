@@ -108,6 +108,9 @@ struct AnimRenderItem : RenderItem
 	int Brightness = 0;
 	unsigned char EmissiveStrength = 0;
 
+	// On a cloaked object, where Translucency.Cloaked holds.
+	bool IsOnCloaked = false;
+
 	// Waiting for its start delay to run out.
 	bool IsDelayed = false;
 	bool IsInLimbo = false;

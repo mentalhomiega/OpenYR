@@ -1,0 +1,105 @@
+; Two made-up mission packs, Clash A and Clash B, change the same rules, art, text and archive differently. A skirmish, a mission
+; of A (also restarted, saved and loaded), a mission of B, that save of A loaded from it, and
+; the same skirmish again run in one game. Each mission has its own
+; pack's values and the second skirmish those of the first:
+;   typedump weapon 105mm damage   65, 11, 11, 11, 22, 11, 65
+;   packstate                      -, ClashA, ClashA, ClashA, ClashB, ClashA, - with the texts "Clash A tank" and "Clash B tank"
+;   typesread 5                    "sync same as the first" and "image same as the first"; 2, 3 and 4 differ
+;   hash                           the last two equal to the first two
+; Run: scripts/run_autotest.ps1 -Script src-agent125/tests/autotest/mission-packs-clash.txt -Build agent125 -Menus -MenuStyle Modern -Settings "[Options]`r`nDebugMode=yes" -Mods "src-agent125/tests/autotest/mission-packs-clash/ClashA,src-agent125/tests/autotest/mission-packs-clash/ClashB" -Seconds 240 -Filter "AUTOTEST (typesread|packstate|hash|ui)|typedump weapon|now those|Exception"
+ui waitfor backdrop 90
+ui wait 2000
+ui press Single Player
+ui waitbutton Skirmish 60
+ui wait 500
+ui press Skirmish
+ui waitfor ok 60
+ui wait 1500
+ui click ok
+0 continuelose
+0 typesread
+10 hash
+20 typedump 105mm
+20 packstate Name:MTNK
+100 hash
+110 command Options
+110 waitgame 100000
+ui waitfor abort 200
+ui wait 700
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui waitfor backdrop 60
+ui wait 2000
+ui click cancel
+ui wait 1000
+ui waitbutton Campaign 60
+ui press Campaign
+ui waitfor missions 60
+ui wait 1000
+ui press Custom
+ui wait 800
+ui choose Clash A 01
+ui wait 500
+ui selected missions
+ui press Start
+ui briefing
+20 typedump 105mm
+20 packstate Name:MTNK
+30 restart
+30 waitgame 100000
+20 typedump 105mm
+20 packstate Name:MTNK
+40 command QuickSave
+60 command QuickLoad
+70 typedump 105mm
+70 packstate Name:MTNK
+90 command Options
+90 waitgame 100000
+ui waitfor abort 120
+ui wait 700
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui waitfor backdrop 60
+ui wait 2000
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Campaign 60
+ui press Campaign
+ui waitfor missions 60
+ui wait 1000
+ui choose Clash B 01
+ui wait 500
+ui selected missions
+ui press Start
+ui briefing
+20 typedump 105mm
+20 packstate Name:MTNK
+40 command QuickLoad
+70 typedump 105mm
+70 packstate Name:MTNK
+90 command Options
+90 waitgame 100000
+ui waitfor abort 120
+ui wait 700
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui waitfor backdrop 60
+ui wait 2000
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor ok 60
+ui wait 1500
+ui click ok
+10 hash
+20 typedump 105mm
+20 packstate Name:MTNK
+100 hash
+110 quit

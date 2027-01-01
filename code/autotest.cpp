@@ -55,6 +55,7 @@
 #include "_keyboar.h"
 #include "init.h"
 #include "_map.h"
+#include "_mixfile.h"
 #include "beacon.h"
 #include "queue.h"
 #include "rocket.h"
@@ -149,6 +150,7 @@
 #include "sidecounters.h"
 #include "superbar.h"
 #include "_uicontrol.h"
+#include "csf.h"
 #include "debugconsole.h"
 #include "debugmode.h"
 #include "hud.h"
@@ -238,6 +240,7 @@
 #include "emissive.h"
 #include "surface.h"
 #include "dsurface.h"
+#include "packcontent.h"
 #include "truecolour.h"
 #include "weapon.h"
 #include "waypoint.h"
@@ -2373,6 +2376,7 @@ static void Trigger_Action_Step(StepType const & step)
 // just before it, or none; the log gets an AUTOTEST sprung line each time it springs.
 std::string Word(std::vector<std::string> const & words, std::size_t index);
 void Run(StepType const & step);
+static bool Step_From_Line(char const * line, StepType & step);
 static bool Write_Sync_Recording(char const * path);
 
 static void Tag_Event_Step(StepType const & step)
@@ -4537,6 +4541,42 @@ static void Seat_Step(StepType const & step)
 }
 
 
+// A step an "every" line repeats, and the frame of its first run.
+struct RepeatedStepType {
+	int Interval = 0;
+	int Start = 0;
+	StepType Step;
+};
+
+static std::vector<RepeatedStepType> RepeatedSteps;
+
+
+// every <interval> <step>: runs the step now and again after every interval frames, also while the script waits. "every off" ends them all.
+static void Every_Step(StepType const & step)
+{
+	std::string text;
+	Split_Argument(step.Line, 3, text);
+	RepeatedStepType repeated{step.Argument_Int(), Frame, {}};
+	if (step.Argument == "off") {
+		RepeatedSteps.clear();
+	} else if (repeated.Interval <= 0 || !Step_From_Line((std::to_string(Frame) + " " + text).c_str(), repeated.Step) || Is_Wait_Command(repeated.Step.Command) || repeated.Step.Command == "every") {
+		DebugString("AUTOTEST every: no interval, or a step that cannot be repeated: %s\n", step.Line.c_str());
+	} else {
+		RepeatedSteps.push_back(repeated);
+	}
+}
+
+
+static void Run_Repeated_Steps(void)
+{
+	for (RepeatedStepType const & repeated : RepeatedSteps) {
+		if ((Frame - repeated.Start) % repeated.Interval == 0) {
+			Run(repeated.Step);
+		}
+	}
+}
+
+
 // strikeobj <TypeID> x y [radius]: see Strike_Object.
 static void Strikeobj_Step(StepType const & step)
 {
@@ -6302,6 +6342,46 @@ static void Animemissive_Step(StepType const & step)
 		if (anim == NULL || anim->Class == NULL || stricmp(anim->Class->Name(), step.Argument.c_str()) != 0) continue;
 		DebugString("AUTOTEST   animemissive %s status %d keyed %d strength %d\n", anim->Class->Name(), (int)anim->IsStatusEffect, (int)anim->Class->IsEmissiveKeyed, (int)anim->Emissive_Strength());
 	}
+}
+
+
+// animkeys <TypeID>: logs what the Phobos keys of that animation type come to for each live animation of it.
+static void Animkeys_Step(StepType const & step)
+{
+	for (int index = 0; index < Anims.Count(); index++) {
+		AnimClass const * anim = Anims[index];
+		if (anim == NULL || anim->Class == NULL || stricmp(anim->Class->Name(), step.Argument.c_str()) != 0) continue;
+		Cell const at = anim->Center_Coord().As_Cell();
+		std::string palette;
+		DebugString("AUTOTEST   animkeys %s at %d,%d stage %d shown %d translucency %d invoker %s layer %d offset %d,%d height %d hidden %d scheme %d\n", anim->Class->Name(), at.X, at.Y, (int)anim->Fetch_Stage(), (int)anim->Is_Shown_To_View(),
+			AnimClass::Translucency_Percent(*anim->Class, anim->Fetch_Stage(), anim->Is_On_Cloaked()), anim->Invoker != NULL ? anim->Invoker->TClass->Name() : "-",
+			(int)anim->In_Which_Layer(), anim->Offset_By_Keys().X, anim->Offset_By_Keys().Y, anim->Center_Coord().Z - Map.Get_Height_GL(anim->Center_Coord()), (int)anim->Is_Hidden_By_Type(), Scheme_Drawer_Source(anim->Draw_Converter(), palette));
+	}
+}
+
+
+// animon <AnimTypeID> x y|<TypeID>: puts an animation on the object on that cell, or on the first object of that type.
+static void Animon_Step(StepType const & step)
+{
+	AnimTypeClass const * const type = AnimTypeClass::Find_Or_Make(step.Argument.c_str());
+	TechnoClass * techno = NULL;
+	if (step.Words.size() > 3 && std::isalpha((unsigned char)step.Words[3][0])) {
+		for (int index = 0; techno == NULL && index < Technos.Count(); index++) {
+			if (stricmp(Technos[index]->TClass->Name(), step.Words[3].c_str()) == 0) {
+				techno = Technos[index];
+			}
+		}
+	} else {
+		techno = Map[Cell(step.X, step.Y)].Cell_Techno();
+	}
+	if (type == NULL || techno == NULL) {
+		DebugString("AUTOTEST   animon %s %d,%d: nothing there\n", step.Argument.c_str(), step.X, step.Y);
+		return;
+	}
+	AnimClass * const anim = new AnimClass(type, techno->Center_Coord());
+	anim->OwnerHouse = (HousesType)techno->House->HeapID;
+	anim->Set_Invoker(techno);
+	anim->Attach_To(techno);
 }
 
 
@@ -8458,6 +8538,44 @@ static void Blast_Step(StepType const & step)
 	} else {
 		DebugString("AUTOTEST   blast %s: no such warhead\n", step.Argument.c_str());
 	}
+}
+
+
+// detonate <Warhead>[:damage][@<FirerTypeID>] x y [area]: sets the warhead off on the cell at the object there, as the burst of a projectile
+// of the first object of the firer's type on the map, or of no firer. area deals its area damage only.
+static void Detonate_Step(StepType const & step)
+{
+	size_t const at = step.Argument.find('@');
+	std::string const head = step.Argument.substr(0, at);
+	size_t const colon = head.find(':');
+	WarheadTypeClass const * const warhead = WarheadTypeClass::From_Name(head.substr(0, colon).c_str());
+	int const damage = colon == std::string::npos ? 100 : std::atoi(head.c_str() + colon + 1);
+	TechnoClass * firer = NULL;
+	for (int index = 0; at != std::string::npos && index < Technos.Count() && firer == NULL; index++) {
+		if (Is_Techno_On_Map_Named(Technos[index], step.Argument.substr(at + 1))) {
+			firer = Technos[index];
+		}
+	}
+	CellClass & cell = Map[Cell(step.X, step.Y)];
+	AbstractClass * target = &cell;
+	Coord where = cell.Center_Coord();
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass * const techno = Technos[index];
+		if (techno->IsActive && !techno->IsInLimbo && techno->Strength > 0 && techno->Center_Coord().As_Cell() == Cell(step.X, step.Y)) {
+			target = techno;
+			where = techno->Center_Coord();
+			break;
+		}
+	}
+	if (warhead == NULL) {
+		DebugString("AUTOTEST   detonate %s: no such warhead\n", step.Argument.c_str());
+		return;
+	}
+	std::string const last = Word(step.Words, 5);
+	where.Z += std::atoi(last.c_str());
+	DebugString("AUTOTEST   detonate %s at %d,%d damage %d by %s on %s\n", warhead->Name(), step.X, step.Y, damage, firer != NULL ? firer->TClass->Name() : "-",
+		target->As_TechnoClass() != NULL ? target->As_TechnoClass()->TClass->Name() : "the ground");
+	Detonate_Warhead_At(where, target, warhead, damage, firer, firer != NULL ? firer->House : NULL, last != "area", warhead->IsBright);
 }
 
 
@@ -13008,6 +13126,20 @@ static void Typecrc_Step(StepType const &)
 }
 
 
+// packstate [label]: the mission pack whose files count now, how many archives are searched, and the text the label has.
+static void Packstate_Step(StepType const & step)
+{
+	int archives = 0;
+	for (MFCD * mix = MFCD::First_Attached(); mix != NULL; mix = mix->Next_Attached()) {
+		archives++;
+	}
+	std::string const & folder = Pack_Content_In_Use();
+	DebugString("AUTOTEST packstate %s files %s archives %d text %s\n", folder.empty() ? "-" : Mod_Folder_Own_Name(folder).c_str(),
+		Mission_Pack_In_Use().empty() ? "-" : Mod_Folder_Own_Name(Mission_Pack_In_Use()).c_str(), archives,
+		step.Argument.empty() ? "-" : Fetch_String_UTF8(step.Argument.c_str()).c_str());
+}
+
+
 // perflog <0|1>: turns the once-a-second Perf lines on or off, as [Options] PerfLog does.
 static void Perflog_Step(StepType const & step)
 {
@@ -14072,6 +14204,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"airborne", Airborne_Step},
 		{"rocket", Rocket_Step},
 		{"typedump", Type_Dump_Step},
+		{"packstate", Packstate_Step},
 		{"spawns", Spawn_Probe_Step},
 		{"waypoint", Waypoint_Step},
 		{"wpsend", Wpsend_Step},
@@ -14101,6 +14234,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"stop", Stop_Step},
 		{"seat", Seat_Step},
 		{"strikeobj", Strikeobj_Step},
+		{"every", Every_Step},
 		{"groupmove", Groupmove_Step},
 		{"groupstrike", Groupstrike_Step},
 		{"scatter", Scatter_Step},
@@ -14250,6 +14384,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"beams", Beams_Step},
 		{"lasers", Lasers_Step},
 		{"animemissive", Animemissive_Step},
+		{"animkeys", Animkeys_Step},
+		{"animon", Animon_Step},
 		{"animpalette", Animpalette_Step},
 		{"buildingpalette", Buildingpalette_Step},
 		{"objectpalette", Objectpalette_Step},
@@ -14395,6 +14531,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"canfire", Canfire_Step},
 		{"cloakcell", Cloakcell_Step},
 		{"blast", Blast_Step},
+		{"detonate", Detonate_Step},
 		{"shake", Shake_Step},
 		{"screen", Screen_Step},
 		{"kill", Kill_Step},
@@ -15334,6 +15471,9 @@ static bool Apply_Load_Time_Command(char const * command, std::string const & te
 }
 
 
+// In the unnamed namespace, where the steps that run another step call it.
+namespace {
+
 /// <summary>
 /// Reads one script line, a frame number and a command with its arguments, into a step.
 /// </summary>
@@ -15359,6 +15499,8 @@ static bool Step_From_Line(char const * line, StepType & step)
 	source.resize(Trim_End_Chars(source, TRIM_SPACE_TAB_EOL).size());
 	step = StepType{frame, command, text, x, y, source, Line_Words(source)};
 	return(true);
+}
+
 }
 
 
@@ -15573,6 +15715,7 @@ void AutoTest_Frame(void)
 			break;
 		}
 	}
+	Run_Repeated_Steps();
 	Save_Trip_After_Steps();
 
 	C4_Watch_Frame();

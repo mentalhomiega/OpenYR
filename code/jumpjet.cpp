@@ -15,6 +15,7 @@
 #include "_rules.h"
 #include "building.h"
 #include "cell.h"
+#include "computerai.h"
 #include "dbgprint.h"
 #include "envswitch.h"
 #include "foot.h"
@@ -33,6 +34,7 @@
 
 #include "layer.hh"
 #include "simmath.h"
+#include "warhead.h"
 
 #include <algorithm>
 #include <vector>
@@ -85,6 +87,59 @@ std::vector<JumpjetLocomotionClass const *> & JumpjetLocomotionClass::All_Jumpje
 }
 
 
+// The flight figures of the vehicle: those of the warhead that lifted it, which are Phobos keys, or those of its type.
+int JumpjetLocomotionClass::Turn_Rate(void) const
+{
+	return(Lifter != NULL ? Lifter->Hold.JumpjetTurnRate.value_or(LinkedTo->TClass->JumpjetTurnRate) : LinkedTo->TClass->JumpjetTurnRate);
+}
+
+
+int JumpjetLocomotionClass::Cruise_Speed(void) const
+{
+	return(Lifter != NULL ? Lifter->Hold.JumpjetSpeed.value_or(LinkedTo->TClass->JumpjetSpeed) : LinkedTo->TClass->JumpjetSpeed);
+}
+
+
+double JumpjetLocomotionClass::Climb_Step(void) const
+{
+	return(Lifter != NULL ? Lifter->Hold.JumpjetClimb.value_or(LinkedTo->TClass->JumpjetClimb) : LinkedTo->TClass->JumpjetClimb);
+}
+
+
+double JumpjetLocomotionClass::Crash_Step(void) const
+{
+	return(Lifter != NULL ? Lifter->Hold.JumpjetCrash.value_or(LinkedTo->TClass->JumpjetCrash) : LinkedTo->TClass->JumpjetCrash);
+}
+
+
+int JumpjetLocomotionClass::Cruise_Height(void) const
+{
+	return(Lifter != NULL ? Lifter->Hold.JumpjetHeight.value_or(LinkedTo->TClass->JumpjetHeight) : LinkedTo->TClass->JumpjetHeight);
+}
+
+
+double JumpjetLocomotionClass::Acceleration(void) const
+{
+	return(Lifter != NULL ? Lifter->Hold.JumpjetAccel.value_or(LinkedTo->TClass->JumpjetAccel) : LinkedTo->TClass->JumpjetAccel);
+}
+
+
+double JumpjetLocomotionClass::Wobble_Rate(void) const
+{
+	return(Lifter != NULL ? Lifter->Hold.JumpjetWobbles.value_or(LinkedTo->TClass->JumpjetWobbles) : LinkedTo->TClass->JumpjetWobbles);
+}
+
+
+int JumpjetLocomotionClass::Wobble_Height(void) const
+{
+	bool const still = Lifter != NULL ? Lifter->Hold.IsJumpjetNoWobbles.value_or(LinkedTo->TClass->IsJumpjetNoWobbles) : LinkedTo->TClass->IsJumpjetNoWobbles;
+	if (still) {
+		return(0);
+	}
+	return(Lifter != NULL ? Lifter->Hold.JumpjetDeviation.value_or(LinkedTo->TClass->JumpjetDeviation) : LinkedTo->TClass->JumpjetDeviation);
+}
+
+
 /// <summary>
 /// Attaches the jumpjet locomotor to the object it drives and restarts its facing tracker at
 /// DIR_E, at the rate of turn the unit's type gives. The tracker starts East rather than north,
@@ -94,7 +149,7 @@ std::vector<JumpjetLocomotionClass const *> & JumpjetLocomotionClass::All_Jumpje
 void JumpjetLocomotionClass::Link_To_Object(void *pointer)
 {
 	BASECLASS::Link_To_Object(pointer);
-	FacingClass face(LinkedTo->TClass->JumpjetTurnRate);
+	FacingClass face(Turn_Rate());
 	face.Set(DIR_E);
 	Facing = face;
 }
@@ -135,7 +190,7 @@ Coord JumpjetLocomotionClass::Destination(void)
 /// </summary>
 bool JumpjetLocomotionClass::Process(void)
 {
-	Facing.Set_ROT(LinkedTo->TClass->JumpjetTurnRate);
+	Facing.Set_ROT(Turn_Rate());
 	LayerType layer = In_Which_Layer();
 
 	if (Is_Moving() || Is_Moving_Now() || (LinkedTo->IsAttackedByLocomotor && CurrentState != HOVERING)) {
@@ -244,7 +299,7 @@ void JumpjetLocomotionClass::Move_To(Coord to)
 		IsMoving = true;
 		if (CurrentState == DESCENDING) {
 			CurrentState = ASCENDING;
-			FlightLevel = LinkedTo->TClass->JumpjetHeight;
+			FlightLevel = Cruise_Height();
 		}
 		return;
 	}
@@ -268,7 +323,7 @@ void JumpjetLocomotionClass::Move_To(Coord to)
 			IsMoving = true;
 			if (CurrentState == DESCENDING) {
 				CurrentState = ASCENDING;
-				FlightLevel = LinkedTo->TClass->JumpjetHeight;
+				FlightLevel = Cruise_Height();
 			}
 		}
 	} else {
@@ -347,7 +402,7 @@ void JumpjetLocomotionClass::Begin_Fall(void)
 
 	CurrentSpeed = 0;
 	TargetSpeed = 0;
-	CrashSpeed = LinkedTo->TClass->JumpjetCrash;
+	CrashSpeed = Crash_Step();
 
 	// A held vehicle first drifts to the centre of its cell, then falls (JumpjetLocomotionClass, 0x54AF33).
 	Coord const here = LinkedTo->PositionCoord;
@@ -372,7 +427,7 @@ void JumpjetLocomotionClass::Begin_Fall(void)
 void JumpjetLocomotionClass::Begin_Crash(void)
 {
 	Drop_Landing_Claim();
-	CrashSpeed = LinkedTo->TClass->JumpjetCrash;
+	CrashSpeed = Crash_Step();
 	FlightLevel = -5;
 	CurrentState = CRASHING;
 
@@ -476,6 +531,9 @@ void JumpjetLocomotionClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CurrentWobble);
 	stream.Serialize(IsLanding);
 	stream.Serialize(CrashSpeed);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(Lifter);
+	}
 
 	Piggybacker.Serialize(stream);
 }
@@ -598,7 +656,7 @@ LayerType JumpjetLocomotionClass::In_Which_Layer(void)
 
 	if (height == 0) {
 		return(LAYER_GROUND);
-	} else if (height < LinkedTo->TClass->JumpjetHeight) {
+	} else if (height < Cruise_Height()) {
 		return(LAYER_AIR);
 	} else {
 		return(LAYER_TOP);
@@ -620,7 +678,7 @@ void JumpjetLocomotionClass::Process_Grounded(void)
 		Facing.Set(LinkedTo->PrimaryFacing.Current());
 		CurrentSpeed = 0;
 		TargetSpeed = 0;
-		FlightLevel = LinkedTo->TClass->JumpjetHeight;
+		FlightLevel = Cruise_Height();
 		if (!IonStormClass::Is_Ion_Storm_Active()) {
 			CurrentState = ASCENDING;
 		}
@@ -651,7 +709,7 @@ void JumpjetLocomotionClass::Process_Ascent(void)
 	if (height >= FlightLevel) {
 		CurrentState = HOVERING;
 	} else if (height > clear_height && Is_Moving()) {
-		TargetSpeed = LinkedTo->TClass->JumpjetSpeed;
+		TargetSpeed = Cruise_Speed();
 		Facing.Set_Desired(DirType().Direction(LinkedTo->PositionCoord, HeadToCoord));
 	}
 }
@@ -679,7 +737,7 @@ void JumpjetLocomotionClass::Process_Hover(void)
 				Arrive_Aloft();
 			} else if (LinkedTo->TarCom == NULL) {
 				if (Hovers_At_Stop()) {
-					FlightLevel = LinkedTo->TClass->JumpjetHeight;
+					FlightLevel = Cruise_Height();
 					Arrive_Aloft();
 				} else if (!Hovers_Over_Water(headto)) {
 					CurrentState = DESCENDING;
@@ -886,8 +944,8 @@ void JumpjetLocomotionClass::Process_Cruise(void)
 			CurrentState = HOVERING;
 		}
 	} else {
-		int const speed = LinkedTo->TClass->JumpjetSpeed;
-		int const turn_rate = LinkedTo->TClass->JumpjetTurnRate;
+		int const speed = Cruise_Speed();
+		int const turn_rate = Turn_Rate();
 		bool const lowers_flight_level = LinkedTo->TarCom == NULL && !Stays_Aloft();
 		// The heading still to be turned through, in 256ths of a circle.
 		int const turn = static_cast<int>(Facing.Difference().As_Dir256());
@@ -895,12 +953,12 @@ void JumpjetLocomotionClass::Process_Cruise(void)
 		if (distance < speed) {
 			TargetSpeed = speed / 8;
 			if (lowers_flight_level) {
-				FlightLevel = LinkedTo->TClass->JumpjetHeight / 2;
+				FlightLevel = Cruise_Height() / 2;
 			}
 		} else if (distance < speed * 2) {
 			TargetSpeed = speed / 4;
 			if (lowers_flight_level) {
-				FlightLevel = LinkedTo->TClass->JumpjetHeight / 2;
+				FlightLevel = Cruise_Height() / 2;
 			}
 			if (turn_rate < turn) {
 				TargetSpeed = Slowed_Speed(speed, 10);
@@ -915,7 +973,7 @@ void JumpjetLocomotionClass::Process_Cruise(void)
 			}
 		} else {
 			TargetSpeed = speed;
-			FlightLevel = LinkedTo->TClass->JumpjetHeight;
+			FlightLevel = Cruise_Height();
 		}
 	}
 
@@ -924,7 +982,7 @@ void JumpjetLocomotionClass::Process_Cruise(void)
 		(LinkedTo->RTTI == RTTI_UNIT && static_cast<UnitClass const *>(LinkedTo)->Class->IsDeployToLand) ||
 		Map[HeadToCoord].Land_Type() == LAND_WATER || Map[HeadToCoord].Land_Type() == LAND_BEACH;
 	if (keeps_height) {
-		FlightLevel = LinkedTo->TClass->JumpjetHeight;
+		FlightLevel = Cruise_Height();
 	}
 }
 
@@ -959,7 +1017,7 @@ void JumpjetLocomotionClass::Process_Descent(void)
 			return;
 		}
 		CurrentState = HOVERING;
-		FlightLevel = LinkedTo->TClass->JumpjetHeight;
+		FlightLevel = Cruise_Height();
 		return;
 	}
 
@@ -1184,30 +1242,30 @@ void JumpjetLocomotionClass::Movement_AI(void)
 	}
 
 	if (TargetSpeed > CurrentSpeed) {
-		CurrentSpeed += LinkedTo->TClass->JumpjetAccel;
-		CurrentSpeed = std::min<double>(CurrentSpeed, LinkedTo->TClass->JumpjetSpeed);
+		CurrentSpeed += Acceleration();
+		CurrentSpeed = std::min<double>(CurrentSpeed, Cruise_Speed());
 	}
 	if (TargetSpeed < CurrentSpeed) {
-		CurrentSpeed -= LinkedTo->TClass->JumpjetAccel * 1.5;
+		CurrentSpeed -= Acceleration() * 1.5;
 		CurrentSpeed = std::max(CurrentSpeed, 0.0);
 	}
 
-	LinkedTo->Set_Speed(CurrentSpeed / LinkedTo->TClass->JumpjetSpeed);
+	LinkedTo->Set_Speed(CurrentSpeed / Cruise_Speed());
 
 	bool at_destination = LinkedTo->Get_Cell() == HeadToCoord.As_Cell();
 
 	if (CurrentState == HOVERING || CurrentState == CRUISING) {
-		CurrentWobble += DEG_TO_RAD(360) / (15.0 / LinkedTo->TClass->JumpjetWobbles);
+		CurrentWobble += DEG_TO_RAD(360) / (15.0 / Wobble_Rate());
 	} else {
 		CurrentWobble = 0;
 	}
 
-	int desired_height = Sim_Sin(CurrentWobble) * (LinkedTo->TClass->IsJumpjetNoWobbles ? 0 : LinkedTo->TClass->JumpjetDeviation) + FlightLevel;
+	int desired_height = Sim_Sin(CurrentWobble) * Wobble_Height() + FlightLevel;
 	int height = LinkedTo->Height;
 	int ground_height = Map.Get_Height_GL(LinkedTo->PositionCoord);
 
 	// A bridge deck becomes the ground once the unit is within its JumpjetCrash clearance of the deck.
-	if (Map[LinkedTo->Get_Coord()].IsUnderBridge && static_cast<double>(ground_height + BRIDGE_LEPTON_HEIGHT) - LinkedTo->TClass->JumpjetCrash <= LinkedTo->PositionCoord.Z) {
+	if (Map[LinkedTo->Get_Coord()].IsUnderBridge && static_cast<double>(ground_height + BRIDGE_LEPTON_HEIGHT) - Crash_Step() <= LinkedTo->PositionCoord.Z) {
 		ground_height += BRIDGE_LEPTON_HEIGHT;
 	}
 
@@ -1233,17 +1291,17 @@ void JumpjetLocomotionClass::Movement_AI(void)
 			LinkedTo->IsOnBridge = false;
 		}
 		// A climb moves one JumpjetClimb step, or the rest of the way when less than a step is left.
-		if (desired_height < height_diff + LinkedTo->TClass->JumpjetClimb) {
+		if (desired_height < height_diff + Climb_Step()) {
 			height += desired_height - height_diff;
 		} else {
-			height = static_cast<int>(height + LinkedTo->TClass->JumpjetClimb);
+			height = static_cast<int>(height + Climb_Step());
 		}
 		moved = true;
 	}
 	if (CurrentState != CRASHING && CurrentState != CRASHED && height_diff > desired_height) {
 		// A descent moves one JumpjetClimb step, or the rest of the way when less than a step is left.
-		if (desired_height <= height_diff - LinkedTo->TClass->JumpjetClimb) {
-			height = static_cast<int>(height - LinkedTo->TClass->JumpjetClimb);
+		if (desired_height <= height_diff - Climb_Step()) {
+			height = static_cast<int>(height - Climb_Step());
 		} else {
 			height += desired_height - height_diff;
 		}

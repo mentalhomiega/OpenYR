@@ -109,6 +109,7 @@
 #include "blight.h"
 #include "building.h"
 #include "builtype.h"
+#include "cameopcx.h"
 #include "bullet.h"
 #include "bullettype.h"
 #include "campaign.h"
@@ -152,6 +153,7 @@
 #include "house.h"
 #include "houstype.h"
 #include "hud.h"
+#include "hudmod.h"
 #include "incdec.h"
 #include "infantry.h"
 #include "infatype.h"
@@ -189,6 +191,7 @@
 #include "overtype.h"
 #include "ovrlight.h"
 #include "ownrdraw.h"
+#include "packcontent.h"
 #include "packetlog.h"
 #include "partsys.h"
 #include "planning.h"
@@ -321,6 +324,7 @@ static bool Bootstrap(void);
 static bool Init_Bulk_Data(void);
 static void Init_Keys(void);
 static bool Init_Rules(void);
+static bool Load_Rule_Files(CCINIClass & art_ini);
 static void Init_Commands(void);
 static CampaignType Choose_Campaign(void);
 
@@ -421,6 +425,121 @@ static void Install_INI_Include_Reader(void)
 }
 
 
+/// <summary>
+/// Reads the sound list and the announcer's lines of the configuration in force, in place of the ones read before.
+/// </summary>
+static bool Read_Sound_Files(void)
+{
+	DebugString("Reading %s\n", DeploymentConfig.SoundFile.c_str());
+
+	CCINIClass ini;
+	if (!Read_INI_And_Expansion(ini, DeploymentConfig.SoundFile.c_str(), DeploymentConfig.SoundExpansionFile.c_str())) {
+		DebugString("Failed to read %s or %s!\n", DeploymentConfig.SoundFile.c_str(), DeploymentConfig.SoundExpansionFile.c_str());
+		return(false);
+	}
+
+	Free_Vocs();
+	Init_Vocs(ini);
+	Load_Eva();
+	return(true);
+}
+
+
+/// <summary>
+/// Reads the music list of the configuration in force, in place of the one read before, and looks for its files.
+/// </summary>
+static bool Read_Theme_File(void)
+{
+	DebugString("Reading %s\n", DeploymentConfig.ThemeFile.c_str());
+
+	CCINIClass ini;
+	if (!Read_INI_And_Expansion(ini, DeploymentConfig.ThemeFile.c_str(), DeploymentConfig.ThemeExpansionFile.c_str())) {
+		DebugString("Failed to read %s or %s!\n", DeploymentConfig.ThemeFile.c_str(), DeploymentConfig.ThemeExpansionFile.c_str());
+		return(false);
+	}
+
+	Theme.Free_Themes();
+	Theme.Init_Themes(ini);
+	Theme.Scan();
+	return(true);
+}
+
+
+static void Read_Tutorial_Text(void)
+{
+	INIClass ini;
+	CCFileClass file(DeploymentConfig.TutorialFile.c_str());
+	ini.Load(file);
+	TutorialText.Read_Base(ini);
+}
+
+
+static bool Cache_Main_Archives(void)
+{
+	for (MFCD * mix : {ConquerMix, BaseConquerMix, CameoMix, BaseCameoMix}) {
+		if (mix == NULL || !mix->Cache()) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
+/// <summary>
+/// Mounts the archives of a start by the configuration, the file search and the mods in force, and reads the string tables
+/// among them. Archives mounted before are mounted again, not read again (see Mount_Startup_Archive).
+/// </summary>
+bool Mount_Startup_Archives(void)
+{
+	return(Init_Bootstrap_Mixfiles() && Init_Secondary_Mixfiles() && Cache_Main_Archives());
+}
+
+
+// Fetches the shapes that are fetched once for every game again, for archives that hold others.
+static void Fetch_Shared_Shapes(void)
+{
+	ObjectTypeClass::One_Time();
+	UnitTypeClass::One_Time();
+	AircraftTypeClass::One_Time();
+	Map.Fetch_Shared_Shapes();
+}
+
+
+/// <summary>
+/// Reads the rules, art, AI, sounds, music and the other files a start reads once, for the configuration and the archives
+/// in force, as they are after a mission pack came into use or went out of it. The types themselves are made again when a
+/// scenario starts or a save is loaded, which has to follow before a game runs.
+/// </summary>
+void Read_Game_Data_Again(void)
+{
+	FileProbeScope const probes;
+
+	Theme.Stop();
+	Stop_All_Sound_Effects();
+	Stop_Speaking();
+
+	CCINIClass art_ini;
+	if (!Load_Rule_Files(art_ini)) {
+		DebugString("The rules files could not all be read.\n");
+	}
+	Forget_Lobby_Rules();
+	Read_Sound_Files();
+	Read_Tutorial_Text();
+	TheaterClass::Clear();
+	Prepare_Theater_Roster();
+	Prepare_Side_Roster();
+	Read_Theme_File();
+	Hud_Mod_Load();
+
+	Forget_PCX_Cameos();
+	Forget_Custom_Palettes();
+	Fetch_Shared_Shapes();
+
+	// The theater's archives are mounted for the theater that differs from the last one.
+	LastTheater = THEATER_NONE;
+}
+
+
 /***********************************************************************************************
  * Init_Game -- Main game initialization routine.                                              *
  *                                                                                             *
@@ -509,6 +628,8 @@ int Init_Game(int , char * [])
 	}
 
 	DebugStringNoPrefix(" ...OK\n");
+	ScoresPresent = true;
+	Theme.Scan();
 
 	Startup_Mark("secondary archives");
 	Mount_Side_Mixfiles(0, false);
@@ -615,17 +736,9 @@ int Init_Game(int , char * [])
 	/*
 	**
 	*/
-	DebugString("Reading %s\n", DeploymentConfig.SoundFile.c_str());
-
-	CCINIClass voc_ini;
-	if (!Read_INI_And_Expansion(voc_ini, DeploymentConfig.SoundFile.c_str(), DeploymentConfig.SoundExpansionFile.c_str())) {
-		DebugString("Failed to read %s or %s!\n", DeploymentConfig.SoundFile.c_str(), DeploymentConfig.SoundExpansionFile.c_str());
+	if (!Read_Sound_Files()) {
 		return(-1);
 	}
-
-	Free_Vocs();
-	Init_Vocs(voc_ini);
-	Load_Eva();
 	Startup_Mark("sounds and voices");
 
 	/*
@@ -649,17 +762,9 @@ int Init_Game(int , char * [])
 	Startup_Mark("theater and side rosters");
 
 	Load_Progress_Step("Reading sounds and music...", 0.4);
-	DebugString("Reading %s\n", DeploymentConfig.ThemeFile.c_str());
-
-	CCINIClass theme_ini;
-	if (!Read_INI_And_Expansion(theme_ini, DeploymentConfig.ThemeFile.c_str(), DeploymentConfig.ThemeExpansionFile.c_str())) {
-		DebugString("Failed to read %s or %s!\n", DeploymentConfig.ThemeFile.c_str(), DeploymentConfig.ThemeExpansionFile.c_str());
+	if (!Read_Theme_File()) {
 		return(-1);
 	}
-
-	Theme.Free_Themes();
-	Theme.Init_Themes(theme_ini);
-	Theme.Scan();
 	Startup_Mark("music");
 
 	Session.MaxPlayers = Rule->MaxPlayers;
@@ -691,6 +796,8 @@ int Init_Game(int , char * [])
 	// The briefing and the credits draw with the owner-draw art, colors and blend masks.
 	OwnerDraw::Prepare_Resources();
 	Startup_Mark("commands and owner-draw art");
+	Pack_Content_Ready();
+	Mark_Missions_Of_Game();
 
 	Load_Progress_Step("Preparing the menus...", 0.5);
 	DebugString("Game Init Completed.\n");
@@ -706,9 +813,12 @@ int Init_Game(int , char * [])
 /// </summary>
 void Init_Campaigns(void)
 {
+	// The lists of the game come from its own files while a mission pack's are in use; a pack's list is read by its path.
+	PackFilesScope const own_files{std::string()};
+
 	bool found = false;
 
-	std::vector<ModClass> const packs = Active_Mission_Packs();
+	std::vector<ModClass> const packs = Installed_Mission_Packs();
 
 	for (std::string const & name : Search_Files("BATTLE*.INI")) {
 		// A battle file a mission pack holds in its folder is the pack's, which it is read as below.
@@ -770,6 +880,7 @@ void Init_Campaigns(void)
 
 	Read_YR_Campaigns();
 	Read_RA2_Campaigns();
+	Mark_Missions_Of_Game();
 }
 
 
@@ -858,7 +969,7 @@ bool Campaign_Available(CampaignClass * campaign)
 bool Campaign_Is_Offered(CampaignClass * campaign)
 {
 	// A mod's epilogue is watched from the Movies list, so no campaign list offers it as a mission.
-	return(campaign != NULL && Campaign_Available(campaign) && Campaign_Is_Mission_File(campaign->ScenarioName)
+	return(campaign != NULL && !campaign->IsOfGame && Campaign_Available(campaign) && Campaign_Is_Mission_File(campaign->ScenarioName)
 		&& !Mission_Is_Epilogue(campaign->ScenarioName, campaign->Pack));
 }
 
@@ -891,20 +1002,21 @@ static CampaignType Choose_Campaign(void)
 
 
 /// <summary>
-/// Loads the rules and the art control files.
-/// This routine loads the configured rules file, then the art, expansion, multiplayer, AI and
-/// language override files, and seeds the multiplayer defaults from the rules just read. The
-/// mods' rules, art and AI overlays are read into the same databases as the base files. The
-/// addon is chosen later, so the multiplayer expansion file cannot seed them.
+/// Reads the rules, art and AI files of the configuration in force into their databases, with the mods' overlays over
+/// them, in place of what the databases held.
 /// </summary>
-/// <returns>bool; Were the rules loaded successfully?</returns>
-static bool Init_Rules(void)
+/// <param name="art_ini">Receives the art expansion file, whose movie list is read apart from the art.</param>
+/// <returns>bool; Were the files read? A missing rules file is told by the check of the rules, not here.</returns>
+static bool Load_Rule_Files(CCINIClass & art_ini)
 {
-	CCINIClass * rules = new CCINIClass;
+	for (CCINIClass * ini : {RuleINI, &ArtINI, &FSRuleINI, &MPRuleINI, &FSMPRuleINI, &AIINI, &FSAIINI}) {
+		ini->Clear();
+	}
+
 	CCFileClass rules_file(DeploymentConfig.RulesFile.c_str());
-	rules->Load(rules_file, false);
-	Drop_Stock_CraterLevel(*rules);
-	Load_Mod_Overlays(ModOverlayType::RULES, *rules);
+	RuleINI->Load(rules_file, false);
+	Drop_Stock_CraterLevel(*RuleINI);
+	Load_Mod_Overlays(ModOverlayType::RULES, *RuleINI);
 	Check_Rules_File(DeploymentConfig.RulesFile.c_str(), DeploymentConfig.ArtFile.c_str());
 
 	CCFileClass art_file(DeploymentConfig.ArtFile.c_str());
@@ -915,7 +1027,6 @@ static bool Init_Rules(void)
 	}
 	Load_Mod_Overlays(ModOverlayType::ART, ArtINI);
 
-	CCINIClass art_ini;
 	CCFileClass art_fs_file(DeploymentConfig.ArtExpansionFile.c_str());
 
 	if (art_fs_file.Is_Available() == true) {
@@ -955,8 +1066,40 @@ static bool Init_Rules(void)
 		}
 	}
 
-	RuleINI = rules;
+	CCFileClass ai_file(DeploymentConfig.AIFile.c_str());
+	AIINI.Load(ai_file, true);
+	Load_Mod_Overlays(ModOverlayType::AI, AIINI);
 
+	if (Addon_Installed(ADDON_FIRESTORM)) {
+		CCFileClass ai_fs_file(DeploymentConfig.AIExpansionFile.c_str());
+		if (ai_fs_file.Is_Available() == true) {
+			CCINIClass ai_fs_ini;
+			if (!FSAIINI.Load(ai_fs_file, false)) {
+				DebugString("Failed to load %s!\n", DeploymentConfig.AIExpansionFile.c_str());
+				return(false);
+			}
+		}
+	}
+
+	return(true);
+}
+
+
+/// <summary>
+/// Loads the rules and the art control files.
+/// This routine loads the configured rules file, then the art, expansion, multiplayer, AI and
+/// language override files, and seeds the multiplayer defaults from the rules just read. The
+/// mods' rules, art and AI overlays are read into the same databases as the base files. The
+/// addon is chosen later, so the multiplayer expansion file cannot seed them.
+/// </summary>
+/// <returns>bool; Were the rules loaded successfully?</returns>
+static bool Init_Rules(void)
+{
+	RuleINI = new CCINIClass;
+	CCINIClass art_ini;
+	if (!Load_Rule_Files(art_ini)) {
+		return(false);
+	}
 	Rule->Color_Schemes(*RuleINI);
 	Rule->Do_Movies(ArtINI);
 	Rule->Do_Movies(art_ini);
@@ -998,22 +1141,22 @@ static bool Init_Rules(void)
 		Rule->Addition(lang_ini);
 	}
 
-	CCFileClass ai_file(DeploymentConfig.AIFile.c_str());
-	AIINI.Load(ai_file, true);
-	Load_Mod_Overlays(ModOverlayType::AI, AIINI);
-
-	if (Addon_Installed(ADDON_FIRESTORM)) {
-		CCFileClass ai_fs_file(DeploymentConfig.AIExpansionFile.c_str());
-		if (ai_fs_file.Is_Available() == true) {
-			CCINIClass ai_fs_ini;
-			if (!FSAIINI.Load(ai_fs_file, false)) {
-				DebugString("Failed to load %s!\n", DeploymentConfig.AIExpansionFile.c_str());
-				return(false);
-			}
-		}
-	}
-
 	return(true);
+}
+
+
+/// <summary>
+/// Brings the game's own content back at the main menu after a mission of a mission pack, and the types and rules with it,
+/// which the lobbies show before any scenario starts.
+/// </summary>
+static void Leave_Pack_Content(void)
+{
+	if (Pack_Content_In_Use().empty()) {
+		return;
+	}
+	Clear_Scenario();
+	Pack_Content_Use(std::string());
+	Rule->Initialize(*RuleINI);
 }
 
 
@@ -1058,6 +1201,7 @@ restart:
 	*/
 	GameActive = true;
 	Load_Forget_Unplayable();
+	Leave_Pack_Content();
 	CDFileClass::Use_Received_File("", "");
 	Cinematic_Reset();
 	PlayerPtr = NULL;
@@ -2463,7 +2607,7 @@ static bool Init_Fonts(void)
 static bool Add_Raw_Expansion_Mix(const char *name)
 {
 	if (RawFileClass(name).Is_Available()) {
-		MFCD * expand = new MFCD(name, &FastKey);
+		MFCD * expand = Mount_Startup_Archive(name);
 
 		ExpandMix.Add(expand);
 		DebugStringNoPrefix(" %s", name);
@@ -2483,7 +2627,7 @@ static bool Add_Raw_Expansion_Mix(const char *name)
 static bool Add_CC_Expansion_Mix(const char *name)
 {
 	if (CCFileClass(name).Is_Available()) {
-		MFCD * expand = new MFCD(name, &FastKey);
+		MFCD * expand = Mount_Startup_Archive(name);
 
 		ExpandMix.Add(expand);
 		DebugStringNoPrefix(" %s", name);
@@ -2503,7 +2647,7 @@ static bool Add_CC_Expansion_Mix(const char *name)
 static void Add_Disk_Expansion_Mix(const char *name, bool resident = false)
 {
 	if (CDFileClass(name).Is_Available()) {
-		MFCD * expand = new MFCD(name, &FastKey);
+		MFCD * expand = Mount_Startup_Archive(name);
 		expand->Set_Resident_Members(resident);
 		ExpandMix.Add(expand);
 		DebugStringNoPrefix(" %s", name);
@@ -2517,7 +2661,7 @@ static void Add_Disk_Expansion_Mix(const char *name, bool resident = false)
 static MFCD * Mount_If_Available(const char *name)
 {
 	if (CCFileClass(name).Is_Available()) {
-		return(new MFCD(name, &FastKey));
+		return(Mount_Startup_Archive(name));
 	}
 	return(NULL);
 }
@@ -2692,8 +2836,8 @@ static bool Init_Bootstrap_Mixfiles(void)
 	// The language archives hold localised content such as CAMEOMD.MIX, which the secondary
 	// archives need.
 	Note_Archive_Missing("LANGMD.MIX", "LANGUAGE.MIX");
-	LanguageMix = new MFCD("LANGMD.MIX", &FastKey);
-	BaseLanguageMix = new MFCD("LANGUAGE.MIX", &FastKey);
+	LanguageMix = Mount_Startup_Archive("LANGMD.MIX");
+	BaseLanguageMix = Mount_Startup_Archive("LANGUAGE.MIX");
 
 	if (!Load_String_Table("RA2MD.STR")) {
 		Startup_Failure_Missing("RA2MD.CSF");
@@ -2708,19 +2852,21 @@ static bool Init_Bootstrap_Mixfiles(void)
 
 
 #ifndef _DEMO
-	Detect_Addons();
+	if (!Pack_Content_Is_Ready()) {
+		Detect_Addons();
+	}
 
 	// Registration order is search order, so Yuri's Revenge's archive of each pair comes first.
 	Note_Archive_Missing("RA2MD.MIX", "RA2.MIX");
-	GameMix = new MFCD("RA2MD.MIX", &FastKey);
-	BaseGameMix = new MFCD("RA2.MIX", &FastKey);
+	GameMix = Mount_Startup_Archive("RA2MD.MIX");
+	BaseGameMix = Mount_Startup_Archive("RA2.MIX");
 #endif
 
 	/*
 	**	Bootstrap enough of the system so that the error dialog box can successfully
 	**	be displayed.
 	*/
-	CacheMix = new MFCD("CACHEMD.MIX", &FastKey);
+	CacheMix = Mount_Startup_Archive("CACHEMD.MIX");
 
 	if (MFCD::Cache("CACHEMD.MIX") == false) {
 		Startup_Failure_Missing("CACHEMD.MIX");
@@ -2729,7 +2875,7 @@ static bool Init_Bootstrap_Mixfiles(void)
 
 	DebugStringNoPrefix(" CACHEMD.MIX");
 
-	BaseCacheMix = new MFCD("CACHE.MIX", &FastKey);
+	BaseCacheMix = Mount_Startup_Archive("CACHE.MIX");
 
 	if (MFCD::Cache("CACHE.MIX") == false) {
 		Startup_Failure_Missing("CACHE.MIX");
@@ -2738,8 +2884,8 @@ static bool Init_Bootstrap_Mixfiles(void)
 
 	DebugStringNoPrefix(" CACHE.MIX");
 
-	LocalMix = new MFCD("LOCALMD.MIX", &FastKey);
-	BaseLocalMix = new MFCD("LOCAL.MIX", &FastKey);
+	LocalMix = Mount_Startup_Archive("LOCALMD.MIX");
+	BaseLocalMix = Mount_Startup_Archive("LOCAL.MIX");
 
 	DebugStringNoPrefix(" LOCAL.MIX");
 
@@ -2778,14 +2924,14 @@ static bool Init_Secondary_Mixfiles(void)
 		return(false);
 	}
 
-	GenericMix = new MFCD("GENERMD.MIX", &FastKey);
+	GenericMix = Mount_Startup_Archive("GENERMD.MIX");
 	GenericMix->Cache();
-	BaseGenericMix = new MFCD("GENERIC.MIX", &FastKey);
+	BaseGenericMix = Mount_Startup_Archive("GENERIC.MIX");
 	BaseGenericMix->Cache();
 	// Building art is read with Retrieve, which returns nothing from an uncached archive unless resident.
-	IsoGenericMix = new MFCD("ISOGENMD.MIX", &FastKey);
+	IsoGenericMix = Mount_Startup_Archive("ISOGENMD.MIX");
 	IsoGenericMix->Set_Resident_Members(true);
-	BaseIsoGenericMix = new MFCD("ISOGEN.MIX", &FastKey);
+	BaseIsoGenericMix = Mount_Startup_Archive("ISOGEN.MIX");
 	BaseIsoGenericMix->Set_Resident_Members(true);
 
 	BaseConquerMix = Mount_If_Available("CONQUER.MIX");
@@ -2833,11 +2979,11 @@ static bool Init_Secondary_Mixfiles(void)
 			// The first archive found is the game's own; the rest are whatever else is
 			// installed alongside it.
 			if (index == 0) {
-				MapsMix = new MFCD(found, &FastKey);
+				MapsMix = Mount_Startup_Archive(found);
 				continue;
 			}
 
-			mix = new MFCD(found, &FastKey);
+			mix = Mount_Startup_Archive(found);
 
 			MapsMixLocal.Add(mix);
 		}
@@ -2862,9 +3008,6 @@ static bool Init_Secondary_Mixfiles(void)
 
 	DebugStringNoPrefix(" THEME.MIX");
 
-	ScoresPresent = true;
-	Theme.Scan();
-
 	{
 		std::vector<std::string> movies = Search_Files("MOVMD*.MIX");
 
@@ -2877,11 +3020,11 @@ static bool Init_Secondary_Mixfiles(void)
 			DebugStringNoPrefix(" %s", found);
 
 			if (index == 0) {
-				MoviesMix = new MFCD(found, &FastKey);
+				MoviesMix = Mount_Startup_Archive(found);
 				continue;
 			}
 
-			mix = new MFCD(found, &FastKey);
+			mix = Mount_Startup_Archive(found);
 
 			MoviesMixLocal.Add(mix);
 		}
@@ -2889,7 +3032,7 @@ static bool Init_Secondary_Mixfiles(void)
 
 	// The sample archive holds AUDIO.IDX and AUDIO.BAG. Only one of the two is mounted.
 	char const * const audio = CCFileClass("AUDIOMD.MIX").Is_Available() ? "AUDIOMD.MIX" : "AUDIO.MIX";
-	AudioMix = new MFCD(audio, &FastKey);
+	AudioMix = Mount_Startup_Archive(audio);
 	DebugStringNoPrefix(" %s", audio);
 
 	return(true);
@@ -3102,22 +3245,14 @@ static bool Init_Bulk_Data(void)
 	/*
 	**	Cache the main game data. This operation can take a very long time.
 	*/
-	for (MFCD * mix : {ConquerMix, BaseConquerMix, CameoMix, BaseCameoMix}) {
-		if (mix == NULL || !mix->Cache()) {
-			return(false);
-		}
+	if (!Cache_Main_Archives()) {
+		return(false);
 	}
 	Startup_Mark("main archives cached");
 
 	Call_Back();
 
-	/*
-	**	Fetch the tutorial message data.
-	*/
-	INIClass ini;
-	CCFileClass file(DeploymentConfig.TutorialFile.c_str());
-	ini.Load(file);
-	TutorialText.Read_Base(ini);
+	Read_Tutorial_Text();
 	Startup_Mark("tutorial text");
 
 	/*

@@ -68,6 +68,17 @@ class MixFileClass : public Node<MixFileClass *>
 		// cached: the member is read from the file on its first Retrieve and kept until the
 		// archive is destroyed. Meant for archives too big to cache whole.
 		void Set_Resident_Members(bool resident) {ResidentMembers = resident; RetrieveGeneration++;}
+		bool Has_Resident_Members(void) const {return(ResidentMembers);}
+
+		// Keeps the resident members as copies instead of views of the file, so that the file can be replaced or deleted
+		// while the archive exists.
+		void Set_Copied_Members(bool copied) {CopiedMembers = copied;}
+
+		// Takes the archive out of the search without freeing it, so that what was fetched from it stays valid, and puts it
+		// back at the end of the search. An archive whose file could not be read is never searched and stays out.
+		bool Is_Attached(void) const {return(Is_Valid());}
+		void Detach(void) {Unlink(); RetrieveGeneration++;}
+		void Attach_Last(void) {if (HeaderBuffer != NULL) {List.Add_Tail(this); RetrieveGeneration++;}}
 
 		struct SubBlock {
 			int CRC;				// CRC code for embedded file.
@@ -164,6 +175,7 @@ class MixFileClass : public Node<MixFileClass *>
 		bool Map_Member(int position, int size, ResidentMemberClass & member);
 
 		bool ResidentMembers = false;
+		bool CopiedMembers = false;
 		std::unordered_map<int, ResidentMemberClass> Members;
 
 		// The archive file's mapping, made on the first Resident_Member call; MappingFailed once it could not be made.

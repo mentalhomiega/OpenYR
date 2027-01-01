@@ -48,6 +48,8 @@ needs them.
 | `Mod_Folder_Own_Name(folder)` | `modchoice.h` | The last part of a mod folder's path, with a trailing separator ignored. The mod list and the mod signature name a mod this way, and a submod's `For=` is matched against it. |
 | `Mod_Kind_From_Text(text)`, `Mod_Kind_Word(kind)`, `Mod_Kind_Label(kind)` | `modchoice.h` | The kind of a mod (`total`, `submod`, `missions`, else ordinary): read strictly from `Type=`, written back, and the words the page shows. |
 | `ModChoiceClass::Plan_Toggle(id)`, `Plan_Yuri()`, `Rule_Note(id)`, `Role(mod)`, `Parent_Of(mod)` | `modchoice.h` | The rules of the Mods page (one main game, add-ons bring their game, order, what a change turns off). Put a new rule there, not in the page. |
+| `UI_Pack_Install(path)`, `UI_Pack_Remove(folder, name, text)`, `UI_Packs_Changed()` | `ui/screens/packinstall/uipackinstalldlg.h` | Installs a mission pack from a zip or folder with its window, deletes one after a question, and lists the packs again. |
+| `Dropped_File_Take()` | `droppedfile.h` | The file or folder dropped on the game window since the last call. |
 | `Mod_Kinds()`, `Apply_Mod_Kinds(data)` | `modinstall.h`, `mods.h` | The kind and parent folder content.ini and the mod list give a mod whose `mod.ini` names none, and how the mods in force take them. |
 | `Data_Directory()`, `User_Directory()` | `gamedirs.h` | The directories as applied. Each is empty or ends in a separator. Write nothing to the data directory. |
 | `User_File_Write_Name`, `Saved_Game_Name`, `Screenshot_Name`, `Replay_Name`, `Music_Folder` | `gamedirs.h` | Where a file the game writes belongs. Do not build these paths by hand. |
@@ -395,6 +397,11 @@ a default and returns it when the section or entry is missing.
 | `Begin_Save(save, description)`, `Collect_Save_Until(save, until)`, `SavePartsClass::Is_Collected()` | `collectedsave.h`, `saveparts.h` | The same in slices, for a game that draws in between and changes nothing a save holds until the last slice. |
 | `SaveVersionInfo::REVISION` | `savever.h` | The layout of the saved game state. Raise it by one with every change to what a save holds. A build refuses a revision `Reads_Revision` does not name. |
 | `Is_Readable_Revision()`, `Is_Expected_Version(v)`, `Can_Load(v)` | `savever.h` | Revision test, internal version test, and both. Ask each one alone when the message must say which failed. |
+| `Warhead_Accepts_Target(warhead, target, invoker)`, `Warhead_Reaches_Height(warhead, object)` | `warheadhit.h` | Whether the conditions a mod sets on a warhead let it act on an object. Use both beside `Warhead_Affects_House` for any new effect of a warhead. |
+| `Blast_Distance(warhead, blast, where)` | `warheadhit.h` | The distance that counts for the reach of a blast, which `CellSpread.Cylinder` measures on the ground. |
+| `Explosion_Damage(...)`, `Blast_Damage(...)` | `combat.h` | Area damage with the effects of the warhead on its targets (critical hits, attached effects, the Phobos actions), and without them for a caller that has applied them. |
+| `Apply_Burst_Effects(burst)`, `Has_Burst_Effects(warhead)` | `warheadeffects.h` | What a warhead does besides damage where it bursts. |
+| `KeyTable::Read/Serialize/Compute_CRC(keys, ...)` | `keytable.h` | Read, save and check every key of a structure from the one table in its static `Each(self, visit)`. Use it for a new group of INI keys, and add the structure to `KEY_TABLES` of `manual/tools/extract_engine.py`. |
 | `SaveStreamClass::Revision()` | `savestream.h` | The layout revision of the save being read, so that a `Serialize` can read an older layout that `Reads_Revision` allows. |
 | `SaveStreamClass::Begin_Block(room)`, `End_Block()` | `savestream.h` | Collects a save without growing the buffer at every member. The buffer has spare bytes at its end until `End_Block` or the end of the stream, so do not read it before then. |
 | `SaveStreamClass::Serialize_Group(pointer, numbers...)` | `savestream.h` | Saves or loads a pointer and the numbers after it with one check for room, for a group that a save holds many thousand times. |
@@ -558,6 +565,10 @@ a default and returns it when the section or entry is missing.
 | `PhobosRules::Shield_Transfer_Strength`, `Rescale_Frames` | `phobosrules.h` | A shield's strength share on a type of another strength, and a running timer's frames after its rate changes. |
 | `PhobosRules::TintRules`, `TintAmount`, `Tint_Of`, `Tint_Combine`, `Tinted_Brightness` | `phobosrules.h` | The Phobos `Tint.*` keys of a type, a tint as palette amounts and brightness, how tints combine, and the brightness after a tint. |
 | `PhobosRules::Cumulative_Anim_Index(count, increment, size)` | `phobosrules.h` | The `CumulativeAnimations` entry for a number of active instances. |
+| `PhobosRules::Stacked(running, added, mode)` | `phobosrules.h` | What a running count becomes when more is added in a `StackingMode`. |
+| `PhobosRules::Keyframe_Value(starts, place, is_linear)` | `phobosrules.h` | The value of a list of keyframes at a place from 0 to 1, stepped or blended. |
+| `Keyframes` | `keyframes.h` | Reads and evaluates a numbered Phobos `Key.KeyframeN.*` list; part of a key table. |
+| `AnimClass::Set_Invoker`, `Copy_Invoker`, `Invoker_House` | `anim.h` | Who caused an animation, for its visibility and its damage. Set it on every animation that a weapon or an object creates. |
 | `Phobos_Tint(owner)`, `Phobos_Tinted_Brightness`, `Phobos_Tint_Visible`, `Phobos_Tint_Changed` | `phobosobject.h` | The tint the local player sees on an object from its shield and attached effects, the brightness after it, and the redraw a structure needs when it changes. |
 | `Warhead_Affects_House`, `Play_Random_Anim`, `Damage_Armor_Multiplier`, `Firer_Damage_Multiplier`, `Phobos_Powered_Online` | `phobosobject.h` | Phobos object helpers: whether a warhead's AffectsAllies, AffectsOwner and AffectsEnemies reach an object, a random animation from a list, an object's armor and firepower multipliers as Phobos counts them, and whether a `Powered` shield or effect works. |
 | `NamedTypeList<T>` | `namedtypes.h` | Types of one kind that a list section declares and keys name by number, held by value: find or add by name, read one name or a list, read every section, save. |

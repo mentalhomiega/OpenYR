@@ -548,3 +548,15 @@ site_exclusions:
     keys: [Target]
     classification: excluded
     reason: A setting of an attack plan's own section, documented with the other plan settings on the advanced computer player page.
+
+  # Names that Phobos gave these keys before; the page of each present name covers the setting.
+  - path: code/warheadkill.cpp
+    function: WarheadKillKeys::Read
+    keys: [KillWeapon.AffectsHouses, KillWeapon.Affects, KillWeapon.OnFirer.AffectsHouses, KillWeapon.OnFirer.Affects]
+    classification: excluded
+    reason: Former Phobos names of KillWeapon.AffectsHouse, KillWeapon.AffectsTarget and the same keys of KillWeapon.OnFirer, which are documented.
+  - path: code/warheadshot.cpp
+    function: WarheadShotKeys::Read
+    keys: [DetonateOnAllMapObjects.AffectHouses, DetonateOnAllMapObjects.AffectTargets]
+    classification: excluded
+    reason: Former Phobos names of DetonateOnAllMapObjects.AffectsHouse and DetonateOnAllMapObjects.AffectsTarget, which are documented.

@@ -405,7 +405,7 @@ void const * MixFileClass::Resident_Member(int position, int size)
 	}
 
 	ResidentMemberClass member;
-	if (!Map_Member(position, size, member)) {
+	if (CopiedMembers || !Map_Member(position, size, member)) {
 		member.Copy.reset(new char[size]);
 		if (!Read_Range(position - DataStart, member.Copy.get(), size)) {
 			return(NULL);

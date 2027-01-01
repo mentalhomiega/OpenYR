@@ -34,6 +34,7 @@ class ShapeSet;
 #include "passengerdeletion.h"
 #include "objtype.h"
 #include "typelist.h"
+#include "warheadkeys.h"
 
 #include <optional>
 
@@ -856,6 +857,8 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		// The keys that Phobos adds for objects of every kind (phobostechno.h).
 		Boxed<PhobosTechnoKeys> TechnoKeys;
+		WarheadVictimKeys WarheadVictim;
+		DebrisKeys Debris;
 
 		// A DistributedFire object spreads its shots across the targets around it.
 		bool IsDistributedFire;

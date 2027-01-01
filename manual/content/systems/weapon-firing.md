@@ -20,7 +20,7 @@ These keys go in a weapon's section. They follow the Phobos documentation.
 | `DelayedFire.AnimIsAttached` | `yes` | The animation moves with the firer. |
 | `DelayedFire.AnimOffset` | the weapon's `FLH` | Where it appears, as forward, side and height in leptons. |
 | `DelayedFire.AnimOnTurret` | `yes` | That place turns with the turret. |
-| `DelayedFire.CenterAnimOnFirer` | `no` | The animation appears at the centre of the firer. |
+| `DelayedFire.CenterAnimOnFirer` | `no` | The animation appears at the center of the firer. |
 | `DelayedFire.RemoveAnimOnNoDelay` | `no` | The animation ends with the wait. |
 | `DelayedFire.PauseFiringSequence` | `no` | A soldier holds the frame that fires until the wait is over. |
 | `DelayedFire.OnlyOnInitialBurst` | `no` | Only the first shot of a burst waits. |

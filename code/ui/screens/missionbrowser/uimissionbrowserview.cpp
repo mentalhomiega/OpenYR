@@ -10,9 +10,11 @@
 #include "ui/screens/missionbrowser/uimissionbrowser.h"
 
 #include "ui/rml/rmlview.h"
+#include "ui/uiclamp.h"
 
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
+#include <RmlUi/Core/StringUtilities.h>
 #include <memory>
 #include <string>
 #include <vector>
@@ -48,10 +50,18 @@ class UIMissionBrowserViewClass : public UIRmlViewClass
 			Model.DirtyVariable("playable");
 			Model.DirtyVariable("haspreview");
 			Model.DirtyVariable("custom");
+			Model.DirtyVariable("packchoices");
+			Model.DirtyVariable("packchoice");
+			Model.DirtyVariable("packcount");
+			Model.DirtyVariable("packnote");
+			Model.DirtyVariable("onepack");
+			Model.DirtyVariable("renaming");
+			Model.DirtyVariable("packname");
 			Model.DirtyVariable("empty");
 			Model.DirtyVariable("emptynote");
 			Model.DirtyVariable("hasmission");
 			Show_Surface("preview", Shown, Data.State.Preview);
+			Show_Pack_Name();
 		}
 
 	protected:
@@ -92,12 +102,38 @@ class UIMissionBrowserViewClass : public UIRmlViewClass
 				&& model.Bind("playable", &state.Playable)
 				&& model.Bind("haspreview", &state.HasPreview)
 				&& model.Bind("custom", &state.Custom)
+				&& model.Bind("packchoices", &state.PackChoices)
+				&& model.Bind("packchoice", &state.PackChoice)
+				&& model.Bind("packcount", &state.PackCount)
+				&& model.Bind("packnote", &state.PackNote)
+				&& model.Bind("onepack", &state.OnePack)
+				&& model.Bind("renaming", &state.Renaming)
+				&& model.Bind("packname", &state.PackName)
 				&& model.Bind("empty", &state.Empty)
 				&& model.Bind("emptynote", &state.EmptyNote)
 				&& model.Bind("hasmission", &state.HasMission));
 		}
 
 	private:
+		/// <summary>
+		/// Writes the chosen pack's name into the closed selector. The control copies an option's text only when another option
+		/// is chosen, so a renamed pack, or the first one added, would keep the old text.
+		/// </summary>
+		void Show_Pack_Name(void)
+		{
+			Rml::Element * const select = Document() != nullptr ? Document()->GetElementById("pack") : nullptr;
+			if (select == nullptr || !Index_In_Range(Data.State.PackChoice, Data.State.PackChoices.size())) {
+				return;
+			}
+			std::string const name = Rml::StringUtilities::EncodeRml(Data.State.PackChoices[Data.State.PackChoice].Label);
+			for (int index = 0; index < select->GetNumChildren(true); index++) {
+				Rml::Element * const child = select->GetChild(index);
+				if (child->GetTagName() == "selectvalue" && child->GetInnerRML() != name) {
+					child->SetInnerRML(name);
+				}
+			}
+		}
+
 		/// <summary>
 		/// Shows the selected mission's picture once per change. An empty picture clears the surface.
 		/// </summary>

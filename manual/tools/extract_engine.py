@@ -1219,6 +1219,7 @@ GLOBAL_UNITS = [
      {"file": "art.ini", "group": "BuildingType",
       "section_vars": {"section": section_selectors.identifier("object-type")}}),
     ("phobosglobals.cpp", "PhobosGlobalKeys", ["Read"], None),
+    ("radtype.cpp", "RadiationTypes", ["Read"], None),
     ("themeini.cpp", "ThemeControl", ["Fill_In"],
      {"file": "theme01.ini", "group": "Themes",
       "section_vars": {"Name": section_selectors.identifier("theme"),
@@ -1277,6 +1278,114 @@ GENERATED_ROW_RE = re.compile(
     r'\s*,\s*\.Default\s*=\s*(?P<default>[^,}]+?)\s*[,}]')
 GENERATED_ELEMENT_RE = re.compile(
     r'\.Name\s*=\s*"(?P<name>[^"]+)".*?(?:\.Settings\s*=\s*(?P<settings>\w+))?\s*,?\s*\.Layer\b', re.S)
+
+
+# Structures whose keys are listed in a static Each(self, visit) of their header (code/keytable.h), which reads them all.
+# The options are those of GLOBAL_UNITS, with the section the keys are read from under "section" unless it is the
+# object's own, and under "without" the keys that another reader of the same section already lists.
+KEY_TABLES = [
+    ("radtype.h", "RadiationTypeKeys", {"section": "Radiation", "without": (
+        "RadDurationMultiple", "RadApplicationDelay", "RadLevelMax", "RadLevelDelay", "RadLightDelay",
+        "RadLevelFactor", "RadLightFactor", "RadTintFactor", "RadColor", "RadSiteWarhead")}),
+    ("radtype.h", "RadiationTypeKeys", {"group": "RadiationType"}),
+    ("warheadkeys.h", "WarheadCombatDefaults", {"section": "CombatDamage"}),
+    ("warheadkeys.h", "WarheadGeneralDefaults", {"section": "General"}),
+    ("warheadkeys.h", "WarheadVisualDefaults", {"section": "AudioVisual"}),
+    ("warheadkeys.h", "WarheadKeys", {"group": "WarheadType"}),
+    ("warheadkeys.h", "WarheadEffectKeys", {"group": "WarheadType"}),
+    ("warheadkeys.h", "WarheadKillKeys", {"group": "WarheadType"}),
+    ("warheadkeys.h", "WarheadBlastKeys", {"group": "WarheadType"}),
+    ("warheadkeys.h", "DebrisKeys", {"group": "WarheadType"}),
+    ("warheadkeys.h", "DebrisKeys", {"group": "TechnoType"}),
+    ("warheadkeys.h", "WarheadHoldKeys", {"group": "WarheadType"}),
+    ("warheadkeys.h", "WarheadShotKeys", {"group": "WarheadType"}),
+    ("warheadkeys.h", "WarheadVictimKeys", {"group": "TechnoType"}),
+    ("animkeys.h", "AnimVisibilityKeys", {"group": "AnimType", "file": "art.ini"}),
+    ("animkeys.h", "AnimCombatDefaults", {"section": "CombatDamage"}),
+    ("animkeys.h", "AnimGeneralDefaults", {"section": "General"}),
+    ("animkeys.h", "AnimDamageKeys", {"group": "AnimType", "file": "art.ini"}),
+    ("animkeys.h", "AnimImpactKeys", {"group": "AnimType", "file": "art.ini"}),
+    ("animkeys.h", "AnimFireKeys", {"group": "AnimType", "file": "art.ini"}),
+    ("animkeys.h", "AnimPlaceKeys", {"group": "AnimType", "file": "art.ini"}),
+]
+
+KEY_TABLE_VISIT_RE = re.compile(r'visit\("(?P<key>[^"]+)",\s*self\.(?:\w+\.)?(?P<member>\w+)\)')
+KEY_TABLE_TYPES = {
+    "bool": "boolean",
+    "int": "integer",
+    "double": "floating point",
+    "RGBClass": "color (R,G,B)",
+    "TargetFlags": "affected targets",
+    "HouseFlags": "affected houses",
+    "Sound": "sound",
+    "vector<int>": "list of integers",
+    "vector<double>": "percent list",
+    "Keyframes": "integer",
+}
+
+
+def key_table_type(declared):
+    """The value type of a member of a key table, from its C++ type."""
+    name = re.sub(r"\b(?:std|KeyTable)::", "", declared).strip()
+    while name.startswith("optional<"):
+        name = name[len("optional<"):-1].strip()
+    if name in KEY_TABLE_TYPES:
+        return KEY_TABLE_TYPES[name]
+    if name.startswith("TypeList<"):
+        return "list of %ss" % re.search(r"(\w+)Class", name).group(1)
+    if name.startswith(("Choice<", "Choices<")):
+        return "string"
+    if name.endswith("*"):
+        return "class"
+    raise ValueError(f"key table member of unknown type {declared!r}")
+
+
+def extract_key_table(path, struct, opts):
+    """Pull the keys of one key table; a default is the initializer of its member."""
+    with open(path, encoding="latin-1") as stream:
+        text = strip_comments(stream.read())
+    found = re.search(r"\bstruct\s+" + struct + r"\s*\{(.*?)\n\};", text, re.S)
+    if not found:
+        raise ValueError(f"code/{os.path.basename(path)}: no structure {struct}")
+    body = found.group(1)
+    members = {
+        match.group("name"): match for match in re.finditer(
+            r"^\t{1,2}(?P<type>[\w:][\w:<>,&* ]*?[>*\w]) ?(?<![<,])\b(?P<name>[A-Za-z]\w*)(?:\s*=\s*(?P<default>[^;]+)|\{(?P<braced>[^;]*)\})?;",
+            body, re.M)}
+    records = []
+    defaults = {}
+    for visit in KEY_TABLE_VISIT_RE.finditer(body):
+        key, member = visit.group("key"), visit.group("member")
+        if key in opts.get("without", ()):
+            continue
+        line = text[:found.start(1) + visit.start()].count("\n") + 1
+        if member not in members:
+            raise ValueError(f"code/{os.path.basename(path)}:{line}: no member {member} for key {key!r}")
+        value_type = key_table_type(members[member].group("type"))
+        default = members[member].group("default")
+        if default and value_type in ("boolean", "integer", "floating point"):
+            defaults[member] = default.strip()
+        section = opts.get("section")
+        records.append({
+            "key": key,
+            "receiver": "ini",
+            "suffix": "Entry",
+            "section_expr": section_selectors.classify(
+                f'"{section}"' if section else "Name()",
+                context=f"code/{os.path.basename(path)}:{line} key {key!r}",
+                variables=SECTION_KINDS),
+            "default_expr": None,
+            "local_lhs": False,
+            "member": member,
+            "value_type": value_type,
+            "declared_in": struct,
+            "guard": None,
+            "line": line,
+            "src": os.path.basename(path),
+            "group": opts.get("group", "global rules"),
+            "file_hint": opts.get("file"),
+        })
+    return records, defaults
 
 
 def declared_record(path, cls, opts, line, key, section, suffix, member, default_expr):

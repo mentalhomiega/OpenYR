@@ -1,0 +1,47 @@
+; The pack selector of the mission browser with fifteen made-up packs, some with very long names: "All packs" comes first and the packs
+; stand by name, choosing one shows its two missions alone, the keys work the list (Up and Down, Enter takes the entry), the choice is
+; kept when the browser opens again, and nothing leaves its frame.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Script src-agent125/tests/autotest/mission-packs-many.txt -Build agent125 -Menus -MenuStyle Modern -Mods "src-agent125/tests/autotest/mission-packs-many/Pack01,src-agent125/tests/autotest/mission-packs-many/Pack02,src-agent125/tests/autotest/mission-packs-many/Pack03,src-agent125/tests/autotest/mission-packs-many/Pack04,src-agent125/tests/autotest/mission-packs-many/Pack05,src-agent125/tests/autotest/mission-packs-many/Pack06,src-agent125/tests/autotest/mission-packs-many/Pack07,src-agent125/tests/autotest/mission-packs-many/Pack08,src-agent125/tests/autotest/mission-packs-many/Pack09,src-agent125/tests/autotest/mission-packs-many/Pack10,src-agent125/tests/autotest/mission-packs-many/Pack11,src-agent125/tests/autotest/mission-packs-many/Pack12,src-agent125/tests/autotest/mission-packs-many/Pack13,src-agent125/tests/autotest/mission-packs-many/Pack14,src-agent125/tests/autotest/mission-packs-many/Pack15" -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST ui problems|AUTOTEST selected|AUTOTEST value|UI warning|UISCRIPT|Exception"
+ui waitfor backdrop
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui press Campaign
+ui waitfor missions
+ui wait 1500
+ui press Custom
+ui wait 800
+ui problems
+ui shot many-all
+ui click pack
+ui wait 500
+ui shot many-open
+ui problems
+ui wkey down
+ui wait 200
+ui wkey down
+ui wait 200
+ui shot many-open-down
+ui wkey return
+ui wait 600
+ui value pack
+ui shot many-one
+ui problems
+ui set pack 14
+ui wait 600
+ui value pack
+ui shot many-long
+ui problems
+ui press Cancel
+ui wait 1000
+ui press Campaign
+ui waitfor missions
+ui wait 1500
+ui press Custom
+ui wait 800
+ui value pack
+ui set pack 0
+ui wait 600
+ui value pack
+ui shot many-all-again
+ui quit

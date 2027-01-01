@@ -95,8 +95,8 @@ class SaveVersionInfo
 		int Get_Game_Type(void);
 
 		void Set_Mods(const char * list);
-		const char * Get_Mods(void);
-		bool Has_Mods(void);
+		const char * Get_Mods(void) const;
+		bool Has_Mods(void) const;
 
 		void Set_Campaign_Name(std::optional<std::string> const & name);
 		std::optional<std::string> const & Get_Campaign_Name(void) const;

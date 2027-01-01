@@ -1171,6 +1171,47 @@ bool HouseClass::Add_Reversed(TechnoTypeClass const * type)
 }
 
 
+template<typename T>
+static T * First_Type_Named(DynamicVectorClass<T *> const & types, char const * name)
+{
+	for (int index = 0; index < types.Count(); index++) {
+		if (stricmp(types[index]->Name(), name) == 0) {
+			return(types[index]);
+		}
+	}
+	return(NULL);
+}
+
+
+/// <summary>
+/// Teaches this house the type of a captured object, or the type it names as ReversedAs (Ares), and announces it to the player.
+/// </summary>
+/// <returns>bool; Did the house learn something new?</returns>
+bool HouseClass::Reverse_Engineer(TechnoTypeClass const * type)
+{
+	if (!type->IsCanBeReversed) {
+		return(false);
+	}
+	TechnoTypeClass const * learned = type;
+	if (!type->ReversedAs.empty()) {
+		// Vehicles are searched first, then infantry, then aircraft; structures are never learned.
+		char const * const reversed = type->ReversedAs.c_str();
+		learned = First_Type_Named(UnitTypes, reversed);
+		if (learned == NULL) learned = First_Type_Named(InfantryTypes, reversed);
+		if (learned == NULL) learned = First_Type_Named(AircraftTypes, reversed);
+	}
+	if (!Add_Reversed(learned)) {
+		return(false);
+	}
+	AUTOTEST_LOG("%s learns %s by reverse engineering\n", Class->Name(), learned->Name());
+	if (Is_Player_Control()) {
+		Speak_Eva(type->RTTI == RTTI_INFANTRYTYPE ? "EVA_ReverseEngineeredInfantry" : "EVA_ReverseEngineeredVehicle");
+		Speak_Eva("EVA_NewTechnologyAcquired");
+	}
+	return(true);
+}
+
+
 /// <summary>
 /// Whether this house reverse engineered the type, or the type that it learns in its place (ReversedAs).
 /// </summary>

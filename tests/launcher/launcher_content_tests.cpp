@@ -16,6 +16,7 @@
 #include <miniz/miniz.h>
 
 #include "launcher_content.h"
+#include "launcher_pack.h"
 #include "setup_files.h"
 #include "launcher_core.h"
 #include "launcher_modlist.h"
@@ -834,6 +835,136 @@ void Test_Identify_Mod(void)
 }
 
 
+std::string const MissionMap = "[Basic]\nName=First Light\nPlayer=Americans\n[Units]\n0=Americans,MTNK,256,1,1\n1=Russians,OWNTANK,256,2,2\n[Structures]\n0=Russians,NAPOWR,256,3,3\n[OWNTANK]\nStrength=5\n";
+std::string const SkirmishMap = "[Basic]\nName=Flat Land\nMultiplayerOnly=yes\n[Waypoints]\n0=1\n";
+
+std::vector<content::PackGameType> Pack_Games(void)
+{
+	std::string const conversion = "[Mod]\nName=Big Mod\nType=total\n[Files]\nRules=RULESBG.INI\nBattle=BATTLEBG.INI\nTheaterSuffix=BG\n[Archives]\nExpandPrefix=EXPANDBG,EXPANDMD\n";
+	return {{L"", L"Yuri's Revenge", content::Pack_Game_Names(std::string()), true}, {L"BigMod", L"Big Mod", content::Pack_Game_Names(conversion), true}};
+}
+
+
+// A source of a mission pack with the files given, as a zip, and what it is recognised as.
+bool Look(fs::path const & zip, std::vector<std::pair<std::string, std::string>> const & files, content::PackPlanType & plan, std::wstring & error, bool * is_mod = nullptr)
+{
+	Write(zip, Make_Zip(files));
+	content::DataType data;
+	content::Parse_Data("[Mod.Known]\nName=Known\nFolder=Known\nType=total\nMarker=KNOWN.MIX\nIni.Mod.Name=Known\n[Files.Known]\nFile=KNOWN.MIX\n", data, error);
+	bool other = false;
+	bool const found = content::Identify_Pack(data, Pack_Games(), zip.wstring(), plan, other, error);
+	if (is_mod != nullptr) {
+		*is_mod = other;
+	}
+	return found;
+}
+
+
+void Test_Packs(void)
+{
+	fs::path const root = Fresh("packs");
+	content::PackPlanType plan;
+	std::wstring error;
+	content::PlacesType const places = content::Work_Out_Places("", (root / "game").wstring(), std::wstring());
+	content::InstallOptionsType const options;
+	fs::path const mods = places.Mods;
+	std::string const battle = "[Battles]\n1=ONE\n[ONE]\nScenario=one.map\nDescription=One\n";
+
+	// A pack for a total conversion with the original launcher beside it, all below one folder.
+	bool found = Look(root / "Night Shift-20261229T182835Z-1-001.zip", {{"Mission Pack/expandbg61.mix", "mix"}, {"Mission Pack/INI/BattleClient.ini", battle}, {"Mission Pack/MapsBG/one.map", MissionMap},
+		{"Mission Pack/rulesbg.ini", "[General]\n"}, {"Mission Pack/Launcher.exe", "MZ"}, {"Mission Pack/Resources/clientdx.dll", "MZ"}, {"Mission Pack/Resources/logo.png", "png"}, {"Mission Pack/readme.txt", "hi"}}, plan, error);
+	Check(found && plan.Mod.Name == L"Night Shift" && plan.Mod.Folder == L"Night Shift", "a pack below a folder of a general name takes the zip's name, without the date of the cloud folder");
+	Check(plan.Games.size() == 1 && plan.Games[0] == L"BigMod" && plan.HasList && plan.Maps.size() == 1, "its file names say which game it is for, and it has its list");
+	Check(plan.LeftOut.size() == 3 && plan.Mod.Root == std::optional<std::wstring>(L"Mission Pack"), "the launcher's files are left out");
+	Check(plan.Types == std::vector<std::wstring>({L"MTNK", L"NAPOWR"}), "the objects of its maps are known, without those the map declares");
+	Check(content::Install_Mod_From_Path(plan.Mod, places, (root / "Night Shift-20261229T182835Z-1-001.zip").wstring(), options, error) == content::ResultType::Done, "it installs");
+	Check(fs::exists(mods / "Night Shift" / "expandbg61.mix") && fs::exists(mods / "Night Shift" / "MapsBG" / "one.map") && fs::exists(mods / "Night Shift" / "readme.txt"), "with the pack's files at the top of its folder");
+	Check(!fs::exists(mods / "Night Shift" / "Launcher.exe") && !fs::exists(mods / "Night Shift" / "Resources"), "and without a program or the launcher's folder");
+	std::string const manifest = Read(mods / "Night Shift" / "mod.ini");
+	Check(manifest.find("Name=Night Shift") != std::string::npos && manifest.find("Type=missions") != std::string::npos && manifest.find("For=BigMod") != std::string::npos, "the mod.ini it lacked is written");
+	Check(!fs::exists(mods / content::DownloadFolder), "and nothing else is left in the Mods folder");
+
+	// The same pack again, after the player gave it another name.
+	Write(mods / "Night Shift" / "mod.ini", content::Set_Ini_Value(manifest, "Mod", "Name", "Late Shift"));
+	content::PackPlanType again = plan;
+	Check(content::Installed_Pack_Name(again, places) == L"Late Shift", "the name given to an installed pack is known");
+	content::Rename_Pack_Copy(again, places);
+	content::Keep_Installed_Name(again, places);
+	Check(again.Mod.Name == L"Night Shift 2" && again.Mod.Folder == L"Night Shift 2", "a second copy has its own name");
+	content::Keep_Installed_Name(plan, places);
+	Check(content::Install_Mod_From_Path(plan.Mod, places, (root / "Night Shift-20261229T182835Z-1-001.zip").wstring(), options, error) == content::ResultType::Done
+		&& Read(mods / "Night Shift" / "mod.ini").find("Name=Late Shift") != std::string::npos, "an update keeps the name");
+
+	// Loose maps, one of them no mission, out of order.
+	found = Look(root / "My_Maps (1).zip", {{"b10.map", MissionMap}, {"b2.map", "[Basic]\nPlayer=Russians\n"}, {"flat.map", SkirmishMap}}, plan, error);
+	Check(found && plan.Mod.Name == L"My Maps" && plan.Games.empty() && plan.Maps == std::vector<std::wstring>({L"b2.map", L"b10.map"}), "loose maps are a pack whose game the files do not say");
+	content::Set_Pack_Game(plan, L"");
+	Check(content::Install_Mod_From_Path(plan.Mod, places, (root / "My_Maps (1).zip").wstring(), options, error) == content::ResultType::Done, "it installs for the game chosen");
+	std::string const list = Read(mods / "My Maps" / "INI" / "Battle.ini");
+	Check(list.find("1=B2") != std::string::npos && list.find("2=B10") != std::string::npos && list.find("Description=First Light") != std::string::npos && list.find("Description=b2") != std::string::npos && list.find("flat") == std::string::npos,
+		"with a list of its missions in order of number, each by its own name or else the file's");
+
+	// Maps in folders of their own.
+	found = Look(root / "acts.zip", {{"Act 1/a.map", MissionMap}, {"Act 2/b.map", MissionMap}}, plan, error);
+	Check(found && plan.Mod.Root == std::optional<std::wstring>(L"") && plan.Maps.size() == 2, "maps in several folders are one pack");
+	found = Look(root / "one.zip", {{"deep/inner/only.map", MissionMap}, {"deep/notes.txt", "hi"}}, plan, error);
+	Check(found && plan.Mod.Root == std::optional<std::wstring>(L"deep/inner") && plan.Maps.size() == 1, "a single map below folders is a pack");
+
+	// Yuri's Revenge, by its names; and a list of another name.
+	found = Look(root / "Yr.zip", {{"expandmd77.mix", "mix"}, {"INI/Battle_Extra.ini", battle}, {"one.map", MissionMap}}, plan, error);
+	Check(found && plan.Games.size() == 1 && plan.Games[0].empty() && plan.Mod.Manifest.find("List=INI\\Battle_Extra.ini") != std::string::npos, "a pack with names of Yuri's Revenge is for it, and its mod.ini names its list");
+	found = Look(root / "Both.zip", {{"expandmd77.mix", "mix"}, {"expandbg77.mix", "mix"}}, plan, error);
+	Check(found && plan.Games.size() == 2 && !plan.GameIsNamed && !plan.HasList, "names of two games leave the choice, and archives alone have no list");
+
+	// A mod.ini of its own.
+	found = Look(root / "Own.zip", {{"Own/mod.ini", "[Mod]\nName=The Pack\nType=missions\nFor=Elsewhere\n"}, {"Own/one.map", MissionMap}}, plan, error);
+	Check(found && plan.Mod.Name == L"The Pack" && plan.Mod.Folder == L"Own" && plan.GameIsNamed && plan.Games == std::vector<std::wstring>({L"Elsewhere"}), "a pack's own mod.ini names it and its game");
+	found = Look(root / "Typeless.zip", {{"mod.ini", "[Mod]\nName=Typeless\nDescription=Kept.\n"}, {"INI/Battle.ini", battle}, {"one.map", MissionMap}}, plan, error);
+	Check(found && plan.Mod.Manifest.find("Type=missions") != std::string::npos && plan.Mod.Manifest.find("Description=Kept.") != std::string::npos, "a mod.ini without a Type gets it and keeps the rest");
+
+	// What is no pack.
+	bool is_mod = false;
+	Check(!Look(root / "Sub.zip", {{"mod.ini", "[Mod]\nName=Sub\nType=submod\nFor=BigMod\n"}, {"one.map", MissionMap}}, plan, error, &is_mod) && is_mod, "a submod is not a pack");
+	Check(!Look(root / "Known.zip", {{"KNOWN.MIX", "mix"}, {"one.map", MissionMap}}, plan, error, &is_mod) && is_mod && error.find(L"Known is a mod") == 0, "nor is a mod the data file knows");
+	Check(!Look(root / "Photos.zip", {{"a.png", "png"}, {"b.txt", "hi"}}, plan, error, &is_mod) && !is_mod && error.find(L"No missions") == 0, "a zip without missions says so");
+	Check(!Look(root / "Flat.zip", {{"flat.map", SkirmishMap}}, plan, error, &is_mod), "a map for several players is no mission");
+	Check(!Look(root / "Leave.zip", {{"../evil.map", MissionMap}}, plan, error), "a path that leaves the zip is refused");
+
+	// Zips that cannot be read.
+	std::string locked = Make_Zip({{"one.map", MissionMap}});
+	for (std::string const & mark : {std::string("PK\3\4"), std::string("PK\1\2")}) {
+		locked[locked.find(mark) + (mark[2] == 3 ? 6 : 8)] |= 1;
+	}
+	Write(root / "Locked.zip", locked);
+	Check(!content::Identify_Pack(content::DataType(), Pack_Games(), (root / "Locked.zip").wstring(), plan, is_mod, error) && error.find(L"password") != std::wstring::npos, "a zip with a password says so");
+	Write(root / "Pack.7z", std::string("7z\xBC\xAF\x27\x1C") + std::string(100, 'x'));
+	Check(!content::Identify_Pack(content::DataType(), Pack_Games(), (root / "Pack.7z").wstring(), plan, is_mod, error) && error.find(L"not a zip file") != std::wstring::npos, "a .7z file says to unpack it first");
+	std::string const whole = Make_Zip({{"one.map", MissionMap}});
+	Write(root / "Half.zip", whole.substr(0, whole.size() / 2));
+	Check(!content::Identify_Pack(content::DataType(), Pack_Games(), (root / "Half.zip").wstring(), plan, is_mod, error) && error.find(L"Download it again") != std::wstring::npos, "half a zip says to download it again");
+
+	// A second copy, and a folder as the source.
+	Write(root / "Loose Pack" / "one.map", MissionMap);
+	Write(root / "Loose Pack" / "tool.bat", "echo");
+	Check(content::Identify_Pack(content::DataType(), Pack_Games(), (root / "Loose Pack").wstring(), plan, is_mod, error) && plan.LeftOut.size() == 1, "an unpacked folder is a pack as well");
+	content::Set_Pack_Game(plan, L"BigMod");
+	Check(content::Install_Mod_From_Path(plan.Mod, places, (root / "Loose Pack").wstring(), options, error) == content::ResultType::Done && !fs::exists(mods / "Loose Pack" / "tool.bat") && fs::exists(mods / "Loose Pack" / "INI" / "Battle.ini"),
+		"it installs without its programs");
+	content::Rename_Pack_Copy(plan, places);
+	Check(plan.Mod.Folder == L"Loose Pack 2" && plan.Mod.Name == L"Loose Pack 2" && content::Install_Mod_From_Path(plan.Mod, places, (root / "Loose Pack").wstring(), options, error) == content::ResultType::Done
+		&& Read(mods / "Loose Pack 2" / "mod.ini").find("Name=Loose Pack 2") != std::string::npos && Read(mods / "Loose Pack 2" / "mod.ini").find("For=BigMod") != std::string::npos, "and a second copy beside it gets a name of its own");
+
+	// Stopped halfway.
+	content::InstallOptionsType stopped;
+	stopped.Cancelled = [] { return true; };
+	plan.Mod.Folder = L"Stopped";
+	Check(content::Install_Mod_From_Path(plan.Mod, places, (root / "Loose Pack").wstring(), stopped, error) == content::ResultType::Cancelled && !fs::exists(mods / "Stopped") && !fs::exists(mods / content::DownloadFolder), "a stopped install leaves nothing");
+
+	Check(content::Set_Ini_Value("[A]\nX=1\nY=2\n[B]\nX=3\n", "a", "x", "9") == "[A]\nx=9\r\nY=2\n[B]\nX=3\n", "a key is set in its own section only");
+	Check(content::Is_Program_File(L"a/b.EXE") && content::Is_Program_File(L"b.exe. ") && content::Is_Program_File(L"x.dll") && !content::Is_Program_File(L"exe.map"), "programs are known by their extension");
+}
+
+
 void Test_Install_Official_Archive(void)
 {
 	fs::path const root = Fresh("official");
@@ -1193,6 +1324,7 @@ int main()
 	Test_Install_From_File_Cancel();
 	Test_Recover_Mod_Installs();
 	Test_Install_Report();
+	Test_Packs();
 	Test_Install_Official_Archive();
 	Test_Move_Folder_Locked();
 	Test_Mod_Actions();

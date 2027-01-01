@@ -244,6 +244,8 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 
 	Set_Stage(0);
 
+	IsAttachedToCell = Class->Place.IsTheaterPalette.value_or(false);
+
 	if (Class->Layer == LAYER_AIR || Class->Layer == LAYER_TOP) {
 		Height = Rule->FlightLevel;
 	} else {
@@ -304,6 +306,11 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 	*/
 	if (!Delay) {
 		Start();
+	}
+
+	// A piece in flight gets its system with its first update.
+	if (Class != NULL && Class->AttachedSystem != NULL && !IsBouncing && IsActive) {
+		Update_Attached_System();
 	}
 }
 
@@ -375,6 +382,7 @@ AnimClass::AnimClass(void) :
 AnimClass::~AnimClass(void)
 {
 	StartSoundHandle.End_Looping();
+	Delete_Attached_System();
 	Detach_This_From_All(this, true);
 	if (GameActive) {
 
@@ -421,6 +429,7 @@ AnimClass::~AnimClass(void)
 	}
 
 	Set_Ref(this, xObject, NULL);
+	Set_Ref(this, Invoker, NULL);
 	Class = 0;
 
 	if (Fetch_ID() == -2) {
@@ -570,7 +579,11 @@ int AnimClass::Sort_Y(void) const
 Coord AnimClass::Center_Coord(void) const
 {
 	if (xObject != NULL) {
-		return(xObject->Center_Coord() + BASECLASS::Center_Coord());
+		Coord center = xObject->Center_Coord() + BASECLASS::Center_Coord();
+		if (Class->Place.Attached.Value == AnimPlaceKeys::PLACE_GROUND) {
+			center.Z = Map.Get_Height_GL(center);
+		}
+		return(center);
 	}
 	return(BASECLASS::Center_Coord());
 }
@@ -606,7 +619,7 @@ bool AnimClass::Render(Rect & rect, bool forced, bool extras_only) const
 
 // Adds to the flags the translucency an animation of the type is drawn with at the stage and at the level its
 // building fades it to. Returns false when the animation is fully see-through and is not drawn.
-static bool Add_Translucency(AnimTypeClass const & type, int stage, int level, ShapeFlags_Type & flags)
+static bool Add_Translucency(AnimTypeClass const & type, int stage, int level, bool on_cloaked, ShapeFlags_Type & flags)
 {
 	if (type.TranslucencyDetailLevel > Options.DetailLevel) {
 		return(true);
@@ -620,13 +633,13 @@ static bool Add_Translucency(AnimTypeClass const & type, int stage, int level, S
 		} else if (stage > type.Stages * 0.2) {
 			flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT25);
 		}
-	} else if (type.Translucency > 0) {
+	} else if (int const percent = AnimClass::Translucency_Percent(type, stage, on_cloaked); percent > 0) {
 		if (level >= TRANSLUCENCY_HIDDEN) return(false);
-		if (type.Translucency == 25) {
+		if (percent == 25) {
 			flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT25);
-		} else if (type.Translucency == 50) {
+		} else if (percent == 50) {
 			flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT50);
-		} else if (type.Translucency == 75) {
+		} else if (percent == 75) {
 			flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT75);
 		}
 	} else if (level != 0) {
@@ -657,7 +670,7 @@ static bool Add_Translucency(AnimTypeClass const & type, int stage, int level, S
  *=============================================================================================*/
 void AnimClass::Draw_It(Point2D const & drawn, Rect const & cliprect) const
 {
-	Point2D const point = drawn + DrawOffset;
+	Point2D const point = drawn + DrawOffset + Offset_By_Keys();
 
 	// Yuri's Revenge draws a RING1 animation as a glow on the ground and not as its shape when Direct3D is
 	// usable (0x422CA0). The glow is queued here and drawn after the frame's other objects.
@@ -671,7 +684,7 @@ void AnimClass::Draw_It(Point2D const & drawn, Rect const & cliprect) const
 	}
 
 	unsigned const min_frame_rate = Detail_Min_Frame_Rate();
-	if (!IsInvisible && !IsPsychicHidden && Class->DetailLevel <= Options.DetailLevel && (Class->DetailLevel <= 1 || LastFramesPerSecond >= min_frame_rate) && (!IsFogged || !Class->IsShouldFogRemove)) {
+	if (!IsInvisible && !IsPsychicHidden && Is_Shown_To_View() && Class->DetailLevel <= Options.DetailLevel && (Class->DetailLevel <= 1 || LastFramesPerSecond >= min_frame_rate) && (!IsFogged || !Class->IsShouldFogRemove)) {
 		BStart(BENCH_ANIMS);
 		ShapeSet const * shapefile = (ShapeSet const *)Get_Image_Data();
 
@@ -688,7 +701,7 @@ void AnimClass::Draw_It(Point2D const & drawn, Rect const & cliprect) const
 			**	If the translucent table hasn't been determined yet, then check to see if it
 			**	should use the white or normal translucent tables.
 			*/
-			if (!Add_Translucency(*Class, Fetch_Stage(), TranslucencyLevel, flags)) {
+			if (!Add_Translucency(*Class, Fetch_Stage(), TranslucencyLevel, Is_On_Cloaked(), flags)) {
 				return;
 			}
 
@@ -703,7 +716,7 @@ void AnimClass::Draw_It(Point2D const & drawn, Rect const & cliprect) const
 			/*
 			**	Draw the animation shape.
 			*/
-			if (IsBouncing) {
+			if (IsBouncing && Class->Impact.IsFlightShadowDrawn) {
 				Point2D drawpoint(point.X, point.Y + Class->YDrawOffset + TacticalMap->Z_Lepton_To_Pixel(height));
 				Draw_Shape(*LogicalSurface, *convert, shapefile, shapenum, drawpoint, cliprect, ShapeFlags_Type(SHAPE_DARKEN|SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ZGRAD), NULL, Class->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height));
 			}
@@ -720,13 +733,16 @@ void AnimClass::Draw_It(Point2D const & drawn, Rect const & cliprect) const
 			if (Class->IsTiled) {
 				int frameheight = shapefile->Get_Rect(0).Height;
 				Point2D origin = point;
-				Point2D drawpoint = origin - Point2D(0, frameheight / 2);
+				if (Class->Place.TileInterval > 0) {
+					frameheight = Class->Place.TileInterval;
+				}
+				Point2D drawpoint = origin - Point2D(0, Class->Place.IsTiledFromCenter ? 0 : frameheight / 2);
 				// An empty first frame gives a tile no height, so there is nothing to stack.
 				bool done = frameheight <= 0;
 				// Each tile is depth-tested and sits 50 pixels toward the camera, then a tile and a half farther for every tile up the screen (0x422CA0).
 				int height_offset = ZAdjust + Class->YDrawOffset - TacticalMap->Z_Lepton_To_Pixel(Height) - 50;
 				while (!done) {
-					Draw_Shape(*LogicalSurface, *AnimDrawer, shapefile, shapenum, Point2D(origin.X, drawpoint.Y + Class->YDrawOffset), TacticalRect, ShapeFlags_Type(flags|SHAPE_ZGRAD), NULL, height_offset, ZGRAD_90DEG, brightness);
+					Draw_Shape(*LogicalSurface, Class->CustomPalette.empty() ? *AnimDrawer : *convert, shapefile, shapenum, Point2D(origin.X, drawpoint.Y + Class->YDrawOffset), TacticalRect, ShapeFlags_Type(flags|SHAPE_ZGRAD), NULL, height_offset, ZGRAD_90DEG, brightness);
 					if (drawpoint.Y < 0) done = true;
 					height_offset -= frameheight / 2 + frameheight;
 					drawpoint.Y -= frameheight;
@@ -759,7 +775,7 @@ void AnimClass::Draw_It(Point2D const & drawn, Rect const & cliprect) const
 /// </summary>
 int AnimClass::Draw_Brightness(void) const
 {
-	if (Class->IsUseNormalLight) {
+	if (Class->IsUseNormalLight || (Class->IsAltPalette && !Class->Place.IsAltPaletteLit.value_or(true))) {
 		return(NORMAL_LIGHT);
 	}
 	if (Class->IsVeins || IsAttachedToCell) {
@@ -802,7 +818,7 @@ void AnimClass::Fill_Render(AnimRenderItem & item) const
 	item.AttachedTo = xObject;
 	item.Height = Height;
 	item.HeightAboveGround = IsBouncing ? (int)HeightAGL : 0;
-	item.DrawOffset = DrawOffset;
+	item.DrawOffset = DrawOffset + Offset_By_Keys();
 	item.Stage = Fetch_Stage();
 	item.Rate = Fetch_Rate();
 	item.Elapsed = item.Rate * item.Stage - Fetch_Time_Left() + item.Rate;
@@ -814,7 +830,8 @@ void AnimClass::Fill_Render(AnimRenderItem & item) const
 	item.EmissiveStrength = Emissive_Strength();
 	item.IsDelayed = Delay != 0;
 	item.IsInLimbo = IsInLimbo;
-	item.IsHidden = IsInvisible || IsPsychicHidden || (IsFogged && Class->IsShouldFogRemove);
+	item.IsOnCloaked = Is_On_Cloaked();
+	item.IsHidden = IsInvisible || IsPsychicHidden || !Is_Shown_To_View() || (IsFogged && Class->IsShouldFogRemove);
 	item.IsHeldByFog = !IsBuildingAnim && Class->IsShouldFogRemove && Map.Is_Fogged(Center_Coord());
 	item.IsUnderTemporal = IsUnderTemporal;
 	item.IsBouncing = IsBouncing;
@@ -885,7 +902,7 @@ void AnimClass::Draw_Item(AnimRenderItem const & item, Point2D const & drawn, Re
 	if (item.IsUnderTemporal) {
 		flags = ShapeFlags_Type(flags|(type.IsDoubleThick ? SHAPE_TRANSLUCENT75 : SHAPE_TRANSLUCENT50));
 	}
-	if (!Add_Translucency(type, item.Stage, item.TranslucencyLevel, flags)) {
+	if (!Add_Translucency(type, item.Stage, item.TranslucencyLevel, item.IsOnCloaked, flags)) {
 		return;
 	}
 	if ((flags & SHAPE_DARKEN) == 0) {
@@ -898,7 +915,7 @@ void AnimClass::Draw_Item(AnimRenderItem const & item, Point2D const & drawn, Re
 	ConvertClass & drawer = *item.Drawer;
 
 	BStart(BENCH_ANIMS);
-	if (item.IsBouncing) {
+	if (item.IsBouncing && type.Impact.IsFlightShadowDrawn) {
 		Draw_Shape(*LogicalSurface, drawer, shapefile, frame, Point2D(point.X, picture_point.Y + TacticalMap->Z_Lepton_To_Pixel(item.HeightAboveGround)), cliprect, shadow_flags, NULL, lift);
 	}
 
@@ -910,10 +927,10 @@ void AnimClass::Draw_Item(AnimRenderItem const & item, Point2D const & drawn, Re
 
 	if (type.IsTiled) {
 		// The tiles go up the screen from the draw point to its top, each a tile and a half farther from the camera.
-		int const tile_height = shapefile->Get_Rect(0).Height;
+		int const tile_height = type.Place.TileInterval > 0 ? type.Place.TileInterval : shapefile->Get_Rect(0).Height;
 		int depth = item.ZAdjust + lift - 50;
-		for (int y = point.Y - tile_height / 2; tile_height > 0; y -= tile_height) {
-			Draw_Shape(*LogicalSurface, *AnimDrawer, shapefile, frame, Point2D(point.X, y + type.YDrawOffset), TacticalRect, picture_flags, NULL, depth, ZGRAD_90DEG, item.Brightness);
+		for (int y = point.Y - (type.Place.IsTiledFromCenter ? 0 : tile_height / 2); tile_height > 0; y -= tile_height) {
+			Draw_Shape(*LogicalSurface, type.CustomPalette.empty() ? *AnimDrawer : drawer, shapefile, frame, Point2D(point.X, y + type.YDrawOffset), TacticalRect, picture_flags, NULL, depth, ZGRAD_90DEG, item.Brightness);
 			if (y < 0) {
 				break;
 			}
@@ -1123,13 +1140,18 @@ void AnimClass::AI(void)
 		Follow_Sound(StartSoundVoc, Center_Coord(), &StartSoundHandle);
 	}
 
+	// Follows its object from layer to layer (Phobos).
+	if (xObject != NULL && Class->Place.IsObjectLayer.value_or(false) && Layer != LAYER_NONE && Layer != In_Which_Layer()) {
+		Map.Submit(this);
+	}
+
 	if (Class->IsPsiWarning) {
 		HouseClass const * owner = Owner_House();
 		IsPsychicHidden = !Psychic_Warning_Seen(Map[Center_Coord()], owner);
 	}
 
 	if (Class->IsHideIfNoOre) {
-		IsInvisible = Map[Center_Coord()].Tiberium_Value() == 0;
+		IsInvisible = Map[Center_Coord()].Tiberium_Value() <= std::abs(Class->Place.OreThreshold);
 	}
 
 	if (Class->IsFlamingGuy) {
@@ -1142,12 +1164,17 @@ void AnimClass::AI(void)
 	}
 
 	if (IsBouncing) {
+		if (Class->AttachedSystem != NULL && AttachedSystem == NULL) {
+			Update_Attached_System();
+		}
 		BounceResultType bounce_result = Bounce_AI();
 		if (bounce_result == BOUNCE_SETTLED || bounce_result == BOUNCE_IMPACT) {
 			bool water = Map[(Coord const &)PositionCoord].Land_Type() == LAND_WATER;
 			bool bridge = PositionCoord.Z >= Map.Get_Height_GL(PositionCoord) + BRIDGE_LEPTON_HEIGHT;
 
-			if (water && !bridge) {
+			if (Impact_By_Keys(water && !bridge)) {
+				// Done as the type's own keys say.
+			} else if (water && !bridge) {
 				// Rules may leave Wake or SplashList empty; then nothing is shown.
 				int const splashes = Rule->SplashList.Count();
 				if (Class->IsMeteor) {
@@ -1225,7 +1252,8 @@ void AnimClass::AI(void)
 
 	if (IsActive && !IsToDelete) {
 		if (Class->TrailerAnim != NULL && (Class->TrailerSeperation == 1 || (Frame % Class->TrailerSeperation == 0))) {
-			new AnimClass(Class->TrailerAnim, Center_Coord(), 1);
+			AnimClass * const puff = new AnimClass(Class->TrailerAnim, Center_Coord(), 1);
+			puff->Copy_Invoker(*this);
 		}
 	}
 
@@ -1296,8 +1324,13 @@ void AnimClass::AI(void)
 			**	damaging kind of animation, then do the damage to the other
 			**	object.
 			*/
-			if (Class->Damage > 0 && !IsBouncing && (Class->DamageDelay <= 1 || stage % Class->DamageDelay == 0)) {
-				if (Is_Target_Terrain(xObject)) {
+			// Damage.ApplyOncePerLoop deals the whole Damage once, on the frame that Damage.Delay names (Phobos).
+			bool const is_first = stage == std::max(Class->DamageDelay - 1, 1);
+			bool const is_once = Class->DamageKeys.IsOncePerLoop;
+			if (Class->Damage > 0 && !IsBouncing && (is_once ? is_first : Class->DamageDelay <= 1 || stage % Class->DamageDelay == 0)) {
+				if (is_once) {
+					Accum = (int)(Class->Damage + 0.5) * (Is_Target_Terrain(xObject) ? 5 : 1);
+				} else if (Is_Target_Terrain(xObject)) {
 					Accum += Class->Damage * 5;
 				} else {
 					Accum += Class->Damage;
@@ -1311,13 +1344,16 @@ void AnimClass::AI(void)
 					*/
 					int damage = Accum;
 					Accum -= damage;
+					HouseClass * house = NULL;
+					TechnoClass * const invoker = Take_Invoker_Damage(damage, is_first, house);
 					AUTOTEST_LOG("animdamage %s stage %d damage %d at %d,%d\n", Class->Name(), stage, damage, Center_Coord().X, Center_Coord().Y);
 					if (Class->Weapon != NULL && Class->Weapon->Bullet != NULL) {
 						// A Weapon makes the animation's projectile detonate where it is with the animation's own damage (Ares), owned by the animation's house (Phobos).
-						HouseClass * const owner = Damage_House();
+						HouseClass * const owner = house != NULL ? house : Damage_House();
 						BulletClass * const bullet = Create_Bullet(Class->Weapon->Bullet, &Map[Center_Coord().As_Cell()], NULL, damage, Class->Weapon->WarheadPtr, 0, Class->Weapon->IsBright);
 						if (bullet != NULL) {
 							bullet->Weapon = Class->Weapon;
+							bullet->Set_Payback(invoker);
 							bullet->CreditedHouse = owner;
 							bullet->Detonate_Placed(Center_Coord());
 							delete bullet;
@@ -1331,7 +1367,7 @@ void AnimClass::AI(void)
 						if (warhead == NULL) {
 							warhead = strcmp(Class->IniName, "INVISO") == 0 ? Rule->C4Warhead : Rule->FlameDamage2;
 						}
-						Explosion_Damage(Center_Coord(), damage, NULL, warhead, true, ares ? Damage_House() : NULL, NULL, NULL, ares);
+						Explosion_Damage(Center_Coord(), damage, invoker, warhead, true, house != NULL ? house : (ares ? Damage_House() : NULL), NULL, NULL, ares);
 					}
 					if (!IsActive) {
 						return;
@@ -1408,8 +1444,14 @@ void AnimClass::AI(void)
 						} else {
 							Set_Rate(delay);
 						}
+						if (Class->Place.IsTheaterPalette.has_value()) {
+							IsAttachedToCell = *Class->Place.IsTheaterPalette;
+						}
 						Set_Stage(Class->Start);
 						Start();
+						if (AttachedSystem != NULL || Class->AttachedSystem != NULL) {
+							Update_Attached_System();
+						}
 					} else {
 						if (Class->CreateUnit.Type != NULL) {
 							Mark_Infantry_Spot(false);
@@ -1454,7 +1496,9 @@ ConvertClass * AnimClass::Draw_Converter(void) const
 	}
 	ConvertClass * drawer = Custom_Palette_Drawer(Class->CustomPalette);
 	if (drawer == NULL) {
-		drawer = Class->IsAltPalette ? ColorSchemes[0]->Converter : AnimDrawer;
+		// With AltPalette.ApplyLighting the colours are those of the owner (Phobos).
+		HouseClass const * const painter = Class->IsAltPalette && Class->Place.IsAltPaletteLit.has_value() ? Owner_House() : NULL;
+		drawer = Class->IsAltPalette ? ColorSchemes[painter != NULL ? House_Display_Scheme(painter) : 0]->Converter : AnimDrawer;
 	}
 	if (IsBuildingAnim) {
 		BuildingClass const * building = Map[Render_Coord().As_Cell()].Cell_Building();
@@ -1541,7 +1585,7 @@ void AnimClass::Attach_To(ObjectClass * obj)
 	obj->IsAnimAttached = true;
 	Set_Ref(this, xObject, obj);
 	obj->IsNamedByAnim = true;
-	PositionCoord = center - obj->Center_Coord();
+	PositionCoord = Class->Place.Attached.Value == AnimPlaceKeys::PLACE_DEFAULT ? center - obj->Center_Coord() : Coord(0, 0, 0);
 	Map.Submit(this);
 }
 
@@ -1565,6 +1609,9 @@ void AnimClass::Attach_To(ObjectClass * obj)
 LayerType AnimClass::In_Which_Layer(void) const
 {
 	if (xObject != NULL) {
+		if (Class != NULL && Class->Place.IsObjectLayer.has_value()) {
+			return(*Class->Place.IsObjectLayer ? xObject->In_Which_Layer() : Class->Layer);
+		}
 		return(LAYER_GROUND);
 	}
 	if (Class != NULL) {
@@ -1606,6 +1653,11 @@ void AnimClass::Start(void)
 		StartSoundHandle.Stop();
 		StartSoundHandle.Clear();
 		StartSoundVoc = VOC_NONE;
+	}
+	// DetachedReport plays where the animation starts and does not move with it (Phobos).
+	if (!IsInert && Class->Impact.DetachedReport.Voc != VOC_NONE) {
+		Sound_Effect((VocType)Class->Impact.DetachedReport.Voc, Center_Coord());
+		AUTOTEST_LOG("detached report of %s\n", Class->Name());
 	}
 
 	/*
@@ -1715,7 +1767,9 @@ void AnimClass::Middle(void)
 			/*
 			**	Craters reduce the level of Tiberium in the cell.
 			*/
-			cellptr->Reduce_Tiberium(6);
+			if (Class->Impact.IsTiberiumDestroyed.value_or(Rule->AnimDefault.General.IsTiberiumDestroyed)) {
+				cellptr->Reduce_Tiberium(6);
+			}
 
 			/*
 			**	If there already is a crater in the cell, then just expand the
@@ -1738,7 +1792,10 @@ void AnimClass::Middle(void)
 	**	animations.
 	*/
 	// Yuri's Revenge lights no fire from these animations; AnimationFires=yes enables it.
-	if (Rule->IsAnimationFires && Class->IsFlameThrower) {
+	// So do the fire keys of Phobos.
+	if (Class->Fires.Is_Set()) {
+		Light_Fires();
+	} else if (Rule->IsAnimationFires && Class->IsFlameThrower) {
 		if (Rule->SmallFire != NULL) {
 			new AnimClass(Rule->SmallFire, Map.Closest_Free_Spot(Coord_Scatter(Center_Coord(), CELL_LEPTON / 4), true), 0, Random_Pick(1, 2));
 		}
@@ -1790,6 +1847,15 @@ void AnimClass::Middle(void)
 void AnimClass::Detach(AbstractClass const * target, bool all)
 {
 	BASECLASS::Detach(target, all);
+	if (AttachedSystem != NULL && (AbstractClass const *)AttachedSystem == target) {
+		Set_Ref(this, AttachedSystem, NULL);
+	}
+	if (Invoker == target && all) {
+		Set_Ref(this, Invoker, NULL);
+	}
+	if (xObject == target && target == CloakingObject && !Class->Visibility.IsDetachedOnCloak) {
+		return;
+	}
 	if (xObject == target) {
 		// An object about to leave the map or die keeps its AttachEffect pointers, which this deletion would leave dangling.
 		if (target->Is_Techno()) {
@@ -1932,6 +1998,13 @@ void AnimClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DeathHasTurret);
 	stream.Serialize(DeathFacing);
 	stream.Serialize(DeathTurretFacing);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(Invoker);
+		stream.Serialize(InvokerHouse);
+		stream.Serialize(IsTechnoTrailer);
+		stream.Serialize(AttachedSystem);
+		stream.Serialize(FirepowerMultiplier);
+	}
 }
 
 
@@ -2393,15 +2466,8 @@ HouseClass * AnimClass::Damage_House(void) const
 	if (xObject != NULL) {
 		return(xObject->Owner_HouseClass());
 	}
-	if (IsBuildingAnim) {
-		for (int index = 0; index < Buildings.Count(); index++) {
-			BuildingClass const * building = Buildings[index];
-			if (std::find(std::begin(building->Anims), std::end(building->Anims), this) != std::end(building->Anims)) {
-				return(building->House);
-			}
-		}
-	}
-	return(NULL);
+	BuildingClass const * const building = Owning_Building();
+	return(building != NULL ? building->House : NULL);
 }
 
 

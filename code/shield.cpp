@@ -97,6 +97,11 @@ ShapeSet const * Border_Shapes(ShieldTypeClass const & type)
 		return(stock);
 	}
 	static std::map<std::string, ShapeSet const *> loaded;
+	static unsigned generation = 0;
+	if (generation != MFCD::Retrieve_Generation()) {
+		generation = MFCD::Retrieve_Generation();
+		loaded.clear();
+	}
 	auto found = loaded.find(name);
 	if (found == loaded.end()) {
 		found = loaded.emplace(name, (ShapeSet const *)MFCD::Retrieve(name.c_str())).first;
@@ -750,7 +755,7 @@ void ShieldClass::Update_Idle_Anim(TechnoClass * owner)
 	}
 	bool const offline = !IsOnline;
 	bool const warped = owner->IsBeingWarpedOut;
-	bool hidden = Strength <= 0 || owner->IsInLimbo || owner->Cloak != UNCLOAKED;
+	bool hidden = Strength <= 0 || owner->IsInLimbo;
 	hidden = hidden || (offline && type->IdleAnimOfflineAction == PhobosRules::EFFECT_ANIM_HIDES);
 	hidden = hidden || (warped && type->IdleAnimTemporalAction == PhobosRules::EFFECT_ANIM_HIDES);
 
@@ -758,6 +763,9 @@ void ShieldClass::Update_Idle_Anim(TechnoClass * owner)
 	if (!hidden) {
 		int const condition = PhobosRules::Shield_Condition(Strength, type->Strength, type->Condition_Yellow(), type->Condition_Red());
 		wanted = type->Idle_Anim_For(condition, owner->Get_Health_Ratio() <= Rule->ConditionYellow);
+		if (!Status_Anim_Outlasts_Cloak(owner, wanted)) {
+			wanted = nullptr;
+		}
 	}
 	if (wanted == nullptr || (IdleAnim != nullptr && IdleAnim->Class != wanted)) {
 		Remove_Status_Anim(IdleAnim);

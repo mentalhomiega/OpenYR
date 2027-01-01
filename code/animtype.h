@@ -18,11 +18,13 @@
 #include "objtype.h"
 
 #include "anim.hh"
+#include "animkeys.h"
 #include "layer.hh"
 #include "mission.hh"
 #include "typelist.h"
 #include "particle.hh"
 
+class ParticleSystemTypeClass;
 class WarheadTypeClass;
 class WeaponTypeClass;
 class OverlayTypeClass;
@@ -527,6 +529,28 @@ class AnimTypeClass : public ObjectTypeClass
 
 		// A PsiWarning=yes animation is shown only to players whose psychic detectors cover its cell (see AnimClass::AI).
 		bool IsPsiWarning;
+
+		// Where and through which palette the animation is drawn (Phobos).
+		AnimPlaceKeys Place;
+
+		// The fires that a Flamer or Scorch animation lights (Phobos).
+		AnimFireKeys Fires;
+
+		// What a bouncing piece does where it comes down (Phobos).
+		AnimImpactKeys Impact;
+
+		// Whose damage the animation deals, and how often (Phobos).
+		AnimDamageKeys DamageKeys;
+
+		// Who sees the animation (Phobos).
+		AnimVisibilityKeys Visibility;
+
+		// AttachedSystem (Phobos): a particle system that goes along with each animation of the type.
+		ParticleSystemTypeClass const * AttachedSystem = NULL;
+
+		// Does any animation type ask who made its animations? They are not noted otherwise. Set once, it stays for the session.
+		static bool AreInvokersUsed;
+		void Note_Invoker_Keys(void);
 
 		/*
 		 * If this animation should be hidden while the cell it occupies is fogged, then

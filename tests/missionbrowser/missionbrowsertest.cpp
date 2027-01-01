@@ -16,6 +16,7 @@
 #include <cstdio>
 #include <initializer_list>
 #include <string>
+#include <utility>
 
 namespace {
 
@@ -88,6 +89,19 @@ class FakeServiceClass : public UIMissionBrowserServiceClass
 			LastShown = index;
 		}
 
+		virtual std::string Dropped_File(void) override { return(std::exchange(Dropped, std::string())); }
+		virtual std::string Pick_Pack(void) override { return("picked.zip"); }
+		virtual UIPackChange Add_Pack(std::string const & path) override { Added += path + ";"; return(Change); }
+		virtual UIPackChange Remove_Pack(UIBrowserPack const & pack) override { Removed = pack.Folder; return(Change); }
+		virtual UIPackChange Rename_Pack(UIBrowserPack const & pack, std::string const & name) override { Renamed = pack.Folder + "=" + name; return(Change); }
+		virtual void Read_Again(UIMissionBrowserState & state) override { state = Fresh; }
+
+		std::string Dropped;
+		std::string Added;
+		std::string Removed;
+		std::string Renamed;
+		UIPackChange Change;
+		UIMissionBrowserState Fresh;
 		int Shows = 0;
 		int LastShown = -1;
 		bool Blank = false;
@@ -519,8 +533,139 @@ void Test_Empty_Custom_Side(void)
 }
 
 
+// Two packs, one with two headings, and a third that has no mission left.
+UIMissionBrowserState Pack_State(void)
+{
+	UIMissionBrowserState state;
+	state.Missions = {
+		Make_Mission("A1", "M1.MAP", UI_BROWSER_OTHER, true, 1),
+		Make_Mission("A2", "M2.MAP", UI_BROWSER_OTHER, true, 2),
+		Make_Mission("SAME", "M1.MAP", UI_BROWSER_OTHER, false, 3),
+		Make_Mission("B2", "M2.MAP", UI_BROWSER_OTHER, true, 4),
+	};
+	state.Missions[0].Pack = state.Missions[1].Pack = "Mods\\A\\";
+	state.Missions[2].Pack = state.Missions[3].Pack = "Mods\\B\\";
+	state.Missions[3].Completed = true;
+	state.Packs = { UIBrowserPack{"Mods\\A\\", "Alpha", "A2"}, UIBrowserPack{"Mods\\B\\", "Beta", ""}, UIBrowserPack{"Mods\\C\\", "Gamma", ""} };
+	MissionListType list;
+	list.Headings = { "One", "Two" };
+	list.Missions.resize(2);
+	list.Missions[0].Scenario = "M1.MAP";
+	list.Missions[0].Title = "First";
+	list.Missions[1].Scenario = "M2.MAP";
+	list.Missions[1].Title = "Second";
+	list.Missions[1].Heading = 1;
+	UI_Mission_Browser_Apply_List(state, UI_Mission_Browser_Name_Pack_List(list, "Alpha"), "Mods\\A\\", "Alpha");
+	UI_Mission_Browser_Place_Rest(state, "Mods\\B\\", "Beta");
+	return(state);
+}
+
+
+void Test_Pack_Selector(void)
+{
+	UIMissionBrowserState custom = Pack_State();
+	UI_Mission_Browser_Show_Pack(custom, "");
+	Check(custom.PackChoices.size() == 4 && custom.PackChoices[0].Label == "All packs" && custom.PackChoices[2].Label == "Beta" && custom.PackChoice == 0,
+		"the selector has one entry for all packs and one for each");
+	Check(custom.PackCount == "4 missions", "the count says how many missions all packs have");
+	custom.Selected = UI_Mission_Browser_First_Playable(custom);
+	UI_Mission_Browser_Build_Groups(custom);
+
+	FakeServiceClass service;
+	UIMissionBrowserState campaign = Sample_State();
+	campaign.ShowProgress = true;
+	UIMissionBrowserPresenterClass browser(service, UI_Mission_Browser_Join_Sides(campaign, custom, true));
+	Check(browser.State.Custom && browser.State.Title == "First" && browser.State.Rows.size() == 7, "all packs are listed under three headings");
+	Check(browser.State.Rows[0].Text == "[-] Alpha: One (0 / 1 completed)", "a heading names its pack while all packs show");
+
+	browser.Execute(UIIntent{"pack", 1, std::string()});
+	Check(browser.State.PackShown == "Mods\\A\\" && browser.State.Rows.size() == 4 && browser.State.Rows[0].Text == "[-] One (0 / 1 completed)",
+		"one pack alone shows its own headings without its name");
+	Check(browser.State.PackCount == "2 missions, 0 won", "the count is that of the pack");
+	Check(browser.State.Title == "Second", "the mission last selected in the pack is selected again");
+
+	browser.Execute(UIIntent{"pack", 2, std::string()});
+	Check(browser.State.Rows.size() == 3 && browser.State.Missions[browser.State.Selected].Key == "B2", "a pack with no remembered mission selects the first that can start");
+	Check(browser.State.PackCount == "2 missions, 1 won", "won missions are counted for the pack");
+	Check(browser.State.Packs[1].LastMission == "B2", "the selected mission is kept for its pack");
+	int const shows = service.Shows;
+	browser.Execute(UIIntent{"pack", 2, std::string()});
+	Check(service.Shows == shows, "the choice that is in force changes nothing");
+
+	browser.Execute(UIIntent{"pack", 3, std::string()});
+	Check(browser.State.Rows.empty() && !browser.State.HasMission && !browser.State.Playable && browser.State.PackCount == "0 missions, 0 won", "a pack without missions shows none");
+	browser.Execute(UIIntent{"pack", 0, std::string()});
+	Check(browser.State.Rows.size() == 7 && browser.State.HasMission, "all packs are back");
+
+	browser.Execute(UIIntent{"side", 0, std::string()});
+	Check(!browser.State.Custom && browser.State.Missions.size() == 5, "the Campaign side is not filtered");
+	browser.Execute(UIIntent{"pack", 2, std::string()});
+	Check(browser.State.PackChoice == 0, "the selector does nothing on the Campaign side");
+}
+
+
+void Test_One_And_No_Pack(void)
+{
+	UIMissionBrowserState one = Pack_State();
+	one.Packs.resize(1);
+	one.Missions.erase(one.Missions.begin() + 2, one.Missions.end());
+	UI_Mission_Browser_Show_Pack(one, "");
+	Check(one.PackChoices.size() == 1 && one.PackChoices[0].Label == "Alpha" && one.PackShown == "Mods\\A\\", "one pack is the only entry and is chosen");
+
+	UIMissionBrowserState none;
+	UI_Mission_Browser_Show_Pack(none, "Mods\\A\\");
+	Check(none.PackChoices.size() == 1 && none.PackChoices[0].Label == "No packs" && none.PackShown.empty() && none.PackCount.empty(), "no pack gives one entry that says so");
+}
+
+
+void Test_Pack_Changes(void)
+{
+	UIMissionBrowserState custom = Pack_State();
+	UI_Mission_Browser_Show_Pack(custom, "");
+	FakeServiceClass service;
+	service.Fresh = UI_Mission_Browser_Join_Sides(Sample_State(), custom, false);
+	UIMissionBrowserPresenterClass browser(service, service.Fresh);
+
+	browser.Refresh();
+	Check(service.Added.empty(), "nothing is added while nothing is dropped");
+
+	// A cancelled install changes nothing.
+	service.Dropped = "dropped.zip";
+	browser.Refresh();
+	Check(service.Added == "dropped.zip;" && !browser.State.Custom && browser.State.PackNote.empty(), "a dropped file is handed on once, and a cancelled install changes nothing");
+
+	service.Change = UIPackChange{true, "Mods\\B\\", "Beta added", true, "2 files were left out."};
+	browser.Execute(UIIntent{"addpack", 0, std::string()});
+	Check(service.Added == "dropped.zip;picked.zip;" && browser.State.Custom && browser.State.PackShown == "Mods\\B\\" && browser.State.OnePack,
+		"a pack added from the Campaign side is shown on the Custom side");
+	Check(browser.State.Playable && browser.State.Missions[browser.State.Selected].Pack == "Mods\\B\\", "its first mission is ready to start");
+	Check(browser.State.PackNote == "Beta added: 2 missions. 2 files were left out.", "the line under the selector says what was added");
+
+	browser.Execute(UIIntent{"renamepack", 0, std::string()});
+	Check(browser.State.Renaming && browser.State.PackName == "Beta" && browser.State.PackNote.empty(), "renaming starts from the name");
+	browser.Execute(UIIntent{"packname", 0, "  "});
+	browser.Execute(UIIntent{"savename", 0, std::string()});
+	Check(browser.State.Renaming && service.Renamed.empty(), "an empty name is not taken");
+	browser.Execute(UIIntent{"cancel", 0, std::string()});
+	Check(!browser.State.Renaming && !browser.Result.has_value(), "Escape ends the renaming and not the screen");
+	browser.Execute(UIIntent{"renamepack", 0, std::string()});
+	browser.Execute(UIIntent{"packname", 0, " Better "});
+	browser.Execute(UIIntent{"ok", 0, std::string()});
+	Check(!browser.State.Renaming && service.Renamed == "Mods\\B\\=Better" && !browser.Picked.has_value(), "Enter saves the name and starts nothing");
+
+	service.Change = UIPackChange{true, std::string(), "Beta was removed.", false, std::string()};
+	browser.Execute(UIIntent{"removepack", 0, std::string()});
+	Check(service.Removed == "Mods\\B\\" && browser.State.PackShown.empty() && browser.State.PackNote == "Beta was removed.", "a removed pack leaves the choice at all packs");
+	service.Removed.clear();
+	browser.Execute(UIIntent{"removepack", 0, std::string()});
+	browser.Execute(UIIntent{"renamepack", 0, std::string()});
+	Check(service.Removed.empty() && !browser.State.Renaming, "all packs at once cannot be removed or renamed");
+}
+
+
 int main(void)
 {
+	Test_Pack_Changes();
 	Test_Packs_Keep_Their_Own_Missions();
 	Test_Two_Sides();
 	Test_Joined_Sides();

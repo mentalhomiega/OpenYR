@@ -37,6 +37,7 @@
 #include "houstype.h"
 #include "infantry.h"
 #include "mouse.h"
+#include "packcontent.h"
 #include "playerdisplay.h"
 #include "revent.h"
 #include "rules.h"
@@ -329,9 +330,11 @@ static char const * Caption_Text(std::string const & label, char const * stock)
 		return(stock);
 	}
 	static std::map<std::string, std::string> cache;
-	auto found = cache.find(label);
+	// A mission pack may have its own text for the label.
+	std::string const key = Pack_Content_In_Use() + "|" + label;
+	auto found = cache.find(key);
 	if (found == cache.end()) {
-		found = cache.emplace(label, Fetch_String_UTF8(label.c_str())).first;
+		found = cache.emplace(key, Fetch_String_UTF8(label.c_str())).first;
 	}
 	return(found->second.c_str());
 }

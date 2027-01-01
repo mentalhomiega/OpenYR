@@ -20,6 +20,7 @@
 #include "building.h"
 #include "builtype.h"
 #include "ccrand.h"
+#include "computerai.h"
 #include "foot.h"
 #include "gmmath.h"
 #include "globals.h"
@@ -34,11 +35,13 @@
 #include "team.h"
 #include "teamtype.h"
 #include "dbgprint.h"
+#include "debugmode.h"
 #include "techno.h"
 #include "techtype.h"
 #include "unit.h"
 #include "unittype.h"
 #include "voc.h"
+#include "warhead.h"
 
 #include <algorithm>
 
@@ -92,7 +95,7 @@ bool Can_Capture_Permanently(TechnoClass const * firer, TechnoClass const * targ
 	if (target->Is_Immune_To_Psionics() || (target->RTTI == RTTI_UNIT && target->BunkerLinkedItem != NULL)) {
 		return(false);
 	}
-	if (target->MindControlledByHouse != NULL || target->Is_Iron_Curtained()) {
+	if (target->MindControlledByHouse != NULL || target->Is_Iron_Curtained() || Debug_Blocks_Damage(target)) {
 		return(false);
 	}
 	return(!Is_Being_Built_Or_Sold(target));
@@ -148,7 +151,7 @@ bool CaptureManagerClass::Can_Capture(TechnoClass const * target) const
 	if (target->MindControlledBy != NULL || target->MindControlledByHouse != NULL || target->IsPermaControlled) {
 		return(false);
 	}
-	if (target->Is_Iron_Curtained()) {
+	if (target->Is_Iron_Curtained() || Debug_Blocks_Damage(target)) {
 		return(false);
 	}
 	// Nobody is left in the vehicle whose mind could be taken (Ares).
@@ -236,7 +239,7 @@ bool CaptureManagerClass::Is_Link_Visible_To(HouseClass const * viewer) const
 /// above it; the link to it shows for MindControlAttackLineFrames.
 /// </summary>
 /// <returns>bool; Was the target taken over?</returns>
-bool CaptureManagerClass::Capture_Unit(TechnoClass * target)
+bool CaptureManagerClass::Capture_Unit(TechnoClass * target, WarheadTypeClass const * warhead)
 {
 	if (!Can_Capture(target)) {
 		return(false);
@@ -263,11 +266,16 @@ bool CaptureManagerClass::Capture_Unit(TechnoClass * target)
 	node.Unit = target;
 	node.OriginalOwner = original;
 	node.LinkTimer = Rule->MindControlAttackLineFrames;
+	node.Ring = warhead != NULL && warhead->Hold.ControlAnim != NULL ? warhead->Hold.ControlAnim : Rule->ControlledAnimationType;
+	AnimTypeClass const * const ring = node.Ring;
 	Nodes.push_back(node);
 	Referrer_Added(Owner, target);
 	Set_Ref(target, target->MindControlledBy, Owner);
 	AUTOTEST_LOG("mind control %s taken from %s by %s, link %d frames, ring %s\n", target->TClass->Name(), original != NULL ? original->Class->Name() : "-",
-		Owner->House->Class->Name(), (int)Rule->MindControlAttackLineFrames, Rule->ControlledAnimationType != NULL ? Rule->ControlledAnimationType->Name() : "none");
+		Owner->House->Class->Name(), (int)Rule->MindControlAttackLineFrames, ring != NULL ? ring->Name() : "none");
+
+	int const spared = warhead != NULL ? warhead->Hold.ThreatDelay.value_or(Rule->WarheadDefault.General.ThreatDelay) : 0;
+	target->ControlledThreatFrame = spared > 0 ? Frame + spared : 0;
 
 	if (Owner->House->AdvancedAI != nullptr) {
 		Owner->House->AdvancedAI->Remember_Kill(*Owner->TClass, target->TClass->Raw_Cost());
@@ -282,8 +290,8 @@ bool CaptureManagerClass::Capture_Unit(TechnoClass * target)
 	}
 	Decide_Unit_Fate(target);
 
-	if (Rule->ControlledAnimationType != NULL) {
-		Attach_Control_Ring(target, Rule->ControlledAnimationType);
+	if (ring != NULL) {
+		Attach_Control_Ring(target, ring);
 	}
 	return(true);
 }
@@ -304,11 +312,13 @@ void CaptureManagerClass::Free_Unit(TechnoClass * unit, bool silent)
 			continue;
 		}
 		HouseClass * const original = Nodes[index].OriginalOwner;
+		AnimTypeClass const * const ring = Nodes[index].Ring;
+		unit->ControlledThreatFrame = 0;
 		Nodes.erase(Nodes.begin() + index);
 		Referrer_Removed(Owner, unit);
 
 		for (int anim = Anims.Count() - 1; anim >= 0; anim--) {
-			if (Anims[anim]->xObject == unit && Anims[anim]->Class == Rule->ControlledAnimationType) {
+			if (Anims[anim]->xObject == unit && Anims[anim]->Class == ring) {
 				Anims[anim]->Delete_Me();
 			}
 		}
@@ -573,6 +583,11 @@ void CaptureManagerClass::NodeType::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Unit);
 	stream.Serialize(OriginalOwner);
 	stream.Serialize(LinkTimer);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(Ring);
+	} else {
+		Ring = Rule->ControlledAnimationType;
+	}
 }
 
 

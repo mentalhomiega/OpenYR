@@ -37,6 +37,7 @@
 
 #include "abstype.h"
 #include "effecttype.h"
+#include "radtype.h"
 #include "rgb.h"
 #include "typelist.h"
 #include "weaponkeys.h"
@@ -419,6 +420,8 @@ class WeaponTypeClass : public AbstractTypeClass
 
 		// The radiation this weapon leaves where it goes off, reaching its warhead's CellSpread.
 		int RadLevel;
+		// RadType (Phobos): the kind of radiation, a number of Rule->RadiationKinds.
+		int RadType = RadiationTypes::GENERAL;
 
 		// Does firing take the firer off the map, to ride its projectile?
 		bool IsLimboLaunch;

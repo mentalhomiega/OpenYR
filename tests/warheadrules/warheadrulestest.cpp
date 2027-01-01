@@ -15,6 +15,7 @@
 
 #include "warheadrules.h"
 
+#include <array>
 #include <cstdio>
 
 namespace {
@@ -239,6 +240,51 @@ void Test_Relative_Damage(void)
 }
 
 
+void Test_Scaled_Damage(void)
+{
+	Check(WarheadRules::Scaled_Damage(50, 1.0) == 50, "no multiplier leaves the damage");
+	Check(WarheadRules::Scaled_Damage(50, 1.5) == 75, "a multiplier raises the damage");
+	Check(WarheadRules::Scaled_Damage(3, 0.5) == 1, "the damage is cut to a whole number");
+	Check(WarheadRules::Scaled_Damage(1, 0.1) == 1, "a hit keeps one point of damage");
+	Check(WarheadRules::Scaled_Damage(-1, 0.1) == -1, "healing keeps one point as well");
+	Check(WarheadRules::Scaled_Damage(0, 5.0) == 0, "no damage stays none");
+}
+
+
+void Test_Share_At_Distance(void)
+{
+	Check(WarheadRules::Share_At_Distance(0.5, 0, 512) == 1.0, "the center takes the whole damage");
+	Check(WarheadRules::Share_At_Distance(0.5, 512, 512) == 0.5, "the edge takes PercentAtMax");
+	Check(WarheadRules::Share_At_Distance(0.0, 256, 512) == 0.5, "half way the share is half");
+	Check(WarheadRules::Share_At_Distance(0.0, 600, 512) == 0.0, "the share never falls below none");
+	Check(WarheadRules::Share_At_Distance(0.0, 0, 0) == 1.0, "a blast without reach gives its whole damage");
+}
+
+
+void Test_Changed_Ammo(void)
+{
+	Check(WarheadRules::Changed_Ammo(3, -2, 5) == 1, "a warhead takes ammunition");
+	Check(WarheadRules::Changed_Ammo(1, -4, 5) == 0, "no target goes below an empty magazine");
+	Check(WarheadRules::Changed_Ammo(4, 4, 5) == 5, "no target gets more than its type carries");
+}
+
+
+void Test_Heaviest_Direction(void)
+{
+	std::array<int, 16> weights = {};
+	Check(WarheadRules::Heaviest_Direction(weights) == -1, "without any weight there is no direction");
+	weights[5] = 1;
+	Check(WarheadRules::Heaviest_Direction(weights) == 5, "a single weight gives its own direction");
+	weights = {};
+	weights[15] = 3;
+	weights[1] = 3;
+	Check(WarheadRules::Heaviest_Direction(weights) == 0 || WarheadRules::Heaviest_Direction(weights) == 1 || WarheadRules::Heaviest_Direction(weights) == 15,
+		"weights on both sides of north count together");
+	weights[8] = 4;
+	Check(WarheadRules::Heaviest_Direction(weights) != 8, "two near weights beat a heavier one on the other side");
+}
+
+
 int main(void)
 {
 	Test_Targeting_Switches();
@@ -257,6 +303,10 @@ int main(void)
 	Test_Keep_Warhead_Verses();
 	Test_EMEffect_Pulse();
 	Test_Relative_Damage();
+	Test_Scaled_Damage();
+	Test_Share_At_Distance();
+	Test_Changed_Ammo();
+	Test_Heaviest_Direction();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

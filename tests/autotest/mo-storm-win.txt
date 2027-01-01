@@ -2,8 +2,8 @@
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-storm-win.txt -Mods MentalOmega -Map ASTORM.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
 ; The player holds the Weather Device, builds a base, an engineer takes the palace, and the tanks destroy the three Tactical Nuke Silos and the last base.
-; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
-; Expected: "Game end: Pacific House win" near frame 80000 by trigger 01000312.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire. From frame 26775 `every` repeats the killhouse and war factory lines through the waits.
+; Expected: "Game end: Pacific House win" between frames 71000 and 75000 by trigger 01000312.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
@@ -2031,2687 +2031,167 @@
 26772 waittrigger 01000113 4000
 26774 select AMCV
 26774 command DeployObject
-26775 killhouse USSR_House 3
-26775 killhouse Latin_House 3
-26775 killhouse PsiCorps_House 3
-26775 killhouse ScorpionCell_House 3
-26775 killhouse Chinese_House 3
-26775 killhouse UnitedStates2_House 3
-26775 killhouse Latin2_House 3
-26775 killhouse Nuke_House 3
-26775 killhouse Guild1_House 3
-26775 killhouse Guild2_House 3
-26775 killhouse Guild3_House 3
-26775 place MTNK
-26775 produce MTNK
-26775 place MGTK
-26775 produce MGTK
-26875 killhouse USSR_House 3
-26875 killhouse Latin_House 3
-26875 killhouse PsiCorps_House 3
-26875 killhouse ScorpionCell_House 3
-26875 killhouse Chinese_House 3
-26875 killhouse UnitedStates2_House 3
-26875 killhouse Latin2_House 3
-26875 killhouse Nuke_House 3
-26875 killhouse Guild1_House 3
-26875 killhouse Guild2_House 3
-26875 killhouse Guild3_House 3
-26875 place MTNK
-26875 produce MTNK
-26875 place MGTK
-26875 produce MGTK
-26975 killhouse USSR_House 3
-26975 killhouse Latin_House 3
-26975 killhouse PsiCorps_House 3
-26975 killhouse ScorpionCell_House 3
-26975 killhouse Chinese_House 3
-26975 killhouse UnitedStates2_House 3
-26975 killhouse Latin2_House 3
-26975 killhouse Nuke_House 3
-26975 killhouse Guild1_House 3
-26975 killhouse Guild2_House 3
-26975 killhouse Guild3_House 3
-26975 place MTNK
-26975 produce MTNK
-26975 place MGTK
-26975 produce MGTK
-27075 killhouse USSR_House 3
-27075 killhouse Latin_House 3
-27075 killhouse PsiCorps_House 3
-27075 killhouse ScorpionCell_House 3
-27075 killhouse Chinese_House 3
-27075 killhouse UnitedStates2_House 3
-27075 killhouse Latin2_House 3
-27075 killhouse Nuke_House 3
-27075 killhouse Guild1_House 3
-27075 killhouse Guild2_House 3
-27075 killhouse Guild3_House 3
-27075 place MTNK
-27075 produce MTNK
-27075 place MGTK
-27075 produce MGTK
+26775 every 100 killhouse Chinese_House 3
+26775 every 100 killhouse Guild1_House 3
+26775 every 100 killhouse Guild2_House 3
+26775 every 100 killhouse Guild3_House 3
+26775 every 100 killhouse Latin2_House 3
+26775 every 100 killhouse Latin_House 3
+26775 every 100 killhouse Nuke_House 3
+26775 every 100 killhouse PsiCorps_House 3
+26775 every 100 killhouse ScorpionCell_House 3
+26775 every 100 killhouse USSR_House 3
+26775 every 100 killhouse UnitedStates2_House 3
+26775 every 100 place MTNK
+26775 every 100 produce MTNK
+26775 every 100 place MGTK
+26775 every 100 produce MGTK
 27175 produce GAPOWR
 27176 place GAPOWR
-27176 killhouse USSR_House 3
-27176 killhouse Latin_House 3
-27176 killhouse PsiCorps_House 3
-27176 killhouse ScorpionCell_House 3
-27176 killhouse Chinese_House 3
-27176 killhouse UnitedStates2_House 3
-27176 killhouse Latin2_House 3
-27176 killhouse Nuke_House 3
-27176 killhouse Guild1_House 3
-27176 killhouse Guild2_House 3
-27176 killhouse Guild3_House 3
-27176 place MTNK
-27176 produce MTNK
-27176 place MGTK
-27176 produce MGTK
 27236 place GAPOWR
-27236 killhouse USSR_House 3
-27236 killhouse Latin_House 3
-27236 killhouse PsiCorps_House 3
-27236 killhouse ScorpionCell_House 3
-27236 killhouse Chinese_House 3
-27236 killhouse UnitedStates2_House 3
-27236 killhouse Latin2_House 3
-27236 killhouse Nuke_House 3
-27236 killhouse Guild1_House 3
-27236 killhouse Guild2_House 3
-27236 killhouse Guild3_House 3
-27236 place MTNK
-27236 produce MTNK
-27236 place MGTK
-27236 produce MGTK
 27296 place GAPOWR
-27296 killhouse USSR_House 3
-27296 killhouse Latin_House 3
-27296 killhouse PsiCorps_House 3
-27296 killhouse ScorpionCell_House 3
-27296 killhouse Chinese_House 3
-27296 killhouse UnitedStates2_House 3
-27296 killhouse Latin2_House 3
-27296 killhouse Nuke_House 3
-27296 killhouse Guild1_House 3
-27296 killhouse Guild2_House 3
-27296 killhouse Guild3_House 3
-27296 place MTNK
-27296 produce MTNK
-27296 place MGTK
-27296 produce MGTK
 27356 place GAPOWR
-27356 killhouse USSR_House 3
-27356 killhouse Latin_House 3
-27356 killhouse PsiCorps_House 3
-27356 killhouse ScorpionCell_House 3
-27356 killhouse Chinese_House 3
-27356 killhouse UnitedStates2_House 3
-27356 killhouse Latin2_House 3
-27356 killhouse Nuke_House 3
-27356 killhouse Guild1_House 3
-27356 killhouse Guild2_House 3
-27356 killhouse Guild3_House 3
-27356 place MTNK
-27356 produce MTNK
-27356 place MGTK
-27356 produce MGTK
 27416 place GAPOWR
-27416 killhouse USSR_House 3
-27416 killhouse Latin_House 3
-27416 killhouse PsiCorps_House 3
-27416 killhouse ScorpionCell_House 3
-27416 killhouse Chinese_House 3
-27416 killhouse UnitedStates2_House 3
-27416 killhouse Latin2_House 3
-27416 killhouse Nuke_House 3
-27416 killhouse Guild1_House 3
-27416 killhouse Guild2_House 3
-27416 killhouse Guild3_House 3
-27416 place MTNK
-27416 produce MTNK
-27416 place MGTK
-27416 produce MGTK
 27476 place GAPOWR
-27476 killhouse USSR_House 3
-27476 killhouse Latin_House 3
-27476 killhouse PsiCorps_House 3
-27476 killhouse ScorpionCell_House 3
-27476 killhouse Chinese_House 3
-27476 killhouse UnitedStates2_House 3
-27476 killhouse Latin2_House 3
-27476 killhouse Nuke_House 3
-27476 killhouse Guild1_House 3
-27476 killhouse Guild2_House 3
-27476 killhouse Guild3_House 3
-27476 place MTNK
-27476 produce MTNK
-27476 place MGTK
-27476 produce MGTK
 27536 place GAPOWR
-27536 killhouse USSR_House 3
-27536 killhouse Latin_House 3
-27536 killhouse PsiCorps_House 3
-27536 killhouse ScorpionCell_House 3
-27536 killhouse Chinese_House 3
-27536 killhouse UnitedStates2_House 3
-27536 killhouse Latin2_House 3
-27536 killhouse Nuke_House 3
-27536 killhouse Guild1_House 3
-27536 killhouse Guild2_House 3
-27536 killhouse Guild3_House 3
-27536 place MTNK
-27536 produce MTNK
-27536 place MGTK
-27536 produce MGTK
 27596 place GAPOWR
-27596 killhouse USSR_House 3
-27596 killhouse Latin_House 3
-27596 killhouse PsiCorps_House 3
-27596 killhouse ScorpionCell_House 3
-27596 killhouse Chinese_House 3
-27596 killhouse UnitedStates2_House 3
-27596 killhouse Latin2_House 3
-27596 killhouse Nuke_House 3
-27596 killhouse Guild1_House 3
-27596 killhouse Guild2_House 3
-27596 killhouse Guild3_House 3
-27596 place MTNK
-27596 produce MTNK
-27596 place MGTK
-27596 produce MGTK
 27656 place GAPOWR
-27656 killhouse USSR_House 3
-27656 killhouse Latin_House 3
-27656 killhouse PsiCorps_House 3
-27656 killhouse ScorpionCell_House 3
-27656 killhouse Chinese_House 3
-27656 killhouse UnitedStates2_House 3
-27656 killhouse Latin2_House 3
-27656 killhouse Nuke_House 3
-27656 killhouse Guild1_House 3
-27656 killhouse Guild2_House 3
-27656 killhouse Guild3_House 3
-27656 place MTNK
-27656 produce MTNK
-27656 place MGTK
-27656 produce MGTK
 27716 place GAPOWR
-27716 killhouse USSR_House 3
-27716 killhouse Latin_House 3
-27716 killhouse PsiCorps_House 3
-27716 killhouse ScorpionCell_House 3
-27716 killhouse Chinese_House 3
-27716 killhouse UnitedStates2_House 3
-27716 killhouse Latin2_House 3
-27716 killhouse Nuke_House 3
-27716 killhouse Guild1_House 3
-27716 killhouse Guild2_House 3
-27716 killhouse Guild3_House 3
-27716 place MTNK
-27716 produce MTNK
-27716 place MGTK
-27716 produce MGTK
 27776 place GAPOWR
-27776 killhouse USSR_House 3
-27776 killhouse Latin_House 3
-27776 killhouse PsiCorps_House 3
-27776 killhouse ScorpionCell_House 3
-27776 killhouse Chinese_House 3
-27776 killhouse UnitedStates2_House 3
-27776 killhouse Latin2_House 3
-27776 killhouse Nuke_House 3
-27776 killhouse Guild1_House 3
-27776 killhouse Guild2_House 3
-27776 killhouse Guild3_House 3
-27776 place MTNK
-27776 produce MTNK
-27776 place MGTK
-27776 produce MGTK
 27836 place GAPOWR
-27836 killhouse USSR_House 3
-27836 killhouse Latin_House 3
-27836 killhouse PsiCorps_House 3
-27836 killhouse ScorpionCell_House 3
-27836 killhouse Chinese_House 3
-27836 killhouse UnitedStates2_House 3
-27836 killhouse Latin2_House 3
-27836 killhouse Nuke_House 3
-27836 killhouse Guild1_House 3
-27836 killhouse Guild2_House 3
-27836 killhouse Guild3_House 3
-27836 place MTNK
-27836 produce MTNK
-27836 place MGTK
-27836 produce MGTK
 27896 place GAPOWR
-27896 killhouse USSR_House 3
-27896 killhouse Latin_House 3
-27896 killhouse PsiCorps_House 3
-27896 killhouse ScorpionCell_House 3
-27896 killhouse Chinese_House 3
-27896 killhouse UnitedStates2_House 3
-27896 killhouse Latin2_House 3
-27896 killhouse Nuke_House 3
-27896 killhouse Guild1_House 3
-27896 killhouse Guild2_House 3
-27896 killhouse Guild3_House 3
-27896 place MTNK
-27896 produce MTNK
-27896 place MGTK
-27896 produce MGTK
 27956 place GAPOWR
-27956 killhouse USSR_House 3
-27956 killhouse Latin_House 3
-27956 killhouse PsiCorps_House 3
-27956 killhouse ScorpionCell_House 3
-27956 killhouse Chinese_House 3
-27956 killhouse UnitedStates2_House 3
-27956 killhouse Latin2_House 3
-27956 killhouse Nuke_House 3
-27956 killhouse Guild1_House 3
-27956 killhouse Guild2_House 3
-27956 killhouse Guild3_House 3
-27956 place MTNK
-27956 produce MTNK
-27956 place MGTK
-27956 produce MGTK
 28016 place GAPOWR
-28016 killhouse USSR_House 3
-28016 killhouse Latin_House 3
-28016 killhouse PsiCorps_House 3
-28016 killhouse ScorpionCell_House 3
-28016 killhouse Chinese_House 3
-28016 killhouse UnitedStates2_House 3
-28016 killhouse Latin2_House 3
-28016 killhouse Nuke_House 3
-28016 killhouse Guild1_House 3
-28016 killhouse Guild2_House 3
-28016 killhouse Guild3_House 3
-28016 place MTNK
-28016 produce MTNK
-28016 place MGTK
-28016 produce MGTK
 28076 place GAPOWR
-28076 killhouse USSR_House 3
-28076 killhouse Latin_House 3
-28076 killhouse PsiCorps_House 3
-28076 killhouse ScorpionCell_House 3
-28076 killhouse Chinese_House 3
-28076 killhouse UnitedStates2_House 3
-28076 killhouse Latin2_House 3
-28076 killhouse Nuke_House 3
-28076 killhouse Guild1_House 3
-28076 killhouse Guild2_House 3
-28076 killhouse Guild3_House 3
-28076 place MTNK
-28076 produce MTNK
-28076 place MGTK
-28076 produce MGTK
 28136 place GAPOWR
-28136 killhouse USSR_House 3
-28136 killhouse Latin_House 3
-28136 killhouse PsiCorps_House 3
-28136 killhouse ScorpionCell_House 3
-28136 killhouse Chinese_House 3
-28136 killhouse UnitedStates2_House 3
-28136 killhouse Latin2_House 3
-28136 killhouse Nuke_House 3
-28136 killhouse Guild1_House 3
-28136 killhouse Guild2_House 3
-28136 killhouse Guild3_House 3
-28136 place MTNK
-28136 produce MTNK
-28136 place MGTK
-28136 produce MGTK
 28196 place GAPOWR
-28196 killhouse USSR_House 3
-28196 killhouse Latin_House 3
-28196 killhouse PsiCorps_House 3
-28196 killhouse ScorpionCell_House 3
-28196 killhouse Chinese_House 3
-28196 killhouse UnitedStates2_House 3
-28196 killhouse Latin2_House 3
-28196 killhouse Nuke_House 3
-28196 killhouse Guild1_House 3
-28196 killhouse Guild2_House 3
-28196 killhouse Guild3_House 3
-28196 place MTNK
-28196 produce MTNK
-28196 place MGTK
-28196 produce MGTK
 28256 place GAPOWR
-28256 killhouse USSR_House 3
-28256 killhouse Latin_House 3
-28256 killhouse PsiCorps_House 3
-28256 killhouse ScorpionCell_House 3
-28256 killhouse Chinese_House 3
-28256 killhouse UnitedStates2_House 3
-28256 killhouse Latin2_House 3
-28256 killhouse Nuke_House 3
-28256 killhouse Guild1_House 3
-28256 killhouse Guild2_House 3
-28256 killhouse Guild3_House 3
-28256 place MTNK
-28256 produce MTNK
-28256 place MGTK
-28256 produce MGTK
 28316 place GAPOWR
-28316 killhouse USSR_House 3
-28316 killhouse Latin_House 3
-28316 killhouse PsiCorps_House 3
-28316 killhouse ScorpionCell_House 3
-28316 killhouse Chinese_House 3
-28316 killhouse UnitedStates2_House 3
-28316 killhouse Latin2_House 3
-28316 killhouse Nuke_House 3
-28316 killhouse Guild1_House 3
-28316 killhouse Guild2_House 3
-28316 killhouse Guild3_House 3
-28316 place MTNK
-28316 produce MTNK
-28316 place MGTK
-28316 produce MGTK
 28376 place GAPOWR
-28376 killhouse USSR_House 3
-28376 killhouse Latin_House 3
-28376 killhouse PsiCorps_House 3
-28376 killhouse ScorpionCell_House 3
-28376 killhouse Chinese_House 3
-28376 killhouse UnitedStates2_House 3
-28376 killhouse Latin2_House 3
-28376 killhouse Nuke_House 3
-28376 killhouse Guild1_House 3
-28376 killhouse Guild2_House 3
-28376 killhouse Guild3_House 3
-28376 place MTNK
-28376 produce MTNK
-28376 place MGTK
-28376 produce MGTK
 28436 place GAPOWR
-28436 killhouse USSR_House 3
-28436 killhouse Latin_House 3
-28436 killhouse PsiCorps_House 3
-28436 killhouse ScorpionCell_House 3
-28436 killhouse Chinese_House 3
-28436 killhouse UnitedStates2_House 3
-28436 killhouse Latin2_House 3
-28436 killhouse Nuke_House 3
-28436 killhouse Guild1_House 3
-28436 killhouse Guild2_House 3
-28436 killhouse Guild3_House 3
-28436 place MTNK
-28436 produce MTNK
-28436 place MGTK
-28436 produce MGTK
 28476 produce GAREFN
 28477 place GAREFN
-28477 killhouse USSR_House 3
-28477 killhouse Latin_House 3
-28477 killhouse PsiCorps_House 3
-28477 killhouse ScorpionCell_House 3
-28477 killhouse Chinese_House 3
-28477 killhouse UnitedStates2_House 3
-28477 killhouse Latin2_House 3
-28477 killhouse Nuke_House 3
-28477 killhouse Guild1_House 3
-28477 killhouse Guild2_House 3
-28477 killhouse Guild3_House 3
-28477 place MTNK
-28477 produce MTNK
-28477 place MGTK
-28477 produce MGTK
 28537 place GAREFN
-28537 killhouse USSR_House 3
-28537 killhouse Latin_House 3
-28537 killhouse PsiCorps_House 3
-28537 killhouse ScorpionCell_House 3
-28537 killhouse Chinese_House 3
-28537 killhouse UnitedStates2_House 3
-28537 killhouse Latin2_House 3
-28537 killhouse Nuke_House 3
-28537 killhouse Guild1_House 3
-28537 killhouse Guild2_House 3
-28537 killhouse Guild3_House 3
-28537 place MTNK
-28537 produce MTNK
-28537 place MGTK
-28537 produce MGTK
 28597 place GAREFN
-28597 killhouse USSR_House 3
-28597 killhouse Latin_House 3
-28597 killhouse PsiCorps_House 3
-28597 killhouse ScorpionCell_House 3
-28597 killhouse Chinese_House 3
-28597 killhouse UnitedStates2_House 3
-28597 killhouse Latin2_House 3
-28597 killhouse Nuke_House 3
-28597 killhouse Guild1_House 3
-28597 killhouse Guild2_House 3
-28597 killhouse Guild3_House 3
-28597 place MTNK
-28597 produce MTNK
-28597 place MGTK
-28597 produce MGTK
 28657 place GAREFN
-28657 killhouse USSR_House 3
-28657 killhouse Latin_House 3
-28657 killhouse PsiCorps_House 3
-28657 killhouse ScorpionCell_House 3
-28657 killhouse Chinese_House 3
-28657 killhouse UnitedStates2_House 3
-28657 killhouse Latin2_House 3
-28657 killhouse Nuke_House 3
-28657 killhouse Guild1_House 3
-28657 killhouse Guild2_House 3
-28657 killhouse Guild3_House 3
-28657 place MTNK
-28657 produce MTNK
-28657 place MGTK
-28657 produce MGTK
 28717 place GAREFN
-28717 killhouse USSR_House 3
-28717 killhouse Latin_House 3
-28717 killhouse PsiCorps_House 3
-28717 killhouse ScorpionCell_House 3
-28717 killhouse Chinese_House 3
-28717 killhouse UnitedStates2_House 3
-28717 killhouse Latin2_House 3
-28717 killhouse Nuke_House 3
-28717 killhouse Guild1_House 3
-28717 killhouse Guild2_House 3
-28717 killhouse Guild3_House 3
-28717 place MTNK
-28717 produce MTNK
-28717 place MGTK
-28717 produce MGTK
 28777 place GAREFN
-28777 killhouse USSR_House 3
-28777 killhouse Latin_House 3
-28777 killhouse PsiCorps_House 3
-28777 killhouse ScorpionCell_House 3
-28777 killhouse Chinese_House 3
-28777 killhouse UnitedStates2_House 3
-28777 killhouse Latin2_House 3
-28777 killhouse Nuke_House 3
-28777 killhouse Guild1_House 3
-28777 killhouse Guild2_House 3
-28777 killhouse Guild3_House 3
-28777 place MTNK
-28777 produce MTNK
-28777 place MGTK
-28777 produce MGTK
 28837 place GAREFN
-28837 killhouse USSR_House 3
-28837 killhouse Latin_House 3
-28837 killhouse PsiCorps_House 3
-28837 killhouse ScorpionCell_House 3
-28837 killhouse Chinese_House 3
-28837 killhouse UnitedStates2_House 3
-28837 killhouse Latin2_House 3
-28837 killhouse Nuke_House 3
-28837 killhouse Guild1_House 3
-28837 killhouse Guild2_House 3
-28837 killhouse Guild3_House 3
-28837 place MTNK
-28837 produce MTNK
-28837 place MGTK
-28837 produce MGTK
 28897 place GAREFN
-28897 killhouse USSR_House 3
-28897 killhouse Latin_House 3
-28897 killhouse PsiCorps_House 3
-28897 killhouse ScorpionCell_House 3
-28897 killhouse Chinese_House 3
-28897 killhouse UnitedStates2_House 3
-28897 killhouse Latin2_House 3
-28897 killhouse Nuke_House 3
-28897 killhouse Guild1_House 3
-28897 killhouse Guild2_House 3
-28897 killhouse Guild3_House 3
-28897 place MTNK
-28897 produce MTNK
-28897 place MGTK
-28897 produce MGTK
 28957 place GAREFN
-28957 killhouse USSR_House 3
-28957 killhouse Latin_House 3
-28957 killhouse PsiCorps_House 3
-28957 killhouse ScorpionCell_House 3
-28957 killhouse Chinese_House 3
-28957 killhouse UnitedStates2_House 3
-28957 killhouse Latin2_House 3
-28957 killhouse Nuke_House 3
-28957 killhouse Guild1_House 3
-28957 killhouse Guild2_House 3
-28957 killhouse Guild3_House 3
-28957 place MTNK
-28957 produce MTNK
-28957 place MGTK
-28957 produce MGTK
 29017 place GAREFN
-29017 killhouse USSR_House 3
-29017 killhouse Latin_House 3
-29017 killhouse PsiCorps_House 3
-29017 killhouse ScorpionCell_House 3
-29017 killhouse Chinese_House 3
-29017 killhouse UnitedStates2_House 3
-29017 killhouse Latin2_House 3
-29017 killhouse Nuke_House 3
-29017 killhouse Guild1_House 3
-29017 killhouse Guild2_House 3
-29017 killhouse Guild3_House 3
-29017 place MTNK
-29017 produce MTNK
-29017 place MGTK
-29017 produce MGTK
 29077 place GAREFN
-29077 killhouse USSR_House 3
-29077 killhouse Latin_House 3
-29077 killhouse PsiCorps_House 3
-29077 killhouse ScorpionCell_House 3
-29077 killhouse Chinese_House 3
-29077 killhouse UnitedStates2_House 3
-29077 killhouse Latin2_House 3
-29077 killhouse Nuke_House 3
-29077 killhouse Guild1_House 3
-29077 killhouse Guild2_House 3
-29077 killhouse Guild3_House 3
-29077 place MTNK
-29077 produce MTNK
-29077 place MGTK
-29077 produce MGTK
 29137 place GAREFN
-29137 killhouse USSR_House 3
-29137 killhouse Latin_House 3
-29137 killhouse PsiCorps_House 3
-29137 killhouse ScorpionCell_House 3
-29137 killhouse Chinese_House 3
-29137 killhouse UnitedStates2_House 3
-29137 killhouse Latin2_House 3
-29137 killhouse Nuke_House 3
-29137 killhouse Guild1_House 3
-29137 killhouse Guild2_House 3
-29137 killhouse Guild3_House 3
-29137 place MTNK
-29137 produce MTNK
-29137 place MGTK
-29137 produce MGTK
 29197 place GAREFN
-29197 killhouse USSR_House 3
-29197 killhouse Latin_House 3
-29197 killhouse PsiCorps_House 3
-29197 killhouse ScorpionCell_House 3
-29197 killhouse Chinese_House 3
-29197 killhouse UnitedStates2_House 3
-29197 killhouse Latin2_House 3
-29197 killhouse Nuke_House 3
-29197 killhouse Guild1_House 3
-29197 killhouse Guild2_House 3
-29197 killhouse Guild3_House 3
-29197 place MTNK
-29197 produce MTNK
-29197 place MGTK
-29197 produce MGTK
 29257 place GAREFN
-29257 killhouse USSR_House 3
-29257 killhouse Latin_House 3
-29257 killhouse PsiCorps_House 3
-29257 killhouse ScorpionCell_House 3
-29257 killhouse Chinese_House 3
-29257 killhouse UnitedStates2_House 3
-29257 killhouse Latin2_House 3
-29257 killhouse Nuke_House 3
-29257 killhouse Guild1_House 3
-29257 killhouse Guild2_House 3
-29257 killhouse Guild3_House 3
-29257 place MTNK
-29257 produce MTNK
-29257 place MGTK
-29257 produce MGTK
 29317 place GAREFN
-29317 killhouse USSR_House 3
-29317 killhouse Latin_House 3
-29317 killhouse PsiCorps_House 3
-29317 killhouse ScorpionCell_House 3
-29317 killhouse Chinese_House 3
-29317 killhouse UnitedStates2_House 3
-29317 killhouse Latin2_House 3
-29317 killhouse Nuke_House 3
-29317 killhouse Guild1_House 3
-29317 killhouse Guild2_House 3
-29317 killhouse Guild3_House 3
-29317 place MTNK
-29317 produce MTNK
-29317 place MGTK
-29317 produce MGTK
 29377 place GAREFN
-29377 killhouse USSR_House 3
-29377 killhouse Latin_House 3
-29377 killhouse PsiCorps_House 3
-29377 killhouse ScorpionCell_House 3
-29377 killhouse Chinese_House 3
-29377 killhouse UnitedStates2_House 3
-29377 killhouse Latin2_House 3
-29377 killhouse Nuke_House 3
-29377 killhouse Guild1_House 3
-29377 killhouse Guild2_House 3
-29377 killhouse Guild3_House 3
-29377 place MTNK
-29377 produce MTNK
-29377 place MGTK
-29377 produce MGTK
 29437 place GAREFN
-29437 killhouse USSR_House 3
-29437 killhouse Latin_House 3
-29437 killhouse PsiCorps_House 3
-29437 killhouse ScorpionCell_House 3
-29437 killhouse Chinese_House 3
-29437 killhouse UnitedStates2_House 3
-29437 killhouse Latin2_House 3
-29437 killhouse Nuke_House 3
-29437 killhouse Guild1_House 3
-29437 killhouse Guild2_House 3
-29437 killhouse Guild3_House 3
-29437 place MTNK
-29437 produce MTNK
-29437 place MGTK
-29437 produce MGTK
 29497 place GAREFN
-29497 killhouse USSR_House 3
-29497 killhouse Latin_House 3
-29497 killhouse PsiCorps_House 3
-29497 killhouse ScorpionCell_House 3
-29497 killhouse Chinese_House 3
-29497 killhouse UnitedStates2_House 3
-29497 killhouse Latin2_House 3
-29497 killhouse Nuke_House 3
-29497 killhouse Guild1_House 3
-29497 killhouse Guild2_House 3
-29497 killhouse Guild3_House 3
-29497 place MTNK
-29497 produce MTNK
-29497 place MGTK
-29497 produce MGTK
 29557 place GAREFN
-29557 killhouse USSR_House 3
-29557 killhouse Latin_House 3
-29557 killhouse PsiCorps_House 3
-29557 killhouse ScorpionCell_House 3
-29557 killhouse Chinese_House 3
-29557 killhouse UnitedStates2_House 3
-29557 killhouse Latin2_House 3
-29557 killhouse Nuke_House 3
-29557 killhouse Guild1_House 3
-29557 killhouse Guild2_House 3
-29557 killhouse Guild3_House 3
-29557 place MTNK
-29557 produce MTNK
-29557 place MGTK
-29557 produce MGTK
 29617 place GAREFN
-29617 killhouse USSR_House 3
-29617 killhouse Latin_House 3
-29617 killhouse PsiCorps_House 3
-29617 killhouse ScorpionCell_House 3
-29617 killhouse Chinese_House 3
-29617 killhouse UnitedStates2_House 3
-29617 killhouse Latin2_House 3
-29617 killhouse Nuke_House 3
-29617 killhouse Guild1_House 3
-29617 killhouse Guild2_House 3
-29617 killhouse Guild3_House 3
-29617 place MTNK
-29617 produce MTNK
-29617 place MGTK
-29617 produce MGTK
 29677 place GAREFN
-29677 killhouse USSR_House 3
-29677 killhouse Latin_House 3
-29677 killhouse PsiCorps_House 3
-29677 killhouse ScorpionCell_House 3
-29677 killhouse Chinese_House 3
-29677 killhouse UnitedStates2_House 3
-29677 killhouse Latin2_House 3
-29677 killhouse Nuke_House 3
-29677 killhouse Guild1_House 3
-29677 killhouse Guild2_House 3
-29677 killhouse Guild3_House 3
-29677 place MTNK
-29677 produce MTNK
-29677 place MGTK
-29677 produce MGTK
 29737 place GAREFN
-29737 killhouse USSR_House 3
-29737 killhouse Latin_House 3
-29737 killhouse PsiCorps_House 3
-29737 killhouse ScorpionCell_House 3
-29737 killhouse Chinese_House 3
-29737 killhouse UnitedStates2_House 3
-29737 killhouse Latin2_House 3
-29737 killhouse Nuke_House 3
-29737 killhouse Guild1_House 3
-29737 killhouse Guild2_House 3
-29737 killhouse Guild3_House 3
-29737 place MTNK
-29737 produce MTNK
-29737 place MGTK
-29737 produce MGTK
 29777 produce GAPILE
 29778 place GAPILE
-29778 killhouse USSR_House 3
-29778 killhouse Latin_House 3
-29778 killhouse PsiCorps_House 3
-29778 killhouse ScorpionCell_House 3
-29778 killhouse Chinese_House 3
-29778 killhouse UnitedStates2_House 3
-29778 killhouse Latin2_House 3
-29778 killhouse Nuke_House 3
-29778 killhouse Guild1_House 3
-29778 killhouse Guild2_House 3
-29778 killhouse Guild3_House 3
-29778 place MTNK
-29778 produce MTNK
-29778 place MGTK
-29778 produce MGTK
 29838 place GAPILE
-29838 killhouse USSR_House 3
-29838 killhouse Latin_House 3
-29838 killhouse PsiCorps_House 3
-29838 killhouse ScorpionCell_House 3
-29838 killhouse Chinese_House 3
-29838 killhouse UnitedStates2_House 3
-29838 killhouse Latin2_House 3
-29838 killhouse Nuke_House 3
-29838 killhouse Guild1_House 3
-29838 killhouse Guild2_House 3
-29838 killhouse Guild3_House 3
-29838 place MTNK
-29838 produce MTNK
-29838 place MGTK
-29838 produce MGTK
 29898 place GAPILE
-29898 killhouse USSR_House 3
-29898 killhouse Latin_House 3
-29898 killhouse PsiCorps_House 3
-29898 killhouse ScorpionCell_House 3
-29898 killhouse Chinese_House 3
-29898 killhouse UnitedStates2_House 3
-29898 killhouse Latin2_House 3
-29898 killhouse Nuke_House 3
-29898 killhouse Guild1_House 3
-29898 killhouse Guild2_House 3
-29898 killhouse Guild3_House 3
-29898 place MTNK
-29898 produce MTNK
-29898 place MGTK
-29898 produce MGTK
 29958 place GAPILE
-29958 killhouse USSR_House 3
-29958 killhouse Latin_House 3
-29958 killhouse PsiCorps_House 3
-29958 killhouse ScorpionCell_House 3
-29958 killhouse Chinese_House 3
-29958 killhouse UnitedStates2_House 3
-29958 killhouse Latin2_House 3
-29958 killhouse Nuke_House 3
-29958 killhouse Guild1_House 3
-29958 killhouse Guild2_House 3
-29958 killhouse Guild3_House 3
-29958 place MTNK
-29958 produce MTNK
-29958 place MGTK
-29958 produce MGTK
 30018 place GAPILE
-30018 killhouse USSR_House 3
-30018 killhouse Latin_House 3
-30018 killhouse PsiCorps_House 3
-30018 killhouse ScorpionCell_House 3
-30018 killhouse Chinese_House 3
-30018 killhouse UnitedStates2_House 3
-30018 killhouse Latin2_House 3
-30018 killhouse Nuke_House 3
-30018 killhouse Guild1_House 3
-30018 killhouse Guild2_House 3
-30018 killhouse Guild3_House 3
-30018 place MTNK
-30018 produce MTNK
-30018 place MGTK
-30018 produce MGTK
 30078 place GAPILE
-30078 killhouse USSR_House 3
-30078 killhouse Latin_House 3
-30078 killhouse PsiCorps_House 3
-30078 killhouse ScorpionCell_House 3
-30078 killhouse Chinese_House 3
-30078 killhouse UnitedStates2_House 3
-30078 killhouse Latin2_House 3
-30078 killhouse Nuke_House 3
-30078 killhouse Guild1_House 3
-30078 killhouse Guild2_House 3
-30078 killhouse Guild3_House 3
-30078 place MTNK
-30078 produce MTNK
-30078 place MGTK
-30078 produce MGTK
 30138 place GAPILE
-30138 killhouse USSR_House 3
-30138 killhouse Latin_House 3
-30138 killhouse PsiCorps_House 3
-30138 killhouse ScorpionCell_House 3
-30138 killhouse Chinese_House 3
-30138 killhouse UnitedStates2_House 3
-30138 killhouse Latin2_House 3
-30138 killhouse Nuke_House 3
-30138 killhouse Guild1_House 3
-30138 killhouse Guild2_House 3
-30138 killhouse Guild3_House 3
-30138 place MTNK
-30138 produce MTNK
-30138 place MGTK
-30138 produce MGTK
 30198 place GAPILE
-30198 killhouse USSR_House 3
-30198 killhouse Latin_House 3
-30198 killhouse PsiCorps_House 3
-30198 killhouse ScorpionCell_House 3
-30198 killhouse Chinese_House 3
-30198 killhouse UnitedStates2_House 3
-30198 killhouse Latin2_House 3
-30198 killhouse Nuke_House 3
-30198 killhouse Guild1_House 3
-30198 killhouse Guild2_House 3
-30198 killhouse Guild3_House 3
-30198 place MTNK
-30198 produce MTNK
-30198 place MGTK
-30198 produce MGTK
 30258 place GAPILE
-30258 killhouse USSR_House 3
-30258 killhouse Latin_House 3
-30258 killhouse PsiCorps_House 3
-30258 killhouse ScorpionCell_House 3
-30258 killhouse Chinese_House 3
-30258 killhouse UnitedStates2_House 3
-30258 killhouse Latin2_House 3
-30258 killhouse Nuke_House 3
-30258 killhouse Guild1_House 3
-30258 killhouse Guild2_House 3
-30258 killhouse Guild3_House 3
-30258 place MTNK
-30258 produce MTNK
-30258 place MGTK
-30258 produce MGTK
 30318 place GAPILE
-30318 killhouse USSR_House 3
-30318 killhouse Latin_House 3
-30318 killhouse PsiCorps_House 3
-30318 killhouse ScorpionCell_House 3
-30318 killhouse Chinese_House 3
-30318 killhouse UnitedStates2_House 3
-30318 killhouse Latin2_House 3
-30318 killhouse Nuke_House 3
-30318 killhouse Guild1_House 3
-30318 killhouse Guild2_House 3
-30318 killhouse Guild3_House 3
-30318 place MTNK
-30318 produce MTNK
-30318 place MGTK
-30318 produce MGTK
 30378 place GAPILE
-30378 killhouse USSR_House 3
-30378 killhouse Latin_House 3
-30378 killhouse PsiCorps_House 3
-30378 killhouse ScorpionCell_House 3
-30378 killhouse Chinese_House 3
-30378 killhouse UnitedStates2_House 3
-30378 killhouse Latin2_House 3
-30378 killhouse Nuke_House 3
-30378 killhouse Guild1_House 3
-30378 killhouse Guild2_House 3
-30378 killhouse Guild3_House 3
-30378 place MTNK
-30378 produce MTNK
-30378 place MGTK
-30378 produce MGTK
 30438 place GAPILE
-30438 killhouse USSR_House 3
-30438 killhouse Latin_House 3
-30438 killhouse PsiCorps_House 3
-30438 killhouse ScorpionCell_House 3
-30438 killhouse Chinese_House 3
-30438 killhouse UnitedStates2_House 3
-30438 killhouse Latin2_House 3
-30438 killhouse Nuke_House 3
-30438 killhouse Guild1_House 3
-30438 killhouse Guild2_House 3
-30438 killhouse Guild3_House 3
-30438 place MTNK
-30438 produce MTNK
-30438 place MGTK
-30438 produce MGTK
 30498 place GAPILE
-30498 killhouse USSR_House 3
-30498 killhouse Latin_House 3
-30498 killhouse PsiCorps_House 3
-30498 killhouse ScorpionCell_House 3
-30498 killhouse Chinese_House 3
-30498 killhouse UnitedStates2_House 3
-30498 killhouse Latin2_House 3
-30498 killhouse Nuke_House 3
-30498 killhouse Guild1_House 3
-30498 killhouse Guild2_House 3
-30498 killhouse Guild3_House 3
-30498 place MTNK
-30498 produce MTNK
-30498 place MGTK
-30498 produce MGTK
 30558 place GAPILE
-30558 killhouse USSR_House 3
-30558 killhouse Latin_House 3
-30558 killhouse PsiCorps_House 3
-30558 killhouse ScorpionCell_House 3
-30558 killhouse Chinese_House 3
-30558 killhouse UnitedStates2_House 3
-30558 killhouse Latin2_House 3
-30558 killhouse Nuke_House 3
-30558 killhouse Guild1_House 3
-30558 killhouse Guild2_House 3
-30558 killhouse Guild3_House 3
-30558 place MTNK
-30558 produce MTNK
-30558 place MGTK
-30558 produce MGTK
 30618 place GAPILE
-30618 killhouse USSR_House 3
-30618 killhouse Latin_House 3
-30618 killhouse PsiCorps_House 3
-30618 killhouse ScorpionCell_House 3
-30618 killhouse Chinese_House 3
-30618 killhouse UnitedStates2_House 3
-30618 killhouse Latin2_House 3
-30618 killhouse Nuke_House 3
-30618 killhouse Guild1_House 3
-30618 killhouse Guild2_House 3
-30618 killhouse Guild3_House 3
-30618 place MTNK
-30618 produce MTNK
-30618 place MGTK
-30618 produce MGTK
 30678 place GAPILE
-30678 killhouse USSR_House 3
-30678 killhouse Latin_House 3
-30678 killhouse PsiCorps_House 3
-30678 killhouse ScorpionCell_House 3
-30678 killhouse Chinese_House 3
-30678 killhouse UnitedStates2_House 3
-30678 killhouse Latin2_House 3
-30678 killhouse Nuke_House 3
-30678 killhouse Guild1_House 3
-30678 killhouse Guild2_House 3
-30678 killhouse Guild3_House 3
-30678 place MTNK
-30678 produce MTNK
-30678 place MGTK
-30678 produce MGTK
 30738 place GAPILE
-30738 killhouse USSR_House 3
-30738 killhouse Latin_House 3
-30738 killhouse PsiCorps_House 3
-30738 killhouse ScorpionCell_House 3
-30738 killhouse Chinese_House 3
-30738 killhouse UnitedStates2_House 3
-30738 killhouse Latin2_House 3
-30738 killhouse Nuke_House 3
-30738 killhouse Guild1_House 3
-30738 killhouse Guild2_House 3
-30738 killhouse Guild3_House 3
-30738 place MTNK
-30738 produce MTNK
-30738 place MGTK
-30738 produce MGTK
 30798 place GAPILE
-30798 killhouse USSR_House 3
-30798 killhouse Latin_House 3
-30798 killhouse PsiCorps_House 3
-30798 killhouse ScorpionCell_House 3
-30798 killhouse Chinese_House 3
-30798 killhouse UnitedStates2_House 3
-30798 killhouse Latin2_House 3
-30798 killhouse Nuke_House 3
-30798 killhouse Guild1_House 3
-30798 killhouse Guild2_House 3
-30798 killhouse Guild3_House 3
-30798 place MTNK
-30798 produce MTNK
-30798 place MGTK
-30798 produce MGTK
 30858 place GAPILE
-30858 killhouse USSR_House 3
-30858 killhouse Latin_House 3
-30858 killhouse PsiCorps_House 3
-30858 killhouse ScorpionCell_House 3
-30858 killhouse Chinese_House 3
-30858 killhouse UnitedStates2_House 3
-30858 killhouse Latin2_House 3
-30858 killhouse Nuke_House 3
-30858 killhouse Guild1_House 3
-30858 killhouse Guild2_House 3
-30858 killhouse Guild3_House 3
-30858 place MTNK
-30858 produce MTNK
-30858 place MGTK
-30858 produce MGTK
 30918 place GAPILE
-30918 killhouse USSR_House 3
-30918 killhouse Latin_House 3
-30918 killhouse PsiCorps_House 3
-30918 killhouse ScorpionCell_House 3
-30918 killhouse Chinese_House 3
-30918 killhouse UnitedStates2_House 3
-30918 killhouse Latin2_House 3
-30918 killhouse Nuke_House 3
-30918 killhouse Guild1_House 3
-30918 killhouse Guild2_House 3
-30918 killhouse Guild3_House 3
-30918 place MTNK
-30918 produce MTNK
-30918 place MGTK
-30918 produce MGTK
 30978 place GAPILE
-30978 killhouse USSR_House 3
-30978 killhouse Latin_House 3
-30978 killhouse PsiCorps_House 3
-30978 killhouse ScorpionCell_House 3
-30978 killhouse Chinese_House 3
-30978 killhouse UnitedStates2_House 3
-30978 killhouse Latin2_House 3
-30978 killhouse Nuke_House 3
-30978 killhouse Guild1_House 3
-30978 killhouse Guild2_House 3
-30978 killhouse Guild3_House 3
-30978 place MTNK
-30978 produce MTNK
-30978 place MGTK
-30978 produce MGTK
 31038 place GAPILE
-31038 killhouse USSR_House 3
-31038 killhouse Latin_House 3
-31038 killhouse PsiCorps_House 3
-31038 killhouse ScorpionCell_House 3
-31038 killhouse Chinese_House 3
-31038 killhouse UnitedStates2_House 3
-31038 killhouse Latin2_House 3
-31038 killhouse Nuke_House 3
-31038 killhouse Guild1_House 3
-31038 killhouse Guild2_House 3
-31038 killhouse Guild3_House 3
-31038 place MTNK
-31038 produce MTNK
-31038 place MGTK
-31038 produce MGTK
 31078 produce GAWEAP
 31079 place GAWEAP
-31079 killhouse USSR_House 3
-31079 killhouse Latin_House 3
-31079 killhouse PsiCorps_House 3
-31079 killhouse ScorpionCell_House 3
-31079 killhouse Chinese_House 3
-31079 killhouse UnitedStates2_House 3
-31079 killhouse Latin2_House 3
-31079 killhouse Nuke_House 3
-31079 killhouse Guild1_House 3
-31079 killhouse Guild2_House 3
-31079 killhouse Guild3_House 3
-31079 place MTNK
-31079 produce MTNK
-31079 place MGTK
-31079 produce MGTK
 31139 place GAWEAP
-31139 killhouse USSR_House 3
-31139 killhouse Latin_House 3
-31139 killhouse PsiCorps_House 3
-31139 killhouse ScorpionCell_House 3
-31139 killhouse Chinese_House 3
-31139 killhouse UnitedStates2_House 3
-31139 killhouse Latin2_House 3
-31139 killhouse Nuke_House 3
-31139 killhouse Guild1_House 3
-31139 killhouse Guild2_House 3
-31139 killhouse Guild3_House 3
-31139 place MTNK
-31139 produce MTNK
-31139 place MGTK
-31139 produce MGTK
 31199 place GAWEAP
-31199 killhouse USSR_House 3
-31199 killhouse Latin_House 3
-31199 killhouse PsiCorps_House 3
-31199 killhouse ScorpionCell_House 3
-31199 killhouse Chinese_House 3
-31199 killhouse UnitedStates2_House 3
-31199 killhouse Latin2_House 3
-31199 killhouse Nuke_House 3
-31199 killhouse Guild1_House 3
-31199 killhouse Guild2_House 3
-31199 killhouse Guild3_House 3
-31199 place MTNK
-31199 produce MTNK
-31199 place MGTK
-31199 produce MGTK
 31259 place GAWEAP
-31259 killhouse USSR_House 3
-31259 killhouse Latin_House 3
-31259 killhouse PsiCorps_House 3
-31259 killhouse ScorpionCell_House 3
-31259 killhouse Chinese_House 3
-31259 killhouse UnitedStates2_House 3
-31259 killhouse Latin2_House 3
-31259 killhouse Nuke_House 3
-31259 killhouse Guild1_House 3
-31259 killhouse Guild2_House 3
-31259 killhouse Guild3_House 3
-31259 place MTNK
-31259 produce MTNK
-31259 place MGTK
-31259 produce MGTK
 31319 place GAWEAP
-31319 killhouse USSR_House 3
-31319 killhouse Latin_House 3
-31319 killhouse PsiCorps_House 3
-31319 killhouse ScorpionCell_House 3
-31319 killhouse Chinese_House 3
-31319 killhouse UnitedStates2_House 3
-31319 killhouse Latin2_House 3
-31319 killhouse Nuke_House 3
-31319 killhouse Guild1_House 3
-31319 killhouse Guild2_House 3
-31319 killhouse Guild3_House 3
-31319 place MTNK
-31319 produce MTNK
-31319 place MGTK
-31319 produce MGTK
 31379 place GAWEAP
-31379 killhouse USSR_House 3
-31379 killhouse Latin_House 3
-31379 killhouse PsiCorps_House 3
-31379 killhouse ScorpionCell_House 3
-31379 killhouse Chinese_House 3
-31379 killhouse UnitedStates2_House 3
-31379 killhouse Latin2_House 3
-31379 killhouse Nuke_House 3
-31379 killhouse Guild1_House 3
-31379 killhouse Guild2_House 3
-31379 killhouse Guild3_House 3
-31379 place MTNK
-31379 produce MTNK
-31379 place MGTK
-31379 produce MGTK
 31439 place GAWEAP
-31439 killhouse USSR_House 3
-31439 killhouse Latin_House 3
-31439 killhouse PsiCorps_House 3
-31439 killhouse ScorpionCell_House 3
-31439 killhouse Chinese_House 3
-31439 killhouse UnitedStates2_House 3
-31439 killhouse Latin2_House 3
-31439 killhouse Nuke_House 3
-31439 killhouse Guild1_House 3
-31439 killhouse Guild2_House 3
-31439 killhouse Guild3_House 3
-31439 place MTNK
-31439 produce MTNK
-31439 place MGTK
-31439 produce MGTK
 31499 place GAWEAP
-31499 killhouse USSR_House 3
-31499 killhouse Latin_House 3
-31499 killhouse PsiCorps_House 3
-31499 killhouse ScorpionCell_House 3
-31499 killhouse Chinese_House 3
-31499 killhouse UnitedStates2_House 3
-31499 killhouse Latin2_House 3
-31499 killhouse Nuke_House 3
-31499 killhouse Guild1_House 3
-31499 killhouse Guild2_House 3
-31499 killhouse Guild3_House 3
-31499 place MTNK
-31499 produce MTNK
-31499 place MGTK
-31499 produce MGTK
 31559 place GAWEAP
-31559 killhouse USSR_House 3
-31559 killhouse Latin_House 3
-31559 killhouse PsiCorps_House 3
-31559 killhouse ScorpionCell_House 3
-31559 killhouse Chinese_House 3
-31559 killhouse UnitedStates2_House 3
-31559 killhouse Latin2_House 3
-31559 killhouse Nuke_House 3
-31559 killhouse Guild1_House 3
-31559 killhouse Guild2_House 3
-31559 killhouse Guild3_House 3
-31559 place MTNK
-31559 produce MTNK
-31559 place MGTK
-31559 produce MGTK
 31619 place GAWEAP
-31619 killhouse USSR_House 3
-31619 killhouse Latin_House 3
-31619 killhouse PsiCorps_House 3
-31619 killhouse ScorpionCell_House 3
-31619 killhouse Chinese_House 3
-31619 killhouse UnitedStates2_House 3
-31619 killhouse Latin2_House 3
-31619 killhouse Nuke_House 3
-31619 killhouse Guild1_House 3
-31619 killhouse Guild2_House 3
-31619 killhouse Guild3_House 3
-31619 place MTNK
-31619 produce MTNK
-31619 place MGTK
-31619 produce MGTK
 31679 place GAWEAP
-31679 killhouse USSR_House 3
-31679 killhouse Latin_House 3
-31679 killhouse PsiCorps_House 3
-31679 killhouse ScorpionCell_House 3
-31679 killhouse Chinese_House 3
-31679 killhouse UnitedStates2_House 3
-31679 killhouse Latin2_House 3
-31679 killhouse Nuke_House 3
-31679 killhouse Guild1_House 3
-31679 killhouse Guild2_House 3
-31679 killhouse Guild3_House 3
-31679 place MTNK
-31679 produce MTNK
-31679 place MGTK
-31679 produce MGTK
 31739 place GAWEAP
-31739 killhouse USSR_House 3
-31739 killhouse Latin_House 3
-31739 killhouse PsiCorps_House 3
-31739 killhouse ScorpionCell_House 3
-31739 killhouse Chinese_House 3
-31739 killhouse UnitedStates2_House 3
-31739 killhouse Latin2_House 3
-31739 killhouse Nuke_House 3
-31739 killhouse Guild1_House 3
-31739 killhouse Guild2_House 3
-31739 killhouse Guild3_House 3
-31739 place MTNK
-31739 produce MTNK
-31739 place MGTK
-31739 produce MGTK
 31799 place GAWEAP
-31799 killhouse USSR_House 3
-31799 killhouse Latin_House 3
-31799 killhouse PsiCorps_House 3
-31799 killhouse ScorpionCell_House 3
-31799 killhouse Chinese_House 3
-31799 killhouse UnitedStates2_House 3
-31799 killhouse Latin2_House 3
-31799 killhouse Nuke_House 3
-31799 killhouse Guild1_House 3
-31799 killhouse Guild2_House 3
-31799 killhouse Guild3_House 3
-31799 place MTNK
-31799 produce MTNK
-31799 place MGTK
-31799 produce MGTK
 31859 place GAWEAP
-31859 killhouse USSR_House 3
-31859 killhouse Latin_House 3
-31859 killhouse PsiCorps_House 3
-31859 killhouse ScorpionCell_House 3
-31859 killhouse Chinese_House 3
-31859 killhouse UnitedStates2_House 3
-31859 killhouse Latin2_House 3
-31859 killhouse Nuke_House 3
-31859 killhouse Guild1_House 3
-31859 killhouse Guild2_House 3
-31859 killhouse Guild3_House 3
-31859 place MTNK
-31859 produce MTNK
-31859 place MGTK
-31859 produce MGTK
 31919 place GAWEAP
-31919 killhouse USSR_House 3
-31919 killhouse Latin_House 3
-31919 killhouse PsiCorps_House 3
-31919 killhouse ScorpionCell_House 3
-31919 killhouse Chinese_House 3
-31919 killhouse UnitedStates2_House 3
-31919 killhouse Latin2_House 3
-31919 killhouse Nuke_House 3
-31919 killhouse Guild1_House 3
-31919 killhouse Guild2_House 3
-31919 killhouse Guild3_House 3
-31919 place MTNK
-31919 produce MTNK
-31919 place MGTK
-31919 produce MGTK
 31979 place GAWEAP
-31979 killhouse USSR_House 3
-31979 killhouse Latin_House 3
-31979 killhouse PsiCorps_House 3
-31979 killhouse ScorpionCell_House 3
-31979 killhouse Chinese_House 3
-31979 killhouse UnitedStates2_House 3
-31979 killhouse Latin2_House 3
-31979 killhouse Nuke_House 3
-31979 killhouse Guild1_House 3
-31979 killhouse Guild2_House 3
-31979 killhouse Guild3_House 3
-31979 place MTNK
-31979 produce MTNK
-31979 place MGTK
-31979 produce MGTK
 32039 place GAWEAP
-32039 killhouse USSR_House 3
-32039 killhouse Latin_House 3
-32039 killhouse PsiCorps_House 3
-32039 killhouse ScorpionCell_House 3
-32039 killhouse Chinese_House 3
-32039 killhouse UnitedStates2_House 3
-32039 killhouse Latin2_House 3
-32039 killhouse Nuke_House 3
-32039 killhouse Guild1_House 3
-32039 killhouse Guild2_House 3
-32039 killhouse Guild3_House 3
-32039 place MTNK
-32039 produce MTNK
-32039 place MGTK
-32039 produce MGTK
 32099 place GAWEAP
-32099 killhouse USSR_House 3
-32099 killhouse Latin_House 3
-32099 killhouse PsiCorps_House 3
-32099 killhouse ScorpionCell_House 3
-32099 killhouse Chinese_House 3
-32099 killhouse UnitedStates2_House 3
-32099 killhouse Latin2_House 3
-32099 killhouse Nuke_House 3
-32099 killhouse Guild1_House 3
-32099 killhouse Guild2_House 3
-32099 killhouse Guild3_House 3
-32099 place MTNK
-32099 produce MTNK
-32099 place MGTK
-32099 produce MGTK
 32159 place GAWEAP
-32159 killhouse USSR_House 3
-32159 killhouse Latin_House 3
-32159 killhouse PsiCorps_House 3
-32159 killhouse ScorpionCell_House 3
-32159 killhouse Chinese_House 3
-32159 killhouse UnitedStates2_House 3
-32159 killhouse Latin2_House 3
-32159 killhouse Nuke_House 3
-32159 killhouse Guild1_House 3
-32159 killhouse Guild2_House 3
-32159 killhouse Guild3_House 3
-32159 place MTNK
-32159 produce MTNK
-32159 place MGTK
-32159 produce MGTK
 32219 place GAWEAP
-32219 killhouse USSR_House 3
-32219 killhouse Latin_House 3
-32219 killhouse PsiCorps_House 3
-32219 killhouse ScorpionCell_House 3
-32219 killhouse Chinese_House 3
-32219 killhouse UnitedStates2_House 3
-32219 killhouse Latin2_House 3
-32219 killhouse Nuke_House 3
-32219 killhouse Guild1_House 3
-32219 killhouse Guild2_House 3
-32219 killhouse Guild3_House 3
-32219 place MTNK
-32219 produce MTNK
-32219 place MGTK
-32219 produce MGTK
 32279 place GAWEAP
-32279 killhouse USSR_House 3
-32279 killhouse Latin_House 3
-32279 killhouse PsiCorps_House 3
-32279 killhouse ScorpionCell_House 3
-32279 killhouse Chinese_House 3
-32279 killhouse UnitedStates2_House 3
-32279 killhouse Latin2_House 3
-32279 killhouse Nuke_House 3
-32279 killhouse Guild1_House 3
-32279 killhouse Guild2_House 3
-32279 killhouse Guild3_House 3
-32279 place MTNK
-32279 produce MTNK
-32279 place MGTK
-32279 produce MGTK
 32339 place GAWEAP
-32339 killhouse USSR_House 3
-32339 killhouse Latin_House 3
-32339 killhouse PsiCorps_House 3
-32339 killhouse ScorpionCell_House 3
-32339 killhouse Chinese_House 3
-32339 killhouse UnitedStates2_House 3
-32339 killhouse Latin2_House 3
-32339 killhouse Nuke_House 3
-32339 killhouse Guild1_House 3
-32339 killhouse Guild2_House 3
-32339 killhouse Guild3_House 3
-32339 place MTNK
-32339 produce MTNK
-32339 place MGTK
-32339 produce MGTK
-32379 killhouse USSR_House 3
-32379 killhouse Latin_House 3
-32379 killhouse PsiCorps_House 3
-32379 killhouse ScorpionCell_House 3
-32379 killhouse Chinese_House 3
-32379 killhouse UnitedStates2_House 3
-32379 killhouse Latin2_House 3
-32379 killhouse Nuke_House 3
-32379 killhouse Guild1_House 3
-32379 killhouse Guild2_House 3
-32379 killhouse Guild3_House 3
-32379 place MTNK
-32379 produce MTNK
-32379 place MGTK
-32379 produce MGTK
-32439 killhouse USSR_House 3
-32439 killhouse Latin_House 3
-32439 killhouse PsiCorps_House 3
-32439 killhouse ScorpionCell_House 3
-32439 killhouse Chinese_House 3
-32439 killhouse UnitedStates2_House 3
-32439 killhouse Latin2_House 3
-32439 killhouse Nuke_House 3
-32439 killhouse Guild1_House 3
-32439 killhouse Guild2_House 3
-32439 killhouse Guild3_House 3
-32439 place MTNK
-32439 produce MTNK
-32439 place MGTK
-32439 produce MGTK
-32499 killhouse USSR_House 3
-32499 killhouse Latin_House 3
-32499 killhouse PsiCorps_House 3
-32499 killhouse ScorpionCell_House 3
-32499 killhouse Chinese_House 3
-32499 killhouse UnitedStates2_House 3
-32499 killhouse Latin2_House 3
-32499 killhouse Nuke_House 3
-32499 killhouse Guild1_House 3
-32499 killhouse Guild2_House 3
-32499 killhouse Guild3_House 3
-32499 place MTNK
-32499 produce MTNK
-32499 place MGTK
-32499 produce MGTK
-32559 killhouse USSR_House 3
-32559 killhouse Latin_House 3
-32559 killhouse PsiCorps_House 3
-32559 killhouse ScorpionCell_House 3
-32559 killhouse Chinese_House 3
-32559 killhouse UnitedStates2_House 3
-32559 killhouse Latin2_House 3
-32559 killhouse Nuke_House 3
-32559 killhouse Guild1_House 3
-32559 killhouse Guild2_House 3
-32559 killhouse Guild3_House 3
-32559 place MTNK
-32559 produce MTNK
-32559 place MGTK
-32559 produce MGTK
-32619 killhouse USSR_House 3
-32619 killhouse Latin_House 3
-32619 killhouse PsiCorps_House 3
-32619 killhouse ScorpionCell_House 3
-32619 killhouse Chinese_House 3
-32619 killhouse UnitedStates2_House 3
-32619 killhouse Latin2_House 3
-32619 killhouse Nuke_House 3
-32619 killhouse Guild1_House 3
-32619 killhouse Guild2_House 3
-32619 killhouse Guild3_House 3
-32619 place MTNK
-32619 produce MTNK
-32619 place MGTK
-32619 produce MGTK
-32679 killhouse USSR_House 3
-32679 killhouse Latin_House 3
-32679 killhouse PsiCorps_House 3
-32679 killhouse ScorpionCell_House 3
-32679 killhouse Chinese_House 3
-32679 killhouse UnitedStates2_House 3
-32679 killhouse Latin2_House 3
-32679 killhouse Nuke_House 3
-32679 killhouse Guild1_House 3
-32679 killhouse Guild2_House 3
-32679 killhouse Guild3_House 3
-32679 place MTNK
-32679 produce MTNK
-32679 place MGTK
-32679 produce MGTK
-32739 killhouse USSR_House 3
-32739 killhouse Latin_House 3
-32739 killhouse PsiCorps_House 3
-32739 killhouse ScorpionCell_House 3
-32739 killhouse Chinese_House 3
-32739 killhouse UnitedStates2_House 3
-32739 killhouse Latin2_House 3
-32739 killhouse Nuke_House 3
-32739 killhouse Guild1_House 3
-32739 killhouse Guild2_House 3
-32739 killhouse Guild3_House 3
-32739 place MTNK
-32739 produce MTNK
-32739 place MGTK
-32739 produce MGTK
-32799 killhouse USSR_House 3
-32799 killhouse Latin_House 3
-32799 killhouse PsiCorps_House 3
-32799 killhouse ScorpionCell_House 3
-32799 killhouse Chinese_House 3
-32799 killhouse UnitedStates2_House 3
-32799 killhouse Latin2_House 3
-32799 killhouse Nuke_House 3
-32799 killhouse Guild1_House 3
-32799 killhouse Guild2_House 3
-32799 killhouse Guild3_House 3
-32799 place MTNK
-32799 produce MTNK
-32799 place MGTK
-32799 produce MGTK
-32859 killhouse USSR_House 3
-32859 killhouse Latin_House 3
-32859 killhouse PsiCorps_House 3
-32859 killhouse ScorpionCell_House 3
-32859 killhouse Chinese_House 3
-32859 killhouse UnitedStates2_House 3
-32859 killhouse Latin2_House 3
-32859 killhouse Nuke_House 3
-32859 killhouse Guild1_House 3
-32859 killhouse Guild2_House 3
-32859 killhouse Guild3_House 3
-32859 place MTNK
-32859 produce MTNK
-32859 place MGTK
-32859 produce MGTK
-32919 killhouse USSR_House 3
-32919 killhouse Latin_House 3
-32919 killhouse PsiCorps_House 3
-32919 killhouse ScorpionCell_House 3
-32919 killhouse Chinese_House 3
-32919 killhouse UnitedStates2_House 3
-32919 killhouse Latin2_House 3
-32919 killhouse Nuke_House 3
-32919 killhouse Guild1_House 3
-32919 killhouse Guild2_House 3
-32919 killhouse Guild3_House 3
-32919 place MTNK
-32919 produce MTNK
-32919 place MGTK
-32919 produce MGTK
-32979 killhouse USSR_House 3
-32979 killhouse Latin_House 3
-32979 killhouse PsiCorps_House 3
-32979 killhouse ScorpionCell_House 3
-32979 killhouse Chinese_House 3
-32979 killhouse UnitedStates2_House 3
-32979 killhouse Latin2_House 3
-32979 killhouse Nuke_House 3
-32979 killhouse Guild1_House 3
-32979 killhouse Guild2_House 3
-32979 killhouse Guild3_House 3
-32979 place MTNK
-32979 produce MTNK
-32979 place MGTK
-32979 produce MGTK
-33039 killhouse USSR_House 3
-33039 killhouse Latin_House 3
-33039 killhouse PsiCorps_House 3
-33039 killhouse ScorpionCell_House 3
-33039 killhouse Chinese_House 3
-33039 killhouse UnitedStates2_House 3
-33039 killhouse Latin2_House 3
-33039 killhouse Nuke_House 3
-33039 killhouse Guild1_House 3
-33039 killhouse Guild2_House 3
-33039 killhouse Guild3_House 3
-33039 place MTNK
-33039 produce MTNK
-33039 place MGTK
-33039 produce MGTK
-33099 killhouse USSR_House 3
-33099 killhouse Latin_House 3
-33099 killhouse PsiCorps_House 3
-33099 killhouse ScorpionCell_House 3
-33099 killhouse Chinese_House 3
-33099 killhouse UnitedStates2_House 3
-33099 killhouse Latin2_House 3
-33099 killhouse Nuke_House 3
-33099 killhouse Guild1_House 3
-33099 killhouse Guild2_House 3
-33099 killhouse Guild3_House 3
-33099 place MTNK
-33099 produce MTNK
-33099 place MGTK
-33099 produce MGTK
-33159 killhouse USSR_House 3
-33159 killhouse Latin_House 3
-33159 killhouse PsiCorps_House 3
-33159 killhouse ScorpionCell_House 3
-33159 killhouse Chinese_House 3
-33159 killhouse UnitedStates2_House 3
-33159 killhouse Latin2_House 3
-33159 killhouse Nuke_House 3
-33159 killhouse Guild1_House 3
-33159 killhouse Guild2_House 3
-33159 killhouse Guild3_House 3
-33159 place MTNK
-33159 produce MTNK
-33159 place MGTK
-33159 produce MGTK
-33219 killhouse USSR_House 3
-33219 killhouse Latin_House 3
-33219 killhouse PsiCorps_House 3
-33219 killhouse ScorpionCell_House 3
-33219 killhouse Chinese_House 3
-33219 killhouse UnitedStates2_House 3
-33219 killhouse Latin2_House 3
-33219 killhouse Nuke_House 3
-33219 killhouse Guild1_House 3
-33219 killhouse Guild2_House 3
-33219 killhouse Guild3_House 3
-33219 place MTNK
-33219 produce MTNK
-33219 place MGTK
-33219 produce MGTK
-33279 killhouse USSR_House 3
-33279 killhouse Latin_House 3
-33279 killhouse PsiCorps_House 3
-33279 killhouse ScorpionCell_House 3
-33279 killhouse Chinese_House 3
-33279 killhouse UnitedStates2_House 3
-33279 killhouse Latin2_House 3
-33279 killhouse Nuke_House 3
-33279 killhouse Guild1_House 3
-33279 killhouse Guild2_House 3
-33279 killhouse Guild3_House 3
-33279 place MTNK
-33279 produce MTNK
-33279 place MGTK
-33279 produce MGTK
-33339 killhouse USSR_House 3
-33339 killhouse Latin_House 3
-33339 killhouse PsiCorps_House 3
-33339 killhouse ScorpionCell_House 3
-33339 killhouse Chinese_House 3
-33339 killhouse UnitedStates2_House 3
-33339 killhouse Latin2_House 3
-33339 killhouse Nuke_House 3
-33339 killhouse Guild1_House 3
-33339 killhouse Guild2_House 3
-33339 killhouse Guild3_House 3
-33339 place MTNK
-33339 produce MTNK
-33339 place MGTK
-33339 produce MGTK
-33399 killhouse USSR_House 3
-33399 killhouse Latin_House 3
-33399 killhouse PsiCorps_House 3
-33399 killhouse ScorpionCell_House 3
-33399 killhouse Chinese_House 3
-33399 killhouse UnitedStates2_House 3
-33399 killhouse Latin2_House 3
-33399 killhouse Nuke_House 3
-33399 killhouse Guild1_House 3
-33399 killhouse Guild2_House 3
-33399 killhouse Guild3_House 3
-33399 place MTNK
-33399 produce MTNK
-33399 place MGTK
-33399 produce MGTK
-33459 killhouse USSR_House 3
-33459 killhouse Latin_House 3
-33459 killhouse PsiCorps_House 3
-33459 killhouse ScorpionCell_House 3
-33459 killhouse Chinese_House 3
-33459 killhouse UnitedStates2_House 3
-33459 killhouse Latin2_House 3
-33459 killhouse Nuke_House 3
-33459 killhouse Guild1_House 3
-33459 killhouse Guild2_House 3
-33459 killhouse Guild3_House 3
-33459 place MTNK
-33459 produce MTNK
-33459 place MGTK
-33459 produce MGTK
-33519 killhouse USSR_House 3
-33519 killhouse Latin_House 3
-33519 killhouse PsiCorps_House 3
-33519 killhouse ScorpionCell_House 3
-33519 killhouse Chinese_House 3
-33519 killhouse UnitedStates2_House 3
-33519 killhouse Latin2_House 3
-33519 killhouse Nuke_House 3
-33519 killhouse Guild1_House 3
-33519 killhouse Guild2_House 3
-33519 killhouse Guild3_House 3
-33519 place MTNK
-33519 produce MTNK
-33519 place MGTK
-33519 produce MGTK
-33579 killhouse USSR_House 3
-33579 killhouse Latin_House 3
-33579 killhouse PsiCorps_House 3
-33579 killhouse ScorpionCell_House 3
-33579 killhouse Chinese_House 3
-33579 killhouse UnitedStates2_House 3
-33579 killhouse Latin2_House 3
-33579 killhouse Nuke_House 3
-33579 killhouse Guild1_House 3
-33579 killhouse Guild2_House 3
-33579 killhouse Guild3_House 3
-33579 place MTNK
-33579 produce MTNK
-33579 place MGTK
-33579 produce MGTK
-33639 killhouse USSR_House 3
-33639 killhouse Latin_House 3
-33639 killhouse PsiCorps_House 3
-33639 killhouse ScorpionCell_House 3
-33639 killhouse Chinese_House 3
-33639 killhouse UnitedStates2_House 3
-33639 killhouse Latin2_House 3
-33639 killhouse Nuke_House 3
-33639 killhouse Guild1_House 3
-33639 killhouse Guild2_House 3
-33639 killhouse Guild3_House 3
-33639 place MTNK
-33639 produce MTNK
-33639 place MGTK
-33639 produce MGTK
-33699 killhouse USSR_House 3
-33699 killhouse Latin_House 3
-33699 killhouse PsiCorps_House 3
-33699 killhouse ScorpionCell_House 3
-33699 killhouse Chinese_House 3
-33699 killhouse UnitedStates2_House 3
-33699 killhouse Latin2_House 3
-33699 killhouse Nuke_House 3
-33699 killhouse Guild1_House 3
-33699 killhouse Guild2_House 3
-33699 killhouse Guild3_House 3
-33699 place MTNK
-33699 produce MTNK
-33699 place MGTK
-33699 produce MGTK
-33759 killhouse USSR_House 3
-33759 killhouse Latin_House 3
-33759 killhouse PsiCorps_House 3
-33759 killhouse ScorpionCell_House 3
-33759 killhouse Chinese_House 3
-33759 killhouse UnitedStates2_House 3
-33759 killhouse Latin2_House 3
-33759 killhouse Nuke_House 3
-33759 killhouse Guild1_House 3
-33759 killhouse Guild2_House 3
-33759 killhouse Guild3_House 3
-33759 place MTNK
-33759 produce MTNK
-33759 place MGTK
-33759 produce MGTK
-33819 killhouse USSR_House 3
-33819 killhouse Latin_House 3
-33819 killhouse PsiCorps_House 3
-33819 killhouse ScorpionCell_House 3
-33819 killhouse Chinese_House 3
-33819 killhouse UnitedStates2_House 3
-33819 killhouse Latin2_House 3
-33819 killhouse Nuke_House 3
-33819 killhouse Guild1_House 3
-33819 killhouse Guild2_House 3
-33819 killhouse Guild3_House 3
-33819 place MTNK
-33819 produce MTNK
-33819 place MGTK
-33819 produce MGTK
-33879 killhouse USSR_House 3
-33879 killhouse Latin_House 3
-33879 killhouse PsiCorps_House 3
-33879 killhouse ScorpionCell_House 3
-33879 killhouse Chinese_House 3
-33879 killhouse UnitedStates2_House 3
-33879 killhouse Latin2_House 3
-33879 killhouse Nuke_House 3
-33879 killhouse Guild1_House 3
-33879 killhouse Guild2_House 3
-33879 killhouse Guild3_House 3
-33879 place MTNK
-33879 produce MTNK
-33879 place MGTK
-33879 produce MGTK
-33939 killhouse USSR_House 3
-33939 killhouse Latin_House 3
-33939 killhouse PsiCorps_House 3
-33939 killhouse ScorpionCell_House 3
-33939 killhouse Chinese_House 3
-33939 killhouse UnitedStates2_House 3
-33939 killhouse Latin2_House 3
-33939 killhouse Nuke_House 3
-33939 killhouse Guild1_House 3
-33939 killhouse Guild2_House 3
-33939 killhouse Guild3_House 3
-33939 place MTNK
-33939 produce MTNK
-33939 place MGTK
-33939 produce MGTK
-33999 killhouse USSR_House 3
-33999 killhouse Latin_House 3
-33999 killhouse PsiCorps_House 3
-33999 killhouse ScorpionCell_House 3
-33999 killhouse Chinese_House 3
-33999 killhouse UnitedStates2_House 3
-33999 killhouse Latin2_House 3
-33999 killhouse Nuke_House 3
-33999 killhouse Guild1_House 3
-33999 killhouse Guild2_House 3
-33999 killhouse Guild3_House 3
-33999 place MTNK
-33999 produce MTNK
-33999 place MGTK
-33999 produce MGTK
-34059 killhouse USSR_House 3
-34059 killhouse Latin_House 3
-34059 killhouse PsiCorps_House 3
-34059 killhouse ScorpionCell_House 3
-34059 killhouse Chinese_House 3
-34059 killhouse UnitedStates2_House 3
-34059 killhouse Latin2_House 3
-34059 killhouse Nuke_House 3
-34059 killhouse Guild1_House 3
-34059 killhouse Guild2_House 3
-34059 killhouse Guild3_House 3
-34059 place MTNK
-34059 produce MTNK
-34059 place MGTK
-34059 produce MGTK
-34119 killhouse USSR_House 3
-34119 killhouse Latin_House 3
-34119 killhouse PsiCorps_House 3
-34119 killhouse ScorpionCell_House 3
-34119 killhouse Chinese_House 3
-34119 killhouse UnitedStates2_House 3
-34119 killhouse Latin2_House 3
-34119 killhouse Nuke_House 3
-34119 killhouse Guild1_House 3
-34119 killhouse Guild2_House 3
-34119 killhouse Guild3_House 3
-34119 place MTNK
-34119 produce MTNK
-34119 place MGTK
-34119 produce MGTK
-34179 killhouse USSR_House 3
-34179 killhouse Latin_House 3
-34179 killhouse PsiCorps_House 3
-34179 killhouse ScorpionCell_House 3
-34179 killhouse Chinese_House 3
-34179 killhouse UnitedStates2_House 3
-34179 killhouse Latin2_House 3
-34179 killhouse Nuke_House 3
-34179 killhouse Guild1_House 3
-34179 killhouse Guild2_House 3
-34179 killhouse Guild3_House 3
-34179 place MTNK
-34179 produce MTNK
-34179 place MGTK
-34179 produce MGTK
-34239 killhouse USSR_House 3
-34239 killhouse Latin_House 3
-34239 killhouse PsiCorps_House 3
-34239 killhouse ScorpionCell_House 3
-34239 killhouse Chinese_House 3
-34239 killhouse UnitedStates2_House 3
-34239 killhouse Latin2_House 3
-34239 killhouse Nuke_House 3
-34239 killhouse Guild1_House 3
-34239 killhouse Guild2_House 3
-34239 killhouse Guild3_House 3
-34239 place MTNK
-34239 produce MTNK
-34239 place MGTK
-34239 produce MGTK
-34299 killhouse USSR_House 3
-34299 killhouse Latin_House 3
-34299 killhouse PsiCorps_House 3
-34299 killhouse ScorpionCell_House 3
-34299 killhouse Chinese_House 3
-34299 killhouse UnitedStates2_House 3
-34299 killhouse Latin2_House 3
-34299 killhouse Nuke_House 3
-34299 killhouse Guild1_House 3
-34299 killhouse Guild2_House 3
-34299 killhouse Guild3_House 3
-34299 place MTNK
-34299 produce MTNK
-34299 place MGTK
-34299 produce MGTK
-34359 killhouse USSR_House 3
-34359 killhouse Latin_House 3
-34359 killhouse PsiCorps_House 3
-34359 killhouse ScorpionCell_House 3
-34359 killhouse Chinese_House 3
-34359 killhouse UnitedStates2_House 3
-34359 killhouse Latin2_House 3
-34359 killhouse Nuke_House 3
-34359 killhouse Guild1_House 3
-34359 killhouse Guild2_House 3
-34359 killhouse Guild3_House 3
-34359 place MTNK
-34359 produce MTNK
-34359 place MGTK
-34359 produce MGTK
-34419 killhouse USSR_House 3
-34419 killhouse Latin_House 3
-34419 killhouse PsiCorps_House 3
-34419 killhouse ScorpionCell_House 3
-34419 killhouse Chinese_House 3
-34419 killhouse UnitedStates2_House 3
-34419 killhouse Latin2_House 3
-34419 killhouse Nuke_House 3
-34419 killhouse Guild1_House 3
-34419 killhouse Guild2_House 3
-34419 killhouse Guild3_House 3
-34419 place MTNK
-34419 produce MTNK
-34419 place MGTK
-34419 produce MGTK
-34479 killhouse USSR_House 3
-34479 killhouse Latin_House 3
-34479 killhouse PsiCorps_House 3
-34479 killhouse ScorpionCell_House 3
-34479 killhouse Chinese_House 3
-34479 killhouse UnitedStates2_House 3
-34479 killhouse Latin2_House 3
-34479 killhouse Nuke_House 3
-34479 killhouse Guild1_House 3
-34479 killhouse Guild2_House 3
-34479 killhouse Guild3_House 3
-34479 place MTNK
-34479 produce MTNK
-34479 place MGTK
-34479 produce MGTK
-34539 killhouse USSR_House 3
-34539 killhouse Latin_House 3
-34539 killhouse PsiCorps_House 3
-34539 killhouse ScorpionCell_House 3
-34539 killhouse Chinese_House 3
-34539 killhouse UnitedStates2_House 3
-34539 killhouse Latin2_House 3
-34539 killhouse Nuke_House 3
-34539 killhouse Guild1_House 3
-34539 killhouse Guild2_House 3
-34539 killhouse Guild3_House 3
-34539 place MTNK
-34539 produce MTNK
-34539 place MGTK
-34539 produce MGTK
-34599 killhouse USSR_House 3
-34599 killhouse Latin_House 3
-34599 killhouse PsiCorps_House 3
-34599 killhouse ScorpionCell_House 3
-34599 killhouse Chinese_House 3
-34599 killhouse UnitedStates2_House 3
-34599 killhouse Latin2_House 3
-34599 killhouse Nuke_House 3
-34599 killhouse Guild1_House 3
-34599 killhouse Guild2_House 3
-34599 killhouse Guild3_House 3
-34599 place MTNK
-34599 produce MTNK
-34599 place MGTK
-34599 produce MGTK
-34659 killhouse USSR_House 3
-34659 killhouse Latin_House 3
-34659 killhouse PsiCorps_House 3
-34659 killhouse ScorpionCell_House 3
-34659 killhouse Chinese_House 3
-34659 killhouse UnitedStates2_House 3
-34659 killhouse Latin2_House 3
-34659 killhouse Nuke_House 3
-34659 killhouse Guild1_House 3
-34659 killhouse Guild2_House 3
-34659 killhouse Guild3_House 3
-34659 place MTNK
-34659 produce MTNK
-34659 place MGTK
-34659 produce MGTK
-34719 killhouse USSR_House 3
-34719 killhouse Latin_House 3
-34719 killhouse PsiCorps_House 3
-34719 killhouse ScorpionCell_House 3
-34719 killhouse Chinese_House 3
-34719 killhouse UnitedStates2_House 3
-34719 killhouse Latin2_House 3
-34719 killhouse Nuke_House 3
-34719 killhouse Guild1_House 3
-34719 killhouse Guild2_House 3
-34719 killhouse Guild3_House 3
-34719 place MTNK
-34719 produce MTNK
-34719 place MGTK
-34719 produce MGTK
-34779 killhouse USSR_House 3
-34779 killhouse Latin_House 3
-34779 killhouse PsiCorps_House 3
-34779 killhouse ScorpionCell_House 3
-34779 killhouse Chinese_House 3
-34779 killhouse UnitedStates2_House 3
-34779 killhouse Latin2_House 3
-34779 killhouse Nuke_House 3
-34779 killhouse Guild1_House 3
-34779 killhouse Guild2_House 3
-34779 killhouse Guild3_House 3
-34779 place MTNK
-34779 produce MTNK
-34779 place MGTK
-34779 produce MGTK
-34839 killhouse USSR_House 3
-34839 killhouse Latin_House 3
-34839 killhouse PsiCorps_House 3
-34839 killhouse ScorpionCell_House 3
-34839 killhouse Chinese_House 3
-34839 killhouse UnitedStates2_House 3
-34839 killhouse Latin2_House 3
-34839 killhouse Nuke_House 3
-34839 killhouse Guild1_House 3
-34839 killhouse Guild2_House 3
-34839 killhouse Guild3_House 3
-34839 place MTNK
-34839 produce MTNK
-34839 place MGTK
-34839 produce MGTK
-34899 killhouse USSR_House 3
-34899 killhouse Latin_House 3
-34899 killhouse PsiCorps_House 3
-34899 killhouse ScorpionCell_House 3
-34899 killhouse Chinese_House 3
-34899 killhouse UnitedStates2_House 3
-34899 killhouse Latin2_House 3
-34899 killhouse Nuke_House 3
-34899 killhouse Guild1_House 3
-34899 killhouse Guild2_House 3
-34899 killhouse Guild3_House 3
-34899 place MTNK
-34899 produce MTNK
-34899 place MGTK
-34899 produce MGTK
-34959 killhouse USSR_House 3
-34959 killhouse Latin_House 3
-34959 killhouse PsiCorps_House 3
-34959 killhouse ScorpionCell_House 3
-34959 killhouse Chinese_House 3
-34959 killhouse UnitedStates2_House 3
-34959 killhouse Latin2_House 3
-34959 killhouse Nuke_House 3
-34959 killhouse Guild1_House 3
-34959 killhouse Guild2_House 3
-34959 killhouse Guild3_House 3
-34959 place MTNK
-34959 produce MTNK
-34959 place MGTK
-34959 produce MGTK
-35019 killhouse USSR_House 3
-35019 killhouse Latin_House 3
-35019 killhouse PsiCorps_House 3
-35019 killhouse ScorpionCell_House 3
-35019 killhouse Chinese_House 3
-35019 killhouse UnitedStates2_House 3
-35019 killhouse Latin2_House 3
-35019 killhouse Nuke_House 3
-35019 killhouse Guild1_House 3
-35019 killhouse Guild2_House 3
-35019 killhouse Guild3_House 3
-35019 place MTNK
-35019 produce MTNK
-35019 place MGTK
-35019 produce MGTK
-35079 killhouse USSR_House 3
-35079 killhouse Latin_House 3
-35079 killhouse PsiCorps_House 3
-35079 killhouse ScorpionCell_House 3
-35079 killhouse Chinese_House 3
-35079 killhouse UnitedStates2_House 3
-35079 killhouse Latin2_House 3
-35079 killhouse Nuke_House 3
-35079 killhouse Guild1_House 3
-35079 killhouse Guild2_House 3
-35079 killhouse Guild3_House 3
-35079 place MTNK
-35079 produce MTNK
-35079 place MGTK
-35079 produce MGTK
-35139 killhouse USSR_House 3
-35139 killhouse Latin_House 3
-35139 killhouse PsiCorps_House 3
-35139 killhouse ScorpionCell_House 3
-35139 killhouse Chinese_House 3
-35139 killhouse UnitedStates2_House 3
-35139 killhouse Latin2_House 3
-35139 killhouse Nuke_House 3
-35139 killhouse Guild1_House 3
-35139 killhouse Guild2_House 3
-35139 killhouse Guild3_House 3
-35139 place MTNK
-35139 produce MTNK
-35139 place MGTK
-35139 produce MGTK
-35199 killhouse USSR_House 3
-35199 killhouse Latin_House 3
-35199 killhouse PsiCorps_House 3
-35199 killhouse ScorpionCell_House 3
-35199 killhouse Chinese_House 3
-35199 killhouse UnitedStates2_House 3
-35199 killhouse Latin2_House 3
-35199 killhouse Nuke_House 3
-35199 killhouse Guild1_House 3
-35199 killhouse Guild2_House 3
-35199 killhouse Guild3_House 3
-35199 place MTNK
-35199 produce MTNK
-35199 place MGTK
-35199 produce MGTK
-35259 killhouse USSR_House 3
-35259 killhouse Latin_House 3
-35259 killhouse PsiCorps_House 3
-35259 killhouse ScorpionCell_House 3
-35259 killhouse Chinese_House 3
-35259 killhouse UnitedStates2_House 3
-35259 killhouse Latin2_House 3
-35259 killhouse Nuke_House 3
-35259 killhouse Guild1_House 3
-35259 killhouse Guild2_House 3
-35259 killhouse Guild3_House 3
-35259 place MTNK
-35259 produce MTNK
-35259 place MGTK
-35259 produce MGTK
-35319 killhouse USSR_House 3
-35319 killhouse Latin_House 3
-35319 killhouse PsiCorps_House 3
-35319 killhouse ScorpionCell_House 3
-35319 killhouse Chinese_House 3
-35319 killhouse UnitedStates2_House 3
-35319 killhouse Latin2_House 3
-35319 killhouse Nuke_House 3
-35319 killhouse Guild1_House 3
-35319 killhouse Guild2_House 3
-35319 killhouse Guild3_House 3
-35319 place MTNK
-35319 produce MTNK
-35319 place MGTK
-35319 produce MGTK
 35379 findpath ENGINEER 164 96
 35379 findpath MTNK 164 96
-35380 killhouse USSR_House 3
-35380 killhouse Latin_House 3
-35380 killhouse PsiCorps_House 3
-35380 killhouse ScorpionCell_House 3
-35380 killhouse Chinese_House 3
-35380 killhouse UnitedStates2_House 3
-35380 killhouse Latin2_House 3
-35380 killhouse Nuke_House 3
-35380 killhouse Guild1_House 3
-35380 killhouse Guild2_House 3
-35380 killhouse Guild3_House 3
-35380 place MTNK
-35380 produce MTNK
-35380 place MGTK
-35380 produce MGTK
 35380 strikeobj TESLA 162 100 1 all
 35410 waitgone TESLA 162 100 1 900
-35411 killhouse USSR_House 3
-35411 killhouse Latin_House 3
-35411 killhouse PsiCorps_House 3
-35411 killhouse ScorpionCell_House 3
-35411 killhouse Chinese_House 3
-35411 killhouse UnitedStates2_House 3
-35411 killhouse Latin2_House 3
-35411 killhouse Nuke_House 3
-35411 killhouse Guild1_House 3
-35411 killhouse Guild2_House 3
-35411 killhouse Guild3_House 3
-35411 place MTNK
-35411 produce MTNK
-35411 place MGTK
-35411 produce MGTK
 35411 strikeobj TESLA 162 100 1 all
 35441 waitgone TESLA 162 100 1 900
-35442 killhouse USSR_House 3
-35442 killhouse Latin_House 3
-35442 killhouse PsiCorps_House 3
-35442 killhouse ScorpionCell_House 3
-35442 killhouse Chinese_House 3
-35442 killhouse UnitedStates2_House 3
-35442 killhouse Latin2_House 3
-35442 killhouse Nuke_House 3
-35442 killhouse Guild1_House 3
-35442 killhouse Guild2_House 3
-35442 killhouse Guild3_House 3
-35442 place MTNK
-35442 produce MTNK
-35442 place MGTK
-35442 produce MGTK
 35442 strikeobj TESLA 162 100 1 all
 35472 waitgone TESLA 162 100 1 900
-35473 killhouse USSR_House 3
-35473 killhouse Latin_House 3
-35473 killhouse PsiCorps_House 3
-35473 killhouse ScorpionCell_House 3
-35473 killhouse Chinese_House 3
-35473 killhouse UnitedStates2_House 3
-35473 killhouse Latin2_House 3
-35473 killhouse Nuke_House 3
-35473 killhouse Guild1_House 3
-35473 killhouse Guild2_House 3
-35473 killhouse Guild3_House 3
-35473 place MTNK
-35473 produce MTNK
-35473 place MGTK
-35473 produce MGTK
 35473 strikeobj TESLA 162 100 1 all
 35503 waitgone TESLA 162 100 1 900
-35504 killhouse USSR_House 3
-35504 killhouse Latin_House 3
-35504 killhouse PsiCorps_House 3
-35504 killhouse ScorpionCell_House 3
-35504 killhouse Chinese_House 3
-35504 killhouse UnitedStates2_House 3
-35504 killhouse Latin2_House 3
-35504 killhouse Nuke_House 3
-35504 killhouse Guild1_House 3
-35504 killhouse Guild2_House 3
-35504 killhouse Guild3_House 3
-35504 place MTNK
-35504 produce MTNK
-35504 place MGTK
-35504 produce MGTK
 35504 strikeobj TESLA 162 100 1 all
 35534 waitgone TESLA 162 100 1 900
-35535 killhouse USSR_House 3
-35535 killhouse Latin_House 3
-35535 killhouse PsiCorps_House 3
-35535 killhouse ScorpionCell_House 3
-35535 killhouse Chinese_House 3
-35535 killhouse UnitedStates2_House 3
-35535 killhouse Latin2_House 3
-35535 killhouse Nuke_House 3
-35535 killhouse Guild1_House 3
-35535 killhouse Guild2_House 3
-35535 killhouse Guild3_House 3
-35535 place MTNK
-35535 produce MTNK
-35535 place MGTK
-35535 produce MGTK
 35535 strikeobj TESLA 162 100 1 all
 35565 waitgone TESLA 162 100 1 900
-35566 killhouse USSR_House 3
-35566 killhouse Latin_House 3
-35566 killhouse PsiCorps_House 3
-35566 killhouse ScorpionCell_House 3
-35566 killhouse Chinese_House 3
-35566 killhouse UnitedStates2_House 3
-35566 killhouse Latin2_House 3
-35566 killhouse Nuke_House 3
-35566 killhouse Guild1_House 3
-35566 killhouse Guild2_House 3
-35566 killhouse Guild3_House 3
-35566 place MTNK
-35566 produce MTNK
-35566 place MGTK
-35566 produce MGTK
 35566 strikeobj TESLA 162 100 1 all
 35596 waitgone TESLA 162 100 1 900
-35597 killhouse USSR_House 3
-35597 killhouse Latin_House 3
-35597 killhouse PsiCorps_House 3
-35597 killhouse ScorpionCell_House 3
-35597 killhouse Chinese_House 3
-35597 killhouse UnitedStates2_House 3
-35597 killhouse Latin2_House 3
-35597 killhouse Nuke_House 3
-35597 killhouse Guild1_House 3
-35597 killhouse Guild2_House 3
-35597 killhouse Guild3_House 3
-35597 place MTNK
-35597 produce MTNK
-35597 place MGTK
-35597 produce MGTK
 35597 strikeobj TESLA 162 100 1 all
 35627 waitgone TESLA 162 100 1 900
-35628 killhouse USSR_House 3
-35628 killhouse Latin_House 3
-35628 killhouse PsiCorps_House 3
-35628 killhouse ScorpionCell_House 3
-35628 killhouse Chinese_House 3
-35628 killhouse UnitedStates2_House 3
-35628 killhouse Latin2_House 3
-35628 killhouse Nuke_House 3
-35628 killhouse Guild1_House 3
-35628 killhouse Guild2_House 3
-35628 killhouse Guild3_House 3
-35628 place MTNK
-35628 produce MTNK
-35628 place MGTK
-35628 produce MGTK
 35628 strikeobj TESLA 168 100 1 all
 35658 waitgone TESLA 168 100 1 900
-35659 killhouse USSR_House 3
-35659 killhouse Latin_House 3
-35659 killhouse PsiCorps_House 3
-35659 killhouse ScorpionCell_House 3
-35659 killhouse Chinese_House 3
-35659 killhouse UnitedStates2_House 3
-35659 killhouse Latin2_House 3
-35659 killhouse Nuke_House 3
-35659 killhouse Guild1_House 3
-35659 killhouse Guild2_House 3
-35659 killhouse Guild3_House 3
-35659 place MTNK
-35659 produce MTNK
-35659 place MGTK
-35659 produce MGTK
 35659 strikeobj TESLA 168 100 1 all
 35689 waitgone TESLA 168 100 1 900
-35690 killhouse USSR_House 3
-35690 killhouse Latin_House 3
-35690 killhouse PsiCorps_House 3
-35690 killhouse ScorpionCell_House 3
-35690 killhouse Chinese_House 3
-35690 killhouse UnitedStates2_House 3
-35690 killhouse Latin2_House 3
-35690 killhouse Nuke_House 3
-35690 killhouse Guild1_House 3
-35690 killhouse Guild2_House 3
-35690 killhouse Guild3_House 3
-35690 place MTNK
-35690 produce MTNK
-35690 place MGTK
-35690 produce MGTK
 35690 strikeobj TESLA 168 100 1 all
 35720 waitgone TESLA 168 100 1 900
-35721 killhouse USSR_House 3
-35721 killhouse Latin_House 3
-35721 killhouse PsiCorps_House 3
-35721 killhouse ScorpionCell_House 3
-35721 killhouse Chinese_House 3
-35721 killhouse UnitedStates2_House 3
-35721 killhouse Latin2_House 3
-35721 killhouse Nuke_House 3
-35721 killhouse Guild1_House 3
-35721 killhouse Guild2_House 3
-35721 killhouse Guild3_House 3
-35721 place MTNK
-35721 produce MTNK
-35721 place MGTK
-35721 produce MGTK
 35721 strikeobj TESLA 168 100 1 all
 35751 waitgone TESLA 168 100 1 900
-35752 killhouse USSR_House 3
-35752 killhouse Latin_House 3
-35752 killhouse PsiCorps_House 3
-35752 killhouse ScorpionCell_House 3
-35752 killhouse Chinese_House 3
-35752 killhouse UnitedStates2_House 3
-35752 killhouse Latin2_House 3
-35752 killhouse Nuke_House 3
-35752 killhouse Guild1_House 3
-35752 killhouse Guild2_House 3
-35752 killhouse Guild3_House 3
-35752 place MTNK
-35752 produce MTNK
-35752 place MGTK
-35752 produce MGTK
 35752 strikeobj TESLA 168 100 1 all
 35782 waitgone TESLA 168 100 1 900
-35783 killhouse USSR_House 3
-35783 killhouse Latin_House 3
-35783 killhouse PsiCorps_House 3
-35783 killhouse ScorpionCell_House 3
-35783 killhouse Chinese_House 3
-35783 killhouse UnitedStates2_House 3
-35783 killhouse Latin2_House 3
-35783 killhouse Nuke_House 3
-35783 killhouse Guild1_House 3
-35783 killhouse Guild2_House 3
-35783 killhouse Guild3_House 3
-35783 place MTNK
-35783 produce MTNK
-35783 place MGTK
-35783 produce MGTK
 35783 strikeobj TESLA 168 100 1 all
 35813 waitgone TESLA 168 100 1 900
-35814 killhouse USSR_House 3
-35814 killhouse Latin_House 3
-35814 killhouse PsiCorps_House 3
-35814 killhouse ScorpionCell_House 3
-35814 killhouse Chinese_House 3
-35814 killhouse UnitedStates2_House 3
-35814 killhouse Latin2_House 3
-35814 killhouse Nuke_House 3
-35814 killhouse Guild1_House 3
-35814 killhouse Guild2_House 3
-35814 killhouse Guild3_House 3
-35814 place MTNK
-35814 produce MTNK
-35814 place MGTK
-35814 produce MGTK
 35814 strikeobj TESLA 168 100 1 all
 35844 waitgone TESLA 168 100 1 900
-35845 killhouse USSR_House 3
-35845 killhouse Latin_House 3
-35845 killhouse PsiCorps_House 3
-35845 killhouse ScorpionCell_House 3
-35845 killhouse Chinese_House 3
-35845 killhouse UnitedStates2_House 3
-35845 killhouse Latin2_House 3
-35845 killhouse Nuke_House 3
-35845 killhouse Guild1_House 3
-35845 killhouse Guild2_House 3
-35845 killhouse Guild3_House 3
-35845 place MTNK
-35845 produce MTNK
-35845 place MGTK
-35845 produce MGTK
 35845 strikeobj TESLA 168 100 1 all
 35875 waitgone TESLA 168 100 1 900
-35876 killhouse USSR_House 3
-35876 killhouse Latin_House 3
-35876 killhouse PsiCorps_House 3
-35876 killhouse ScorpionCell_House 3
-35876 killhouse Chinese_House 3
-35876 killhouse UnitedStates2_House 3
-35876 killhouse Latin2_House 3
-35876 killhouse Nuke_House 3
-35876 killhouse Guild1_House 3
-35876 killhouse Guild2_House 3
-35876 killhouse Guild3_House 3
-35876 place MTNK
-35876 produce MTNK
-35876 place MGTK
-35876 produce MGTK
 35876 strikeobj NAGATE_A 164 101 1 all
 35906 waitgone NAGATE_A 164 101 1 900
-35907 killhouse USSR_House 3
-35907 killhouse Latin_House 3
-35907 killhouse PsiCorps_House 3
-35907 killhouse ScorpionCell_House 3
-35907 killhouse Chinese_House 3
-35907 killhouse UnitedStates2_House 3
-35907 killhouse Latin2_House 3
-35907 killhouse Nuke_House 3
-35907 killhouse Guild1_House 3
-35907 killhouse Guild2_House 3
-35907 killhouse Guild3_House 3
-35907 place MTNK
-35907 produce MTNK
-35907 place MGTK
-35907 produce MGTK
 35907 strikeobj NAGATE_A 164 101 1 all
 35937 waitgone NAGATE_A 164 101 1 900
-35938 killhouse USSR_House 3
-35938 killhouse Latin_House 3
-35938 killhouse PsiCorps_House 3
-35938 killhouse ScorpionCell_House 3
-35938 killhouse Chinese_House 3
-35938 killhouse UnitedStates2_House 3
-35938 killhouse Latin2_House 3
-35938 killhouse Nuke_House 3
-35938 killhouse Guild1_House 3
-35938 killhouse Guild2_House 3
-35938 killhouse Guild3_House 3
-35938 place MTNK
-35938 produce MTNK
-35938 place MGTK
-35938 produce MGTK
 35938 strikeobj NAGATE_A 164 101 1 all
 35968 waitgone NAGATE_A 164 101 1 900
-35969 killhouse USSR_House 3
-35969 killhouse Latin_House 3
-35969 killhouse PsiCorps_House 3
-35969 killhouse ScorpionCell_House 3
-35969 killhouse Chinese_House 3
-35969 killhouse UnitedStates2_House 3
-35969 killhouse Latin2_House 3
-35969 killhouse Nuke_House 3
-35969 killhouse Guild1_House 3
-35969 killhouse Guild2_House 3
-35969 killhouse Guild3_House 3
-35969 place MTNK
-35969 produce MTNK
-35969 place MGTK
-35969 produce MGTK
 35969 strikeobj NAGATE_A 164 101 1 all
 35999 waitgone NAGATE_A 164 101 1 900
-36000 killhouse USSR_House 3
-36000 killhouse Latin_House 3
-36000 killhouse PsiCorps_House 3
-36000 killhouse ScorpionCell_House 3
-36000 killhouse Chinese_House 3
-36000 killhouse UnitedStates2_House 3
-36000 killhouse Latin2_House 3
-36000 killhouse Nuke_House 3
-36000 killhouse Guild1_House 3
-36000 killhouse Guild2_House 3
-36000 killhouse Guild3_House 3
-36000 place MTNK
-36000 produce MTNK
-36000 place MGTK
-36000 produce MGTK
 36000 strikeobj NAGATE_A 164 101 1 all
 36030 waitgone NAGATE_A 164 101 1 900
-36031 killhouse USSR_House 3
-36031 killhouse Latin_House 3
-36031 killhouse PsiCorps_House 3
-36031 killhouse ScorpionCell_House 3
-36031 killhouse Chinese_House 3
-36031 killhouse UnitedStates2_House 3
-36031 killhouse Latin2_House 3
-36031 killhouse Nuke_House 3
-36031 killhouse Guild1_House 3
-36031 killhouse Guild2_House 3
-36031 killhouse Guild3_House 3
-36031 place MTNK
-36031 produce MTNK
-36031 place MGTK
-36031 produce MGTK
 36031 strikeobj NAGATE_A 164 101 1 all
 36061 waitgone NAGATE_A 164 101 1 900
-36062 killhouse USSR_House 3
-36062 killhouse Latin_House 3
-36062 killhouse PsiCorps_House 3
-36062 killhouse ScorpionCell_House 3
-36062 killhouse Chinese_House 3
-36062 killhouse UnitedStates2_House 3
-36062 killhouse Latin2_House 3
-36062 killhouse Nuke_House 3
-36062 killhouse Guild1_House 3
-36062 killhouse Guild2_House 3
-36062 killhouse Guild3_House 3
-36062 place MTNK
-36062 produce MTNK
-36062 place MGTK
-36062 produce MGTK
 36062 strikeobj NAGATE_A 164 101 1 all
 36092 waitgone NAGATE_A 164 101 1 900
-36093 killhouse USSR_House 3
-36093 killhouse Latin_House 3
-36093 killhouse PsiCorps_House 3
-36093 killhouse ScorpionCell_House 3
-36093 killhouse Chinese_House 3
-36093 killhouse UnitedStates2_House 3
-36093 killhouse Latin2_House 3
-36093 killhouse Nuke_House 3
-36093 killhouse Guild1_House 3
-36093 killhouse Guild2_House 3
-36093 killhouse Guild3_House 3
-36093 place MTNK
-36093 produce MTNK
-36093 place MGTK
-36093 produce MGTK
 36093 strikeobj NAGATE_A 164 101 1 all
 36123 waitgone NAGATE_A 164 101 1 900
-36124 killhouse USSR_House 3
-36124 killhouse Latin_House 3
-36124 killhouse PsiCorps_House 3
-36124 killhouse ScorpionCell_House 3
-36124 killhouse Chinese_House 3
-36124 killhouse UnitedStates2_House 3
-36124 killhouse Latin2_House 3
-36124 killhouse Nuke_House 3
-36124 killhouse Guild1_House 3
-36124 killhouse Guild2_House 3
-36124 killhouse Guild3_House 3
-36124 place MTNK
-36124 produce MTNK
-36124 place MGTK
-36124 produce MGTK
 36124 strikeobj * 140 110 300 all
 36125 waitgone * 140 110 300 400
-36126 killhouse USSR_House 3
-36126 killhouse Latin_House 3
-36126 killhouse PsiCorps_House 3
-36126 killhouse ScorpionCell_House 3
-36126 killhouse Chinese_House 3
-36126 killhouse UnitedStates2_House 3
-36126 killhouse Latin2_House 3
-36126 killhouse Nuke_House 3
-36126 killhouse Guild1_House 3
-36126 killhouse Guild2_House 3
-36126 killhouse Guild3_House 3
-36126 place MTNK
-36126 produce MTNK
-36126 place MGTK
-36126 produce MGTK
 36126 strikeobj * 140 110 300 all
 36127 waitgone * 140 110 300 400
-36128 killhouse USSR_House 3
-36128 killhouse Latin_House 3
-36128 killhouse PsiCorps_House 3
-36128 killhouse ScorpionCell_House 3
-36128 killhouse Chinese_House 3
-36128 killhouse UnitedStates2_House 3
-36128 killhouse Latin2_House 3
-36128 killhouse Nuke_House 3
-36128 killhouse Guild1_House 3
-36128 killhouse Guild2_House 3
-36128 killhouse Guild3_House 3
-36128 place MTNK
-36128 produce MTNK
-36128 place MGTK
-36128 produce MGTK
 36128 strikeobj * 140 110 300 all
 36129 waitgone * 140 110 300 400
 36130 strikeobj GACNST 140 110 300 all
@@ -4727,117 +2207,12 @@
 36130 strikeobj GAPILE 140 110 300 all
 36130 strikeobj NAHAND 140 110 300 all
 36130 strikeobj YABRCK 140 110 300 all
-36130 killhouse USSR_House 3
-36130 killhouse Latin_House 3
-36130 killhouse PsiCorps_House 3
-36130 killhouse ScorpionCell_House 3
-36130 killhouse Chinese_House 3
-36130 killhouse UnitedStates2_House 3
-36130 killhouse Latin2_House 3
-36130 killhouse Nuke_House 3
-36130 killhouse Guild1_House 3
-36130 killhouse Guild2_House 3
-36130 killhouse Guild3_House 3
-36130 place MTNK
-36130 produce MTNK
-36130 place MGTK
-36130 produce MGTK
-36330 killhouse USSR_House 3
-36330 killhouse Latin_House 3
-36330 killhouse PsiCorps_House 3
-36330 killhouse ScorpionCell_House 3
-36330 killhouse Chinese_House 3
-36330 killhouse UnitedStates2_House 3
-36330 killhouse Latin2_House 3
-36330 killhouse Nuke_House 3
-36330 killhouse Guild1_House 3
-36330 killhouse Guild2_House 3
-36330 killhouse Guild3_House 3
-36330 place MTNK
-36330 produce MTNK
-36330 place MGTK
-36330 produce MGTK
-36530 killhouse USSR_House 3
-36530 killhouse Latin_House 3
-36530 killhouse PsiCorps_House 3
-36530 killhouse ScorpionCell_House 3
-36530 killhouse Chinese_House 3
-36530 killhouse UnitedStates2_House 3
-36530 killhouse Latin2_House 3
-36530 killhouse Nuke_House 3
-36530 killhouse Guild1_House 3
-36530 killhouse Guild2_House 3
-36530 killhouse Guild3_House 3
-36530 place MTNK
-36530 produce MTNK
-36530 place MGTK
-36530 produce MGTK
-36730 killhouse USSR_House 3
-36730 killhouse Latin_House 3
-36730 killhouse PsiCorps_House 3
-36730 killhouse ScorpionCell_House 3
-36730 killhouse Chinese_House 3
-36730 killhouse UnitedStates2_House 3
-36730 killhouse Latin2_House 3
-36730 killhouse Nuke_House 3
-36730 killhouse Guild1_House 3
-36730 killhouse Guild2_House 3
-36730 killhouse Guild3_House 3
-36730 place MTNK
-36730 produce MTNK
-36730 place MGTK
-36730 produce MGTK
 36730 strikeobj * 140 110 300 all
 36731 waitgone * 140 110 300 400
-36732 killhouse USSR_House 3
-36732 killhouse Latin_House 3
-36732 killhouse PsiCorps_House 3
-36732 killhouse ScorpionCell_House 3
-36732 killhouse Chinese_House 3
-36732 killhouse UnitedStates2_House 3
-36732 killhouse Latin2_House 3
-36732 killhouse Nuke_House 3
-36732 killhouse Guild1_House 3
-36732 killhouse Guild2_House 3
-36732 killhouse Guild3_House 3
-36732 place MTNK
-36732 produce MTNK
-36732 place MGTK
-36732 produce MGTK
 36732 strikeobj * 140 110 300 all
 36733 waitgone * 140 110 300 400
-36734 killhouse USSR_House 3
-36734 killhouse Latin_House 3
-36734 killhouse PsiCorps_House 3
-36734 killhouse ScorpionCell_House 3
-36734 killhouse Chinese_House 3
-36734 killhouse UnitedStates2_House 3
-36734 killhouse Latin2_House 3
-36734 killhouse Nuke_House 3
-36734 killhouse Guild1_House 3
-36734 killhouse Guild2_House 3
-36734 killhouse Guild3_House 3
-36734 place MTNK
-36734 produce MTNK
-36734 place MGTK
-36734 produce MGTK
 36734 strikeobj * 140 110 300 all
 36735 waitgone * 140 110 300 400
-36736 killhouse USSR_House 3
-36736 killhouse Latin_House 3
-36736 killhouse PsiCorps_House 3
-36736 killhouse ScorpionCell_House 3
-36736 killhouse Chinese_House 3
-36736 killhouse UnitedStates2_House 3
-36736 killhouse Latin2_House 3
-36736 killhouse Nuke_House 3
-36736 killhouse Guild1_House 3
-36736 killhouse Guild2_House 3
-36736 killhouse Guild3_House 3
-36736 place MTNK
-36736 produce MTNK
-36736 place MGTK
-36736 produce MGTK
 36736 strikeobj * 140 110 300 all
 36737 waitgone * 140 110 300 400
 36738 strikeobj GACNST 140 110 300 all
@@ -4853,2468 +2228,668 @@
 36738 strikeobj GAPILE 140 110 300 all
 36738 strikeobj NAHAND 140 110 300 all
 36738 strikeobj YABRCK 140 110 300 all
-36738 killhouse USSR_House 3
-36738 killhouse Latin_House 3
-36738 killhouse PsiCorps_House 3
-36738 killhouse ScorpionCell_House 3
-36738 killhouse Chinese_House 3
-36738 killhouse UnitedStates2_House 3
-36738 killhouse Latin2_House 3
-36738 killhouse Nuke_House 3
-36738 killhouse Guild1_House 3
-36738 killhouse Guild2_House 3
-36738 killhouse Guild3_House 3
-36738 place MTNK
-36738 produce MTNK
-36738 place MGTK
-36738 produce MGTK
-36938 killhouse USSR_House 3
-36938 killhouse Latin_House 3
-36938 killhouse PsiCorps_House 3
-36938 killhouse ScorpionCell_House 3
-36938 killhouse Chinese_House 3
-36938 killhouse UnitedStates2_House 3
-36938 killhouse Latin2_House 3
-36938 killhouse Nuke_House 3
-36938 killhouse Guild1_House 3
-36938 killhouse Guild2_House 3
-36938 killhouse Guild3_House 3
-36938 place MTNK
-36938 produce MTNK
-36938 place MGTK
-36938 produce MGTK
-37138 killhouse USSR_House 3
-37138 killhouse Latin_House 3
-37138 killhouse PsiCorps_House 3
-37138 killhouse ScorpionCell_House 3
-37138 killhouse Chinese_House 3
-37138 killhouse UnitedStates2_House 3
-37138 killhouse Latin2_House 3
-37138 killhouse Nuke_House 3
-37138 killhouse Guild1_House 3
-37138 killhouse Guild2_House 3
-37138 killhouse Guild3_House 3
-37138 place MTNK
-37138 produce MTNK
-37138 place MGTK
-37138 produce MGTK
-37338 killhouse USSR_House 3
-37338 killhouse Latin_House 3
-37338 killhouse PsiCorps_House 3
-37338 killhouse ScorpionCell_House 3
-37338 killhouse Chinese_House 3
-37338 killhouse UnitedStates2_House 3
-37338 killhouse Latin2_House 3
-37338 killhouse Nuke_House 3
-37338 killhouse Guild1_House 3
-37338 killhouse Guild2_House 3
-37338 killhouse Guild3_House 3
-37338 place MTNK
-37338 produce MTNK
-37338 place MGTK
-37338 produce MGTK
 37338 strikeobj * 140 110 300 all
 37339 waitgone * 140 110 300 400
-37340 killhouse USSR_House 3
-37340 killhouse Latin_House 3
-37340 killhouse PsiCorps_House 3
-37340 killhouse ScorpionCell_House 3
-37340 killhouse Chinese_House 3
-37340 killhouse UnitedStates2_House 3
-37340 killhouse Latin2_House 3
-37340 killhouse Nuke_House 3
-37340 killhouse Guild1_House 3
-37340 killhouse Guild2_House 3
-37340 killhouse Guild3_House 3
-37340 place MTNK
-37340 produce MTNK
-37340 place MGTK
-37340 produce MGTK
 37340 strikeobj * 140 110 300 all
 37341 waitgone * 140 110 300 400
-37342 killhouse USSR_House 3
-37342 killhouse Latin_House 3
-37342 killhouse PsiCorps_House 3
-37342 killhouse ScorpionCell_House 3
-37342 killhouse Chinese_House 3
-37342 killhouse UnitedStates2_House 3
-37342 killhouse Latin2_House 3
-37342 killhouse Nuke_House 3
-37342 killhouse Guild1_House 3
-37342 killhouse Guild2_House 3
-37342 killhouse Guild3_House 3
-37342 place MTNK
-37342 produce MTNK
-37342 place MGTK
-37342 produce MGTK
 37342 strikeobj * 140 110 300 all
 37343 waitgone * 140 110 300 400
 37344 capture ENGINEER 164 98
 37344 produce ENGINEER
-37344 killhouse USSR_House 3
-37344 killhouse Latin_House 3
-37344 killhouse PsiCorps_House 3
-37344 killhouse ScorpionCell_House 3
-37344 killhouse Chinese_House 3
-37344 killhouse UnitedStates2_House 3
-37344 killhouse Latin2_House 3
-37344 killhouse Nuke_House 3
-37344 killhouse Guild1_House 3
-37344 killhouse Guild2_House 3
-37344 killhouse Guild3_House 3
-37344 place MTNK
-37344 produce MTNK
-37344 place MGTK
-37344 produce MGTK
 37644 capture ENGINEER 164 98
 37644 produce ENGINEER
-37644 killhouse USSR_House 3
-37644 killhouse Latin_House 3
-37644 killhouse PsiCorps_House 3
-37644 killhouse ScorpionCell_House 3
-37644 killhouse Chinese_House 3
-37644 killhouse UnitedStates2_House 3
-37644 killhouse Latin2_House 3
-37644 killhouse Nuke_House 3
-37644 killhouse Guild1_House 3
-37644 killhouse Guild2_House 3
-37644 killhouse Guild3_House 3
-37644 place MTNK
-37644 produce MTNK
-37644 place MGTK
-37644 produce MGTK
 37944 capture ENGINEER 164 98
 37944 produce ENGINEER
-37944 killhouse USSR_House 3
-37944 killhouse Latin_House 3
-37944 killhouse PsiCorps_House 3
-37944 killhouse ScorpionCell_House 3
-37944 killhouse Chinese_House 3
-37944 killhouse UnitedStates2_House 3
-37944 killhouse Latin2_House 3
-37944 killhouse Nuke_House 3
-37944 killhouse Guild1_House 3
-37944 killhouse Guild2_House 3
-37944 killhouse Guild3_House 3
-37944 place MTNK
-37944 produce MTNK
-37944 place MGTK
-37944 produce MGTK
 38244 capture ENGINEER 164 98
 38244 produce ENGINEER
-38244 killhouse USSR_House 3
-38244 killhouse Latin_House 3
-38244 killhouse PsiCorps_House 3
-38244 killhouse ScorpionCell_House 3
-38244 killhouse Chinese_House 3
-38244 killhouse UnitedStates2_House 3
-38244 killhouse Latin2_House 3
-38244 killhouse Nuke_House 3
-38244 killhouse Guild1_House 3
-38244 killhouse Guild2_House 3
-38244 killhouse Guild3_House 3
-38244 place MTNK
-38244 produce MTNK
-38244 place MGTK
-38244 produce MGTK
 38544 capture ENGINEER 164 98
 38544 produce ENGINEER
-38544 killhouse USSR_House 3
-38544 killhouse Latin_House 3
-38544 killhouse PsiCorps_House 3
-38544 killhouse ScorpionCell_House 3
-38544 killhouse Chinese_House 3
-38544 killhouse UnitedStates2_House 3
-38544 killhouse Latin2_House 3
-38544 killhouse Nuke_House 3
-38544 killhouse Guild1_House 3
-38544 killhouse Guild2_House 3
-38544 killhouse Guild3_House 3
-38544 place MTNK
-38544 produce MTNK
-38544 place MGTK
-38544 produce MGTK
 38844 capture ENGINEER 164 98
 38844 produce ENGINEER
-38844 killhouse USSR_House 3
-38844 killhouse Latin_House 3
-38844 killhouse PsiCorps_House 3
-38844 killhouse ScorpionCell_House 3
-38844 killhouse Chinese_House 3
-38844 killhouse UnitedStates2_House 3
-38844 killhouse Latin2_House 3
-38844 killhouse Nuke_House 3
-38844 killhouse Guild1_House 3
-38844 killhouse Guild2_House 3
-38844 killhouse Guild3_House 3
-38844 place MTNK
-38844 produce MTNK
-38844 place MGTK
-38844 produce MGTK
 39144 capture ENGINEER 164 98
 39144 produce ENGINEER
-39144 killhouse USSR_House 3
-39144 killhouse Latin_House 3
-39144 killhouse PsiCorps_House 3
-39144 killhouse ScorpionCell_House 3
-39144 killhouse Chinese_House 3
-39144 killhouse UnitedStates2_House 3
-39144 killhouse Latin2_House 3
-39144 killhouse Nuke_House 3
-39144 killhouse Guild1_House 3
-39144 killhouse Guild2_House 3
-39144 killhouse Guild3_House 3
-39144 place MTNK
-39144 produce MTNK
-39144 place MGTK
-39144 produce MGTK
 39444 capture ENGINEER 164 98
 39444 produce ENGINEER
-39444 killhouse USSR_House 3
-39444 killhouse Latin_House 3
-39444 killhouse PsiCorps_House 3
-39444 killhouse ScorpionCell_House 3
-39444 killhouse Chinese_House 3
-39444 killhouse UnitedStates2_House 3
-39444 killhouse Latin2_House 3
-39444 killhouse Nuke_House 3
-39444 killhouse Guild1_House 3
-39444 killhouse Guild2_House 3
-39444 killhouse Guild3_House 3
-39444 place MTNK
-39444 produce MTNK
-39444 place MGTK
-39444 produce MGTK
 39744 capture ENGINEER 164 98
 39744 produce ENGINEER
-39744 killhouse USSR_House 3
-39744 killhouse Latin_House 3
-39744 killhouse PsiCorps_House 3
-39744 killhouse ScorpionCell_House 3
-39744 killhouse Chinese_House 3
-39744 killhouse UnitedStates2_House 3
-39744 killhouse Latin2_House 3
-39744 killhouse Nuke_House 3
-39744 killhouse Guild1_House 3
-39744 killhouse Guild2_House 3
-39744 killhouse Guild3_House 3
-39744 place MTNK
-39744 produce MTNK
-39744 place MGTK
-39744 produce MGTK
 40044 capture ENGINEER 164 98
 40044 produce ENGINEER
-40044 killhouse USSR_House 3
-40044 killhouse Latin_House 3
-40044 killhouse PsiCorps_House 3
-40044 killhouse ScorpionCell_House 3
-40044 killhouse Chinese_House 3
-40044 killhouse UnitedStates2_House 3
-40044 killhouse Latin2_House 3
-40044 killhouse Nuke_House 3
-40044 killhouse Guild1_House 3
-40044 killhouse Guild2_House 3
-40044 killhouse Guild3_House 3
-40044 place MTNK
-40044 produce MTNK
-40044 place MGTK
-40044 produce MGTK
 40344 capture ENGINEER 164 98
 40344 produce ENGINEER
-40344 killhouse USSR_House 3
-40344 killhouse Latin_House 3
-40344 killhouse PsiCorps_House 3
-40344 killhouse ScorpionCell_House 3
-40344 killhouse Chinese_House 3
-40344 killhouse UnitedStates2_House 3
-40344 killhouse Latin2_House 3
-40344 killhouse Nuke_House 3
-40344 killhouse Guild1_House 3
-40344 killhouse Guild2_House 3
-40344 killhouse Guild3_House 3
-40344 place MTNK
-40344 produce MTNK
-40344 place MGTK
-40344 produce MGTK
 40644 capture ENGINEER 164 98
 40644 produce ENGINEER
-40644 killhouse USSR_House 3
-40644 killhouse Latin_House 3
-40644 killhouse PsiCorps_House 3
-40644 killhouse ScorpionCell_House 3
-40644 killhouse Chinese_House 3
-40644 killhouse UnitedStates2_House 3
-40644 killhouse Latin2_House 3
-40644 killhouse Nuke_House 3
-40644 killhouse Guild1_House 3
-40644 killhouse Guild2_House 3
-40644 killhouse Guild3_House 3
-40644 place MTNK
-40644 produce MTNK
-40644 place MGTK
-40644 produce MGTK
 40944 capture ENGINEER 164 98
 40944 produce ENGINEER
-40944 killhouse USSR_House 3
-40944 killhouse Latin_House 3
-40944 killhouse PsiCorps_House 3
-40944 killhouse ScorpionCell_House 3
-40944 killhouse Chinese_House 3
-40944 killhouse UnitedStates2_House 3
-40944 killhouse Latin2_House 3
-40944 killhouse Nuke_House 3
-40944 killhouse Guild1_House 3
-40944 killhouse Guild2_House 3
-40944 killhouse Guild3_House 3
-40944 place MTNK
-40944 produce MTNK
-40944 place MGTK
-40944 produce MGTK
 41244 capture ENGINEER 164 98
 41244 produce ENGINEER
-41244 killhouse USSR_House 3
-41244 killhouse Latin_House 3
-41244 killhouse PsiCorps_House 3
-41244 killhouse ScorpionCell_House 3
-41244 killhouse Chinese_House 3
-41244 killhouse UnitedStates2_House 3
-41244 killhouse Latin2_House 3
-41244 killhouse Nuke_House 3
-41244 killhouse Guild1_House 3
-41244 killhouse Guild2_House 3
-41244 killhouse Guild3_House 3
-41244 place MTNK
-41244 produce MTNK
-41244 place MGTK
-41244 produce MGTK
 41544 capture ENGINEER 164 98
 41544 produce ENGINEER
-41544 killhouse USSR_House 3
-41544 killhouse Latin_House 3
-41544 killhouse PsiCorps_House 3
-41544 killhouse ScorpionCell_House 3
-41544 killhouse Chinese_House 3
-41544 killhouse UnitedStates2_House 3
-41544 killhouse Latin2_House 3
-41544 killhouse Nuke_House 3
-41544 killhouse Guild1_House 3
-41544 killhouse Guild2_House 3
-41544 killhouse Guild3_House 3
-41544 place MTNK
-41544 produce MTNK
-41544 place MGTK
-41544 produce MGTK
 41844 capture ENGINEER 164 98
 41844 produce ENGINEER
-41844 killhouse USSR_House 3
-41844 killhouse Latin_House 3
-41844 killhouse PsiCorps_House 3
-41844 killhouse ScorpionCell_House 3
-41844 killhouse Chinese_House 3
-41844 killhouse UnitedStates2_House 3
-41844 killhouse Latin2_House 3
-41844 killhouse Nuke_House 3
-41844 killhouse Guild1_House 3
-41844 killhouse Guild2_House 3
-41844 killhouse Guild3_House 3
-41844 place MTNK
-41844 produce MTNK
-41844 place MGTK
-41844 produce MGTK
 42144 capture ENGINEER 164 98
 42144 produce ENGINEER
-42144 killhouse USSR_House 3
-42144 killhouse Latin_House 3
-42144 killhouse PsiCorps_House 3
-42144 killhouse ScorpionCell_House 3
-42144 killhouse Chinese_House 3
-42144 killhouse UnitedStates2_House 3
-42144 killhouse Latin2_House 3
-42144 killhouse Nuke_House 3
-42144 killhouse Guild1_House 3
-42144 killhouse Guild2_House 3
-42144 killhouse Guild3_House 3
-42144 place MTNK
-42144 produce MTNK
-42144 place MGTK
-42144 produce MGTK
 42444 capture ENGINEER 164 98
 42444 produce ENGINEER
-42444 killhouse USSR_House 3
-42444 killhouse Latin_House 3
-42444 killhouse PsiCorps_House 3
-42444 killhouse ScorpionCell_House 3
-42444 killhouse Chinese_House 3
-42444 killhouse UnitedStates2_House 3
-42444 killhouse Latin2_House 3
-42444 killhouse Nuke_House 3
-42444 killhouse Guild1_House 3
-42444 killhouse Guild2_House 3
-42444 killhouse Guild3_House 3
-42444 place MTNK
-42444 produce MTNK
-42444 place MGTK
-42444 produce MGTK
 42744 capture ENGINEER 164 98
 42744 produce ENGINEER
-42744 killhouse USSR_House 3
-42744 killhouse Latin_House 3
-42744 killhouse PsiCorps_House 3
-42744 killhouse ScorpionCell_House 3
-42744 killhouse Chinese_House 3
-42744 killhouse UnitedStates2_House 3
-42744 killhouse Latin2_House 3
-42744 killhouse Nuke_House 3
-42744 killhouse Guild1_House 3
-42744 killhouse Guild2_House 3
-42744 killhouse Guild3_House 3
-42744 place MTNK
-42744 produce MTNK
-42744 place MGTK
-42744 produce MGTK
 43044 capture ENGINEER 164 98
 43044 produce ENGINEER
-43044 killhouse USSR_House 3
-43044 killhouse Latin_House 3
-43044 killhouse PsiCorps_House 3
-43044 killhouse ScorpionCell_House 3
-43044 killhouse Chinese_House 3
-43044 killhouse UnitedStates2_House 3
-43044 killhouse Latin2_House 3
-43044 killhouse Nuke_House 3
-43044 killhouse Guild1_House 3
-43044 killhouse Guild2_House 3
-43044 killhouse Guild3_House 3
-43044 place MTNK
-43044 produce MTNK
-43044 place MGTK
-43044 produce MGTK
 43344 waittrigger 01000276 1500
 43346 waittrigger 01000335 2500
-43347 killhouse USSR_House 3
-43347 killhouse Latin_House 3
-43347 killhouse PsiCorps_House 3
-43347 killhouse ScorpionCell_House 3
-43347 killhouse Chinese_House 3
-43347 killhouse UnitedStates2_House 3
-43347 killhouse Latin2_House 3
-43347 killhouse Nuke_House 3
-43347 killhouse Guild1_House 3
-43347 killhouse Guild2_House 3
-43347 killhouse Guild3_House 3
-43347 place MTNK
-43347 produce MTNK
-43347 place MGTK
-43347 produce MGTK
 43347 strikeobj NAMISL 159 238 1 all
 43377 waitgone NAMISL 159 238 1 900
-43378 killhouse USSR_House 3
-43378 killhouse Latin_House 3
-43378 killhouse PsiCorps_House 3
-43378 killhouse ScorpionCell_House 3
-43378 killhouse Chinese_House 3
-43378 killhouse UnitedStates2_House 3
-43378 killhouse Latin2_House 3
-43378 killhouse Nuke_House 3
-43378 killhouse Guild1_House 3
-43378 killhouse Guild2_House 3
-43378 killhouse Guild3_House 3
-43378 place MTNK
-43378 produce MTNK
-43378 place MGTK
-43378 produce MGTK
 43378 strikeobj NAMISL 159 238 1 all
 43408 waitgone NAMISL 159 238 1 900
-43409 killhouse USSR_House 3
-43409 killhouse Latin_House 3
-43409 killhouse PsiCorps_House 3
-43409 killhouse ScorpionCell_House 3
-43409 killhouse Chinese_House 3
-43409 killhouse UnitedStates2_House 3
-43409 killhouse Latin2_House 3
-43409 killhouse Nuke_House 3
-43409 killhouse Guild1_House 3
-43409 killhouse Guild2_House 3
-43409 killhouse Guild3_House 3
-43409 place MTNK
-43409 produce MTNK
-43409 place MGTK
-43409 produce MGTK
 43409 strikeobj NAMISL 159 238 1 all
 43439 waitgone NAMISL 159 238 1 900
-43440 killhouse USSR_House 3
-43440 killhouse Latin_House 3
-43440 killhouse PsiCorps_House 3
-43440 killhouse ScorpionCell_House 3
-43440 killhouse Chinese_House 3
-43440 killhouse UnitedStates2_House 3
-43440 killhouse Latin2_House 3
-43440 killhouse Nuke_House 3
-43440 killhouse Guild1_House 3
-43440 killhouse Guild2_House 3
-43440 killhouse Guild3_House 3
-43440 place MTNK
-43440 produce MTNK
-43440 place MGTK
-43440 produce MGTK
 43440 strikeobj NAMISL 159 238 1 all
 43470 waitgone NAMISL 159 238 1 900
-43471 killhouse USSR_House 3
-43471 killhouse Latin_House 3
-43471 killhouse PsiCorps_House 3
-43471 killhouse ScorpionCell_House 3
-43471 killhouse Chinese_House 3
-43471 killhouse UnitedStates2_House 3
-43471 killhouse Latin2_House 3
-43471 killhouse Nuke_House 3
-43471 killhouse Guild1_House 3
-43471 killhouse Guild2_House 3
-43471 killhouse Guild3_House 3
-43471 place MTNK
-43471 produce MTNK
-43471 place MGTK
-43471 produce MGTK
 43471 strikeobj NAMISL 159 238 1 all
 43501 waitgone NAMISL 159 238 1 900
-43502 killhouse USSR_House 3
-43502 killhouse Latin_House 3
-43502 killhouse PsiCorps_House 3
-43502 killhouse ScorpionCell_House 3
-43502 killhouse Chinese_House 3
-43502 killhouse UnitedStates2_House 3
-43502 killhouse Latin2_House 3
-43502 killhouse Nuke_House 3
-43502 killhouse Guild1_House 3
-43502 killhouse Guild2_House 3
-43502 killhouse Guild3_House 3
-43502 place MTNK
-43502 produce MTNK
-43502 place MGTK
-43502 produce MGTK
 43502 strikeobj NAMISL 159 238 1 all
 43532 waitgone NAMISL 159 238 1 900
-43533 killhouse USSR_House 3
-43533 killhouse Latin_House 3
-43533 killhouse PsiCorps_House 3
-43533 killhouse ScorpionCell_House 3
-43533 killhouse Chinese_House 3
-43533 killhouse UnitedStates2_House 3
-43533 killhouse Latin2_House 3
-43533 killhouse Nuke_House 3
-43533 killhouse Guild1_House 3
-43533 killhouse Guild2_House 3
-43533 killhouse Guild3_House 3
-43533 place MTNK
-43533 produce MTNK
-43533 place MGTK
-43533 produce MGTK
 43533 strikeobj NAMISL 159 238 1 all
 43563 waitgone NAMISL 159 238 1 900
-43564 killhouse USSR_House 3
-43564 killhouse Latin_House 3
-43564 killhouse PsiCorps_House 3
-43564 killhouse ScorpionCell_House 3
-43564 killhouse Chinese_House 3
-43564 killhouse UnitedStates2_House 3
-43564 killhouse Latin2_House 3
-43564 killhouse Nuke_House 3
-43564 killhouse Guild1_House 3
-43564 killhouse Guild2_House 3
-43564 killhouse Guild3_House 3
-43564 place MTNK
-43564 produce MTNK
-43564 place MGTK
-43564 produce MGTK
 43564 strikeobj NAMISL 159 238 1 all
 43594 waitgone NAMISL 159 238 1 900
-43595 killhouse USSR_House 3
-43595 killhouse Latin_House 3
-43595 killhouse PsiCorps_House 3
-43595 killhouse ScorpionCell_House 3
-43595 killhouse Chinese_House 3
-43595 killhouse UnitedStates2_House 3
-43595 killhouse Latin2_House 3
-43595 killhouse Nuke_House 3
-43595 killhouse Guild1_House 3
-43595 killhouse Guild2_House 3
-43595 killhouse Guild3_House 3
-43595 place MTNK
-43595 produce MTNK
-43595 place MGTK
-43595 produce MGTK
 43595 strikeobj NAMISL 233 154 1 all
 43625 waitgone NAMISL 233 154 1 900
-43626 killhouse USSR_House 3
-43626 killhouse Latin_House 3
-43626 killhouse PsiCorps_House 3
-43626 killhouse ScorpionCell_House 3
-43626 killhouse Chinese_House 3
-43626 killhouse UnitedStates2_House 3
-43626 killhouse Latin2_House 3
-43626 killhouse Nuke_House 3
-43626 killhouse Guild1_House 3
-43626 killhouse Guild2_House 3
-43626 killhouse Guild3_House 3
-43626 place MTNK
-43626 produce MTNK
-43626 place MGTK
-43626 produce MGTK
 43626 strikeobj NAMISL 233 154 1 all
 43656 waitgone NAMISL 233 154 1 900
-43657 killhouse USSR_House 3
-43657 killhouse Latin_House 3
-43657 killhouse PsiCorps_House 3
-43657 killhouse ScorpionCell_House 3
-43657 killhouse Chinese_House 3
-43657 killhouse UnitedStates2_House 3
-43657 killhouse Latin2_House 3
-43657 killhouse Nuke_House 3
-43657 killhouse Guild1_House 3
-43657 killhouse Guild2_House 3
-43657 killhouse Guild3_House 3
-43657 place MTNK
-43657 produce MTNK
-43657 place MGTK
-43657 produce MGTK
 43657 strikeobj NAMISL 233 154 1 all
 43687 waitgone NAMISL 233 154 1 900
-43688 killhouse USSR_House 3
-43688 killhouse Latin_House 3
-43688 killhouse PsiCorps_House 3
-43688 killhouse ScorpionCell_House 3
-43688 killhouse Chinese_House 3
-43688 killhouse UnitedStates2_House 3
-43688 killhouse Latin2_House 3
-43688 killhouse Nuke_House 3
-43688 killhouse Guild1_House 3
-43688 killhouse Guild2_House 3
-43688 killhouse Guild3_House 3
-43688 place MTNK
-43688 produce MTNK
-43688 place MGTK
-43688 produce MGTK
 43688 strikeobj NAMISL 233 154 1 all
 43718 waitgone NAMISL 233 154 1 900
-43719 killhouse USSR_House 3
-43719 killhouse Latin_House 3
-43719 killhouse PsiCorps_House 3
-43719 killhouse ScorpionCell_House 3
-43719 killhouse Chinese_House 3
-43719 killhouse UnitedStates2_House 3
-43719 killhouse Latin2_House 3
-43719 killhouse Nuke_House 3
-43719 killhouse Guild1_House 3
-43719 killhouse Guild2_House 3
-43719 killhouse Guild3_House 3
-43719 place MTNK
-43719 produce MTNK
-43719 place MGTK
-43719 produce MGTK
 43719 strikeobj NAMISL 233 154 1 all
 43749 waitgone NAMISL 233 154 1 900
-43750 killhouse USSR_House 3
-43750 killhouse Latin_House 3
-43750 killhouse PsiCorps_House 3
-43750 killhouse ScorpionCell_House 3
-43750 killhouse Chinese_House 3
-43750 killhouse UnitedStates2_House 3
-43750 killhouse Latin2_House 3
-43750 killhouse Nuke_House 3
-43750 killhouse Guild1_House 3
-43750 killhouse Guild2_House 3
-43750 killhouse Guild3_House 3
-43750 place MTNK
-43750 produce MTNK
-43750 place MGTK
-43750 produce MGTK
 43750 strikeobj NAMISL 233 154 1 all
 43780 waitgone NAMISL 233 154 1 900
-43781 killhouse USSR_House 3
-43781 killhouse Latin_House 3
-43781 killhouse PsiCorps_House 3
-43781 killhouse ScorpionCell_House 3
-43781 killhouse Chinese_House 3
-43781 killhouse UnitedStates2_House 3
-43781 killhouse Latin2_House 3
-43781 killhouse Nuke_House 3
-43781 killhouse Guild1_House 3
-43781 killhouse Guild2_House 3
-43781 killhouse Guild3_House 3
-43781 place MTNK
-43781 produce MTNK
-43781 place MGTK
-43781 produce MGTK
 43781 strikeobj NAMISL 233 154 1 all
 43811 waitgone NAMISL 233 154 1 900
-43812 killhouse USSR_House 3
-43812 killhouse Latin_House 3
-43812 killhouse PsiCorps_House 3
-43812 killhouse ScorpionCell_House 3
-43812 killhouse Chinese_House 3
-43812 killhouse UnitedStates2_House 3
-43812 killhouse Latin2_House 3
-43812 killhouse Nuke_House 3
-43812 killhouse Guild1_House 3
-43812 killhouse Guild2_House 3
-43812 killhouse Guild3_House 3
-43812 place MTNK
-43812 produce MTNK
-43812 place MGTK
-43812 produce MGTK
 43812 strikeobj NAMISL 233 154 1 all
 43842 waitgone NAMISL 233 154 1 900
-43843 killhouse USSR_House 3
-43843 killhouse Latin_House 3
-43843 killhouse PsiCorps_House 3
-43843 killhouse ScorpionCell_House 3
-43843 killhouse Chinese_House 3
-43843 killhouse UnitedStates2_House 3
-43843 killhouse Latin2_House 3
-43843 killhouse Nuke_House 3
-43843 killhouse Guild1_House 3
-43843 killhouse Guild2_House 3
-43843 killhouse Guild3_House 3
-43843 place MTNK
-43843 produce MTNK
-43843 place MGTK
-43843 produce MGTK
 43843 strikeobj NAMISL 180 255 1 all
 43873 waitgone NAMISL 180 255 1 900
-43874 killhouse USSR_House 3
-43874 killhouse Latin_House 3
-43874 killhouse PsiCorps_House 3
-43874 killhouse ScorpionCell_House 3
-43874 killhouse Chinese_House 3
-43874 killhouse UnitedStates2_House 3
-43874 killhouse Latin2_House 3
-43874 killhouse Nuke_House 3
-43874 killhouse Guild1_House 3
-43874 killhouse Guild2_House 3
-43874 killhouse Guild3_House 3
-43874 place MTNK
-43874 produce MTNK
-43874 place MGTK
-43874 produce MGTK
 43874 strikeobj NAMISL 180 255 1 all
 43904 waitgone NAMISL 180 255 1 900
-43905 killhouse USSR_House 3
-43905 killhouse Latin_House 3
-43905 killhouse PsiCorps_House 3
-43905 killhouse ScorpionCell_House 3
-43905 killhouse Chinese_House 3
-43905 killhouse UnitedStates2_House 3
-43905 killhouse Latin2_House 3
-43905 killhouse Nuke_House 3
-43905 killhouse Guild1_House 3
-43905 killhouse Guild2_House 3
-43905 killhouse Guild3_House 3
-43905 place MTNK
-43905 produce MTNK
-43905 place MGTK
-43905 produce MGTK
 43905 strikeobj NAMISL 180 255 1 all
 43935 waitgone NAMISL 180 255 1 900
-43936 killhouse USSR_House 3
-43936 killhouse Latin_House 3
-43936 killhouse PsiCorps_House 3
-43936 killhouse ScorpionCell_House 3
-43936 killhouse Chinese_House 3
-43936 killhouse UnitedStates2_House 3
-43936 killhouse Latin2_House 3
-43936 killhouse Nuke_House 3
-43936 killhouse Guild1_House 3
-43936 killhouse Guild2_House 3
-43936 killhouse Guild3_House 3
-43936 place MTNK
-43936 produce MTNK
-43936 place MGTK
-43936 produce MGTK
 43936 strikeobj NAMISL 180 255 1 all
 43966 waitgone NAMISL 180 255 1 900
-43967 killhouse USSR_House 3
-43967 killhouse Latin_House 3
-43967 killhouse PsiCorps_House 3
-43967 killhouse ScorpionCell_House 3
-43967 killhouse Chinese_House 3
-43967 killhouse UnitedStates2_House 3
-43967 killhouse Latin2_House 3
-43967 killhouse Nuke_House 3
-43967 killhouse Guild1_House 3
-43967 killhouse Guild2_House 3
-43967 killhouse Guild3_House 3
-43967 place MTNK
-43967 produce MTNK
-43967 place MGTK
-43967 produce MGTK
 43967 strikeobj NAMISL 180 255 1 all
 43997 waitgone NAMISL 180 255 1 900
-43998 killhouse USSR_House 3
-43998 killhouse Latin_House 3
-43998 killhouse PsiCorps_House 3
-43998 killhouse ScorpionCell_House 3
-43998 killhouse Chinese_House 3
-43998 killhouse UnitedStates2_House 3
-43998 killhouse Latin2_House 3
-43998 killhouse Nuke_House 3
-43998 killhouse Guild1_House 3
-43998 killhouse Guild2_House 3
-43998 killhouse Guild3_House 3
-43998 place MTNK
-43998 produce MTNK
-43998 place MGTK
-43998 produce MGTK
 43998 strikeobj NAMISL 180 255 1 all
 44028 waitgone NAMISL 180 255 1 900
-44029 killhouse USSR_House 3
-44029 killhouse Latin_House 3
-44029 killhouse PsiCorps_House 3
-44029 killhouse ScorpionCell_House 3
-44029 killhouse Chinese_House 3
-44029 killhouse UnitedStates2_House 3
-44029 killhouse Latin2_House 3
-44029 killhouse Nuke_House 3
-44029 killhouse Guild1_House 3
-44029 killhouse Guild2_House 3
-44029 killhouse Guild3_House 3
-44029 place MTNK
-44029 produce MTNK
-44029 place MGTK
-44029 produce MGTK
 44029 strikeobj NAMISL 180 255 1 all
 44059 waitgone NAMISL 180 255 1 900
-44060 killhouse USSR_House 3
-44060 killhouse Latin_House 3
-44060 killhouse PsiCorps_House 3
-44060 killhouse ScorpionCell_House 3
-44060 killhouse Chinese_House 3
-44060 killhouse UnitedStates2_House 3
-44060 killhouse Latin2_House 3
-44060 killhouse Nuke_House 3
-44060 killhouse Guild1_House 3
-44060 killhouse Guild2_House 3
-44060 killhouse Guild3_House 3
-44060 place MTNK
-44060 produce MTNK
-44060 place MGTK
-44060 produce MGTK
 44060 strikeobj NAMISL 180 255 1 all
 44090 waitgone NAMISL 180 255 1 900
 44091 waittrigger 01000314 1500
-44092 killhouse USSR_House 3
-44092 killhouse Latin_House 3
-44092 killhouse PsiCorps_House 3
-44092 killhouse ScorpionCell_House 3
-44092 killhouse Chinese_House 3
-44092 killhouse UnitedStates2_House 3
-44092 killhouse Latin2_House 3
-44092 killhouse Nuke_House 3
-44092 killhouse Guild1_House 3
-44092 killhouse Guild2_House 3
-44092 killhouse Guild3_House 3
-44092 place MTNK
-44092 produce MTNK
-44092 place MGTK
-44092 produce MGTK
 44092 strikeobj YAPOWR 179 197 1 all
 44122 waitgone YAPOWR 179 197 1 700
-44123 killhouse USSR_House 3
-44123 killhouse Latin_House 3
-44123 killhouse PsiCorps_House 3
-44123 killhouse ScorpionCell_House 3
-44123 killhouse Chinese_House 3
-44123 killhouse UnitedStates2_House 3
-44123 killhouse Latin2_House 3
-44123 killhouse Nuke_House 3
-44123 killhouse Guild1_House 3
-44123 killhouse Guild2_House 3
-44123 killhouse Guild3_House 3
-44123 place MTNK
-44123 produce MTNK
-44123 place MGTK
-44123 produce MGTK
 44123 strikeobj YAPOWR 179 197 1 all
 44153 waitgone YAPOWR 179 197 1 700
-44154 killhouse USSR_House 3
-44154 killhouse Latin_House 3
-44154 killhouse PsiCorps_House 3
-44154 killhouse ScorpionCell_House 3
-44154 killhouse Chinese_House 3
-44154 killhouse UnitedStates2_House 3
-44154 killhouse Latin2_House 3
-44154 killhouse Nuke_House 3
-44154 killhouse Guild1_House 3
-44154 killhouse Guild2_House 3
-44154 killhouse Guild3_House 3
-44154 place MTNK
-44154 produce MTNK
-44154 place MGTK
-44154 produce MGTK
 44154 strikeobj YAPOWR 173 197 1 all
 44184 waitgone YAPOWR 173 197 1 700
-44185 killhouse USSR_House 3
-44185 killhouse Latin_House 3
-44185 killhouse PsiCorps_House 3
-44185 killhouse ScorpionCell_House 3
-44185 killhouse Chinese_House 3
-44185 killhouse UnitedStates2_House 3
-44185 killhouse Latin2_House 3
-44185 killhouse Nuke_House 3
-44185 killhouse Guild1_House 3
-44185 killhouse Guild2_House 3
-44185 killhouse Guild3_House 3
-44185 place MTNK
-44185 produce MTNK
-44185 place MGTK
-44185 produce MGTK
 44185 strikeobj YAPOWR 173 197 1 all
 44215 waitgone YAPOWR 173 197 1 700
-44216 killhouse USSR_House 3
-44216 killhouse Latin_House 3
-44216 killhouse PsiCorps_House 3
-44216 killhouse ScorpionCell_House 3
-44216 killhouse Chinese_House 3
-44216 killhouse UnitedStates2_House 3
-44216 killhouse Latin2_House 3
-44216 killhouse Nuke_House 3
-44216 killhouse Guild1_House 3
-44216 killhouse Guild2_House 3
-44216 killhouse Guild3_House 3
-44216 place MTNK
-44216 produce MTNK
-44216 place MGTK
-44216 produce MGTK
 44216 strikeobj YAPOWR 171 200 1 all
 44246 waitgone YAPOWR 171 200 1 700
-44247 killhouse USSR_House 3
-44247 killhouse Latin_House 3
-44247 killhouse PsiCorps_House 3
-44247 killhouse ScorpionCell_House 3
-44247 killhouse Chinese_House 3
-44247 killhouse UnitedStates2_House 3
-44247 killhouse Latin2_House 3
-44247 killhouse Nuke_House 3
-44247 killhouse Guild1_House 3
-44247 killhouse Guild2_House 3
-44247 killhouse Guild3_House 3
-44247 place MTNK
-44247 produce MTNK
-44247 place MGTK
-44247 produce MGTK
 44247 strikeobj YAPOWR 171 200 1 all
 44277 waitgone YAPOWR 171 200 1 700
-44278 killhouse USSR_House 3
-44278 killhouse Latin_House 3
-44278 killhouse PsiCorps_House 3
-44278 killhouse ScorpionCell_House 3
-44278 killhouse Chinese_House 3
-44278 killhouse UnitedStates2_House 3
-44278 killhouse Latin2_House 3
-44278 killhouse Nuke_House 3
-44278 killhouse Guild1_House 3
-44278 killhouse Guild2_House 3
-44278 killhouse Guild3_House 3
-44278 place MTNK
-44278 produce MTNK
-44278 place MGTK
-44278 produce MGTK
 44278 strikeobj YAPOWR 164 204 1 all
 44308 waitgone YAPOWR 164 204 1 700
-44309 killhouse USSR_House 3
-44309 killhouse Latin_House 3
-44309 killhouse PsiCorps_House 3
-44309 killhouse ScorpionCell_House 3
-44309 killhouse Chinese_House 3
-44309 killhouse UnitedStates2_House 3
-44309 killhouse Latin2_House 3
-44309 killhouse Nuke_House 3
-44309 killhouse Guild1_House 3
-44309 killhouse Guild2_House 3
-44309 killhouse Guild3_House 3
-44309 place MTNK
-44309 produce MTNK
-44309 place MGTK
-44309 produce MGTK
 44309 strikeobj YAPOWR 164 204 1 all
 44339 waitgone YAPOWR 164 204 1 700
-44340 killhouse USSR_House 3
-44340 killhouse Latin_House 3
-44340 killhouse PsiCorps_House 3
-44340 killhouse ScorpionCell_House 3
-44340 killhouse Chinese_House 3
-44340 killhouse UnitedStates2_House 3
-44340 killhouse Latin2_House 3
-44340 killhouse Nuke_House 3
-44340 killhouse Guild1_House 3
-44340 killhouse Guild2_House 3
-44340 killhouse Guild3_House 3
-44340 place MTNK
-44340 produce MTNK
-44340 place MGTK
-44340 produce MGTK
 44340 strikeobj YABRCK 161 198 1 all
 44370 waitgone YABRCK 161 198 1 700
-44371 killhouse USSR_House 3
-44371 killhouse Latin_House 3
-44371 killhouse PsiCorps_House 3
-44371 killhouse ScorpionCell_House 3
-44371 killhouse Chinese_House 3
-44371 killhouse UnitedStates2_House 3
-44371 killhouse Latin2_House 3
-44371 killhouse Nuke_House 3
-44371 killhouse Guild1_House 3
-44371 killhouse Guild2_House 3
-44371 killhouse Guild3_House 3
-44371 place MTNK
-44371 produce MTNK
-44371 place MGTK
-44371 produce MGTK
 44371 strikeobj YABRCK 161 198 1 all
 44401 waitgone YABRCK 161 198 1 700
-44402 killhouse USSR_House 3
-44402 killhouse Latin_House 3
-44402 killhouse PsiCorps_House 3
-44402 killhouse ScorpionCell_House 3
-44402 killhouse Chinese_House 3
-44402 killhouse UnitedStates2_House 3
-44402 killhouse Latin2_House 3
-44402 killhouse Nuke_House 3
-44402 killhouse Guild1_House 3
-44402 killhouse Guild2_House 3
-44402 killhouse Guild3_House 3
-44402 place MTNK
-44402 produce MTNK
-44402 place MGTK
-44402 produce MGTK
 44402 strikeobj NACLON 161 194 1 all
 44432 waitgone NACLON 161 194 1 700
-44433 killhouse USSR_House 3
-44433 killhouse Latin_House 3
-44433 killhouse PsiCorps_House 3
-44433 killhouse ScorpionCell_House 3
-44433 killhouse Chinese_House 3
-44433 killhouse UnitedStates2_House 3
-44433 killhouse Latin2_House 3
-44433 killhouse Nuke_House 3
-44433 killhouse Guild1_House 3
-44433 killhouse Guild2_House 3
-44433 killhouse Guild3_House 3
-44433 place MTNK
-44433 produce MTNK
-44433 place MGTK
-44433 produce MGTK
 44433 strikeobj NACLON 161 194 1 all
 44463 waitgone NACLON 161 194 1 700
-44464 killhouse USSR_House 3
-44464 killhouse Latin_House 3
-44464 killhouse PsiCorps_House 3
-44464 killhouse ScorpionCell_House 3
-44464 killhouse Chinese_House 3
-44464 killhouse UnitedStates2_House 3
-44464 killhouse Latin2_House 3
-44464 killhouse Nuke_House 3
-44464 killhouse Guild1_House 3
-44464 killhouse Guild2_House 3
-44464 killhouse Guild3_House 3
-44464 place MTNK
-44464 produce MTNK
-44464 place MGTK
-44464 produce MGTK
 44464 strikeobj YAPOWR 158 194 1 all
 44494 waitgone YAPOWR 158 194 1 700
-44495 killhouse USSR_House 3
-44495 killhouse Latin_House 3
-44495 killhouse PsiCorps_House 3
-44495 killhouse ScorpionCell_House 3
-44495 killhouse Chinese_House 3
-44495 killhouse UnitedStates2_House 3
-44495 killhouse Latin2_House 3
-44495 killhouse Nuke_House 3
-44495 killhouse Guild1_House 3
-44495 killhouse Guild2_House 3
-44495 killhouse Guild3_House 3
-44495 place MTNK
-44495 produce MTNK
-44495 place MGTK
-44495 produce MGTK
 44495 strikeobj YAPOWR 158 194 1 all
 44525 waitgone YAPOWR 158 194 1 700
-44526 killhouse USSR_House 3
-44526 killhouse Latin_House 3
-44526 killhouse PsiCorps_House 3
-44526 killhouse ScorpionCell_House 3
-44526 killhouse Chinese_House 3
-44526 killhouse UnitedStates2_House 3
-44526 killhouse Latin2_House 3
-44526 killhouse Nuke_House 3
-44526 killhouse Guild1_House 3
-44526 killhouse Guild2_House 3
-44526 killhouse Guild3_House 3
-44526 place MTNK
-44526 produce MTNK
-44526 place MGTK
-44526 produce MGTK
 44526 strikeobj YAPOWR 169 189 1 all
 44556 waitgone YAPOWR 169 189 1 700
-44557 killhouse USSR_House 3
-44557 killhouse Latin_House 3
-44557 killhouse PsiCorps_House 3
-44557 killhouse ScorpionCell_House 3
-44557 killhouse Chinese_House 3
-44557 killhouse UnitedStates2_House 3
-44557 killhouse Latin2_House 3
-44557 killhouse Nuke_House 3
-44557 killhouse Guild1_House 3
-44557 killhouse Guild2_House 3
-44557 killhouse Guild3_House 3
-44557 place MTNK
-44557 produce MTNK
-44557 place MGTK
-44557 produce MGTK
 44557 strikeobj YAPOWR 169 189 1 all
 44587 waitgone YAPOWR 169 189 1 700
-44588 killhouse USSR_House 3
-44588 killhouse Latin_House 3
-44588 killhouse PsiCorps_House 3
-44588 killhouse ScorpionCell_House 3
-44588 killhouse Chinese_House 3
-44588 killhouse UnitedStates2_House 3
-44588 killhouse Latin2_House 3
-44588 killhouse Nuke_House 3
-44588 killhouse Guild1_House 3
-44588 killhouse Guild2_House 3
-44588 killhouse Guild3_House 3
-44588 place MTNK
-44588 produce MTNK
-44588 place MGTK
-44588 produce MGTK
 44588 strikeobj YAAIRF 169 181 1 all
 44618 waitgone YAAIRF 169 181 1 700
-44619 killhouse USSR_House 3
-44619 killhouse Latin_House 3
-44619 killhouse PsiCorps_House 3
-44619 killhouse ScorpionCell_House 3
-44619 killhouse Chinese_House 3
-44619 killhouse UnitedStates2_House 3
-44619 killhouse Latin2_House 3
-44619 killhouse Nuke_House 3
-44619 killhouse Guild1_House 3
-44619 killhouse Guild2_House 3
-44619 killhouse Guild3_House 3
-44619 place MTNK
-44619 produce MTNK
-44619 place MGTK
-44619 produce MGTK
 44619 strikeobj YAAIRF 169 181 1 all
 44649 waitgone YAAIRF 169 181 1 700
-44650 killhouse USSR_House 3
-44650 killhouse Latin_House 3
-44650 killhouse PsiCorps_House 3
-44650 killhouse ScorpionCell_House 3
-44650 killhouse Chinese_House 3
-44650 killhouse UnitedStates2_House 3
-44650 killhouse Latin2_House 3
-44650 killhouse Nuke_House 3
-44650 killhouse Guild1_House 3
-44650 killhouse Guild2_House 3
-44650 killhouse Guild3_House 3
-44650 place MTNK
-44650 produce MTNK
-44650 place MGTK
-44650 produce MGTK
 44650 strikeobj YATECH 178 190 1 all
 44680 waitgone YATECH 178 190 1 700
-44681 killhouse USSR_House 3
-44681 killhouse Latin_House 3
-44681 killhouse PsiCorps_House 3
-44681 killhouse ScorpionCell_House 3
-44681 killhouse Chinese_House 3
-44681 killhouse UnitedStates2_House 3
-44681 killhouse Latin2_House 3
-44681 killhouse Nuke_House 3
-44681 killhouse Guild1_House 3
-44681 killhouse Guild2_House 3
-44681 killhouse Guild3_House 3
-44681 place MTNK
-44681 produce MTNK
-44681 place MGTK
-44681 produce MGTK
 44681 strikeobj YATECH 178 190 1 all
 44711 waitgone YATECH 178 190 1 700
-44712 killhouse USSR_House 3
-44712 killhouse Latin_House 3
-44712 killhouse PsiCorps_House 3
-44712 killhouse ScorpionCell_House 3
-44712 killhouse Chinese_House 3
-44712 killhouse UnitedStates2_House 3
-44712 killhouse Latin2_House 3
-44712 killhouse Nuke_House 3
-44712 killhouse Guild1_House 3
-44712 killhouse Guild2_House 3
-44712 killhouse Guild3_House 3
-44712 place MTNK
-44712 produce MTNK
-44712 place MGTK
-44712 produce MGTK
 44712 strikeobj NAPSYB 185 183 1 all
 44742 waitgone NAPSYB 185 183 1 700
-44743 killhouse USSR_House 3
-44743 killhouse Latin_House 3
-44743 killhouse PsiCorps_House 3
-44743 killhouse ScorpionCell_House 3
-44743 killhouse Chinese_House 3
-44743 killhouse UnitedStates2_House 3
-44743 killhouse Latin2_House 3
-44743 killhouse Nuke_House 3
-44743 killhouse Guild1_House 3
-44743 killhouse Guild2_House 3
-44743 killhouse Guild3_House 3
-44743 place MTNK
-44743 produce MTNK
-44743 place MGTK
-44743 produce MGTK
 44743 strikeobj NAPSYB 185 183 1 all
 44773 waitgone NAPSYB 185 183 1 700
-44774 killhouse USSR_House 3
-44774 killhouse Latin_House 3
-44774 killhouse PsiCorps_House 3
-44774 killhouse ScorpionCell_House 3
-44774 killhouse Chinese_House 3
-44774 killhouse UnitedStates2_House 3
-44774 killhouse Latin2_House 3
-44774 killhouse Nuke_House 3
-44774 killhouse Guild1_House 3
-44774 killhouse Guild2_House 3
-44774 killhouse Guild3_House 3
-44774 place MTNK
-44774 produce MTNK
-44774 place MGTK
-44774 produce MGTK
 44774 strikeobj YAPSIS 201 189 1 all
 44804 waitgone YAPSIS 201 189 1 700
-44805 killhouse USSR_House 3
-44805 killhouse Latin_House 3
-44805 killhouse PsiCorps_House 3
-44805 killhouse ScorpionCell_House 3
-44805 killhouse Chinese_House 3
-44805 killhouse UnitedStates2_House 3
-44805 killhouse Latin2_House 3
-44805 killhouse Nuke_House 3
-44805 killhouse Guild1_House 3
-44805 killhouse Guild2_House 3
-44805 killhouse Guild3_House 3
-44805 place MTNK
-44805 produce MTNK
-44805 place MGTK
-44805 produce MGTK
 44805 strikeobj YAPSIS 201 189 1 all
 44835 waitgone YAPSIS 201 189 1 700
-44836 killhouse USSR_House 3
-44836 killhouse Latin_House 3
-44836 killhouse PsiCorps_House 3
-44836 killhouse ScorpionCell_House 3
-44836 killhouse Chinese_House 3
-44836 killhouse UnitedStates2_House 3
-44836 killhouse Latin2_House 3
-44836 killhouse Nuke_House 3
-44836 killhouse Guild1_House 3
-44836 killhouse Guild2_House 3
-44836 killhouse Guild3_House 3
-44836 place MTNK
-44836 produce MTNK
-44836 place MGTK
-44836 produce MGTK
 44836 strikeobj YAPOWR 199 198 1 all
 44866 waitgone YAPOWR 199 198 1 700
-44867 killhouse USSR_House 3
-44867 killhouse Latin_House 3
-44867 killhouse PsiCorps_House 3
-44867 killhouse ScorpionCell_House 3
-44867 killhouse Chinese_House 3
-44867 killhouse UnitedStates2_House 3
-44867 killhouse Latin2_House 3
-44867 killhouse Nuke_House 3
-44867 killhouse Guild1_House 3
-44867 killhouse Guild2_House 3
-44867 killhouse Guild3_House 3
-44867 place MTNK
-44867 produce MTNK
-44867 place MGTK
-44867 produce MGTK
 44867 strikeobj YAPOWR 199 198 1 all
 44897 waitgone YAPOWR 199 198 1 700
-44898 killhouse USSR_House 3
-44898 killhouse Latin_House 3
-44898 killhouse PsiCorps_House 3
-44898 killhouse ScorpionCell_House 3
-44898 killhouse Chinese_House 3
-44898 killhouse UnitedStates2_House 3
-44898 killhouse Latin2_House 3
-44898 killhouse Nuke_House 3
-44898 killhouse Guild1_House 3
-44898 killhouse Guild2_House 3
-44898 killhouse Guild3_House 3
-44898 place MTNK
-44898 produce MTNK
-44898 place MGTK
-44898 produce MGTK
 44898 strikeobj YAPOWR 197 200 1 all
 44928 waitgone YAPOWR 197 200 1 700
-44929 killhouse USSR_House 3
-44929 killhouse Latin_House 3
-44929 killhouse PsiCorps_House 3
-44929 killhouse ScorpionCell_House 3
-44929 killhouse Chinese_House 3
-44929 killhouse UnitedStates2_House 3
-44929 killhouse Latin2_House 3
-44929 killhouse Nuke_House 3
-44929 killhouse Guild1_House 3
-44929 killhouse Guild2_House 3
-44929 killhouse Guild3_House 3
-44929 place MTNK
-44929 produce MTNK
-44929 place MGTK
-44929 produce MGTK
 44929 strikeobj YAPOWR 197 200 1 all
 44959 waitgone YAPOWR 197 200 1 700
-44960 killhouse USSR_House 3
-44960 killhouse Latin_House 3
-44960 killhouse PsiCorps_House 3
-44960 killhouse ScorpionCell_House 3
-44960 killhouse Chinese_House 3
-44960 killhouse UnitedStates2_House 3
-44960 killhouse Latin2_House 3
-44960 killhouse Nuke_House 3
-44960 killhouse Guild1_House 3
-44960 killhouse Guild2_House 3
-44960 killhouse Guild3_House 3
-44960 place MTNK
-44960 produce MTNK
-44960 place MGTK
-44960 produce MGTK
 44960 strikeobj YAVULT 196 197 1 all
 44990 waitgone YAVULT 196 197 1 700
-44991 killhouse USSR_House 3
-44991 killhouse Latin_House 3
-44991 killhouse PsiCorps_House 3
-44991 killhouse ScorpionCell_House 3
-44991 killhouse Chinese_House 3
-44991 killhouse UnitedStates2_House 3
-44991 killhouse Latin2_House 3
-44991 killhouse Nuke_House 3
-44991 killhouse Guild1_House 3
-44991 killhouse Guild2_House 3
-44991 killhouse Guild3_House 3
-44991 place MTNK
-44991 produce MTNK
-44991 place MGTK
-44991 produce MGTK
 44991 strikeobj YAVULT 196 197 1 all
 45021 waitgone YAVULT 196 197 1 700
-45022 killhouse USSR_House 3
-45022 killhouse Latin_House 3
-45022 killhouse PsiCorps_House 3
-45022 killhouse ScorpionCell_House 3
-45022 killhouse Chinese_House 3
-45022 killhouse UnitedStates2_House 3
-45022 killhouse Latin2_House 3
-45022 killhouse Nuke_House 3
-45022 killhouse Guild1_House 3
-45022 killhouse Guild2_House 3
-45022 killhouse Guild3_House 3
-45022 place MTNK
-45022 produce MTNK
-45022 place MGTK
-45022 produce MGTK
 45022 strikeobj YAYARD 189 203 1 all
 45052 waitgone YAYARD 189 203 1 700
-45053 killhouse USSR_House 3
-45053 killhouse Latin_House 3
-45053 killhouse PsiCorps_House 3
-45053 killhouse ScorpionCell_House 3
-45053 killhouse Chinese_House 3
-45053 killhouse UnitedStates2_House 3
-45053 killhouse Latin2_House 3
-45053 killhouse Nuke_House 3
-45053 killhouse Guild1_House 3
-45053 killhouse Guild2_House 3
-45053 killhouse Guild3_House 3
-45053 place MTNK
-45053 produce MTNK
-45053 place MGTK
-45053 produce MGTK
 45053 strikeobj YAYARD 189 203 1 all
 45083 waitgone YAYARD 189 203 1 700
-45084 killhouse USSR_House 3
-45084 killhouse Latin_House 3
-45084 killhouse PsiCorps_House 3
-45084 killhouse ScorpionCell_House 3
-45084 killhouse Chinese_House 3
-45084 killhouse UnitedStates2_House 3
-45084 killhouse Latin2_House 3
-45084 killhouse Nuke_House 3
-45084 killhouse Guild1_House 3
-45084 killhouse Guild2_House 3
-45084 killhouse Guild3_House 3
-45084 place MTNK
-45084 produce MTNK
-45084 place MGTK
-45084 produce MGTK
 45084 strikeobj YAYARD 174 208 1 all
 45114 waitgone YAYARD 174 208 1 700
-45115 killhouse USSR_House 3
-45115 killhouse Latin_House 3
-45115 killhouse PsiCorps_House 3
-45115 killhouse ScorpionCell_House 3
-45115 killhouse Chinese_House 3
-45115 killhouse UnitedStates2_House 3
-45115 killhouse Latin2_House 3
-45115 killhouse Nuke_House 3
-45115 killhouse Guild1_House 3
-45115 killhouse Guild2_House 3
-45115 killhouse Guild3_House 3
-45115 place MTNK
-45115 produce MTNK
-45115 place MGTK
-45115 produce MGTK
 45115 strikeobj YAYARD 174 208 1 all
 45145 waitgone YAYARD 174 208 1 700
-45146 killhouse USSR_House 3
-45146 killhouse Latin_House 3
-45146 killhouse PsiCorps_House 3
-45146 killhouse ScorpionCell_House 3
-45146 killhouse Chinese_House 3
-45146 killhouse UnitedStates2_House 3
-45146 killhouse Latin2_House 3
-45146 killhouse Nuke_House 3
-45146 killhouse Guild1_House 3
-45146 killhouse Guild2_House 3
-45146 killhouse Guild3_House 3
-45146 place MTNK
-45146 produce MTNK
-45146 place MGTK
-45146 produce MGTK
 45146 strikeobj YARIREFN 155 181 1 all
 45176 waitgone YARIREFN 155 181 1 700
-45177 killhouse USSR_House 3
-45177 killhouse Latin_House 3
-45177 killhouse PsiCorps_House 3
-45177 killhouse ScorpionCell_House 3
-45177 killhouse Chinese_House 3
-45177 killhouse UnitedStates2_House 3
-45177 killhouse Latin2_House 3
-45177 killhouse Nuke_House 3
-45177 killhouse Guild1_House 3
-45177 killhouse Guild2_House 3
-45177 killhouse Guild3_House 3
-45177 place MTNK
-45177 produce MTNK
-45177 place MGTK
-45177 produce MGTK
 45177 strikeobj YARIREFN 155 181 1 all
 45207 waitgone YARIREFN 155 181 1 700
-45208 killhouse USSR_House 3
-45208 killhouse Latin_House 3
-45208 killhouse PsiCorps_House 3
-45208 killhouse ScorpionCell_House 3
-45208 killhouse Chinese_House 3
-45208 killhouse UnitedStates2_House 3
-45208 killhouse Latin2_House 3
-45208 killhouse Nuke_House 3
-45208 killhouse Guild1_House 3
-45208 killhouse Guild2_House 3
-45208 killhouse Guild3_House 3
-45208 place MTNK
-45208 produce MTNK
-45208 place MGTK
-45208 produce MGTK
 45208 strikeobj NAMISL 159 238 1 all
 45238 waitgone NAMISL 159 238 1 700
-45239 killhouse USSR_House 3
-45239 killhouse Latin_House 3
-45239 killhouse PsiCorps_House 3
-45239 killhouse ScorpionCell_House 3
-45239 killhouse Chinese_House 3
-45239 killhouse UnitedStates2_House 3
-45239 killhouse Latin2_House 3
-45239 killhouse Nuke_House 3
-45239 killhouse Guild1_House 3
-45239 killhouse Guild2_House 3
-45239 killhouse Guild3_House 3
-45239 place MTNK
-45239 produce MTNK
-45239 place MGTK
-45239 produce MGTK
 45239 strikeobj NAMISL 159 238 1 all
 45269 waitgone NAMISL 159 238 1 700
-45270 killhouse USSR_House 3
-45270 killhouse Latin_House 3
-45270 killhouse PsiCorps_House 3
-45270 killhouse ScorpionCell_House 3
-45270 killhouse Chinese_House 3
-45270 killhouse UnitedStates2_House 3
-45270 killhouse Latin2_House 3
-45270 killhouse Nuke_House 3
-45270 killhouse Guild1_House 3
-45270 killhouse Guild2_House 3
-45270 killhouse Guild3_House 3
-45270 place MTNK
-45270 produce MTNK
-45270 place MGTK
-45270 produce MGTK
 45270 strikeobj YAPOWR 165 246 1 all
 45300 waitgone YAPOWR 165 246 1 700
-45301 killhouse USSR_House 3
-45301 killhouse Latin_House 3
-45301 killhouse PsiCorps_House 3
-45301 killhouse ScorpionCell_House 3
-45301 killhouse Chinese_House 3
-45301 killhouse UnitedStates2_House 3
-45301 killhouse Latin2_House 3
-45301 killhouse Nuke_House 3
-45301 killhouse Guild1_House 3
-45301 killhouse Guild2_House 3
-45301 killhouse Guild3_House 3
-45301 place MTNK
-45301 produce MTNK
-45301 place MGTK
-45301 produce MGTK
 45301 strikeobj YAPOWR 165 246 1 all
 45331 waitgone YAPOWR 165 246 1 700
-45332 killhouse USSR_House 3
-45332 killhouse Latin_House 3
-45332 killhouse PsiCorps_House 3
-45332 killhouse ScorpionCell_House 3
-45332 killhouse Chinese_House 3
-45332 killhouse UnitedStates2_House 3
-45332 killhouse Latin2_House 3
-45332 killhouse Nuke_House 3
-45332 killhouse Guild1_House 3
-45332 killhouse Guild2_House 3
-45332 killhouse Guild3_House 3
-45332 place MTNK
-45332 produce MTNK
-45332 place MGTK
-45332 produce MGTK
 45332 strikeobj YAPOWR 168 245 1 all
 45362 waitgone YAPOWR 168 245 1 700
-45363 killhouse USSR_House 3
-45363 killhouse Latin_House 3
-45363 killhouse PsiCorps_House 3
-45363 killhouse ScorpionCell_House 3
-45363 killhouse Chinese_House 3
-45363 killhouse UnitedStates2_House 3
-45363 killhouse Latin2_House 3
-45363 killhouse Nuke_House 3
-45363 killhouse Guild1_House 3
-45363 killhouse Guild2_House 3
-45363 killhouse Guild3_House 3
-45363 place MTNK
-45363 produce MTNK
-45363 place MGTK
-45363 produce MGTK
 45363 strikeobj YAPOWR 168 245 1 all
 45393 waitgone YAPOWR 168 245 1 700
-45394 killhouse USSR_House 3
-45394 killhouse Latin_House 3
-45394 killhouse PsiCorps_House 3
-45394 killhouse ScorpionCell_House 3
-45394 killhouse Chinese_House 3
-45394 killhouse UnitedStates2_House 3
-45394 killhouse Latin2_House 3
-45394 killhouse Nuke_House 3
-45394 killhouse Guild1_House 3
-45394 killhouse Guild2_House 3
-45394 killhouse Guild3_House 3
-45394 place MTNK
-45394 produce MTNK
-45394 place MGTK
-45394 produce MGTK
 45394 strikeobj YAPOWR 168 248 1 all
 45424 waitgone YAPOWR 168 248 1 700
-45425 killhouse USSR_House 3
-45425 killhouse Latin_House 3
-45425 killhouse PsiCorps_House 3
-45425 killhouse ScorpionCell_House 3
-45425 killhouse Chinese_House 3
-45425 killhouse UnitedStates2_House 3
-45425 killhouse Latin2_House 3
-45425 killhouse Nuke_House 3
-45425 killhouse Guild1_House 3
-45425 killhouse Guild2_House 3
-45425 killhouse Guild3_House 3
-45425 place MTNK
-45425 produce MTNK
-45425 place MGTK
-45425 produce MGTK
 45425 strikeobj YAPOWR 168 248 1 all
 45455 waitgone YAPOWR 168 248 1 700
-45456 killhouse USSR_House 3
-45456 killhouse Latin_House 3
-45456 killhouse PsiCorps_House 3
-45456 killhouse ScorpionCell_House 3
-45456 killhouse Chinese_House 3
-45456 killhouse UnitedStates2_House 3
-45456 killhouse Latin2_House 3
-45456 killhouse Nuke_House 3
-45456 killhouse Guild1_House 3
-45456 killhouse Guild2_House 3
-45456 killhouse Guild3_House 3
-45456 place MTNK
-45456 produce MTNK
-45456 place MGTK
-45456 produce MGTK
 45456 strikeobj YAGRND 172 245 1 all
 45486 waitgone YAGRND 172 245 1 700
-45487 killhouse USSR_House 3
-45487 killhouse Latin_House 3
-45487 killhouse PsiCorps_House 3
-45487 killhouse ScorpionCell_House 3
-45487 killhouse Chinese_House 3
-45487 killhouse UnitedStates2_House 3
-45487 killhouse Latin2_House 3
-45487 killhouse Nuke_House 3
-45487 killhouse Guild1_House 3
-45487 killhouse Guild2_House 3
-45487 killhouse Guild3_House 3
-45487 place MTNK
-45487 produce MTNK
-45487 place MGTK
-45487 produce MGTK
 45487 strikeobj YAGRND 172 245 1 all
 45517 waitgone YAGRND 172 245 1 700
-45518 killhouse USSR_House 3
-45518 killhouse Latin_House 3
-45518 killhouse PsiCorps_House 3
-45518 killhouse ScorpionCell_House 3
-45518 killhouse Chinese_House 3
-45518 killhouse UnitedStates2_House 3
-45518 killhouse Latin2_House 3
-45518 killhouse Nuke_House 3
-45518 killhouse Guild1_House 3
-45518 killhouse Guild2_House 3
-45518 killhouse Guild3_House 3
-45518 place MTNK
-45518 produce MTNK
-45518 place MGTK
-45518 produce MGTK
 45518 strikeobj YAPOWR 236 171 1 all
 45548 waitgone YAPOWR 236 171 1 700
-45549 killhouse USSR_House 3
-45549 killhouse Latin_House 3
-45549 killhouse PsiCorps_House 3
-45549 killhouse ScorpionCell_House 3
-45549 killhouse Chinese_House 3
-45549 killhouse UnitedStates2_House 3
-45549 killhouse Latin2_House 3
-45549 killhouse Nuke_House 3
-45549 killhouse Guild1_House 3
-45549 killhouse Guild2_House 3
-45549 killhouse Guild3_House 3
-45549 place MTNK
-45549 produce MTNK
-45549 place MGTK
-45549 produce MGTK
 45549 strikeobj YAPOWR 236 171 1 all
 45579 waitgone YAPOWR 236 171 1 700
-45580 killhouse USSR_House 3
-45580 killhouse Latin_House 3
-45580 killhouse PsiCorps_House 3
-45580 killhouse ScorpionCell_House 3
-45580 killhouse Chinese_House 3
-45580 killhouse UnitedStates2_House 3
-45580 killhouse Latin2_House 3
-45580 killhouse Nuke_House 3
-45580 killhouse Guild1_House 3
-45580 killhouse Guild2_House 3
-45580 killhouse Guild3_House 3
-45580 place MTNK
-45580 produce MTNK
-45580 place MGTK
-45580 produce MGTK
 45580 strikeobj YAPOWR 237 166 1 all
 45610 waitgone YAPOWR 237 166 1 700
-45611 killhouse USSR_House 3
-45611 killhouse Latin_House 3
-45611 killhouse PsiCorps_House 3
-45611 killhouse ScorpionCell_House 3
-45611 killhouse Chinese_House 3
-45611 killhouse UnitedStates2_House 3
-45611 killhouse Latin2_House 3
-45611 killhouse Nuke_House 3
-45611 killhouse Guild1_House 3
-45611 killhouse Guild2_House 3
-45611 killhouse Guild3_House 3
-45611 place MTNK
-45611 produce MTNK
-45611 place MGTK
-45611 produce MGTK
 45611 strikeobj YAPOWR 237 166 1 all
 45641 waitgone YAPOWR 237 166 1 700
-45642 killhouse USSR_House 3
-45642 killhouse Latin_House 3
-45642 killhouse PsiCorps_House 3
-45642 killhouse ScorpionCell_House 3
-45642 killhouse Chinese_House 3
-45642 killhouse UnitedStates2_House 3
-45642 killhouse Latin2_House 3
-45642 killhouse Nuke_House 3
-45642 killhouse Guild1_House 3
-45642 killhouse Guild2_House 3
-45642 killhouse Guild3_House 3
-45642 place MTNK
-45642 produce MTNK
-45642 place MGTK
-45642 produce MGTK
 45642 strikeobj YAPOWR 240 162 1 all
 45672 waitgone YAPOWR 240 162 1 700
-45673 killhouse USSR_House 3
-45673 killhouse Latin_House 3
-45673 killhouse PsiCorps_House 3
-45673 killhouse ScorpionCell_House 3
-45673 killhouse Chinese_House 3
-45673 killhouse UnitedStates2_House 3
-45673 killhouse Latin2_House 3
-45673 killhouse Nuke_House 3
-45673 killhouse Guild1_House 3
-45673 killhouse Guild2_House 3
-45673 killhouse Guild3_House 3
-45673 place MTNK
-45673 produce MTNK
-45673 place MGTK
-45673 produce MGTK
 45673 strikeobj YAPOWR 240 162 1 all
 45703 waitgone YAPOWR 240 162 1 700
-45704 killhouse USSR_House 3
-45704 killhouse Latin_House 3
-45704 killhouse PsiCorps_House 3
-45704 killhouse ScorpionCell_House 3
-45704 killhouse Chinese_House 3
-45704 killhouse UnitedStates2_House 3
-45704 killhouse Latin2_House 3
-45704 killhouse Nuke_House 3
-45704 killhouse Guild1_House 3
-45704 killhouse Guild2_House 3
-45704 killhouse Guild3_House 3
-45704 place MTNK
-45704 produce MTNK
-45704 place MGTK
-45704 produce MGTK
 45704 strikeobj YAPOWR 243 166 1 all
 45734 waitgone YAPOWR 243 166 1 700
-45735 killhouse USSR_House 3
-45735 killhouse Latin_House 3
-45735 killhouse PsiCorps_House 3
-45735 killhouse ScorpionCell_House 3
-45735 killhouse Chinese_House 3
-45735 killhouse UnitedStates2_House 3
-45735 killhouse Latin2_House 3
-45735 killhouse Nuke_House 3
-45735 killhouse Guild1_House 3
-45735 killhouse Guild2_House 3
-45735 killhouse Guild3_House 3
-45735 place MTNK
-45735 produce MTNK
-45735 place MGTK
-45735 produce MGTK
 45735 strikeobj YAPOWR 243 166 1 all
 45765 waitgone YAPOWR 243 166 1 700
-45766 killhouse USSR_House 3
-45766 killhouse Latin_House 3
-45766 killhouse PsiCorps_House 3
-45766 killhouse ScorpionCell_House 3
-45766 killhouse Chinese_House 3
-45766 killhouse UnitedStates2_House 3
-45766 killhouse Latin2_House 3
-45766 killhouse Nuke_House 3
-45766 killhouse Guild1_House 3
-45766 killhouse Guild2_House 3
-45766 killhouse Guild3_House 3
-45766 place MTNK
-45766 produce MTNK
-45766 place MGTK
-45766 produce MGTK
 45766 strikeobj YAGRND 247 168 1 all
 45796 waitgone YAGRND 247 168 1 700
-45797 killhouse USSR_House 3
-45797 killhouse Latin_House 3
-45797 killhouse PsiCorps_House 3
-45797 killhouse ScorpionCell_House 3
-45797 killhouse Chinese_House 3
-45797 killhouse UnitedStates2_House 3
-45797 killhouse Latin2_House 3
-45797 killhouse Nuke_House 3
-45797 killhouse Guild1_House 3
-45797 killhouse Guild2_House 3
-45797 killhouse Guild3_House 3
-45797 place MTNK
-45797 produce MTNK
-45797 place MGTK
-45797 produce MGTK
 45797 strikeobj YAGRND 247 168 1 all
 45827 waitgone YAGRND 247 168 1 700
-45828 killhouse USSR_House 3
-45828 killhouse Latin_House 3
-45828 killhouse PsiCorps_House 3
-45828 killhouse ScorpionCell_House 3
-45828 killhouse Chinese_House 3
-45828 killhouse UnitedStates2_House 3
-45828 killhouse Latin2_House 3
-45828 killhouse Nuke_House 3
-45828 killhouse Guild1_House 3
-45828 killhouse Guild2_House 3
-45828 killhouse Guild3_House 3
-45828 place MTNK
-45828 produce MTNK
-45828 place MGTK
-45828 produce MGTK
 45828 strikeobj YAPOWR 242 174 1 all
 45858 waitgone YAPOWR 242 174 1 700
-45859 killhouse USSR_House 3
-45859 killhouse Latin_House 3
-45859 killhouse PsiCorps_House 3
-45859 killhouse ScorpionCell_House 3
-45859 killhouse Chinese_House 3
-45859 killhouse UnitedStates2_House 3
-45859 killhouse Latin2_House 3
-45859 killhouse Nuke_House 3
-45859 killhouse Guild1_House 3
-45859 killhouse Guild2_House 3
-45859 killhouse Guild3_House 3
-45859 place MTNK
-45859 produce MTNK
-45859 place MGTK
-45859 produce MGTK
 45859 strikeobj YAPOWR 242 174 1 all
 45889 waitgone YAPOWR 242 174 1 700
-45890 killhouse USSR_House 3
-45890 killhouse Latin_House 3
-45890 killhouse PsiCorps_House 3
-45890 killhouse ScorpionCell_House 3
-45890 killhouse Chinese_House 3
-45890 killhouse UnitedStates2_House 3
-45890 killhouse Latin2_House 3
-45890 killhouse Nuke_House 3
-45890 killhouse Guild1_House 3
-45890 killhouse Guild2_House 3
-45890 killhouse Guild3_House 3
-45890 place MTNK
-45890 produce MTNK
-45890 place MGTK
-45890 produce MGTK
-45890 strikeobj * 180 200 300 all
-45891 waitgone * 180 200 300 400
-45892 killhouse USSR_House 3
-45892 killhouse Latin_House 3
-45892 killhouse PsiCorps_House 3
-45892 killhouse ScorpionCell_House 3
-45892 killhouse Chinese_House 3
-45892 killhouse UnitedStates2_House 3
-45892 killhouse Latin2_House 3
-45892 killhouse Nuke_House 3
-45892 killhouse Guild1_House 3
-45892 killhouse Guild2_House 3
-45892 killhouse Guild3_House 3
-45892 place MTNK
-45892 produce MTNK
-45892 place MGTK
-45892 produce MGTK
-45892 strikeobj * 180 200 300 all
-45893 waitgone * 180 200 300 400
-45894 killhouse USSR_House 3
-45894 killhouse Latin_House 3
-45894 killhouse PsiCorps_House 3
-45894 killhouse ScorpionCell_House 3
-45894 killhouse Chinese_House 3
-45894 killhouse UnitedStates2_House 3
-45894 killhouse Latin2_House 3
-45894 killhouse Nuke_House 3
-45894 killhouse Guild1_House 3
-45894 killhouse Guild2_House 3
-45894 killhouse Guild3_House 3
-45894 place MTNK
-45894 produce MTNK
-45894 place MGTK
-45894 produce MGTK
-45894 strikeobj * 180 200 300 all
-45895 waitgone * 180 200 300 400
-45896 strikeobj GACNST 180 200 300 all
-45896 strikeobj NACNST 180 200 300 all
-45896 strikeobj YACNST 180 200 300 all
-45896 strikeobj GAWEAP 180 200 300 all
-45896 strikeobj NAWEAP 180 200 300 all
+45890 strikeobj YACNST 180 200 300 all
+45891 waitgone YACNST 180 200 300 700
+45892 strikeobj YACNST 180 200 300 all
+45893 waitgone YACNST 180 200 300 700
+45894 strikeobj YACNST 180 200 300 all
+45895 waitgone YACNST 180 200 300 700
 45896 strikeobj YAWEAP 180 200 300 all
-45896 strikeobj GAAIRC 180 200 300 all
-45896 strikeobj GAYARD 180 200 300 all
-45896 strikeobj NAYARD 180 200 300 all
-45896 strikeobj YAYARD 180 200 300 all
-45896 strikeobj GAPILE 180 200 300 all
-45896 strikeobj NAHAND 180 200 300 all
-45896 strikeobj YABRCK 180 200 300 all
-45896 killhouse USSR_House 3
-45896 killhouse Latin_House 3
-45896 killhouse PsiCorps_House 3
-45896 killhouse ScorpionCell_House 3
-45896 killhouse Chinese_House 3
-45896 killhouse UnitedStates2_House 3
-45896 killhouse Latin2_House 3
-45896 killhouse Nuke_House 3
-45896 killhouse Guild1_House 3
-45896 killhouse Guild2_House 3
-45896 killhouse Guild3_House 3
-45896 place MTNK
-45896 produce MTNK
-45896 place MGTK
-45896 produce MGTK
-46096 killhouse USSR_House 3
-46096 killhouse Latin_House 3
-46096 killhouse PsiCorps_House 3
-46096 killhouse ScorpionCell_House 3
-46096 killhouse Chinese_House 3
-46096 killhouse UnitedStates2_House 3
-46096 killhouse Latin2_House 3
-46096 killhouse Nuke_House 3
-46096 killhouse Guild1_House 3
-46096 killhouse Guild2_House 3
-46096 killhouse Guild3_House 3
-46096 place MTNK
-46096 produce MTNK
-46096 place MGTK
-46096 produce MGTK
-46296 killhouse USSR_House 3
-46296 killhouse Latin_House 3
-46296 killhouse PsiCorps_House 3
-46296 killhouse ScorpionCell_House 3
-46296 killhouse Chinese_House 3
-46296 killhouse UnitedStates2_House 3
-46296 killhouse Latin2_House 3
-46296 killhouse Nuke_House 3
-46296 killhouse Guild1_House 3
-46296 killhouse Guild2_House 3
-46296 killhouse Guild3_House 3
-46296 place MTNK
-46296 produce MTNK
-46296 place MGTK
-46296 produce MGTK
-46496 killhouse USSR_House 3
-46496 killhouse Latin_House 3
-46496 killhouse PsiCorps_House 3
-46496 killhouse ScorpionCell_House 3
-46496 killhouse Chinese_House 3
-46496 killhouse UnitedStates2_House 3
-46496 killhouse Latin2_House 3
-46496 killhouse Nuke_House 3
-46496 killhouse Guild1_House 3
-46496 killhouse Guild2_House 3
-46496 killhouse Guild3_House 3
-46496 place MTNK
-46496 produce MTNK
-46496 place MGTK
-46496 produce MGTK
-46496 strikeobj * 180 200 300 all
-46497 waitgone * 180 200 300 400
-46498 killhouse USSR_House 3
-46498 killhouse Latin_House 3
-46498 killhouse PsiCorps_House 3
-46498 killhouse ScorpionCell_House 3
-46498 killhouse Chinese_House 3
-46498 killhouse UnitedStates2_House 3
-46498 killhouse Latin2_House 3
-46498 killhouse Nuke_House 3
-46498 killhouse Guild1_House 3
-46498 killhouse Guild2_House 3
-46498 killhouse Guild3_House 3
-46498 place MTNK
-46498 produce MTNK
-46498 place MGTK
-46498 produce MGTK
-46498 strikeobj * 180 200 300 all
-46499 waitgone * 180 200 300 400
-46500 killhouse USSR_House 3
-46500 killhouse Latin_House 3
-46500 killhouse PsiCorps_House 3
-46500 killhouse ScorpionCell_House 3
-46500 killhouse Chinese_House 3
-46500 killhouse UnitedStates2_House 3
-46500 killhouse Latin2_House 3
-46500 killhouse Nuke_House 3
-46500 killhouse Guild1_House 3
-46500 killhouse Guild2_House 3
-46500 killhouse Guild3_House 3
-46500 place MTNK
-46500 produce MTNK
-46500 place MGTK
-46500 produce MGTK
-46500 strikeobj * 180 200 300 all
-46501 waitgone * 180 200 300 400
-46502 killhouse USSR_House 3
-46502 killhouse Latin_House 3
-46502 killhouse PsiCorps_House 3
-46502 killhouse ScorpionCell_House 3
-46502 killhouse Chinese_House 3
-46502 killhouse UnitedStates2_House 3
-46502 killhouse Latin2_House 3
-46502 killhouse Nuke_House 3
-46502 killhouse Guild1_House 3
-46502 killhouse Guild2_House 3
-46502 killhouse Guild3_House 3
-46502 place MTNK
-46502 produce MTNK
-46502 place MGTK
-46502 produce MGTK
-46502 strikeobj * 180 200 300 all
-46503 waitgone * 180 200 300 400
-46504 strikeobj GACNST 180 200 300 all
-46504 strikeobj NACNST 180 200 300 all
-46504 strikeobj YACNST 180 200 300 all
-46504 strikeobj GAWEAP 180 200 300 all
-46504 strikeobj NAWEAP 180 200 300 all
-46504 strikeobj YAWEAP 180 200 300 all
-46504 strikeobj GAAIRC 180 200 300 all
-46504 strikeobj GAYARD 180 200 300 all
-46504 strikeobj NAYARD 180 200 300 all
-46504 strikeobj YAYARD 180 200 300 all
-46504 strikeobj GAPILE 180 200 300 all
-46504 strikeobj NAHAND 180 200 300 all
-46504 strikeobj YABRCK 180 200 300 all
-46504 killhouse USSR_House 3
-46504 killhouse Latin_House 3
-46504 killhouse PsiCorps_House 3
-46504 killhouse ScorpionCell_House 3
-46504 killhouse Chinese_House 3
-46504 killhouse UnitedStates2_House 3
-46504 killhouse Latin2_House 3
-46504 killhouse Nuke_House 3
-46504 killhouse Guild1_House 3
-46504 killhouse Guild2_House 3
-46504 killhouse Guild3_House 3
-46504 place MTNK
-46504 produce MTNK
-46504 place MGTK
-46504 produce MGTK
-46704 killhouse USSR_House 3
-46704 killhouse Latin_House 3
-46704 killhouse PsiCorps_House 3
-46704 killhouse ScorpionCell_House 3
-46704 killhouse Chinese_House 3
-46704 killhouse UnitedStates2_House 3
-46704 killhouse Latin2_House 3
-46704 killhouse Nuke_House 3
-46704 killhouse Guild1_House 3
-46704 killhouse Guild2_House 3
-46704 killhouse Guild3_House 3
-46704 place MTNK
-46704 produce MTNK
-46704 place MGTK
-46704 produce MGTK
-46904 killhouse USSR_House 3
-46904 killhouse Latin_House 3
-46904 killhouse PsiCorps_House 3
-46904 killhouse ScorpionCell_House 3
-46904 killhouse Chinese_House 3
-46904 killhouse UnitedStates2_House 3
-46904 killhouse Latin2_House 3
-46904 killhouse Nuke_House 3
-46904 killhouse Guild1_House 3
-46904 killhouse Guild2_House 3
-46904 killhouse Guild3_House 3
-46904 place MTNK
-46904 produce MTNK
-46904 place MGTK
-46904 produce MGTK
-47104 killhouse USSR_House 3
-47104 killhouse Latin_House 3
-47104 killhouse PsiCorps_House 3
-47104 killhouse ScorpionCell_House 3
-47104 killhouse Chinese_House 3
-47104 killhouse UnitedStates2_House 3
-47104 killhouse Latin2_House 3
-47104 killhouse Nuke_House 3
-47104 killhouse Guild1_House 3
-47104 killhouse Guild2_House 3
-47104 killhouse Guild3_House 3
-47104 place MTNK
-47104 produce MTNK
-47104 place MGTK
-47104 produce MGTK
-47104 strikeobj * 180 200 300 all
-47105 waitgone * 180 200 300 400
-47106 killhouse USSR_House 3
-47106 killhouse Latin_House 3
-47106 killhouse PsiCorps_House 3
-47106 killhouse ScorpionCell_House 3
-47106 killhouse Chinese_House 3
-47106 killhouse UnitedStates2_House 3
-47106 killhouse Latin2_House 3
-47106 killhouse Nuke_House 3
-47106 killhouse Guild1_House 3
-47106 killhouse Guild2_House 3
-47106 killhouse Guild3_House 3
-47106 place MTNK
-47106 produce MTNK
-47106 place MGTK
-47106 produce MGTK
-47106 strikeobj * 180 200 300 all
-47107 waitgone * 180 200 300 400
-47108 killhouse USSR_House 3
-47108 killhouse Latin_House 3
-47108 killhouse PsiCorps_House 3
-47108 killhouse ScorpionCell_House 3
-47108 killhouse Chinese_House 3
-47108 killhouse UnitedStates2_House 3
-47108 killhouse Latin2_House 3
-47108 killhouse Nuke_House 3
-47108 killhouse Guild1_House 3
-47108 killhouse Guild2_House 3
-47108 killhouse Guild3_House 3
-47108 place MTNK
-47108 produce MTNK
-47108 place MGTK
-47108 produce MGTK
-47108 strikeobj * 180 200 300 all
-47109 waitgone * 180 200 300 400
-47110 killhouse USSR_House 3
-47110 killhouse Latin_House 3
-47110 killhouse PsiCorps_House 3
-47110 killhouse ScorpionCell_House 3
-47110 killhouse Chinese_House 3
-47110 killhouse UnitedStates2_House 3
-47110 killhouse Latin2_House 3
-47110 killhouse Nuke_House 3
-47110 killhouse Guild1_House 3
-47110 killhouse Guild2_House 3
-47110 killhouse Guild3_House 3
-47110 place MTNK
-47110 produce MTNK
-47110 place MGTK
-47110 produce MGTK
-47110 strikeobj * 180 200 300 all
-47111 waitgone * 180 200 300 400
-47112 strikeobj GACNST 180 200 300 all
-47112 strikeobj NACNST 180 200 300 all
-47112 strikeobj YACNST 180 200 300 all
-47112 strikeobj GAWEAP 180 200 300 all
-47112 strikeobj NAWEAP 180 200 300 all
-47112 strikeobj YAWEAP 180 200 300 all
-47112 strikeobj GAAIRC 180 200 300 all
-47112 strikeobj GAYARD 180 200 300 all
-47112 strikeobj NAYARD 180 200 300 all
-47112 strikeobj YAYARD 180 200 300 all
-47112 strikeobj GAPILE 180 200 300 all
-47112 strikeobj NAHAND 180 200 300 all
-47112 strikeobj YABRCK 180 200 300 all
-47112 killhouse USSR_House 3
-47112 killhouse Latin_House 3
-47112 killhouse PsiCorps_House 3
-47112 killhouse ScorpionCell_House 3
-47112 killhouse Chinese_House 3
-47112 killhouse UnitedStates2_House 3
-47112 killhouse Latin2_House 3
-47112 killhouse Nuke_House 3
-47112 killhouse Guild1_House 3
-47112 killhouse Guild2_House 3
-47112 killhouse Guild3_House 3
-47112 place MTNK
-47112 produce MTNK
-47112 place MGTK
-47112 produce MGTK
-47312 killhouse USSR_House 3
-47312 killhouse Latin_House 3
-47312 killhouse PsiCorps_House 3
-47312 killhouse ScorpionCell_House 3
-47312 killhouse Chinese_House 3
-47312 killhouse UnitedStates2_House 3
-47312 killhouse Latin2_House 3
-47312 killhouse Nuke_House 3
-47312 killhouse Guild1_House 3
-47312 killhouse Guild2_House 3
-47312 killhouse Guild3_House 3
-47312 place MTNK
-47312 produce MTNK
-47312 place MGTK
-47312 produce MGTK
-47512 killhouse USSR_House 3
-47512 killhouse Latin_House 3
-47512 killhouse PsiCorps_House 3
-47512 killhouse ScorpionCell_House 3
-47512 killhouse Chinese_House 3
-47512 killhouse UnitedStates2_House 3
-47512 killhouse Latin2_House 3
-47512 killhouse Nuke_House 3
-47512 killhouse Guild1_House 3
-47512 killhouse Guild2_House 3
-47512 killhouse Guild3_House 3
-47512 place MTNK
-47512 produce MTNK
-47512 place MGTK
-47512 produce MGTK
-47712 killhouse USSR_House 3
-47712 killhouse Latin_House 3
-47712 killhouse PsiCorps_House 3
-47712 killhouse ScorpionCell_House 3
-47712 killhouse Chinese_House 3
-47712 killhouse UnitedStates2_House 3
-47712 killhouse Latin2_House 3
-47712 killhouse Nuke_House 3
-47712 killhouse Guild1_House 3
-47712 killhouse Guild2_House 3
-47712 killhouse Guild3_House 3
-47712 place MTNK
-47712 produce MTNK
-47712 place MGTK
-47712 produce MGTK
-47712 strikeobj * 180 200 300 all
-47713 waitgone * 180 200 300 400
-47714 killhouse USSR_House 3
-47714 killhouse Latin_House 3
-47714 killhouse PsiCorps_House 3
-47714 killhouse ScorpionCell_House 3
-47714 killhouse Chinese_House 3
-47714 killhouse UnitedStates2_House 3
-47714 killhouse Latin2_House 3
-47714 killhouse Nuke_House 3
-47714 killhouse Guild1_House 3
-47714 killhouse Guild2_House 3
-47714 killhouse Guild3_House 3
-47714 place MTNK
-47714 produce MTNK
-47714 place MGTK
-47714 produce MGTK
-47714 strikeobj * 180 200 300 all
-47715 waitgone * 180 200 300 400
-47716 killhouse USSR_House 3
-47716 killhouse Latin_House 3
-47716 killhouse PsiCorps_House 3
-47716 killhouse ScorpionCell_House 3
-47716 killhouse Chinese_House 3
-47716 killhouse UnitedStates2_House 3
-47716 killhouse Latin2_House 3
-47716 killhouse Nuke_House 3
-47716 killhouse Guild1_House 3
-47716 killhouse Guild2_House 3
-47716 killhouse Guild3_House 3
-47716 place MTNK
-47716 produce MTNK
-47716 place MGTK
-47716 produce MGTK
-47716 strikeobj * 180 200 300 all
-47717 waitgone * 180 200 300 400
-47718 killhouse USSR_House 3
-47718 killhouse Latin_House 3
-47718 killhouse PsiCorps_House 3
-47718 killhouse ScorpionCell_House 3
-47718 killhouse Chinese_House 3
-47718 killhouse UnitedStates2_House 3
-47718 killhouse Latin2_House 3
-47718 killhouse Nuke_House 3
-47718 killhouse Guild1_House 3
-47718 killhouse Guild2_House 3
-47718 killhouse Guild3_House 3
-47718 place MTNK
-47718 produce MTNK
-47718 place MGTK
-47718 produce MGTK
-47718 strikeobj * 180 200 300 all
-47719 waitgone * 180 200 300 400
-47720 strikeobj GACNST 180 200 300 all
-47720 strikeobj NACNST 180 200 300 all
-47720 strikeobj YACNST 180 200 300 all
-47720 strikeobj GAWEAP 180 200 300 all
-47720 strikeobj NAWEAP 180 200 300 all
-47720 strikeobj YAWEAP 180 200 300 all
-47720 strikeobj GAAIRC 180 200 300 all
-47720 strikeobj GAYARD 180 200 300 all
-47720 strikeobj NAYARD 180 200 300 all
-47720 strikeobj YAYARD 180 200 300 all
-47720 strikeobj GAPILE 180 200 300 all
-47720 strikeobj NAHAND 180 200 300 all
-47720 strikeobj YABRCK 180 200 300 all
-47720 killhouse USSR_House 3
-47720 killhouse Latin_House 3
-47720 killhouse PsiCorps_House 3
-47720 killhouse ScorpionCell_House 3
-47720 killhouse Chinese_House 3
-47720 killhouse UnitedStates2_House 3
-47720 killhouse Latin2_House 3
-47720 killhouse Nuke_House 3
-47720 killhouse Guild1_House 3
-47720 killhouse Guild2_House 3
-47720 killhouse Guild3_House 3
-47720 place MTNK
-47720 produce MTNK
-47720 place MGTK
-47720 produce MGTK
-47920 killhouse USSR_House 3
-47920 killhouse Latin_House 3
-47920 killhouse PsiCorps_House 3
-47920 killhouse ScorpionCell_House 3
-47920 killhouse Chinese_House 3
-47920 killhouse UnitedStates2_House 3
-47920 killhouse Latin2_House 3
-47920 killhouse Nuke_House 3
-47920 killhouse Guild1_House 3
-47920 killhouse Guild2_House 3
-47920 killhouse Guild3_House 3
-47920 place MTNK
-47920 produce MTNK
-47920 place MGTK
-47920 produce MGTK
-48120 killhouse USSR_House 3
-48120 killhouse Latin_House 3
-48120 killhouse PsiCorps_House 3
-48120 killhouse ScorpionCell_House 3
-48120 killhouse Chinese_House 3
-48120 killhouse UnitedStates2_House 3
-48120 killhouse Latin2_House 3
-48120 killhouse Nuke_House 3
-48120 killhouse Guild1_House 3
-48120 killhouse Guild2_House 3
-48120 killhouse Guild3_House 3
-48120 place MTNK
-48120 produce MTNK
-48120 place MGTK
-48120 produce MGTK
-48320 killhouse USSR_House 3
-48320 killhouse Latin_House 3
-48320 killhouse PsiCorps_House 3
-48320 killhouse ScorpionCell_House 3
-48320 killhouse Chinese_House 3
-48320 killhouse UnitedStates2_House 3
-48320 killhouse Latin2_House 3
-48320 killhouse Nuke_House 3
-48320 killhouse Guild1_House 3
-48320 killhouse Guild2_House 3
-48320 killhouse Guild3_House 3
-48320 place MTNK
-48320 produce MTNK
-48320 place MGTK
-48320 produce MGTK
-48320 strikeobj * 180 200 300 all
-48321 waitgone * 180 200 300 400
-48322 killhouse USSR_House 3
-48322 killhouse Latin_House 3
-48322 killhouse PsiCorps_House 3
-48322 killhouse ScorpionCell_House 3
-48322 killhouse Chinese_House 3
-48322 killhouse UnitedStates2_House 3
-48322 killhouse Latin2_House 3
-48322 killhouse Nuke_House 3
-48322 killhouse Guild1_House 3
-48322 killhouse Guild2_House 3
-48322 killhouse Guild3_House 3
-48322 place MTNK
-48322 produce MTNK
-48322 place MGTK
-48322 produce MGTK
-48322 strikeobj * 180 200 300 all
-48323 waitgone * 180 200 300 400
-48324 killhouse USSR_House 3
-48324 killhouse Latin_House 3
-48324 killhouse PsiCorps_House 3
-48324 killhouse ScorpionCell_House 3
-48324 killhouse Chinese_House 3
-48324 killhouse UnitedStates2_House 3
-48324 killhouse Latin2_House 3
-48324 killhouse Nuke_House 3
-48324 killhouse Guild1_House 3
-48324 killhouse Guild2_House 3
-48324 killhouse Guild3_House 3
-48324 place MTNK
-48324 produce MTNK
-48324 place MGTK
-48324 produce MGTK
-48324 strikeobj * 180 200 300 all
-48325 waitgone * 180 200 300 400
-48326 killhouse USSR_House 3
-48326 killhouse Latin_House 3
-48326 killhouse PsiCorps_House 3
-48326 killhouse ScorpionCell_House 3
-48326 killhouse Chinese_House 3
-48326 killhouse UnitedStates2_House 3
-48326 killhouse Latin2_House 3
-48326 killhouse Nuke_House 3
-48326 killhouse Guild1_House 3
-48326 killhouse Guild2_House 3
-48326 killhouse Guild3_House 3
-48326 place MTNK
-48326 produce MTNK
-48326 place MGTK
-48326 produce MGTK
-48326 strikeobj * 180 200 300 all
-48327 waitgone * 180 200 300 400
-48328 strikeobj GACNST 180 200 300 all
-48328 strikeobj NACNST 180 200 300 all
-48328 strikeobj YACNST 180 200 300 all
-48328 strikeobj GAWEAP 180 200 300 all
-48328 strikeobj NAWEAP 180 200 300 all
-48328 strikeobj YAWEAP 180 200 300 all
-48328 strikeobj GAAIRC 180 200 300 all
-48328 strikeobj GAYARD 180 200 300 all
-48328 strikeobj NAYARD 180 200 300 all
-48328 strikeobj YAYARD 180 200 300 all
-48328 strikeobj GAPILE 180 200 300 all
-48328 strikeobj NAHAND 180 200 300 all
-48328 strikeobj YABRCK 180 200 300 all
-48328 killhouse USSR_House 3
-48328 killhouse Latin_House 3
-48328 killhouse PsiCorps_House 3
-48328 killhouse ScorpionCell_House 3
-48328 killhouse Chinese_House 3
-48328 killhouse UnitedStates2_House 3
-48328 killhouse Latin2_House 3
-48328 killhouse Nuke_House 3
-48328 killhouse Guild1_House 3
-48328 killhouse Guild2_House 3
-48328 killhouse Guild3_House 3
-48328 place MTNK
-48328 produce MTNK
-48328 place MGTK
-48328 produce MGTK
-48528 killhouse USSR_House 3
-48528 killhouse Latin_House 3
-48528 killhouse PsiCorps_House 3
-48528 killhouse ScorpionCell_House 3
-48528 killhouse Chinese_House 3
-48528 killhouse UnitedStates2_House 3
-48528 killhouse Latin2_House 3
-48528 killhouse Nuke_House 3
-48528 killhouse Guild1_House 3
-48528 killhouse Guild2_House 3
-48528 killhouse Guild3_House 3
-48528 place MTNK
-48528 produce MTNK
-48528 place MGTK
-48528 produce MGTK
-48728 killhouse USSR_House 3
-48728 killhouse Latin_House 3
-48728 killhouse PsiCorps_House 3
-48728 killhouse ScorpionCell_House 3
-48728 killhouse Chinese_House 3
-48728 killhouse UnitedStates2_House 3
-48728 killhouse Latin2_House 3
-48728 killhouse Nuke_House 3
-48728 killhouse Guild1_House 3
-48728 killhouse Guild2_House 3
-48728 killhouse Guild3_House 3
-48728 place MTNK
-48728 produce MTNK
-48728 place MGTK
-48728 produce MGTK
-48928 killhouse USSR_House 3
-48928 killhouse Latin_House 3
-48928 killhouse PsiCorps_House 3
-48928 killhouse ScorpionCell_House 3
-48928 killhouse Chinese_House 3
-48928 killhouse UnitedStates2_House 3
-48928 killhouse Latin2_House 3
-48928 killhouse Nuke_House 3
-48928 killhouse Guild1_House 3
-48928 killhouse Guild2_House 3
-48928 killhouse Guild3_House 3
-48928 place MTNK
-48928 produce MTNK
-48928 place MGTK
-48928 produce MGTK
-48928 strikeobj * 180 200 300 all
-48929 waitgone * 180 200 300 400
-48931 waittrigger 01000312 3000
-49232 quit
+45897 waitgone YAWEAP 180 200 300 700
+45898 strikeobj YAWEAP 180 200 300 all
+45899 waitgone YAWEAP 180 200 300 700
+45900 strikeobj YAWEAP 180 200 300 all
+45901 waitgone YAWEAP 180 200 300 700
+45902 strikeobj YABRCK 180 200 300 all
+45903 waitgone YABRCK 180 200 300 700
+45904 strikeobj YABRCK 180 200 300 all
+45905 waitgone YABRCK 180 200 300 700
+45906 strikeobj YABRCK 180 200 300 all
+45907 waitgone YABRCK 180 200 300 700
+45908 strikeobj GACNST 180 200 300 all
+45909 waitgone GACNST 180 200 300 700
+45910 strikeobj GACNST 180 200 300 all
+45911 waitgone GACNST 180 200 300 700
+45912 strikeobj GACNST 180 200 300 all
+45913 waitgone GACNST 180 200 300 700
+45914 strikeobj NACNST 180 200 300 all
+45915 waitgone NACNST 180 200 300 700
+45916 strikeobj NACNST 180 200 300 all
+45917 waitgone NACNST 180 200 300 700
+45918 strikeobj NACNST 180 200 300 all
+45919 waitgone NACNST 180 200 300 700
+45920 strikeobj GAWEAP 180 200 300 all
+45921 waitgone GAWEAP 180 200 300 700
+45922 strikeobj GAWEAP 180 200 300 all
+45923 waitgone GAWEAP 180 200 300 700
+45924 strikeobj GAWEAP 180 200 300 all
+45925 waitgone GAWEAP 180 200 300 700
+45926 strikeobj NAWEAP 180 200 300 all
+45927 waitgone NAWEAP 180 200 300 700
+45928 strikeobj NAWEAP 180 200 300 all
+45929 waitgone NAWEAP 180 200 300 700
+45930 strikeobj NAWEAP 180 200 300 all
+45931 waitgone NAWEAP 180 200 300 700
+45932 strikeobj GAPILE 180 200 300 all
+45933 waitgone GAPILE 180 200 300 700
+45934 strikeobj GAPILE 180 200 300 all
+45935 waitgone GAPILE 180 200 300 700
+45936 strikeobj GAPILE 180 200 300 all
+45937 waitgone GAPILE 180 200 300 700
+45938 strikeobj NAHAND 180 200 300 all
+45939 waitgone NAHAND 180 200 300 700
+45940 strikeobj NAHAND 180 200 300 all
+45941 waitgone NAHAND 180 200 300 700
+45942 strikeobj NAHAND 180 200 300 all
+45943 waitgone NAHAND 180 200 300 700
+45944 strikeobj GAAIRC 180 200 300 all
+45945 waitgone GAAIRC 180 200 300 700
+45946 strikeobj GAAIRC 180 200 300 all
+45947 waitgone GAAIRC 180 200 300 700
+45948 strikeobj GAAIRC 180 200 300 all
+45949 waitgone GAAIRC 180 200 300 700
+45950 strikeobj GAYARD 180 200 300 all
+45951 waitgone GAYARD 180 200 300 700
+45952 strikeobj GAYARD 180 200 300 all
+45953 waitgone GAYARD 180 200 300 700
+45954 strikeobj GAYARD 180 200 300 all
+45955 waitgone GAYARD 180 200 300 700
+45956 strikeobj NAYARD 180 200 300 all
+45957 waitgone NAYARD 180 200 300 700
+45958 strikeobj NAYARD 180 200 300 all
+45959 waitgone NAYARD 180 200 300 700
+45960 strikeobj NAYARD 180 200 300 all
+45961 waitgone NAYARD 180 200 300 700
+45962 strikeobj YAYARD 180 200 300 all
+45963 waitgone YAYARD 180 200 300 700
+45964 strikeobj YAYARD 180 200 300 all
+45965 waitgone YAYARD 180 200 300 700
+45966 strikeobj YAYARD 180 200 300 all
+45967 waitgone YAYARD 180 200 300 700
+45968 strikeobj * 180 200 300 all
+45969 waitgone * 180 200 300 400
+45970 strikeobj * 180 200 300 all
+45971 waitgone * 180 200 300 400
+45972 strikeobj * 180 200 300 all
+45973 waitgone * 180 200 300 400
+45974 strikeobj * 180 200 300 all
+45975 waitgone * 180 200 300 400
+45976 strikeobj * 180 200 300 all
+45977 waitgone * 180 200 300 400
+45978 strikeobj * 180 200 300 all
+45979 waitgone * 180 200 300 400
+45980 strikeobj YACNST 180 200 300 all
+45981 waitgone YACNST 180 200 300 700
+45982 strikeobj YACNST 180 200 300 all
+45983 waitgone YACNST 180 200 300 700
+45984 strikeobj YACNST 180 200 300 all
+45985 waitgone YACNST 180 200 300 700
+45986 strikeobj YAWEAP 180 200 300 all
+45987 waitgone YAWEAP 180 200 300 700
+45988 strikeobj YAWEAP 180 200 300 all
+45989 waitgone YAWEAP 180 200 300 700
+45990 strikeobj YAWEAP 180 200 300 all
+45991 waitgone YAWEAP 180 200 300 700
+45992 strikeobj YABRCK 180 200 300 all
+45993 waitgone YABRCK 180 200 300 700
+45994 strikeobj YABRCK 180 200 300 all
+45995 waitgone YABRCK 180 200 300 700
+45996 strikeobj YABRCK 180 200 300 all
+45997 waitgone YABRCK 180 200 300 700
+45998 strikeobj GACNST 180 200 300 all
+45999 waitgone GACNST 180 200 300 700
+46000 strikeobj GACNST 180 200 300 all
+46001 waitgone GACNST 180 200 300 700
+46002 strikeobj GACNST 180 200 300 all
+46003 waitgone GACNST 180 200 300 700
+46004 strikeobj NACNST 180 200 300 all
+46005 waitgone NACNST 180 200 300 700
+46006 strikeobj NACNST 180 200 300 all
+46007 waitgone NACNST 180 200 300 700
+46008 strikeobj NACNST 180 200 300 all
+46009 waitgone NACNST 180 200 300 700
+46010 strikeobj GAWEAP 180 200 300 all
+46011 waitgone GAWEAP 180 200 300 700
+46012 strikeobj GAWEAP 180 200 300 all
+46013 waitgone GAWEAP 180 200 300 700
+46014 strikeobj GAWEAP 180 200 300 all
+46015 waitgone GAWEAP 180 200 300 700
+46016 strikeobj NAWEAP 180 200 300 all
+46017 waitgone NAWEAP 180 200 300 700
+46018 strikeobj NAWEAP 180 200 300 all
+46019 waitgone NAWEAP 180 200 300 700
+46020 strikeobj NAWEAP 180 200 300 all
+46021 waitgone NAWEAP 180 200 300 700
+46022 strikeobj GAPILE 180 200 300 all
+46023 waitgone GAPILE 180 200 300 700
+46024 strikeobj GAPILE 180 200 300 all
+46025 waitgone GAPILE 180 200 300 700
+46026 strikeobj GAPILE 180 200 300 all
+46027 waitgone GAPILE 180 200 300 700
+46028 strikeobj NAHAND 180 200 300 all
+46029 waitgone NAHAND 180 200 300 700
+46030 strikeobj NAHAND 180 200 300 all
+46031 waitgone NAHAND 180 200 300 700
+46032 strikeobj NAHAND 180 200 300 all
+46033 waitgone NAHAND 180 200 300 700
+46034 strikeobj GAAIRC 180 200 300 all
+46035 waitgone GAAIRC 180 200 300 700
+46036 strikeobj GAAIRC 180 200 300 all
+46037 waitgone GAAIRC 180 200 300 700
+46038 strikeobj GAAIRC 180 200 300 all
+46039 waitgone GAAIRC 180 200 300 700
+46040 strikeobj GAYARD 180 200 300 all
+46041 waitgone GAYARD 180 200 300 700
+46042 strikeobj GAYARD 180 200 300 all
+46043 waitgone GAYARD 180 200 300 700
+46044 strikeobj GAYARD 180 200 300 all
+46045 waitgone GAYARD 180 200 300 700
+46046 strikeobj NAYARD 180 200 300 all
+46047 waitgone NAYARD 180 200 300 700
+46048 strikeobj NAYARD 180 200 300 all
+46049 waitgone NAYARD 180 200 300 700
+46050 strikeobj NAYARD 180 200 300 all
+46051 waitgone NAYARD 180 200 300 700
+46052 strikeobj YAYARD 180 200 300 all
+46053 waitgone YAYARD 180 200 300 700
+46054 strikeobj YAYARD 180 200 300 all
+46055 waitgone YAYARD 180 200 300 700
+46056 strikeobj YAYARD 180 200 300 all
+46057 waitgone YAYARD 180 200 300 700
+46058 strikeobj * 180 200 300 all
+46059 waitgone * 180 200 300 400
+46060 strikeobj * 180 200 300 all
+46061 waitgone * 180 200 300 400
+46062 strikeobj * 180 200 300 all
+46063 waitgone * 180 200 300 400
+46064 strikeobj * 180 200 300 all
+46065 waitgone * 180 200 300 400
+46066 strikeobj * 180 200 300 all
+46067 waitgone * 180 200 300 400
+46068 strikeobj * 180 200 300 all
+46069 waitgone * 180 200 300 400
+46070 strikeobj YACNST 180 200 300 all
+46071 waitgone YACNST 180 200 300 700
+46072 strikeobj YACNST 180 200 300 all
+46073 waitgone YACNST 180 200 300 700
+46074 strikeobj YACNST 180 200 300 all
+46075 waitgone YACNST 180 200 300 700
+46076 strikeobj YAWEAP 180 200 300 all
+46077 waitgone YAWEAP 180 200 300 700
+46078 strikeobj YAWEAP 180 200 300 all
+46079 waitgone YAWEAP 180 200 300 700
+46080 strikeobj YAWEAP 180 200 300 all
+46081 waitgone YAWEAP 180 200 300 700
+46082 strikeobj YABRCK 180 200 300 all
+46083 waitgone YABRCK 180 200 300 700
+46084 strikeobj YABRCK 180 200 300 all
+46085 waitgone YABRCK 180 200 300 700
+46086 strikeobj YABRCK 180 200 300 all
+46087 waitgone YABRCK 180 200 300 700
+46088 strikeobj GACNST 180 200 300 all
+46089 waitgone GACNST 180 200 300 700
+46090 strikeobj GACNST 180 200 300 all
+46091 waitgone GACNST 180 200 300 700
+46092 strikeobj GACNST 180 200 300 all
+46093 waitgone GACNST 180 200 300 700
+46094 strikeobj NACNST 180 200 300 all
+46095 waitgone NACNST 180 200 300 700
+46096 strikeobj NACNST 180 200 300 all
+46097 waitgone NACNST 180 200 300 700
+46098 strikeobj NACNST 180 200 300 all
+46099 waitgone NACNST 180 200 300 700
+46100 strikeobj GAWEAP 180 200 300 all
+46101 waitgone GAWEAP 180 200 300 700
+46102 strikeobj GAWEAP 180 200 300 all
+46103 waitgone GAWEAP 180 200 300 700
+46104 strikeobj GAWEAP 180 200 300 all
+46105 waitgone GAWEAP 180 200 300 700
+46106 strikeobj NAWEAP 180 200 300 all
+46107 waitgone NAWEAP 180 200 300 700
+46108 strikeobj NAWEAP 180 200 300 all
+46109 waitgone NAWEAP 180 200 300 700
+46110 strikeobj NAWEAP 180 200 300 all
+46111 waitgone NAWEAP 180 200 300 700
+46112 strikeobj GAPILE 180 200 300 all
+46113 waitgone GAPILE 180 200 300 700
+46114 strikeobj GAPILE 180 200 300 all
+46115 waitgone GAPILE 180 200 300 700
+46116 strikeobj GAPILE 180 200 300 all
+46117 waitgone GAPILE 180 200 300 700
+46118 strikeobj NAHAND 180 200 300 all
+46119 waitgone NAHAND 180 200 300 700
+46120 strikeobj NAHAND 180 200 300 all
+46121 waitgone NAHAND 180 200 300 700
+46122 strikeobj NAHAND 180 200 300 all
+46123 waitgone NAHAND 180 200 300 700
+46124 strikeobj GAAIRC 180 200 300 all
+46125 waitgone GAAIRC 180 200 300 700
+46126 strikeobj GAAIRC 180 200 300 all
+46127 waitgone GAAIRC 180 200 300 700
+46128 strikeobj GAAIRC 180 200 300 all
+46129 waitgone GAAIRC 180 200 300 700
+46130 strikeobj GAYARD 180 200 300 all
+46131 waitgone GAYARD 180 200 300 700
+46132 strikeobj GAYARD 180 200 300 all
+46133 waitgone GAYARD 180 200 300 700
+46134 strikeobj GAYARD 180 200 300 all
+46135 waitgone GAYARD 180 200 300 700
+46136 strikeobj NAYARD 180 200 300 all
+46137 waitgone NAYARD 180 200 300 700
+46138 strikeobj NAYARD 180 200 300 all
+46139 waitgone NAYARD 180 200 300 700
+46140 strikeobj NAYARD 180 200 300 all
+46141 waitgone NAYARD 180 200 300 700
+46142 strikeobj YAYARD 180 200 300 all
+46143 waitgone YAYARD 180 200 300 700
+46144 strikeobj YAYARD 180 200 300 all
+46145 waitgone YAYARD 180 200 300 700
+46146 strikeobj YAYARD 180 200 300 all
+46147 waitgone YAYARD 180 200 300 700
+46148 strikeobj * 180 200 300 all
+46149 waitgone * 180 200 300 400
+46150 strikeobj * 180 200 300 all
+46151 waitgone * 180 200 300 400
+46152 strikeobj * 180 200 300 all
+46153 waitgone * 180 200 300 400
+46154 strikeobj * 180 200 300 all
+46155 waitgone * 180 200 300 400
+46156 strikeobj * 180 200 300 all
+46157 waitgone * 180 200 300 400
+46158 strikeobj * 180 200 300 all
+46159 waitgone * 180 200 300 400
+46160 strikeobj YACNST 180 200 300 all
+46161 waitgone YACNST 180 200 300 700
+46162 strikeobj YACNST 180 200 300 all
+46163 waitgone YACNST 180 200 300 700
+46164 strikeobj YACNST 180 200 300 all
+46165 waitgone YACNST 180 200 300 700
+46166 strikeobj YAWEAP 180 200 300 all
+46167 waitgone YAWEAP 180 200 300 700
+46168 strikeobj YAWEAP 180 200 300 all
+46169 waitgone YAWEAP 180 200 300 700
+46170 strikeobj YAWEAP 180 200 300 all
+46171 waitgone YAWEAP 180 200 300 700
+46172 strikeobj YABRCK 180 200 300 all
+46173 waitgone YABRCK 180 200 300 700
+46174 strikeobj YABRCK 180 200 300 all
+46175 waitgone YABRCK 180 200 300 700
+46176 strikeobj YABRCK 180 200 300 all
+46177 waitgone YABRCK 180 200 300 700
+46178 strikeobj GACNST 180 200 300 all
+46179 waitgone GACNST 180 200 300 700
+46180 strikeobj GACNST 180 200 300 all
+46181 waitgone GACNST 180 200 300 700
+46182 strikeobj GACNST 180 200 300 all
+46183 waitgone GACNST 180 200 300 700
+46184 strikeobj NACNST 180 200 300 all
+46185 waitgone NACNST 180 200 300 700
+46186 strikeobj NACNST 180 200 300 all
+46187 waitgone NACNST 180 200 300 700
+46188 strikeobj NACNST 180 200 300 all
+46189 waitgone NACNST 180 200 300 700
+46190 strikeobj GAWEAP 180 200 300 all
+46191 waitgone GAWEAP 180 200 300 700
+46192 strikeobj GAWEAP 180 200 300 all
+46193 waitgone GAWEAP 180 200 300 700
+46194 strikeobj GAWEAP 180 200 300 all
+46195 waitgone GAWEAP 180 200 300 700
+46196 strikeobj NAWEAP 180 200 300 all
+46197 waitgone NAWEAP 180 200 300 700
+46198 strikeobj NAWEAP 180 200 300 all
+46199 waitgone NAWEAP 180 200 300 700
+46200 strikeobj NAWEAP 180 200 300 all
+46201 waitgone NAWEAP 180 200 300 700
+46202 strikeobj GAPILE 180 200 300 all
+46203 waitgone GAPILE 180 200 300 700
+46204 strikeobj GAPILE 180 200 300 all
+46205 waitgone GAPILE 180 200 300 700
+46206 strikeobj GAPILE 180 200 300 all
+46207 waitgone GAPILE 180 200 300 700
+46208 strikeobj NAHAND 180 200 300 all
+46209 waitgone NAHAND 180 200 300 700
+46210 strikeobj NAHAND 180 200 300 all
+46211 waitgone NAHAND 180 200 300 700
+46212 strikeobj NAHAND 180 200 300 all
+46213 waitgone NAHAND 180 200 300 700
+46214 strikeobj GAAIRC 180 200 300 all
+46215 waitgone GAAIRC 180 200 300 700
+46216 strikeobj GAAIRC 180 200 300 all
+46217 waitgone GAAIRC 180 200 300 700
+46218 strikeobj GAAIRC 180 200 300 all
+46219 waitgone GAAIRC 180 200 300 700
+46220 strikeobj GAYARD 180 200 300 all
+46221 waitgone GAYARD 180 200 300 700
+46222 strikeobj GAYARD 180 200 300 all
+46223 waitgone GAYARD 180 200 300 700
+46224 strikeobj GAYARD 180 200 300 all
+46225 waitgone GAYARD 180 200 300 700
+46226 strikeobj NAYARD 180 200 300 all
+46227 waitgone NAYARD 180 200 300 700
+46228 strikeobj NAYARD 180 200 300 all
+46229 waitgone NAYARD 180 200 300 700
+46230 strikeobj NAYARD 180 200 300 all
+46231 waitgone NAYARD 180 200 300 700
+46232 strikeobj YAYARD 180 200 300 all
+46233 waitgone YAYARD 180 200 300 700
+46234 strikeobj YAYARD 180 200 300 all
+46235 waitgone YAYARD 180 200 300 700
+46236 strikeobj YAYARD 180 200 300 all
+46237 waitgone YAYARD 180 200 300 700
+46238 strikeobj * 180 200 300 all
+46239 waitgone * 180 200 300 400
+46240 strikeobj * 180 200 300 all
+46241 waitgone * 180 200 300 400
+46242 strikeobj * 180 200 300 all
+46243 waitgone * 180 200 300 400
+46244 strikeobj * 180 200 300 all
+46245 waitgone * 180 200 300 400
+46246 strikeobj * 180 200 300 all
+46247 waitgone * 180 200 300 400
+46248 strikeobj * 180 200 300 all
+46249 waitgone * 180 200 300 400
+46250 strikeobj YACNST 180 200 300 all
+46251 waitgone YACNST 180 200 300 700
+46252 strikeobj YACNST 180 200 300 all
+46253 waitgone YACNST 180 200 300 700
+46254 strikeobj YACNST 180 200 300 all
+46255 waitgone YACNST 180 200 300 700
+46256 strikeobj YAWEAP 180 200 300 all
+46257 waitgone YAWEAP 180 200 300 700
+46258 strikeobj YAWEAP 180 200 300 all
+46259 waitgone YAWEAP 180 200 300 700
+46260 strikeobj YAWEAP 180 200 300 all
+46261 waitgone YAWEAP 180 200 300 700
+46262 strikeobj YABRCK 180 200 300 all
+46263 waitgone YABRCK 180 200 300 700
+46264 strikeobj YABRCK 180 200 300 all
+46265 waitgone YABRCK 180 200 300 700
+46266 strikeobj YABRCK 180 200 300 all
+46267 waitgone YABRCK 180 200 300 700
+46268 strikeobj GACNST 180 200 300 all
+46269 waitgone GACNST 180 200 300 700
+46270 strikeobj GACNST 180 200 300 all
+46271 waitgone GACNST 180 200 300 700
+46272 strikeobj GACNST 180 200 300 all
+46273 waitgone GACNST 180 200 300 700
+46274 strikeobj NACNST 180 200 300 all
+46275 waitgone NACNST 180 200 300 700
+46276 strikeobj NACNST 180 200 300 all
+46277 waitgone NACNST 180 200 300 700
+46278 strikeobj NACNST 180 200 300 all
+46279 waitgone NACNST 180 200 300 700
+46280 strikeobj GAWEAP 180 200 300 all
+46281 waitgone GAWEAP 180 200 300 700
+46282 strikeobj GAWEAP 180 200 300 all
+46283 waitgone GAWEAP 180 200 300 700
+46284 strikeobj GAWEAP 180 200 300 all
+46285 waitgone GAWEAP 180 200 300 700
+46286 strikeobj NAWEAP 180 200 300 all
+46287 waitgone NAWEAP 180 200 300 700
+46288 strikeobj NAWEAP 180 200 300 all
+46289 waitgone NAWEAP 180 200 300 700
+46290 strikeobj NAWEAP 180 200 300 all
+46291 waitgone NAWEAP 180 200 300 700
+46292 strikeobj GAPILE 180 200 300 all
+46293 waitgone GAPILE 180 200 300 700
+46294 strikeobj GAPILE 180 200 300 all
+46295 waitgone GAPILE 180 200 300 700
+46296 strikeobj GAPILE 180 200 300 all
+46297 waitgone GAPILE 180 200 300 700
+46298 strikeobj NAHAND 180 200 300 all
+46299 waitgone NAHAND 180 200 300 700
+46300 strikeobj NAHAND 180 200 300 all
+46301 waitgone NAHAND 180 200 300 700
+46302 strikeobj NAHAND 180 200 300 all
+46303 waitgone NAHAND 180 200 300 700
+46304 strikeobj GAAIRC 180 200 300 all
+46305 waitgone GAAIRC 180 200 300 700
+46306 strikeobj GAAIRC 180 200 300 all
+46307 waitgone GAAIRC 180 200 300 700
+46308 strikeobj GAAIRC 180 200 300 all
+46309 waitgone GAAIRC 180 200 300 700
+46310 strikeobj GAYARD 180 200 300 all
+46311 waitgone GAYARD 180 200 300 700
+46312 strikeobj GAYARD 180 200 300 all
+46313 waitgone GAYARD 180 200 300 700
+46314 strikeobj GAYARD 180 200 300 all
+46315 waitgone GAYARD 180 200 300 700
+46316 strikeobj NAYARD 180 200 300 all
+46317 waitgone NAYARD 180 200 300 700
+46318 strikeobj NAYARD 180 200 300 all
+46319 waitgone NAYARD 180 200 300 700
+46320 strikeobj NAYARD 180 200 300 all
+46321 waitgone NAYARD 180 200 300 700
+46322 strikeobj YAYARD 180 200 300 all
+46323 waitgone YAYARD 180 200 300 700
+46324 strikeobj YAYARD 180 200 300 all
+46325 waitgone YAYARD 180 200 300 700
+46326 strikeobj YAYARD 180 200 300 all
+46327 waitgone YAYARD 180 200 300 700
+46328 strikeobj * 180 200 300 all
+46329 waitgone * 180 200 300 400
+46330 strikeobj * 180 200 300 all
+46331 waitgone * 180 200 300 400
+46332 strikeobj * 180 200 300 all
+46333 waitgone * 180 200 300 400
+46334 strikeobj * 180 200 300 all
+46335 waitgone * 180 200 300 400
+46336 strikeobj * 180 200 300 all
+46337 waitgone * 180 200 300 400
+46338 strikeobj * 180 200 300 all
+46339 waitgone * 180 200 300 400
+46340 waittrigger 01000312 3000
+46640 quit

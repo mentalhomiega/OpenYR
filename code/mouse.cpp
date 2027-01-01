@@ -366,6 +366,16 @@ void MouseClass::AI(KeyNumType &input, Point2D const & xy)
 void MouseClass::One_Time(void)
 {
 	BASECLASS::One_Time();
+	Fetch_Shared_Shapes();
+}
+
+
+/// <summary>
+/// Fetches the pointer's shapes and those of the map and the sidebar, at the start and again when other archives are searched.
+/// </summary>
+void MouseClass::Fetch_Shared_Shapes(void)
+{
+	BASECLASS::Fetch_Shared_Shapes();
 
 	/*
 	**	Override the mouse shape file with the one in the current directory, but only if there

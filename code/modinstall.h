@@ -11,6 +11,7 @@
 
 #include "modchoice.h"
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -180,8 +181,9 @@ bool Open_Link(std::wstring const & url);
 // Opens the mod's page in the browser. False when it has none or the browser does not start.
 bool Mod_Open_Page(std::string const & id);
 
-// Asks the player for a zip, or for a folder. Empty when they cancel.
-std::string Mod_Pick_Source(bool folder);
+// Asks the player for a zip, or for a folder. Empty when they cancel. With in_downloads the window opens in the player's
+// Downloads folder, and otherwise where Windows last had it.
+std::string Mod_Pick_Source(bool folder, bool in_downloads = false);
 
 // The next Mod_Pick_Source returns this path without asking. For the tests.
 void Mod_Pick_Next(std::string const & path);
@@ -199,3 +201,74 @@ ModInstallStateType Mod_Install_State(void);
 
 // Gives the result of an install that has ended, once. False while one runs and when there is none to give.
 bool Mod_Install_Take_Result(ModInstallResultType & result);
+
+
+/*
+ * Installing a mission pack from a zip or folder that may have no mod.ini (launcher_pack.h). Pack_Look_Begin looks into it
+ * on a thread, the caller settles what the look leaves open, and Pack_Unpack_Begin installs it with the calls above for the
+ * state, the cancel and the result.
+ */
+
+// A game a pack can go on; the folder is empty for Yuri's Revenge.
+struct PackGameChoiceType
+{
+	std::string Folder;
+	std::string Name;
+	bool Installed = false;
+};
+
+struct PackLookType
+{
+	std::string Name;
+
+	// Why it cannot be installed here; empty for a mission pack.
+	std::string Error;
+
+	// Set for a mod that is no mission pack, which the Mods screen installs.
+	bool IsMod = false;
+
+	// The games the files fit, and every game there is. Named says that the pack names its game itself.
+	std::vector<PackGameChoiceType> Games;
+	std::vector<PackGameChoiceType> Known;
+	bool Named = false;
+
+	// Whether every object on the pack's maps is in the rules of the running game. False for a pack without loose maps.
+	bool FitsRunning = false;
+
+	// A mod has the pack's folder name already.
+	bool Exists = false;
+
+	// How many of its files are left out because only the original launcher uses them.
+	int LeftOut = 0;
+	std::uint64_t Bytes = 0;
+};
+
+// False when an install or another look is running.
+bool Pack_Look_Begin(std::string const & path);
+
+// Gives the look once it has ended. False while it runs and when there is none.
+bool Pack_Look_Take(PackLookType & look);
+
+// The game the pack goes on, by folder. Pack_Keep_Both gives it a name of its own beside the installed one and returns it.
+void Pack_Choose_Game(std::string const & folder);
+std::string Pack_Keep_Both(void);
+
+// The room on the disk of the Mods folder, in bytes, and that disk's name ("E:").
+std::uint64_t Pack_Free_Space(std::string & disk);
+
+bool Pack_Unpack_Begin(void);
+
+// Forgets the pack that was looked at.
+void Pack_Look_End(void);
+
+// Whether the pack lies in the Mods folder of the game's own directory, where the game may change it. The data directory is
+// never written to.
+bool Pack_Is_Ours(std::string const & folder);
+
+// Writes the name in the pack's mod.ini, and deletes the pack's folder. False with the reason when that fails.
+bool Pack_Rename(std::string const & folder, std::string const & name, std::string & error);
+bool Pack_Remove(std::string const & folder, std::string & error);
+
+// Gives a pack without a mission list one, from the list in its archives or from the game's campaign maps it replaces. Call
+// it with the pack among the installed ones. Returns whether the pack has a list now.
+bool Pack_Write_List(std::string const & folder);

@@ -16,7 +16,9 @@
 #include "anim.h"
 #include "armortypes.h"
 #include "autotest.h"
+#include "combat.h"
 #include "dbgprint.h"
+#include "debugmode.h"
 #include "building.h"
 #include "builtype.h"
 #include "cell.h"
@@ -65,11 +67,11 @@ void TemporalClass::Clear(void)
 /// <summary>
 /// Can a temporal weapon warp the target (TemporalClass::CanWarpTarget, 0x71AE50)? Not a type
 /// with Warpable=no, an object under the Iron Curtain or a force shield, or a vehicle still
-/// standing in the weapons factory it is talking to.
+/// standing in the weapons factory it is talking to. The invulnerable cheat protects from it.
 /// </summary>
 bool TemporalClass::Can_Warp_Target(TechnoClass const * target) const
 {
-	if (target == nullptr || !target->Is_Warpable() || target->Is_Iron_Curtained()) {
+	if (target == nullptr || !target->Is_Warpable() || target->Is_Iron_Curtained() || Debug_Blocks_Damage(target)) {
 		return(false);
 	}
 	return(!Is_On_Own_Weapons_Factory(target));
@@ -156,7 +158,50 @@ int TemporalClass::Own_Warp_Rate(void)
 {
 	WeaponTypeClass const * weapon = Owner->Weapon_Against(nullptr);
 	WarpPerStep = weapon != nullptr ? weapon->Attack : 0;
+	if (weapon != nullptr && weapon->WarheadPtr != nullptr) {
+		Apply_Warp_Modifiers(*weapon);
+	}
 	return(WarpPerStep);
+}
+
+
+/// <summary>
+/// The Phobos keys Temporal.ApplyMultiplier and Temporal.ApplyVersus: the firepower of this member and the armor bonuses of the
+/// target, and the warhead's Verses and its shares against prone and deployed soldiers, change what it takes off the warp.
+/// </summary>
+void TemporalClass::Apply_Warp_Modifiers(WeaponTypeClass const & weapon)
+{
+	WarheadTypeClass const & warhead = *weapon.WarheadPtr;
+	WarheadCombatDefaults const & rules = Rule->WarheadDefault.Combat;
+	bool const multiplied = warhead.Hold.IsWarpMultiplied.value_or(rules.IsWarpMultiplied);
+	bool const by_versus = warhead.Hold.IsWarpByVersus.value_or(rules.IsWarpByVersus);
+	if (multiplied) {
+		WarpPerStep = Owner->Fire_Damage(&weapon);
+	}
+	if (Target == nullptr || WarpPerStep <= 0 || (!multiplied && !by_versus)) {
+		return;
+	}
+
+	double multiplier = 1.0;
+	if (multiplied) {
+		double const armor = Target->Armor_Multiplier_Against(&warhead, Owner->House);
+		multiplier = armor > 0.0 ? 1.0 / armor : 0.0;
+	}
+	if (by_versus) {
+		if (Target->RTTI == RTTI_INFANTRY) {
+			InfantryClass const & soldier = *static_cast<InfantryClass const *>(Target);
+			if (soldier.Is_Deployed()) {
+				multiplier *= warhead.DeployedDamage;
+			} else if (soldier.IsProne) {
+				multiplier *= warhead.ProneDamage;
+			}
+		}
+		WarpPerStep = Modify_Damage(WarpPerStep, &warhead, Target->TClass->Armor, 0);
+	}
+	WarpPerStep = (int)(WarpPerStep * multiplier);
+	if (Frame % 10 == 0) {
+		AUTOTEST_LOG("warp of %s by %s takes %d\n", Target->TClass->Name(), Owner->TClass->Name(), WarpPerStep);
+	}
 }
 
 
@@ -188,6 +233,12 @@ void TemporalClass::Update(void)
 			Let_Go();
 			return;
 		}
+	}
+
+	// The invulnerable cheat, switched on during a warp, ends it.
+	if (Target != nullptr && Debug_Blocks_Damage(Target)) {
+		Let_Go();
+		return;
 	}
 
 	int const helpers = Of(Prev) != nullptr ? Of(Prev)->Warp_Per_Step(1) : 0;

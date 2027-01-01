@@ -27,6 +27,7 @@
 #include "techno.h"
 #include "techtype.h"
 #include "warhead.h"
+#include "warheadeffects.h"
 
 #include <algorithm>
 #include <vector>
@@ -44,12 +45,6 @@ struct CritScope {
 };
 
 
-bool Crit_In_Progress(WarheadTypeClass const * warhead)
-{
-	return(std::find(CritsInProgress.begin(), CritsInProgress.end(), warhead) != CritsInProgress.end());
-}
-
-
 void Create_Owned_Anim(AnimTypeClass const * type, Coord const & coord, HouseClass const * house)
 {
 	AnimClass * anim = new AnimClass(type, coord);
@@ -58,6 +53,12 @@ void Create_Owned_Anim(AnimTypeClass const * type, Coord const & coord, HouseCla
 	}
 }
 
+}
+
+
+bool Crit_In_Progress(WarheadTypeClass const * warhead)
+{
+	return(std::find(CritsInProgress.begin(), CritsInProgress.end(), warhead) != CritsInProgress.end());
 }
 
 
@@ -88,102 +89,12 @@ double Crit_Chance(WarheadTypeClass const * warhead, TechnoClass const * firer)
 }
 
 
-void Create_Crit_Blast_Anims(WarheadTypeClass const * warhead, AnimTypeClass const * chosen, Coord const & coord)
+void Play_Crit_Chance_Anim(WarheadBurst const & burst)
 {
-	CritRules const & crit = warhead->Crit;
-	if (!crit.Replaces_Blast_Anim() || !PhobosRules::Set_Or(crit.AnimListCreateAll, false) || !crit.AnimList.Is_In_List(chosen)) {
-		return;
+	TypeList<AnimTypeClass const *> const & anims = burst.Warhead->Crit.ActiveChanceAnims;
+	if (anims.Count() > 0) {
+		Create_Owned_Anim(anims[anims.Count() > 1 ? Random_Pick(0, anims.Count() - 1) : 0], burst.Where, burst.House);
 	}
-	bool skipped = false;
-	for (int index = 0; index < crit.AnimList.Count(); index++) {
-		AnimTypeClass const * const type = crit.AnimList[index];
-		if (type == chosen && !skipped) {
-			skipped = true;
-			continue;
-		}
-		new AnimClass(type, coord, 0, 1, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_WIN_REL|SHAPE_CENTER), Get_Explosion_Z(coord));
-	}
-}
-
-
-/// <summary>
-/// Applies the warhead's per-object Phobos effects where the projectile bursts, before its own damage: to each object
-/// it reaches, first its AttachEffect.* keys and then its critical hits. An object is reached when it is on the map,
-/// alive and not being warped out, the warhead's AffectsAllies, AffectsOwner and AffectsEnemies allow its owner, and,
-/// with EffectsRequireVerses, the warhead's Verses against its armor are not 0%. A warhead with neither kind of
-/// effect does nothing, and one with no critical hit chance makes no random rolls. Otherwise one roll decides the
-/// critical hits of every object, or one roll per object with Crit.ApplyChancePerTarget.
-/// </summary>
-/// <returns>bool; Did a critical hit land on any object, so that Crit.AnimList takes over the blast animation?</returns>
-bool BulletClass::Apply_Target_Effects(Coord const & coord)
-{
-	CritRules const & crit = Warhead->Crit;
-	EffectAttachRules const & attach = Warhead->EffectAttach;
-	double const chance = Crit_Chance(Warhead, Payback);
-	bool const attaches = attach.Is_Set();
-	bool const shields = Warhead->Has_Shield_Modifiers();
-	if (chance <= 0.0 && !attaches && !shields) {
-		return(false);
-	}
-
-	bool crits = chance > 0.0;
-	bool const per_target = PhobosRules::Set_Or(crit.ApplyChancePerTarget, Rule->IsCritApplyChancePerTarget);
-	double shared_roll = 0.0;
-	if (crits) {
-		shared_roll = per_target ? 0.0 : Random_Double(0.0, 1.0);
-		if (crit.ActiveChanceAnims.Count() > 0) {
-			int const index = crit.ActiveChanceAnims.Count() > 1 ? Random_Pick(0, crit.ActiveChanceAnims.Count() - 1) : 0;
-			Create_Owned_Anim(crit.ActiveChanceAnims[index], coord, Owner_House());
-		}
-		if ((InterceptFlags & INTERCEPT_INTERCEPTED) != 0 && PhobosRules::Set_Or(crit.SuppressWhenIntercepted, Rule->IsCritSuppressWhenIntercepted)) {
-			crits = false;
-		}
-	}
-
-	HouseClass * const house = Payback != NULL ? Payback->House : CreditedHouse;
-	bool landed = false;
-	for (TechnoClass * const target : Detonation_Targets(coord)) {
-		if (!target->IsActive || target->IsInLimbo || target->Strength <= 0 || target->IsBeingWarpedOut
-			|| !Warhead_Affects_House(Warhead, target, house) || (Warhead->IsEffectsRequireVerses && Warhead->Versus(target->TClass->Armor) == 0.0)) {
-			continue;
-		}
-		if (shields) {
-			target->Shield.Apply_Modifiers(target, Warhead);
-		}
-		if (attaches) {
-			target->AttachedEffects.Phobos.Apply_Hit(target, attach, Payback, house, Warhead);
-		}
-		// An attached effect's ExpireWeapon can have removed the object.
-		if (!crits || !target->IsActive || target->IsInLimbo || Crit_In_Progress(Warhead)) {
-			continue;
-		}
-		double const roll = per_target ? Random_Double(0.0, 1.0) : shared_roll;
-		landed = Apply_Critical_Hit(target, chance, roll) || landed;
-	}
-	return(landed);
-}
-
-
-// The objects the warhead's per-object Phobos effects can reach: every one in its CellSpread, or without CellSpread
-// only its target, within 64 leptons of the burst.
-std::vector<TechnoClass *> BulletClass::Detonation_Targets(Coord const & coord) const
-{
-	std::vector<TechnoClass *> targets;
-	if (Warhead->CellSpread > 0) {
-		double const reach = (double)Warhead->CellSpread * CELL_LEPTON_W;
-		for (int index = 0; index < Technos.Count(); index++) {
-			TechnoClass * const techno = Technos[index];
-			if (techno->IsActive && !techno->IsInLimbo && techno->Strength > 0 && (double)techno->Center_Coord().Distance_Squared(coord) <= reach * reach) {
-				targets.push_back(techno);
-			}
-		}
-	} else if (TarCom != NULL && TarCom->As_TechnoClass() != NULL) {
-		TechnoClass * const techno = TarCom->As_TechnoClass();
-		if (techno->Center_Coord().Distance_Squared(coord) <= 64 * 64) {
-			targets.push_back(techno);
-		}
-	}
-	return(targets);
 }
 
 
@@ -194,9 +105,10 @@ std::vector<TechnoClass *> BulletClass::Detonation_Targets(Coord const & coord) 
 /// Crit.AnimList on the object with Crit.AnimOnAffectedTargets.
 /// </summary>
 /// <returns>bool; Did the critical hit land?</returns>
-bool BulletClass::Apply_Critical_Hit(TechnoClass * target, double chance, double roll)
+bool Apply_Critical_Hit(WarheadBurst const & burst, TechnoClass * target, double chance, double roll)
 {
-	CritRules const & crit = Warhead->Crit;
+	WarheadTypeClass const * const warhead = burst.Warhead;
+	CritRules const & crit = warhead->Crit;
 	if (!PhobosRules::Crit_Roll_Lands(chance, roll)) {
 		return(false);
 	}
@@ -209,7 +121,7 @@ bool BulletClass::Apply_Critical_Hit(TechnoClass * target, double chance, double
 	if (!PhobosRules::Health_In_Threshold(target->Get_Health_Ratio(), crit.AffectsAbovePercent, crit.AffectsBelowPercent)) {
 		return(false);
 	}
-	HouseClass const * const house = Owner_House();
+	HouseClass * const house = burst.House;
 	if (house != NULL && !Phobos_House_Allowed(crit.AffectsHouses, house, target->House)) {
 		return(false);
 	}
@@ -217,27 +129,26 @@ bool BulletClass::Apply_Critical_Hit(TechnoClass * target, double chance, double
 		return(false);
 	}
 
-	CritScope const scope(Warhead);
+	CritScope const scope(warhead);
 	if (crit.Anim_On_Targets() && crit.AnimList.Count() > 0) {
 		if (PhobosRules::Set_Or(crit.AnimListCreateAll, false)) {
 			for (int index = 0; index < crit.AnimList.Count(); index++) {
 				Create_Owned_Anim(crit.AnimList[index], target->PositionCoord, house);
 			}
 		} else {
-			bool const random = Warhead->IsEMEffect || PhobosRules::Set_Or(crit.AnimListPickRandom, false);
+			bool const random = warhead->IsEMEffect || PhobosRules::Set_Or(crit.AnimListPickRandom, false);
 			Create_Owned_Anim(crit.AnimList[random ? Random_Pick(0, crit.AnimList.Count() - 1) : 0], target->PositionCoord, house);
 		}
 	}
 
-	bool const apply_firepower = Payback != NULL && PhobosRules::Set_Or(crit.ExtraDamageApplyFirepowerMult, Rule->IsCritExtraDamageApplyFirepowerMult);
-	int damage = PhobosRules::Crit_Damage(crit.ExtraDamage, apply_firepower, apply_firepower ? Firer_Damage_Multiplier(Payback) : 1.0);
-	AUTOTEST_LOG("critical hit %s on %s damage %d roll %.4f chance %.4f\n", Warhead->Name(), target->TClass->Name(), damage, roll, chance);
+	bool const apply_firepower = burst.Firer != NULL && PhobosRules::Set_Or(crit.ExtraDamageApplyFirepowerMult, Rule->IsCritExtraDamageApplyFirepowerMult);
+	int damage = PhobosRules::Crit_Damage(crit.ExtraDamage, apply_firepower, apply_firepower ? Firer_Damage_Multiplier(burst.Firer) : 1.0);
+	AUTOTEST_LOG("critical hit %s on %s damage %d roll %.4f chance %.4f\n", warhead->Name(), target->TClass->Name(), damage, roll, chance);
 
-	HouseClass * const source_house = Payback != NULL ? Payback->House : CreditedHouse;
 	if (crit.Warhead != NULL) {
-		Detonate_Lone_Warhead(target->Center_Coord(), target, crit.Warhead, damage, crit.IsWarheadFullDetonation, false);
+		Detonate_Warhead_At(target->Center_Coord(), target, crit.Warhead, damage, burst.Firer, house, crit.IsWarheadFullDetonation, false, burst.Projectile);
 	} else {
-		target->Take_Damage(damage, 0, Warhead, Payback, false, false, source_house);
+		target->Take_Damage(damage, 0, warhead, burst.Firer, false, false, house);
 	}
 	return(true);
 }

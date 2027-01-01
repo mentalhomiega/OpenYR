@@ -189,6 +189,7 @@
 #include "simmath.h"
 #include "tube.hh"
 #include "agentbridge.h"
+#include "keptshape.h"
 #include "tevent.h"
 #include "watchview.h"
 
@@ -1652,7 +1653,7 @@ void UnitClass::Eject_Passengers(void)
 /// <returns>bool; Was the driver taken? When false, the vehicle is left as it was and takes the hit's damage.</returns>
 bool UnitClass::Kill_Driver(WarheadTypeClass const * warhead, TechnoClass * source, HouseClass const * source_house)
 {
-	if (warhead == NULL || !Can_Lose_Driver(warhead->KillDriverBelowPercent)) {
+	if (warhead == NULL || Debug_Blocks_Damage(this) || !Can_Lose_Driver(warhead->KillDriverBelowPercent)) {
 		return(false);
 	}
 
@@ -2022,6 +2023,7 @@ ResultType UnitClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 	**	with a crew or a sandworm.
 	*/
 	res = BASECLASS::Take_Damage(damage, distance, warhead, source, forced, no_crew, sourcehouse);
+	no_crew = no_crew || (warhead != NULL && warhead->Kills.IsCrewTrapped);
 
 	if (res == RESULT_ALREADY_DESTROYED) {
 		return(res);
@@ -2115,7 +2117,7 @@ ResultType UnitClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 	} else {
 
 		if (res != RESULT_NONE) {
-			if (Class->IsToHarvest && House == PlayerPtr && (warhead == NULL || warhead->IsMalicious)) {
+			if (Class->IsToHarvest && House == PlayerPtr && (warhead == NULL || (warhead->IsMalicious && !warhead->Keys.IsNonprovocative))) {
 				if (Submit_Radar_Event(RADAREVENT_HARVESTER_ATTACKED, Destination_Coord().As_Cell())) {
 					Speak(VOX_HARVESTER_UNDER_ATTACK);
 				}
@@ -3963,7 +3965,7 @@ void UnitClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 	}
 
 	// The gather effect is OREGATH.SHP, which gamemd draws in UnitClass::DrawIt (0x73CEC0).
-	static ShapeSet const * harvesting_shape = (ShapeSet const *)MFCD::Retrieve("OREGATH.SHP");
+	static KeptShapeClass harvesting_shape("OREGATH.SHP");
 
 	Point2D adjusted_point = point;
 	adjusted_point.Y -= IonBlastYDrawOffset;
@@ -4007,7 +4009,7 @@ void UnitClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 			TacticalMap->Coord_To_Pixel(Move_Coord(Render_Coord(), face, 150), pixel);
 			// Each of the 8 facings has 15 frames, and the block counts down from facing 7 as in gamemd.
 			int const gather_frame = (Frame + TotalFramesWalked) % 15 + (FACING_COUNT - 1 - face) * 15;
-			Draw_Shape(*LogicalSurface, *VoxelDrawer, harvesting_shape, gather_frame, pixel, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_ALPHA|SHAPE_ZGRAD), NULL, Get_Z_Adjust() - 2, ZGRAD_GROUND, brightness);
+			Draw_Shape(*LogicalSurface, *VoxelDrawer, harvesting_shape.Get(), gather_frame, pixel, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_ALPHA|SHAPE_ZGRAD), NULL, Get_Z_Adjust() - 2, ZGRAD_GROUND, brightness);
 		}
 
 		UnitTypeClass * oldclass = Class;
@@ -8396,6 +8398,7 @@ void UnitClass::Explode(void)
 	// Plays with or without an Explosion list; gamemd (0x738680) draws this pick after the explosion effects.
 	if (Class->DestroyAnim.Count() > 0) {
 		AnimClass * const wreck = new AnimClass(Class->DestroyAnim.Pick(Scen->RandomNumber), PositionCoord);
+		wreck->Set_Invoker(this);
 		if (wreck->Class->CreateUnit.Type != NULL) {
 			wreck->OwnerHouse = (HousesType)House->HeapID;
 			wreck->IsFromDeathUnit = true;
@@ -8498,6 +8501,7 @@ int UnitClass::Simple_Deploy_AI(void)
 			}
 			if (Class->DeployingAnim != NULL) {
 				AnimClass * anim = new AnimClass(Class->DeployingAnim, Center_Coord());
+				anim->Set_Invoker(this);
 				// The unit's DeployAnim takes its GetRemapColour drawer, its Palette= or its house colors (UnitClass::Deploy 0x739AC0, Undeploy 0x739CD0).
 				anim->AlternativeDrawer = Remap_Converter();
 				anim->AlternativeBrightness = Map[Get_Cell()].Brightness;

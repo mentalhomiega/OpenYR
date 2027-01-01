@@ -98,6 +98,9 @@ class VoxelAnimClass : public ObjectClass, public BounceClass
 		 */
 		int ECCounter;
 
+		// The game frame of the next puff of a trail with a Trailer.SpawnDelay.
+		int NextTrailerFrame = 0;
+
 		/*
 		 * This is the handle of the sound started from the type's StartSound. It is not saved, so
 		 * a loaded animation starts its sound again on its first update. The sound is stopped

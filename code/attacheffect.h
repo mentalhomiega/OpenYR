@@ -62,6 +62,8 @@ class AttachEffectTypeClass
 
 
 // Creates a looping animation attached to the object as a status effect, owned by house when it is not null.
+// Does the cloak of the object leave a status animation of the type on it?
+bool Status_Anim_Outlasts_Cloak(TechnoClass const * owner, AnimTypeClass const * type);
 AnimClass * Create_Status_Anim(TechnoClass * owner, AnimTypeClass * type, HouseClass const * house);
 // Applies what an off-line or warped object does to a status animation (PhobosRules::EffectAnimAction): pauses it,
 // draws it as warped, both or neither. Hiding is the caller's to do.

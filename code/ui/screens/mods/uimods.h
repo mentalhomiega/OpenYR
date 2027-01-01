@@ -20,6 +20,16 @@
 class UIViewClass;
 
 
+struct ModPackResultType
+{
+	// Whether the file held a mission pack, and whether it was installed, with its folder and what to tell.
+	bool IsPack = false;
+	bool Installed = false;
+	std::string Folder;
+	std::string Text;
+};
+
+
 class UIModsServiceClass
 {
 	public:
@@ -46,6 +56,15 @@ class UIModsServiceClass
 		virtual ModSourceType Identify_Source(std::string const & path, std::string const & preferred) = 0;
 		virtual bool Install_From(std::string const & path, std::string const & preferred, bool add) = 0;
 		virtual bool Install_Download(std::string const & id) = 0;
+
+		// The file dropped on the window since the last call; empty for none.
+		virtual std::string Dropped_File(void) { return(std::string()); }
+
+		// Installs the mission pack in a zip or folder, if it is one, over this screen.
+		virtual ModPackResultType Install_Pack(std::string const &) { return(ModPackResultType()); }
+
+		// Deletes an installed mission pack once the player has agreed. True when it is gone; text says what came of it.
+		virtual bool Remove_Pack(std::string const &, std::string const &, std::string &) { return(false); }
 		virtual void Cancel_Install(void) = 0;
 		virtual ModInstallStateType Install_State(void) = 0;
 		virtual bool Take_Install_Result(ModInstallResultType & result) = 0;
@@ -81,6 +100,9 @@ struct UIModRow
 	bool Child = false;
 	bool Header = false;
 	std::string Kind;
+
+	// A mission pack has no check box: its missions are in the mission list while its game is on.
+	bool Pack = false;
 };
 
 // The row of Yuri's Revenge in the tree, the main game when no total conversion is on.
@@ -175,6 +197,9 @@ class UIModsPresenterClass : public UIPresenterClass
 		void Start(bool started);
 		void Finish_Install(ModInstallResultType const & result);
 		void Use_Source(std::string const & path);
+		void Use_Pack_Or_Source(std::string const & path);
+		void Remove_Pack(ModChoiceType const & mod);
+		bool Is_Pack_Listed(ModChoiceType const & mod) const;
 		void Reload_List(void);
 		void Poll_Downloads(void);
 		bool Execute_Browse(UIIntent const & intent);
@@ -197,6 +222,9 @@ class UIModsPresenterClass : public UIPresenterClass
 
 		// The chosen zip or folder that waits for the answer whether to replace the installed mod.
 		ModSourceType Waiting;
+
+		// Set while the install of a mission pack is open over the screen.
+		bool Busy = false;
 
 		// The Browse list as last read, and the finished download that waits for the player's answer.
 		ModListViewType List;

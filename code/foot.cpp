@@ -124,6 +124,7 @@
 #include "mono.h"
 #include "partsys.h"
 #include "revent.h"
+#include "radsite.h"
 #include "rules.h"
 #include "saveload.h"
 #include "savestream.h"
@@ -2617,7 +2618,7 @@ ResultType FootClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 
 	// The parasite inside reacts to the hit as dealt, before armor or other modifiers change it (FootClass::ReceiveDamage, 0x4D7330).
 	if (ParasiteEatingMe != NULL && ParasiteEatingMe->ParasiteImUsing) {
-		ParasiteEatingMe->ParasiteImUsing->Victim_Hit(damage, source);
+		ParasiteEatingMe->ParasiteImUsing->Victim_Hit(damage, source, warhead);
 	}
 
 	ResultType result = BASECLASS::Take_Damage(damage, distance, warhead, source, forced, no_crew, sourcehouse);
@@ -2652,7 +2653,9 @@ ResultType FootClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 				if (source == NULL) {
 					return(result);
 				}
-				Base_Is_Attacked(source);
+				if (warhead == NULL || !warhead->Keys.IsNonprovocative) {
+					Base_Is_Attacked(source);
+				}
 			}
 
 			/*
@@ -4890,7 +4893,11 @@ void FootClass::AI(void)
 	 * As FootClass::Update (0x4DA530): every RadApplicationDelay frames an object on the ground
 	 * takes the radiation of its cell, times RadLevelFactor, as damage through RadSiteWarhead.
 	 */
-	if (IsActive && !IsInLimbo && Rule->RadApplicationDelay > 0 && Frame % Rule->RadApplicationDelay == 0 && !Is_Immune_To_Radiation() && !In_Air()) {
+	if (Rule->RadiationKinds.Is_Custom()) {
+		if (IsActive && !IsInLimbo && !Is_Immune_To_Radiation() && !In_Air()) {
+			RadSiteClass::Radiate_Foot(this);
+		}
+	} else if (IsActive && !IsInLimbo && Rule->RadApplicationDelay > 0 && Frame % Rule->RadApplicationDelay == 0 && !Is_Immune_To_Radiation() && !In_Air()) {
 		int const level = Map[Center_Coord()].Rad_Level();
 		if (level > 0 && Rule->RadSiteWarhead != NULL) {
 			int damage = (int)(level * Rule->RadLevelFactor);

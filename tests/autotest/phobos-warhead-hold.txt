@@ -1,0 +1,50 @@
+; The Phobos keys of warheads that take hold of their target, with the rules of phobos-warhead-hold.ini.
+; Expected, by frame:
+;   60: the YURI takes the enemy MTNK over, with the ring EMP_FX01. The enemy HTNK beside it does not aim at it before frame 210 and does
+;       by 260 (its target in the where lines), since it guards.
+;   70: the TestMadWH bursts make the FV berzerk for 50 and then for about 90 frames.
+;   160: the TDRN sits in the BFRT (the 1 at the end of its rock line). TestKeepWH leaves it there at 170, and TestCureWH drives it
+;       out at 180, so that the BFRT has none at 182. The TDRN does not survive that, as with a repair.
+;   270: the DRON kills the enemy MTNK at 84,40 with its first bite, so that only the MTNK of the player is left at 330.
+;   200: the CLEG takes 4 off the warp of the enemy HTNK at 70,60 at each step, and 8 off that of an enemy E1.
+;   300: the TELE lifts the HTNK at 90,60 to 1200 leptons.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-warhead-hold.txt -Seconds 90 -Uncapped -Filter "AUTOTEST *(frame [0-9]+: (where|lift|strike|deto)|where|lift|mind control|berzerk|warp of|killanims|rock|[A-Z]+ (at|of) )|Exception"
+10 rules phobos-warhead-hold.ini
+30 command CenterBase
+35 reveal
+40 own YURI 50 30
+41 enemy MTNK 54 30
+42 enemy HTNK 56 32
+43 own FV 50 50
+44 own BFRT 60 50
+45 enemy TDRN 62 50
+60 strike YURI 54 30
+70 detonate TestMadWH:50 50 50
+75 detonate TestMadWH:50 50 50
+80 enemystrike TDRN 60 50
+120 where HTNK
+160 rock BFRT
+170 detonate TestKeepWH:1 60 50
+172 rock BFRT
+180 detonate TestCureWH:1 60 50
+182 rock BFRT
+183 where TDRN
+190 own CLEG 70 62
+191 enemy HTNK 70 60
+192 enemy E1 74 60
+195 strike CLEG 70 60
+200 where HTNK
+260 where HTNK
+261 strike CLEG 74 60
+262 killanims EMP_FX01
+264 own DRON 84 42
+265 enemy MTNK 84 40
+270 strike DRON 84 40
+290 own TELE 90 66
+291 enemy HTNK 90 60
+300 strike TELE 90 60
+330 where MTNK
+360 lift HTNK
+400 lift HTNK
+460 lift HTNK
+470 quit
