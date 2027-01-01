@@ -98,6 +98,7 @@
 #include "light.h"
 #include "logic.h"
 #include "campaign.h"
+#include "modchoice.h"
 #include "mods.h"
 #include "overlay.h"
 #include "overtype.h"
@@ -153,6 +154,8 @@
 #include "vox.h"
 #include "warhead.h"
 #include "ambient.h"
+#include "packcontent.h"
+#include "strutil.h"
 #include "voc.h"
 #include "wave.h"
 #include "waypoint.h"
@@ -766,6 +769,27 @@ static void Find_Saved_Campaign(SaveVersionInfo const & info)
 }
 
 
+// The folder of the mission pack whose content the save was made under: its campaign's, or for a save from before packs kept to
+// their own missions, the last pack that was on, whose rules and art then counted in every game.
+static std::string Saved_Pack(SaveVersionInfo const & info)
+{
+	if (Scen->Campaign != CAMPAIGN_NONE && !Campaigns[Scen->Campaign]->Pack.empty()) {
+		return(Campaigns[Scen->Campaign]->Pack);
+	}
+	std::string folder;
+	if (info.Has_Mods()) {
+		for (std::string const & name : Parse_Mod_List(info.Get_Mods())) {
+			for (ModClass const & pack : Installed_Mission_Packs()) {
+				if (Equals_No_Case(Mod_Folder_Own_Name(pack.Folder), name)) {
+					folder = pack.Folder;
+				}
+			}
+		}
+	}
+	return(folder);
+}
+
+
 // Puts back the declared armor types the saved objects number. A save from before saves recorded them gets those of the
 // rules and of the map, in the order the start of the scenario read them.
 static void Restore_Armor_Types(SaveVersionInfo const & info)
@@ -799,7 +823,7 @@ static bool Get_All(SaveStreamClass & stream, SaveVersionInfo const & info)
 	Referrers_Are_Loading();
 	Scen->Load(stream);
 	Find_Saved_Campaign(info);
-	Use_Campaign_Files_Of(Scen->Campaign);
+	Pack_Content_Use(Saved_Pack(info));
 	Restore_Armor_Types(info);
 	// Types name their cursors, and otherwise only the start of a scenario reads what the names stand for.
 	if (RuleINI != NULL) {
@@ -1743,7 +1767,8 @@ bool Load_Game(const char *file_name)
 	// ahead and tells the player.
 	if (info.Has_Mods()) {
 		std::string const active = Active_Mod_List();
-		if (_strnicmp(info.Get_Mods(), active.c_str(), SaveVersionInfo::MODS_LENGTH - 1) != 0) {
+		// A save from before mission packs kept to their own missions names every pack that was on.
+		if (_strnicmp(Mod_List_Without_Packs(info.Get_Mods()).c_str(), Mod_List_Without_Packs(active).c_str(), SaveVersionInfo::MODS_LENGTH - 1) != 0) {
 			DebugString("[Mods] The save was made with mods \"%s\"; the mods in force are \"%s\".\n",
 				info.Get_Mods(), active.c_str());
 			SaveManager.Note_Different_Mods(info.Get_Mods(), active.c_str());

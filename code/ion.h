@@ -115,7 +115,6 @@ class IonStormClass
 		 * while the palettes are being tinted. They are fetched the first time they are
 		 * needed and kept for the rest of the session.
 		 */
-		static ShapeSet const * StaticShape;
 
 		/*
 		 * This is the storm sound playing in place of the storm's music track, when

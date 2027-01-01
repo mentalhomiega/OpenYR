@@ -140,6 +140,7 @@
 #include "vox.h"
 #include "warhead.h"
 #include "armortypes.h"
+#include "keptshape.h"
 
 #include "bench.hh"
 #include "ramp.hh"
@@ -2073,22 +2074,10 @@ bool CellClass::Show_Blocked_Placement_Cross(void)
 /// <param name="shapenum">The shroud shape to draw.</param>
 void CellClass::Draw_Shroud_Or_Fog_Shape(Point2D const & drawpoint, Rect const & cliprect, int shapenum)
 {
-	static bool shapes_loaded = false;
-	static ShapeSet const * shadow_shapes = NULL;
-	static ShapeSet const * fog_shapes = NULL;
+	static KeptShapeClass shadow_shapes("SHROUD.SHP");
+	static KeptShapeClass fog_shapes("FOG.SHP");
 
-	if (!shapes_loaded) {
-		shapes_loaded = true;
-		shadow_shapes = (ShapeSet const *)MFCD::Retrieve("SHROUD.SHP");
-		fog_shapes = (ShapeSet const *)MFCD::Retrieve("FOG.SHP");
-	}
-
-	ShapeSet const * shapes;
-	if (Scen->Special.IsFogOfWar) {
-		shapes = fog_shapes;
-	} else {
-		shapes = shadow_shapes;
-	}
+	ShapeSet const * const shapes = Scen->Special.IsFogOfWar ? fog_shapes.Get() : shadow_shapes.Get();
 
 	Rect shaperect = shapes->Get_Rect(shapenum);
 
@@ -2137,13 +2126,8 @@ void CellClass::Draw_Shroud_Or_Fog_Shape(Point2D const & drawpoint, Rect const &
 /// <param name="shapenum">The fog shape to draw.</param>
 void CellClass::Draw_Fog_Shape(Point2D const & drawpoint, Rect const & cliprect, int shapenum)
 {
-	static bool shapes_loaded = false;
-	static ShapeSet const * shapes = NULL;
-
-	if (!shapes_loaded) {
-		shapes_loaded = true;
-		shapes = (ShapeSet const *)MFCD::Retrieve("FOG.SHP");
-	}
+	static KeptShapeClass fog_shapes("FOG.SHP");
+	ShapeSet const * const shapes = fog_shapes.Get();
 
 	Rect shaperect = shapes->Get_Rect(shapenum);
 

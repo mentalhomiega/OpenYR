@@ -247,6 +247,7 @@
 #include "ivanrules.h"
 #include "projectilerules.h"
 #include "armortypes.h"
+#include "keptshape.h"
 #include "warhead.h"
 #include "warheadeffects.h"
 #include "warheadblast.h"
@@ -1592,8 +1593,8 @@ bool TechnoClass::Pips_Visible_To_Player(void) const
 void TechnoClass::Draw_Bomb_Icon(Point2D const & point, Rect const & cliprect) const
 {
 	if (Is_Bomb_Visible()) {
-		static ShapeSet const * _bombcurs = (ShapeSet const *)MFCD::Retrieve("BOMBCURS.SHP");
-		ShapeSet const * icons = _bombcurs;
+		static KeptShapeClass _bombcurs("BOMBCURS.SHP");
+		ShapeSet const * icons = _bombcurs.Get();
 		// A weapon's IvanBomb.Image replaces the icon file when the file can be loaded.
 		if (BombWeapon != NULL && !BombWeapon->IvanImage.empty()) {
 			if (!BombWeapon->IvanImageLooked) {
@@ -8692,7 +8693,7 @@ void TechnoClass::Spawn_Death_Debris(void)
 /// </summary>
 bool TechnoClass::Is_Culled_By(WarheadTypeClass const * warhead, TechnoClass const * firer) const
 {
-	if (Strength <= 0) {
+	if (Strength <= 0 || Debug_Blocks_Damage(this)) {
 		return(false);
 	}
 	int const rank = ObjectKeyRules::Rank_Index(firer->Veterancy.Is_Veteran(), firer->Veterancy.Is_Elite());
@@ -8821,7 +8822,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 
 	// A Phobos Unkillable effect, or an unforced hit of a CanKill=no warhead, leaves an object that the hit would kill with
 	// 1 point of strength and takes the hit away.
-	if (!negative && damage != 0 && Strength > 0
+	if (!negative && damage != 0 && Strength > 0 && !Debug_Blocks_Damage(this)
 		&& ((!forced && warhead != NULL && !warhead->Keys.IsDeadly) || AttachedEffects.Phobos.Any_Active(&EffectTypeClass::IsUnkillable))
 		&& (forced ? damage : Modify_Damage(damage, warhead, TClass->Armor, distance)) >= Strength) {
 		Strength = 1;
@@ -11581,7 +11582,7 @@ bool TechnoClass::Abduct(AbstractClass * target, WeaponTypeClass const * weapon)
 	if (!IsActive || IsInLimbo || (RTTI != RTTI_UNIT && RTTI != RTTI_AIRCRAFT) || TClass->Max_Passengers() <= 0) return(false);
 	if (!victim->IsActive || victim->IsInLimbo || victim->Strength <= 0) return(false);
 	if (victim->RTTI != RTTI_INFANTRY && victim->RTTI != RTTI_UNIT) return(false);
-	if (victim->TClass->IsImmuneToAbduction || victim->Is_Iron_Curtained()) return(false);
+	if (victim->TClass->IsImmuneToAbduction || victim->Is_Iron_Curtained() || Debug_Blocks_Damage(victim)) return(false);
 	if (!WarheadRules::Abducts_At(victim->Strength, victim->TClass->MaxStrength, weapon->AbductBelowPercent)) return(false);
 	if (weapon->AbductMaxHealth > 0 && victim->Strength > weapon->AbductMaxHealth) return(false);
 	if (!Can_Fit_Passenger(victim)) return(false);
@@ -15997,7 +15998,7 @@ bool TechnoClass::Crush_On_Landing(void)
 	if (object->RTTI == RTTI_INFANTRY) {
 		while (object != NULL) {
 			ObjectClass * next = object->Next;
-			if (object != this) {
+			if (object != this && !Debug_Blocks_Damage(object)) {
 				Sound_Effect(object->Class_Of()->CrushSound, PositionCoord);
 				Credit_Let_Go_Kill(object, true);
 				object->Mark(MARK_UP);

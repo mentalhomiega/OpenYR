@@ -16,7 +16,7 @@
 <body template="dialog" class="settings-backdrop page-mods" data-model="mods">
 	<p id="title">Mods</p>
 	<div id="mods" class="list" data-if="!browsing"><div class="rows">
-		<div class="item" data-for="row : rows" data-attr-id="row.key" data-class-selected="row.id == selected" data-class-missing="row.missing" data-class-header="row.header" data-class-child="row.child" data-event-click="queue('select', row.id)"><span class="radio" data-if="row.round" data-attr-id="row.key + '-main'" data-class-on="row.on" data-event-click="queue('main', row.id)"></span><input type="checkbox" data-if="!row.round &amp;&amp; !row.header" data-attr-id="row.key + '-on'" data-attrif-checked="row.on" data-attrif-disabled="row.locked" data-event-click="queue('toggle', row.id)"/><span class="place">{{row.place}}</span><span class="name">{{row.name}}</span><span class="kind">{{row.kind}}</span><span class="note">{{row.note}}</span></div>
+		<div class="item" data-for="row : rows" data-attr-id="row.key" data-class-selected="row.id == selected" data-class-missing="row.missing" data-class-header="row.header" data-class-child="row.child" data-event-click="queue('select', row.id)"><span class="radio" data-if="row.round" data-attr-id="row.key + '-main'" data-class-on="row.on" data-event-click="queue('main', row.id)"></span><input type="checkbox" data-if="!row.round &amp;&amp; !row.header &amp;&amp; !row.pack" data-attr-id="row.key + '-on'" data-attrif-checked="row.on" data-attrif-disabled="row.locked" data-event-click="queue('toggle', row.id)"/><span class="packmark" data-if="row.pack &amp;&amp; !row.missing"></span><span class="place">{{row.place}}</span><span class="name">{{row.name}}</span><span class="kind">{{row.kind}}</span><span class="note">{{row.note}}</span></div>
 	</div></div>
 	<div id="browsepane" data-if="browsing">
 		<div id="searchrow"><span id="searchlabel">Search<span class="colon">:</span></span><input type="text" id="search" maxlength="60" tip="Search the names, authors and descriptions in the list" data-value="search" data-event-change="queue('search', 0, ev.value)"/><span id="typelabel">Type<span class="colon">:</span></span><select id="typefilter" data-event-change="queue('type', ev.value)"><option data-for="entry : typechoices" data-attr-value="it_index" data-attrif-selected="it_index == typefilter">{{entry.label}}</option></select></div>
@@ -60,7 +60,7 @@
 		<button id="stop" class="mid" data-event-click="queue('stop')">Stop</button>
 	</div>
 	<div id="buttons">
-		<button id="toggle" class="big" data-if="!browsing" data-class-disabled="!cantoggle" data-event-click="queue('toggle', selected)">{{togglecaption}}</button>
+		<button id="toggle" class="big" data-if="!browsing" data-class-disabled="!cantoggle" data-event-click="queue('act', selected)">{{togglecaption}}</button>
 		<button id="up" class="big" data-if="!browsing" data-class-disabled="!canraise" data-event-click="queue('move', -1)">Move Up</button>
 		<button id="down" class="big" data-if="!browsing" data-class-disabled="!canlower" data-event-click="queue('move', 1)">Move Down</button>
 		<div class="pair">

@@ -1,0 +1,102 @@
+; The questions of a mission pack's install, each with one of the made-up zips of pack-install/, in Yuri's Revenge with the
+; made-up total conversion Small World in the Mods folder (games/): a pack for Small World, which is not on ("Restart now" and
+; "Later"); one that fits both games; a half zip, a zip with a password and a file that is no zip; and the Mods screen, which takes a
+; dropped pack too. Nothing of the refused ones is left. Values:
+;   text #title    "Pack added", "Which game?", "Not added" three times
+;   value pack     Two Worlds chosen as 0, the only pack
+; Run: scripts/run_autotest.ps1 -Script src-agent125/tests/autotest/pack-install-questions.txt -Build agent125 -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Filter "AUTOTEST (ui|selected|value|text|shown)|UISCRIPT (press|click|no)|MODS (mission|looking|no m|Mods)|was added|Exception"
+ui modsmake pack-install/games
+ui waitfor backdrop 90
+ui wait 1500
+ui press Single Player
+ui wait 1200
+ui press Campaign
+ui waitfor missions 60
+ui wait 1000
+ui press Custom
+ui wait 600
+ui drop pack-install/Small War.zip
+ui wait 2000
+ui text #title
+ui text #text
+ui shot pack-other-game
+ui problems
+ui press Later
+ui wait 1000
+ui text #packnote
+ui drop pack-install/Two Worlds.zip
+ui wait 1500
+ui text #title
+ui text #text
+ui text #game1
+ui shot pack-which-game
+ui problems
+ui click game0
+ui wait 2000
+ui value pack
+ui selected missions
+ui text #packnote
+ui drop pack-install/Half.zip
+ui wait 1500
+ui text #title
+ui text #text
+ui shot pack-half
+ui problems
+ui key escape
+ui wait 800
+ui drop pack-install/Locked.zip
+ui wait 1500
+ui text #title
+ui text #text
+ui key return
+ui wait 800
+ui drop pack-install.txt
+ui wait 1500
+ui text #title
+ui text #text
+ui press OK
+ui wait 800
+ui click removepack
+ui wait 1000
+ui press Delete
+ui wait 1000
+ui text #packnote
+ui press Cancel
+ui wait 800
+ui press Back
+ui wait 800
+ui press Options
+ui wait 1200
+ui click tab-mods
+ui wait 1000
+ui drop pack-install/Clue Hunt.zip
+ui wait 2500
+ui text #status
+ui shot pack-mods-screen
+ui problems
+ui choose Small War
+ui wait 400
+ui text #status
+ui text #toggle
+ui click toggle
+ui wait 1000
+ui press Delete
+ui wait 1000
+ui text #status
+ui choose Clue Hunt
+ui wait 300
+ui click cancel
+ui wait 1200
+ui press Single Player
+ui wait 1200
+ui press Campaign
+ui waitfor missions 60
+ui wait 1000
+ui selected missions
+ui click removepack
+ui wait 1000
+ui press Delete
+ui wait 1000
+ui text #packnote
+ui modsmake clean
+ui quit

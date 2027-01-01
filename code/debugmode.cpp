@@ -142,12 +142,22 @@ void Charge_Superweapons(HouseClass * house)
 }
 
 
+// Does the player command this house? A campaign map can hand the player houses besides his own with PlayerControl=yes.
+// Offline every person plays at this machine, so a test run that seats two people there covers both.
+bool Is_Commanded_House(HouseClass const * house)
+{
+	return(house != NULL && (house == PlayerPtr
+		|| (Session.Type == GAME_NORMAL && house->Is_Player_Control())
+		|| (Session.Type == GAME_SKIRMISH && house->Is_Human_Player())));
+}
+
+
 // The player's selected objects, copied so that a cheat can act on them while the selection changes.
 std::vector<ObjectClass *> Player_Selection(void)
 {
 	std::vector<ObjectClass *> objects;
 	for (int index = 0; index < CurrentObject.Count(); index++) {
-		if (CurrentObject[index]->Owner_HouseClass() == PlayerPtr) {
+		if (Is_Commanded_House(CurrentObject[index]->Owner_HouseClass())) {
 			objects.push_back(CurrentObject[index]);
 		}
 	}
@@ -173,7 +183,7 @@ std::vector<ObjectClass *> Player_Objects(bool with_allies)
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
 		HouseClass const * owner = techno->Owner_HouseClass();
-		if (owner != NULL && (owner == PlayerPtr || (with_allies && PlayerPtr->Is_Ally(owner)))) {
+		if (owner != NULL && (Is_Commanded_House(owner) || (with_allies && PlayerPtr->Is_Ally(owner)))) {
 			objects.push_back(techno);
 		}
 	}
@@ -262,7 +272,7 @@ bool Debug_Cheat_Active_For(DebugCheat cheat, HouseClass const * house)
 
 bool Debug_Blocks_Damage(ObjectClass const * object)
 {
-	return(object != Destroying_Object && Debug_Cheat_Active_For(DebugCheat::INVULNERABLE_UNITS, object->Owner_HouseClass()));
+	return(object != Destroying_Object && Debug_Cheat_Active(DebugCheat::INVULNERABLE_UNITS) && Is_Commanded_House(object->Owner_HouseClass()));
 }
 
 
@@ -340,7 +350,7 @@ void Debug_Damage_Multiplier_Set(int multiplier)
 
 int Debug_Scaled_Damage(TechnoClass const * source, int damage)
 {
-	if (Damage_Multiplier == 1 || damage <= 0 || source == NULL || !Debug_Mode_Active() || source->Owner_HouseClass() != PlayerPtr) {
+	if (Damage_Multiplier == 1 || damage <= 0 || source == NULL || !Debug_Mode_Active() || !Is_Commanded_House(source->Owner_HouseClass())) {
 		return(damage);
 	}
 	return((int)std::min<long long>((long long)damage * Damage_Multiplier, INT_MAX / 4));

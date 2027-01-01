@@ -58,6 +58,9 @@ int UI_Mission_Browser_First_Playable(UIMissionBrowserState const & state)
 	int bare = -1;
 	auto const consider = [&](int index, int group, int list_group) {
 		UIBrowserMission const & mission = state.Missions[index];
+		if (!UI_Mission_Browser_In_Pack_Shown(state, mission)) {
+			return(false);
+		}
 		if (mission.ListGroup != list_group || (list_group < 0 && mission.Group != group) || !mission.Playable) {
 			return(false);
 		}
@@ -136,6 +139,9 @@ UIMedalType UI_Mission_Browser_Medal(UIMissionBrowserState const & state, UIBrow
 std::string UI_Mission_Browser_Group_Name(UIMissionBrowserState const & state, UIBrowserGroup const & group)
 {
 	if (Index_In_Range(group.ListGroup, state.ListHeadings.size())) {
+		if (!state.PackShown.empty() && Index_In_Range(group.ListGroup, state.PackHeadings.size()) && !state.PackHeadings[group.ListGroup].empty()) {
+			return(state.PackHeadings[group.ListGroup]);
+		}
 		return(state.ListHeadings[group.ListGroup]);
 	}
 	// A mod whose missions are the only ones on offer has nothing for them to be other than.
@@ -156,10 +162,15 @@ namespace
 /// a heading keeps it and its place, ahead of the ones placed now. With names the list's title, description and Enabled= also
 /// replace the mission's own. Returns how many missions the list placed.
 /// </summary>
-int Place_Missions(UIMissionBrowserState & state, MissionListType const & list, bool names, std::string const & pack)
+int Place_Missions(UIMissionBrowserState & state, MissionListType const & list, bool names, std::string const & pack, std::string const & pack_name)
 {
 	int const base = (int)state.ListHeadings.size();
 	state.ListHeadings.insert(state.ListHeadings.end(), list.Headings.begin(), list.Headings.end());
+	state.PackHeadings.resize(base);
+	for (std::string const & heading : list.Headings) {
+		// UI_Mission_Browser_Name_Pack_List put the name of the pack in front of a list with more headings than one.
+		state.PackHeadings.push_back(!pack_name.empty() && list.Headings.size() > 1 && heading.starts_with(pack_name + ": ") ? heading.substr(pack_name.size() + 2) : std::string());
+	}
 
 	std::vector<UIBrowserMission> ordered;
 	std::vector<bool> placed(state.Missions.size(), false);
@@ -206,13 +217,13 @@ int Place_Missions(UIMissionBrowserState & state, MissionListType const & list, 
 }
 
 
-int UI_Mission_Browser_Apply_List(UIMissionBrowserState & state, MissionListType const & list, std::string const & pack)
+int UI_Mission_Browser_Apply_List(UIMissionBrowserState & state, MissionListType const & list, std::string const & pack, std::string const & pack_name)
 {
-	return(Place_Missions(state, list, true, pack));
+	return(Place_Missions(state, list, true, pack, pack_name));
 }
 
 
-int UI_Mission_Browser_Apply_Groups(UIMissionBrowserState & state, MissionGroupsType const & groups, std::string const & pack)
+int UI_Mission_Browser_Apply_Groups(UIMissionBrowserState & state, MissionGroupsType const & groups, std::string const & pack, std::string const & pack_name)
 {
 	std::erase_if(state.Missions, [&groups, &pack](UIBrowserMission const & mission) {
 		return(_stricmp(mission.Pack.c_str(), pack.c_str()) == 0
@@ -229,7 +240,7 @@ int UI_Mission_Browser_Apply_Groups(UIMissionBrowserState & state, MissionGroups
 			mission.ListGroup = -1;
 		}
 	}
-	return(Place_Missions(state, groups.Groups, false, pack));
+	return(Place_Missions(state, groups.Groups, false, pack, pack_name));
 }
 
 
@@ -259,6 +270,7 @@ void UI_Mission_Browser_Place_Rest(UIMissionBrowserState & state, std::string co
 		if (heading < 0) {
 			state.ListHeadings.push_back(pack_name);
 			heading = (int)state.ListHeadings.size() - 1;
+			state.PackHeadings.resize(state.ListHeadings.size());
 		}
 		mission.ListGroup = heading;
 	}
@@ -270,6 +282,7 @@ void UI_Mission_Browser_Switch_Side(UIMissionBrowserState & state)
 	std::swap(state.Missions, state.Other.Missions);
 	std::swap(state.Groups, state.Other.Groups);
 	std::swap(state.ListHeadings, state.Other.ListHeadings);
+	std::swap(state.PackHeadings, state.Other.PackHeadings);
 	std::swap(state.Selected, state.Other.Selected);
 	std::swap(state.Empty, state.Other.Empty);
 	std::swap(state.EmptyNote, state.Other.EmptyNote);
@@ -283,6 +296,13 @@ UIMissionBrowserState UI_Mission_Browser_Join_Sides(UIMissionBrowserState campai
 	campaign.Other.Missions = std::move(custom.Missions);
 	campaign.Other.Groups = std::move(custom.Groups);
 	campaign.Other.ListHeadings = std::move(custom.ListHeadings);
+	campaign.Other.PackHeadings = std::move(custom.PackHeadings);
+	campaign.Packs = std::move(custom.Packs);
+	campaign.PackShown = std::move(custom.PackShown);
+	campaign.PackChoices = std::move(custom.PackChoices);
+	campaign.PackChoice = custom.PackChoice;
+	campaign.PackCount = std::move(custom.PackCount);
+	campaign.OnePack = custom.OnePack;
 	campaign.Other.Selected = custom.Selected;
 	campaign.Other.Empty = std::move(custom.Empty);
 	campaign.Other.EmptyNote = std::move(custom.EmptyNote);
@@ -290,6 +310,50 @@ UIMissionBrowserState UI_Mission_Browser_Join_Sides(UIMissionBrowserState campai
 		UI_Mission_Browser_Switch_Side(campaign);
 	}
 	return(campaign);
+}
+
+
+bool UI_Mission_Browser_In_Pack_Shown(UIMissionBrowserState const & state, UIBrowserMission const & mission)
+{
+	return(mission.Pack.empty() || state.PackShown.empty() || _stricmp(mission.Pack.c_str(), state.PackShown.c_str()) == 0);
+}
+
+
+void UI_Mission_Browser_Show_Pack(UIMissionBrowserState & state, std::string const & folder)
+{
+	state.PackShown.clear();
+	state.PackChoices.clear();
+	state.PackChoice = 0;
+	if (state.Packs.size() != 1) {
+		state.PackChoices.push_back(UIChoice{0, state.Packs.empty() ? "No packs" : "All packs"});
+	}
+	for (UIBrowserPack const & pack : state.Packs) {
+		int const place = (int)state.PackChoices.size();
+		state.PackChoices.push_back(UIChoice{place, pack.Name});
+		if (state.Packs.size() == 1 || _stricmp(pack.Folder.c_str(), folder.c_str()) == 0) {
+			state.PackChoice = place;
+			state.PackShown = pack.Folder;
+		}
+	}
+
+	state.OnePack = !state.PackShown.empty();
+
+	int missions = 0;
+	int won = 0;
+	for (UIBrowserMission const & mission : state.Missions) {
+		if (UI_Mission_Browser_In_Pack_Shown(state, mission)) {
+			missions++;
+			won += mission.Completed ? 1 : 0;
+		}
+	}
+	state.PackCount.clear();
+	if (!state.Packs.empty()) {
+		state.PackCount = std::to_string(missions) + (missions == 1 ? " mission" : " missions");
+		if (state.ShowProgress) {
+			state.PackCount += ", " + std::to_string(won) + " won";
+		}
+	}
+	UI_Mission_Browser_Build_Groups(state);
 }
 
 
@@ -325,7 +389,7 @@ void UI_Mission_Browser_Build_Groups(UIMissionBrowserState & state)
 		UIBrowserGroup group;
 		group.ListGroup = heading;
 		for (int index = 0; index < (int)state.Missions.size(); index++) {
-			if (state.Missions[index].ListGroup == heading) {
+			if (state.Missions[index].ListGroup == heading && UI_Mission_Browser_In_Pack_Shown(state, state.Missions[index])) {
 				group.Missions.push_back(index);
 			}
 		}
@@ -340,7 +404,7 @@ void UI_Mission_Browser_Build_Groups(UIMissionBrowserState & state)
 		group.Expanded = (type != UI_BROWSER_TESTING);
 
 		for (int index = 0; index < (int)state.Missions.size(); index++) {
-			if (state.Missions[index].Group == type && state.Missions[index].ListGroup < 0) {
+			if (state.Missions[index].Group == type && state.Missions[index].ListGroup < 0 && UI_Mission_Browser_In_Pack_Shown(state, state.Missions[index])) {
 				group.Missions.push_back(index);
 			}
 		}
@@ -457,6 +521,50 @@ void UIMissionBrowserPresenterClass::Execute(UIIntent const & intent)
 		if ((intent.Value != 0) != State.Custom) {
 			Switch_Side();
 		}
+	} else if (intent.Name == "pack") {
+		// A list that is filled again sends its own choice, which changes nothing.
+		if (State.Custom && intent.Value != State.PackChoice) {
+			State.PackNote.clear();
+			State.Renaming = false;
+			Show_Pack(intent.Value);
+		}
+	} else if (intent.Name == "addpack") {
+		Busy = true;
+		std::string const path = Service.Pick_Pack();
+		Busy = false;
+		Add_Pack(path);
+	} else if (intent.Name == "removepack") {
+		if (UIBrowserPack const * const pack = Chosen_Pack()) {
+			UIBrowserPack const copy = *pack;
+			State.Renaming = false;
+			Busy = true;
+			UIPackChange const change = Service.Remove_Pack(copy);
+			Busy = false;
+			Apply_Change(change);
+		}
+	} else if (intent.Name == "renamepack") {
+		if (UIBrowserPack const * const pack = Chosen_Pack()) {
+			State.Renaming = true;
+			State.PackName = pack->Name;
+			State.PackNote.clear();
+		}
+	} else if (intent.Name == "packname") {
+		if (State.Renaming) {
+			State.PackName = intent.Text;
+		}
+	} else if (intent.Name == "savename" || (State.Renaming && intent.Name == "ok")) {
+		// Enter in the name's field saves it and does not start the mission.
+		UIBrowserPack const * const pack = Chosen_Pack();
+		std::string const name(Trim_Chars(State.PackName, TRIM_SPACE_TAB_EOL));
+		if (State.Renaming && pack != nullptr && !name.empty()) {
+			UIBrowserPack const copy = *pack;
+			State.Renaming = false;
+			if (name != copy.Name) {
+				Apply_Change(Service.Rename_Pack(copy, name));
+			}
+		}
+	} else if (intent.Name == "keepname" || (State.Renaming && intent.Name == "cancel")) {
+		State.Renaming = false;
 	} else if (intent.Name == "ok") {
 		if (Index_In_Range(State.Selected, State.Missions.size()) && State.Missions[State.Selected].Playable) {
 			Picked = State.Missions[State.Selected].Campaign;
@@ -468,8 +576,62 @@ void UIMissionBrowserPresenterClass::Execute(UIIntent const & intent)
 }
 
 
+/// <summary>
+/// Adds the pack in a file dropped on the window.
+/// </summary>
 void UIMissionBrowserPresenterClass::Refresh(void)
 {
+	if (!Busy) {
+		Add_Pack(Service.Dropped_File());
+	}
+}
+
+
+void UIMissionBrowserPresenterClass::Add_Pack(std::string const & path)
+{
+	if (path.empty()) {
+		return;
+	}
+	State.Renaming = false;
+	State.PackNote.clear();
+	Busy = true;
+	UIPackChange const change = Service.Add_Pack(path);
+	Busy = false;
+	Apply_Change(change);
+}
+
+
+UIBrowserPack const * UIMissionBrowserPresenterClass::Chosen_Pack(void) const
+{
+	auto const pack = std::find_if(State.Packs.begin(), State.Packs.end(), [this](UIBrowserPack const & each) {
+		return(!State.PackShown.empty() && _stricmp(each.Folder.c_str(), State.PackShown.c_str()) == 0);
+	});
+	return(State.Custom && pack != State.Packs.end() ? &*pack : nullptr);
+}
+
+
+/// <summary>
+/// Shows the packs as they are after a change, on the Custom side with the changed pack chosen.
+/// </summary>
+void UIMissionBrowserPresenterClass::Apply_Change(UIPackChange const & change)
+{
+	if (change.Changed) {
+		Service.Read_Again(State);
+		if (!State.Custom) {
+			UI_Mission_Browser_Switch_Side(State);
+		}
+		if (!change.Folder.empty()) {
+			UI_Mission_Browser_Show_Pack(State, change.Folder);
+		}
+		Show_Pack(State.PackChoice);
+	}
+	State.PackNote = change.Note;
+	if (change.Count) {
+		State.PackNote += ": " + State.PackCount.substr(0, State.PackCount.find(',')) + ".";
+	}
+	if (!change.More.empty()) {
+		State.PackNote += " " + change.More;
+	}
 }
 
 
@@ -485,6 +647,11 @@ void UIMissionBrowserPresenterClass::Select(int index)
 	State.Selected = index;
 	State.HasMission = true;
 	UIBrowserMission const & mission = State.Missions[index];
+	for (UIBrowserPack & pack : State.Packs) {
+		if (_stricmp(pack.Folder.c_str(), mission.Pack.c_str()) == 0) {
+			pack.LastMission = mission.Key;
+		}
+	}
 	State.Subtitle = UI_Mission_Browser_Group_Name(State, UIBrowserGroup{mission.Group, mission.ListGroup});
 	State.Title = mission.Title;
 	State.MapName = mission.Map;
@@ -513,9 +680,53 @@ void UIMissionBrowserPresenterClass::Switch_Side(void)
 	UI_Mission_Browser_Switch_Side(State);
 	if (Index_In_Range(State.Selected, State.Missions.size())) {
 		Select(State.Selected);
+	} else {
+		Clear_Mission();
+	}
+}
+
+
+/// <summary>
+/// Shows one pack alone or all of them, with the mission last selected there, or else the first that can start.
+/// </summary>
+void UIMissionBrowserPresenterClass::Show_Pack(int choice)
+{
+	if (!Index_In_Range(choice, State.PackChoices.size())) {
 		return;
 	}
+	// The first entry is "All packs", unless there is one pack only and the choice has nothing to change.
+	int const place = State.Packs.size() == 1 ? choice : choice - 1;
+	std::string const folder = Index_In_Range(place, State.Packs.size()) ? State.Packs[place].Folder : std::string();
+	UI_Mission_Browser_Show_Pack(State, folder);
 
+	// All packs keep the mission that is selected. A pack alone shows its own.
+	if (!folder.empty()) {
+		std::string const last = State.Packs[place].LastMission;
+		State.Selected = -1;
+		for (int index = 0; index < (int)State.Missions.size(); index++) {
+			if (_stricmp(State.Missions[index].Pack.c_str(), folder.c_str()) == 0 && _stricmp(State.Missions[index].Key.c_str(), last.c_str()) == 0) {
+				State.Selected = index;
+			}
+		}
+	}
+	if (!Index_In_Range(State.Selected, State.Missions.size())) {
+		State.Selected = UI_Mission_Browser_First_Playable(State);
+	}
+	UI_Mission_Browser_Build_Groups(State);
+	UI_Mission_Browser_Layout(State);
+	if (Index_In_Range(State.Selected, State.Missions.size())) {
+		Select(State.Selected);
+	} else {
+		Clear_Mission();
+	}
+}
+
+
+/// <summary>
+/// Empties the briefing, for a list with no mission selected.
+/// </summary>
+void UIMissionBrowserPresenterClass::Clear_Mission(void)
+{
 	State.HasMission = false;
 	State.Playable = false;
 	State.Subtitle.clear();

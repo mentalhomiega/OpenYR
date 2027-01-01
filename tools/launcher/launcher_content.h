@@ -15,6 +15,7 @@
 #include <memory>
 #include <mutex>
 #include <thread>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -141,6 +142,12 @@ struct ModType
 	// Files (patterns, as Files) that are moved up to the top of the mod's folder when installed from a folder or archive.
 	// The CnCNet client keeps Mental Omega's maps in MapsMO\<kind>\, while the game opens a map by its name in the mod folder.
 	std::vector<std::wstring> Flatten;
+
+	// For a mission pack recognised by what it holds (launcher_pack.h): the folder of the zip that is the top of the pack, with
+	// / and empty for the zip's own top, the files written over the unpacked ones, and which of its files are left out.
+	std::optional<std::wstring> Root;
+	std::vector<std::pair<std::wstring, std::string>> Added;
+	std::function<bool(std::wstring const & below)> LeaveOut;
 
 	// For the Browse list (docs/INSTALLER.md): whether we have played the mod with OpenYR, and its size in bytes as
 	// the list states it (ApproxSize=); Size is only the size of a direct download.
@@ -384,10 +391,14 @@ bool Identify_Addition(DataType const & data, PlacesType const & places, std::ws
 // anything was found. The launcher calls it before it shows the content window.
 bool Recover_Mod_Installs(DataType const & data, PlacesType const & places);
 
-// Unpacks a zip into an existing empty folder. An entry that would leave the folder, or a total larger
+// A zip entry's name as a relative path with /, or empty when it could leave the folder the zip is unpacked in.
+std::wstring Safe_Zip_Path(std::string const & name);
+
+// Unpacks a zip into an existing empty folder, without the files `wanted` turns down (by relative path with /). An entry that would leave the folder, or a total larger
 // than the limit, fails the whole unpack. When keep_going returns false (checked per entry and per block)
 // the unpack stops: the result is false with an empty error.
-bool Extract_Zip(std::wstring const & zip, std::wstring const & folder, std::uint64_t limit, std::wstring & error, ContinueType const & keep_going = nullptr);
+bool Extract_Zip(std::wstring const & zip, std::wstring const & folder, std::uint64_t limit, std::wstring & error, ContinueType const & keep_going = nullptr,
+	std::function<bool(std::wstring const & relative)> const & wanted = nullptr);
 
 // The name of the folder inside the Mods folder that holds the download while it installs; the folder is
 // next to Mods so that the swap stays on one volume.

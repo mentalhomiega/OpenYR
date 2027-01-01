@@ -56,6 +56,13 @@
 	visibility: hidden;
 }
 
+/* A mission pack has neither; its name stands where the others do. */
+#mods .packmark
+{
+	flex: 0 0 auto;
+	width: 25dp;
+}
+
 /* The round button of a main game: a ring, filled when the game is chosen. The add-ons have check boxes, so the two
    kinds differ in shape as well as in the words on the row. */
 #mods .radio

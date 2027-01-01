@@ -64,3 +64,6 @@ void Remember_Drawer_Palette(ConvertClass const * drawer, PaletteClass const & p
  * whose palette was not recorded, and an amount of zero, give the drawer itself.
  */
 ConvertClass * Tinted_Drawer(ConvertClass * drawer, int red, int green, int blue);
+
+// Has every palette file read again at its next use, for archives that may hold others. The converters given out stay valid.
+void Forget_Custom_Palettes(void);

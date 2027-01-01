@@ -18,6 +18,7 @@
 #include "autotest.h"
 #include "combat.h"
 #include "dbgprint.h"
+#include "debugmode.h"
 #include "building.h"
 #include "builtype.h"
 #include "cell.h"
@@ -66,11 +67,11 @@ void TemporalClass::Clear(void)
 /// <summary>
 /// Can a temporal weapon warp the target (TemporalClass::CanWarpTarget, 0x71AE50)? Not a type
 /// with Warpable=no, an object under the Iron Curtain or a force shield, or a vehicle still
-/// standing in the weapons factory it is talking to.
+/// standing in the weapons factory it is talking to. The invulnerable cheat protects from it.
 /// </summary>
 bool TemporalClass::Can_Warp_Target(TechnoClass const * target) const
 {
-	if (target == nullptr || !target->Is_Warpable() || target->Is_Iron_Curtained()) {
+	if (target == nullptr || !target->Is_Warpable() || target->Is_Iron_Curtained() || Debug_Blocks_Damage(target)) {
 		return(false);
 	}
 	return(!Is_On_Own_Weapons_Factory(target));
@@ -232,6 +233,12 @@ void TemporalClass::Update(void)
 			Let_Go();
 			return;
 		}
+	}
+
+	// The invulnerable cheat, switched on during a warp, ends it.
+	if (Target != nullptr && Debug_Blocks_Damage(Target)) {
+		Let_Go();
+		return;
 	}
 
 	int const helpers = Of(Prev) != nullptr ? Of(Prev)->Warp_Per_Step(1) : 0;

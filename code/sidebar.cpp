@@ -582,6 +582,18 @@ void SidebarClass::One_Time(void)
 }
 
 
+/// <summary>
+/// Fetches the shapes One_Time fetches again, when other archives are searched.
+/// </summary>
+void SidebarClass::Fetch_Shared_Shapes(void)
+{
+	BASECLASS::Fetch_Shared_Shapes();
+	for (int index = 0; index < COLUMNS; index++) {
+		Column[index].One_Time(index);
+	}
+}
+
+
 /***********************************************************************************************
  * SidebarClass::Init_Clear -- Sets sidebar to a known (and deactivated) state                 *
  *                                                                                             *

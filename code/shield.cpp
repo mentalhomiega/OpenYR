@@ -97,6 +97,11 @@ ShapeSet const * Border_Shapes(ShieldTypeClass const & type)
 		return(stock);
 	}
 	static std::map<std::string, ShapeSet const *> loaded;
+	static unsigned generation = 0;
+	if (generation != MFCD::Retrieve_Generation()) {
+		generation = MFCD::Retrieve_Generation();
+		loaded.clear();
+	}
 	auto found = loaded.find(name);
 	if (found == loaded.end()) {
 		found = loaded.emplace(name, (ShapeSet const *)MFCD::Retrieve(name.c_str())).first;

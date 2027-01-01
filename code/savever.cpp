@@ -291,7 +291,7 @@ void SaveVersionInfo::Set_Mods(const char * list)
 /// Fetches the mods that were in force when the game was saved.
 /// </summary>
 /// <returns>Returns with the mods' folder names, comma separated; empty when there were none.</returns>
-const char * SaveVersionInfo::Get_Mods(void)
+const char * SaveVersionInfo::Get_Mods(void) const
 {
 	return(Mods);
 }
@@ -301,7 +301,7 @@ const char * SaveVersionInfo::Get_Mods(void)
 /// Tells whether the save records its mods at all.
 /// </summary>
 /// <returns>bool; Was the save written by a build that records the mods in force?</returns>
-bool SaveVersionInfo::Has_Mods(void)
+bool SaveVersionInfo::Has_Mods(void) const
 {
 	return(HasMods);
 }

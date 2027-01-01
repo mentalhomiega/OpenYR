@@ -167,6 +167,9 @@ Missions:
 
 - Maps can use the trigger actions, events and script lines of Phobos, except its banners, and the
   remaining trigger events of Ares. The mission pack Foehn Rising needs them.
+- Mission packs: Add pack on the Custom tab of the mission list takes a pack's zip and does the rest.
+  Dropping the zip on the game window works too. Several packs can be installed for one game, with a list
+  to choose between them, and each pack changes only its own missions.
 - A mission briefing opens in a window over the mission, with the objectives set apart.
 - A theme plays while a mission loads.
 - The free radar of a mission stays on while power is low.
@@ -475,13 +478,12 @@ Not finished:
 
 Mental Omega:
 
-- Soviet 23: Fatal Impact [SFATAL] is not confirmed winnable.
 - Our test scripts win the missions of Foehn Rising with units that cannot be destroyed. We have not
   played them all by hand.
 - Online matches with a Foehn player went out of sync in Beta 37. We fixed the causes we found, but
   have not played one online since. If a match goes out of sync, send us the report from every player.
 - Co-op Attack on Buggy can stop moving forward in about one match in twenty, more often on Mental.
-  The map's own timers cause it, in the original too. Restart the mission.
+  The map's own timers cause it. The mission goes on by itself after 50 minutes of game time.
 - Co-op missions need two people. They cannot be won with a computer partner, as in Mental Omega itself.
 - Epsilon 22: Unthinkable [ETOTAL] is harder since Beta 37.1, because all of the enemy's landings now
   arrive.
