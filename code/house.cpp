@@ -2459,10 +2459,20 @@ double HouseClass::Plant_Cost_Multiplier(TechnoTypeClass const * type) const
 		return(1.0);
 	}
 	double multiplier = 1.0;
+	std::vector<BuildingTypeClass const *> limited;
 	for (int index = 0; index < Buildings.Count(); index++) {
 		BuildingClass const * building = Buildings[index];
 		if (building->House == this && building->Class->IsFactoryPlant && building->Is_In_Service() && building->Strength > 0) {
 			BuildingTypeClass const * plant = building->Class;
+			if (!plant->PhobosKeys.Makes_Cheaper(type)) {
+				continue;
+			}
+			if (plant->PhobosKeys.PlantMaxCount >= 0) {
+				if (std::count(limited.begin(), limited.end(), plant) >= plant->PhobosKeys.PlantMaxCount) {
+					continue;
+				}
+				limited.push_back(plant);
+			}
 			double const bonus[5] = {plant->InfantryCostBonus, plant->UnitsCostBonus, plant->AircraftCostBonus, plant->BuildingsCostBonus, plant->DefensesCostBonus};
 			multiplier *= bonus[category];
 		}

@@ -129,6 +129,16 @@ void Test_Extra_Warhead_Lists(void)
 }
 
 
+void Test_Damaged_Output(void)
+{
+	using namespace PhobosRules;
+	Check(Damaged_Output(200, 1.0, 0.5) == 100, "output follows health by default");
+	Check(Damaged_Output(200, 0.0, 0.5) == 200, "a factor of 0 keeps the full output");
+	Check(Damaged_Output(200, 0.5, 0.5) == 150, "half the output follows health");
+	Check(Damaged_Output(200, 2.0, 0.25) == 0, "the output does not go below 0");
+}
+
+
 void Test_Superweapon_Rolls(void)
 {
 	using namespace PhobosRules;
@@ -529,6 +539,7 @@ int main(void)
 	Test_Target_Filters();
 	Test_Set_Or();
 	Test_Area_Fire_Target();
+	Test_Damaged_Output();
 	Test_Superweapon_Rolls();
 	Test_Capture_Allowed();
 	Test_Extra_Warhead_Lists();

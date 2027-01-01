@@ -3828,6 +3828,9 @@ void BuildingClass::Release_Clones(TechnoClass const * base)
 		if (vat == this || vat->House != House || vat->IsInLimbo || vat->Strength <= 0) {
 			continue;
 		}
+		if (vat->Class->PhobosKeys.CloningPowered.value_or(false) && !vat->Is_Powered_On()) {
+			continue;
+		}
 		bool const ignored_factory = Rule->IsCloningFacilityIgnoresFactories && vat->Class->ToBuild != RTTI_NONE;
 		bool copies;
 		if (listed) {
@@ -8338,12 +8341,23 @@ int BuildingClass::Power_Output(void) const
 	if (Class->Is_Absorber() && Class->ExtraPowerBonus > 0) {
 		power += Class->ExtraPowerBonus * Cargo.How_Many();
 	}
+	PlantPowerType enhanced = Enhanced_Power(*Class, power, *this);
 	if (UpgradeLevel != 0) {
 		for (int i = 0; i < BUILDING_UPGRADE_MAX; i++) {
 			if (Upgrades[i] != NULL) {
-				power += Upgrades[i]->Power;
+				PlantPowerType const upgrade = Enhanced_Power(*Upgrades[i], Upgrades[i]->Power, *this);
+				enhanced.Output += upgrade.Output;
+				enhanced.Bonus += upgrade.Bonus;
 			}
 		}
+	}
+	power = enhanced.Output;
+	// PowerPlant.DamageFactor and the enhancers (Phobos) take a path of their own; a structure without them keeps gamemd's rounding below.
+	if (enhanced.Bonus != 0 || Class->PhobosKeys.PowerDamageFactor != 1.0) {
+		if (power + enhanced.Bonus <= 0 || !IsOn || IsBeingWarpedOut) {
+			return(0);
+		}
+		return(PhobosRules::Damaged_Output(power, Class->PhobosKeys.PowerDamageFactor, HealthRatio) + enhanced.Bonus);
 	}
 
 	// A building being warped out gives no power, as BuildingClass::GetPowerOutput (0x44E7B0) returns 0 for it.

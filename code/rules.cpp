@@ -1104,6 +1104,8 @@ void RulesClass::Reset(void)
 	TechnoTypeClass::RadarJammersExist = false;
 	TechnoTypeClass::InterceptorsExist = false;
 	SuperWeaponTypeClass::BatteryTypesExist = false;
+	PhobosBuildingKeys::EnhancersExist = false;
+	PhobosBuildingKeys::ExcludedFactoriesExist = false;
 
 	if (RuleINI != NULL) {
 		MPlayer(*RuleINI);

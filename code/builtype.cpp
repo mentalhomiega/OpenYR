@@ -2951,6 +2951,9 @@ double BuildingTypeClass::Radial_Indicator_Range(void) const
 	if (IsSensorArray) {
 		return(SensorsSight);
 	}
+	if (PhobosKeys.Is_Enhancer()) {
+		return(PhobosKeys.EnhancerRange);
+	}
 
 	WeaponDataStruct const * weapon = Get_Weapon(0);
 	if (weapon != NULL && weapon->Weapon != NULL && weapon->Weapon->Range > 0) {

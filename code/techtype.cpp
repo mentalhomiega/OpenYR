@@ -702,7 +702,7 @@ int TechnoTypeClass::Time_To_Build_For(HouseClass const & house) const
 
 	// A ship counts the ship factories alone and a vehicle the vehicle factories alone (HouseClass 0x500910, read by TechnoClass::TimeToBuild).
 	bool const naval = RTTI == RTTI_UNITTYPE && IsNaval;
-	int extra = house.Factory_Count(RTTI, naval) - 1;
+	int extra = house.Factory_Count(RTTI, naval) - Factories_Without_Bonus(house, RTTI, naval) - 1;
 	if (Rule->MultipleFactoryCap > 0) {
 		extra = std::min(extra, Rule->MultipleFactoryCap - 1);
 	}

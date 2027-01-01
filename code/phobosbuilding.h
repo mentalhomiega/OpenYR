@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "phobosrules.h"
+#include "rtti.hh"
 #include "typelist.h"
 #include "voc.hh"
 
@@ -52,8 +53,45 @@ struct PhobosBuildingKeys
 	VocType GrindingSound = VOC_NONE;
 	WeaponTypeClass const * GrindingWeapon = nullptr;
 	int GrindingWeaponCredits = 0;
+
+	// PowerPlantEnhancer: adds to what its owner's listed power plants make, within the range in cells, or anywhere for 0.
+	TypeList<BuildingTypeClass const *> EnhancedPlants;
+	double EnhancerRange = 0.0;
+	int EnhancerAmount = 0;
+	float EnhancerFactor = 1.0f;
+	int EnhancerMaxCount = -1;
+	bool Is_Enhancer(void) const {return(EnhancedPlants.Count() > 0 && (EnhancerAmount != 0 || EnhancerFactor != 1.0f));}
+
+	// How much of the plant's output follows its health, from 0 to 1.
+	double PowerDamageFactor = 1.0;
+
+	// Which types a factory plant makes cheaper, and how many plants of this type count. Below zero is no limit.
+	TypeList<TechnoTypeClass const *> PlantAllowTypes;
+	TypeList<TechnoTypeClass const *> PlantDisallowTypes;
+	int PlantMaxCount = -1;
+	bool Makes_Cheaper(TechnoTypeClass const * type) const;
+
+	// Cloning.Powered: whether the cloning vats need power to release a copy. Unset keeps them working without.
+	std::optional<bool> CloningPowered;
+	bool IsExcludedFromFactoryBonus = false;
+
+	// Is there any type with these keys? They spare the searches for such structures in a game without one.
+	static bool EnhancersExist;
+	static bool ExcludedFactoriesExist;
 };
 
+
+// What a power plant of the house makes with the enhancers that reach it. Output and bonus are kept apart, since the
+// plant's damage lowers the first alone.
+struct PlantPowerType
+{
+	int Output;
+	int Bonus;
+};
+PlantPowerType Enhanced_Power(BuildingTypeClass const & type, int output, BuildingClass const & plant);
+
+// The house's working factories that count for no MultipleFactory bonus.
+int Factories_Without_Bonus(HouseClass const & house, RTTIType product, bool naval);
 
 // Does the grinder take the object, by its Grinding.* keys? An ally's object is refused only by Grinding.AllowAllies=no.
 bool Grinder_Takes(BuildingClass const & grinder, FootClass const & object);

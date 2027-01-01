@@ -28,6 +28,12 @@
 #include "voc.h"
 #include "weapon.h"
 
+#include <algorithm>
+
+
+bool PhobosBuildingKeys::EnhancersExist = false;
+bool PhobosBuildingKeys::ExcludedFactoriesExist = false;
+
 
 namespace {
 
@@ -67,6 +73,19 @@ void PhobosBuildingKeys::Read(CCINIClass const & ini, char const * section)
 	GrindingSound = ini.Get_VocType(section, "Grinding.Sound", GrindingSound);
 	GrindingWeapon = SuperKeyParse::Weapon_Made(ini.Get_String(section, "Grinding.Weapon"), GrindingWeapon);
 	GrindingWeaponCredits = ini.Get_Int(section, "Grinding.Weapon.RequiredCredits", GrindingWeaponCredits);
+	SuperKeyParse::Building_List(ini.Get_String(section, "PowerPlantEnhancer.PowerPlants"), EnhancedPlants);
+	EnhancerRange = ini.Get_Double(section, "PowerPlantEnhancer.Range", EnhancerRange);
+	EnhancerAmount = ini.Get_Int(section, "PowerPlantEnhancer.Amount", EnhancerAmount);
+	EnhancerFactor = ini.Get_Float(section, "PowerPlantEnhancer.Factor", EnhancerFactor);
+	EnhancerMaxCount = ini.Get_Int(section, "PowerPlantEnhancer.MaxCount", EnhancerMaxCount);
+	PowerDamageFactor = ini.Get_Double(section, "PowerPlant.DamageFactor", PowerDamageFactor);
+	SuperKeyParse::Techno_List(ini.Get_String(section, "FactoryPlant.AllowTypes"), PlantAllowTypes);
+	SuperKeyParse::Techno_List(ini.Get_String(section, "FactoryPlant.DisallowTypes"), PlantDisallowTypes);
+	PlantMaxCount = ini.Get_Int(section, "FactoryPlant.MaxCount", PlantMaxCount);
+	Read_Switch(ini, section, "Cloning.Powered", CloningPowered);
+	IsExcludedFromFactoryBonus = ini.Get_Bool(section, "ExcludeFromMultipleFactoryBonus", IsExcludedFromFactoryBonus);
+	EnhancersExist = EnhancersExist || Is_Enhancer();
+	ExcludedFactoriesExist = ExcludedFactoriesExist || IsExcludedFromFactoryBonus;
 }
 
 
@@ -85,6 +104,21 @@ void PhobosBuildingKeys::Serialize(SaveStreamClass & stream)
 	stream.Serialize(GrindingSound);
 	stream.Serialize(GrindingWeapon);
 	stream.Serialize(GrindingWeaponCredits);
+	stream.Serialize(EnhancedPlants);
+	stream.Serialize(EnhancerRange);
+	stream.Serialize(EnhancerAmount);
+	stream.Serialize(EnhancerFactor);
+	stream.Serialize(EnhancerMaxCount);
+	stream.Serialize(PowerDamageFactor);
+	stream.Serialize(PlantAllowTypes);
+	stream.Serialize(PlantDisallowTypes);
+	stream.Serialize(PlantMaxCount);
+	stream.Serialize(CloningPowered);
+	stream.Serialize(IsExcludedFromFactoryBonus);
+	if (stream.Is_Loading()) {
+		EnhancersExist = EnhancersExist || Is_Enhancer();
+		ExcludedFactoriesExist = ExcludedFactoriesExist || IsExcludedFromFactoryBonus;
+	}
 }
 
 
@@ -94,6 +128,13 @@ void PhobosBuildingKeys::Compute_CRC(CRCEngine & crc) const
 	crc(GrindingAllowTypes.Count());
 	crc(GrindingDisallowTypes.Count());
 	crc(GrindingWeaponCredits);
+	crc(EnhancedPlants.Count());
+	crc(EnhancerAmount);
+	crc(EnhancerMaxCount);
+	crc(PlantAllowTypes.Count());
+	crc(PlantDisallowTypes.Count());
+	crc(PlantMaxCount);
+	crc(IsExcludedFromFactoryBonus);
 }
 
 
@@ -101,6 +142,12 @@ void PhobosBuildingState::Serialize(SaveStreamClass & stream)
 {
 	stream.Serialize(GrindingCredits);
 	stream.Serialize(GrindingShotFrame);
+}
+
+
+bool PhobosBuildingKeys::Makes_Cheaper(TechnoTypeClass const * type) const
+{
+	return((PlantAllowTypes.Count() == 0 || PlantAllowTypes.Is_In_List(type)) && !PlantDisallowTypes.Is_In_List(type));
 }
 
 
@@ -145,4 +192,53 @@ bool After_Grinding(BuildingClass & grinder, FootClass const & object, int refun
 	}
 	Sound_Effect(keys.GrindingSound, object.Center_Coord());
 	return(true);
+}
+
+
+PlantPowerType Enhanced_Power(BuildingTypeClass const & type, int output, BuildingClass const & plant)
+{
+	if (!PhobosBuildingKeys::EnhancersExist) {
+		return{output, 0};
+	}
+	float factor = 1.0f;
+	int bonus = 0;
+	std::vector<BuildingTypeClass const *> applied;
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass const * const enhancer = Buildings[index];
+		PhobosBuildingKeys const & keys = enhancer->Class->PhobosKeys;
+		if (enhancer->House != plant.House || !keys.Is_Enhancer() || !keys.EnhancedPlants.Is_In_List(&type) || !enhancer->IsActive
+				|| !enhancer->Is_In_Service() || enhancer->Strength <= 0 || !enhancer->IsOn || enhancer->StunDuration > 0 || enhancer->IsBeingWarpedOut) {
+			continue;
+		}
+		if (keys.EnhancerRange > 0.0 && (enhancer->IsInLimbo || plant.IsInLimbo || enhancer->Distance(&plant) > keys.EnhancerRange * CELL_LEPTON)) {
+			continue;
+		}
+		if (keys.EnhancerMaxCount > 0) {
+			if (std::count(applied.begin(), applied.end(), enhancer->Class) >= keys.EnhancerMaxCount) {
+				continue;
+			}
+			applied.push_back(enhancer->Class);
+		}
+		factor *= keys.EnhancerFactor;
+		bonus += keys.EnhancerAmount;
+	}
+	float const raised = output * factor;
+	return{raised < 0.0f ? -(int)(0.5f - raised) : (int)(raised + 0.5f), bonus};
+}
+
+
+int Factories_Without_Bonus(HouseClass const & house, RTTIType product, bool naval)
+{
+	int count = 0;
+	if (PhobosBuildingKeys::ExcludedFactoriesExist) {
+		int const * const counter = const_cast<HouseClass &>(house).Factory_Counter(product, naval);
+		for (int index = 0; index < Buildings.Count(); index++) {
+			BuildingClass const * const building = Buildings[index];
+			if (building->House == &house && building->Class->PhobosKeys.IsExcludedFromFactoryBonus && building->IsActive && !building->IsInLimbo
+					&& const_cast<HouseClass &>(house).Factory_Counter(building->Class->ToBuild, building->Class->IsNaval) == counter) {
+				count++;
+			}
+		}
+	}
+	return(count);
 }

@@ -76,6 +76,19 @@ namespace PhobosRules
 		return(sum);
 	}
 
+	// What a power plant at this health, from 0 to 1, makes under PowerPlant.DamageFactor.
+	inline int Damaged_Output(int power, double factor, double health)
+	{
+		if (factor == 1.0) {
+			return((int)(power * health));
+		}
+		if (factor == 0.0) {
+			return(power);
+		}
+		int const left = (int)(power * (1.0 - factor + factor * health));
+		return(left > 0 ? left : 0);
+	}
+
 	// The entry a throw from 0 to 1 picks out of a weight list, or -1 past the list's end or without weights.
 	inline int Dice_Index(std::span<int const> weights, double dice)
 	{
