@@ -1055,4 +1055,32 @@ namespace PhobosRules
 		size_t const index = count < 1 ? 0 : (size_t)((count - 1) / step);
 		return(index >= list_size ? list_size - 1 : index);
 	}
+
+	// A keyframe of an animation: the share of the animation at which its value starts to hold.
+	struct KeyframeStart
+	{
+		double Share;
+		int Value;
+	};
+
+	// The value of keyframes at a share of the animation, or 0 before the first. Linear moves evenly to the value of the next.
+	inline int Keyframe_Value(std::span<KeyframeStart const> frames, double share, bool linear)
+	{
+		KeyframeStart const * from = nullptr;
+		KeyframeStart const * to = nullptr;
+		for (KeyframeStart const & frame : frames) {
+			if (frame.Share <= share) {
+				if (from == nullptr || frame.Share > from->Share) from = &frame;
+			} else if (to == nullptr || frame.Share < to->Share) {
+				to = &frame;
+			}
+		}
+		if (from == nullptr) {
+			return(0);
+		}
+		if (!linear || to == nullptr) {
+			return(from->Value);
+		}
+		return((int)(from->Value + (to->Value - from->Value) * ((share - from->Share) / (to->Share - from->Share))));
+	}
 }

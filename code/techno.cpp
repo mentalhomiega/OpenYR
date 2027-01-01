@@ -5243,7 +5243,9 @@ void TechnoClass::Cloaking_AI(bool)
 									}
 								}
 							}
+							AnimClass::CloakingObject = this;
 							Detach_All(false);
+							AnimClass::CloakingObject = NULL;
 							for (i = targeting_me.Count() - 1; i >= 0; i--) {
 								targeting_me[i]->Assign_Target(this);
 							}
@@ -9438,7 +9440,9 @@ void TechnoClass::Play_Cloak_Sound(bool decloaking) const
 void TechnoClass::Do_Cloak(bool silent)
 {
 	if (Cloak == UNCLOAKED || Cloak == UNCLOAKING) {
+		AnimClass::CloakingObject = this;
 		Detach_All(false);
+		AnimClass::CloakingObject = NULL;
 		Cloak = CLOAKING;
 		CloakingDevice.Set_Stage(0);
 		CloakingDevice.Set_Rate(TClass->CloakingSpeed);

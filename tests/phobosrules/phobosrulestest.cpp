@@ -579,6 +579,19 @@ void Test_Stacking_Modes(void)
 }
 
 
+void Test_Keyframes(void)
+{
+	using namespace PhobosRules;
+
+	std::vector<KeyframeStart> const frames = {{0.5, 75}, {0.25, 25}};
+	Check(Keyframe_Value(frames, 0.0, false) == 0, "there is no value before the first keyframe");
+	Check(Keyframe_Value(frames, 0.25, false) == 25 && Keyframe_Value(frames, 0.49, false) == 25, "a value holds until the next keyframe");
+	Check(Keyframe_Value(frames, 0.9, false) == 75, "the last value holds to the end");
+	Check(Keyframe_Value(frames, 0.375, true) == 50, "linear keyframes move evenly");
+	Check(Keyframe_Value(frames, 0.9, true) == 75, "the last linear keyframe holds as well");
+}
+
+
 int main(void)
 {
 	Test_Burst_Delay();
@@ -604,6 +617,7 @@ int main(void)
 	Test_Critical_Hits();
 	Test_Attached_Effect_Rules();
 	Test_Stacking_Modes();
+	Test_Keyframes();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

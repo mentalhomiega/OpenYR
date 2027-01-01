@@ -1,0 +1,35 @@
+; The Phobos keys for who sees an animation, with the rules and the art of the files named after this one.
+; Expected, by frame:
+;   60: RING1 (VisibleTo=owner) is shown 1 for the player's house at 60,40 and shown 0 for the other at 60,44. TWLT070 (VisibleTo=enemies, counted
+;       from its maker) is shown 0 on the TRUCKA of the player and 1 on that of the other house.
+;   62: TWLT100 (linear keyframes) goes up in steps of 25 from 0 to 75 and has 0 before its first keyframe.
+;   200: both TRUCKA are cloaked. The player's keeps EMP_FX01 (DetachOnCloak=no) with translucency 75 and shown 1, the other's is shown 0
+;       (RestrictVisibilityIfCloaked), and the S_BANG48 of both are gone.
+;   Without the keys every animation is shown 1, TWLT100 keeps 0, and no EMP_FX01 is left at 200.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-anim-visibility.txt -Seconds 90 -Uncapped -Filter "AUTOTEST *((frame [0-9]+: animkeys)|animkeys|animon|where)|Exception"
+10 rules phobos-anim-visibility.ini
+10 art phobos-anim-visibility-art.ini
+30 command CenterBase
+35 reveal
+40 own TRUCKA 50 40
+41 enemy TRUCKA 70 40
+42 animon EMP_FX01 50 40
+42 animon EMP_FX01 70 40
+42 animon S_BANG48 50 40
+42 animon S_BANG48 70 40
+43 animkeys S_BANG48
+44 animon TWLT070 50 40
+44 animon TWLT070 70 40
+58 playanim RING1 60 40 Americans
+58 playanim RING1 60 44 Africans
+60 animkeys RING1
+60 animkeys TWLT070
+62 playanim TWLT100 64 48
+63 animkeys TWLT100
+70 animkeys TWLT100
+76 animkeys TWLT100
+82 animkeys TWLT100
+90 animkeys TWLT100
+200 animkeys EMP_FX01
+200 animkeys S_BANG48
+202 quit

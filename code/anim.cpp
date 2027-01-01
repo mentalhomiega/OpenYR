@@ -421,6 +421,7 @@ AnimClass::~AnimClass(void)
 	}
 
 	Set_Ref(this, xObject, NULL);
+	Set_Ref(this, Invoker, NULL);
 	Class = 0;
 
 	if (Fetch_ID() == -2) {
@@ -606,7 +607,7 @@ bool AnimClass::Render(Rect & rect, bool forced, bool extras_only) const
 
 // Adds to the flags the translucency an animation of the type is drawn with at the stage and at the level its
 // building fades it to. Returns false when the animation is fully see-through and is not drawn.
-static bool Add_Translucency(AnimTypeClass const & type, int stage, int level, ShapeFlags_Type & flags)
+static bool Add_Translucency(AnimTypeClass const & type, int stage, int level, bool on_cloaked, ShapeFlags_Type & flags)
 {
 	if (type.TranslucencyDetailLevel > Options.DetailLevel) {
 		return(true);
@@ -620,13 +621,13 @@ static bool Add_Translucency(AnimTypeClass const & type, int stage, int level, S
 		} else if (stage > type.Stages * 0.2) {
 			flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT25);
 		}
-	} else if (type.Translucency > 0) {
+	} else if (int const percent = AnimClass::Translucency_Percent(type, stage, on_cloaked); percent > 0) {
 		if (level >= TRANSLUCENCY_HIDDEN) return(false);
-		if (type.Translucency == 25) {
+		if (percent == 25) {
 			flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT25);
-		} else if (type.Translucency == 50) {
+		} else if (percent == 50) {
 			flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT50);
-		} else if (type.Translucency == 75) {
+		} else if (percent == 75) {
 			flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT75);
 		}
 	} else if (level != 0) {
@@ -671,7 +672,7 @@ void AnimClass::Draw_It(Point2D const & drawn, Rect const & cliprect) const
 	}
 
 	unsigned const min_frame_rate = Detail_Min_Frame_Rate();
-	if (!IsInvisible && !IsPsychicHidden && Class->DetailLevel <= Options.DetailLevel && (Class->DetailLevel <= 1 || LastFramesPerSecond >= min_frame_rate) && (!IsFogged || !Class->IsShouldFogRemove)) {
+	if (!IsInvisible && !IsPsychicHidden && Is_Shown_To_View() && Class->DetailLevel <= Options.DetailLevel && (Class->DetailLevel <= 1 || LastFramesPerSecond >= min_frame_rate) && (!IsFogged || !Class->IsShouldFogRemove)) {
 		BStart(BENCH_ANIMS);
 		ShapeSet const * shapefile = (ShapeSet const *)Get_Image_Data();
 
@@ -688,7 +689,7 @@ void AnimClass::Draw_It(Point2D const & drawn, Rect const & cliprect) const
 			**	If the translucent table hasn't been determined yet, then check to see if it
 			**	should use the white or normal translucent tables.
 			*/
-			if (!Add_Translucency(*Class, Fetch_Stage(), TranslucencyLevel, flags)) {
+			if (!Add_Translucency(*Class, Fetch_Stage(), TranslucencyLevel, Is_On_Cloaked(), flags)) {
 				return;
 			}
 
@@ -814,7 +815,8 @@ void AnimClass::Fill_Render(AnimRenderItem & item) const
 	item.EmissiveStrength = Emissive_Strength();
 	item.IsDelayed = Delay != 0;
 	item.IsInLimbo = IsInLimbo;
-	item.IsHidden = IsInvisible || IsPsychicHidden || (IsFogged && Class->IsShouldFogRemove);
+	item.IsOnCloaked = Is_On_Cloaked();
+	item.IsHidden = IsInvisible || IsPsychicHidden || !Is_Shown_To_View() || (IsFogged && Class->IsShouldFogRemove);
 	item.IsHeldByFog = !IsBuildingAnim && Class->IsShouldFogRemove && Map.Is_Fogged(Center_Coord());
 	item.IsUnderTemporal = IsUnderTemporal;
 	item.IsBouncing = IsBouncing;
@@ -885,7 +887,7 @@ void AnimClass::Draw_Item(AnimRenderItem const & item, Point2D const & drawn, Re
 	if (item.IsUnderTemporal) {
 		flags = ShapeFlags_Type(flags|(type.IsDoubleThick ? SHAPE_TRANSLUCENT75 : SHAPE_TRANSLUCENT50));
 	}
-	if (!Add_Translucency(type, item.Stage, item.TranslucencyLevel, flags)) {
+	if (!Add_Translucency(type, item.Stage, item.TranslucencyLevel, item.IsOnCloaked, flags)) {
 		return;
 	}
 	if ((flags & SHAPE_DARKEN) == 0) {
@@ -1192,7 +1194,8 @@ void AnimClass::AI(void)
 
 	if (IsActive && !IsToDelete) {
 		if (Class->TrailerAnim != NULL && (Class->TrailerSeperation == 1 || (Frame % Class->TrailerSeperation == 0))) {
-			new AnimClass(Class->TrailerAnim, Center_Coord(), 1);
+			AnimClass * const puff = new AnimClass(Class->TrailerAnim, Center_Coord(), 1);
+			puff->Copy_Invoker(*this);
 		}
 	}
 
@@ -1757,6 +1760,12 @@ void AnimClass::Middle(void)
 void AnimClass::Detach(AbstractClass const * target, bool all)
 {
 	BASECLASS::Detach(target, all);
+	if (Invoker == target && all) {
+		Set_Ref(this, Invoker, NULL);
+	}
+	if (xObject == target && target == CloakingObject && !Class->Visibility.IsDetachedOnCloak) {
+		return;
+	}
 	if (xObject == target) {
 		// An object about to leave the map or die keeps its AttachEffect pointers, which this deletion would leave dangling.
 		if (target->Is_Techno()) {
@@ -1894,6 +1903,11 @@ void AnimClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DeathHasTurret);
 	stream.Serialize(DeathFacing);
 	stream.Serialize(DeathTurretFacing);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(Invoker);
+		stream.Serialize(InvokerHouse);
+		stream.Serialize(IsTechnoTrailer);
+	}
 }
 
 

@@ -18,6 +18,7 @@
 #include "objtype.h"
 
 #include "anim.hh"
+#include "animkeys.h"
 #include "layer.hh"
 #include "mission.hh"
 #include "typelist.h"
@@ -527,6 +528,13 @@ class AnimTypeClass : public ObjectTypeClass
 
 		// A PsiWarning=yes animation is shown only to players whose psychic detectors cover its cell (see AnimClass::AI).
 		bool IsPsiWarning;
+
+		// Who sees the animation (Phobos).
+		AnimVisibilityKeys Visibility;
+
+		// Does any animation type ask who made its animations? They are not noted otherwise. Set once, it stays for the session.
+		static bool AreInvokersUsed;
+		void Note_Invoker_Keys(void);
 
 		/*
 		 * If this animation should be hidden while the cell it occupies is fogged, then

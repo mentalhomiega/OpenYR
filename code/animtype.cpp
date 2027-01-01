@@ -46,6 +46,7 @@
 #include "_rules.h"
 #include "_theater.h"
 #include "ccfile.h"
+#include "computerai.h"
 #include "data.h"
 #include "dbgprint.h"
 #include "findmake.h"
@@ -653,6 +654,9 @@ bool AnimTypeClass::Read_INI(CCINIClass const & ini)
 		IsTiled = ini.Get_Bool(Name(), "Tiled", IsTiled);
 		IsShouldUseCellDrawer = ini.Get_Bool(Name(), "ShouldUseCellDrawer", IsShouldUseCellDrawer);
 		IsUseNormalLight = ini.Get_Bool(Name(), "UseNormalLight", IsUseNormalLight);
+		KeyTable::Read(Visibility, ini, Name());
+		Visibility.Translucency.Read(ini, Name(), "Translucency");
+		Note_Invoker_Keys();
 		IsEmissiveKeyed = !ini.Get_String(Name(), "Emissive", "").empty();
 		EmissiveStrength = Emissive_Parse_Strength(ini.Get_String(Name(), "Emissive", "").c_str(), std::max(Emissive_Anim_Default(IsTranslucent, IsUseNormalLight, Translucency, IsAnimatedTiberium), Emissive_Anim_Name_Default(Name())));
 
@@ -828,6 +832,11 @@ void AnimTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsPsiWarning);
 	stream.Serialize(EmissiveStrength);
 	stream.Serialize(IsEmissiveKeyed);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		KeyTable::Serialize(Visibility, stream);
+		stream.Serialize(Visibility.Translucency);
+	}
+	Note_Invoker_Keys();
 	// IsArtMissing -- a cache of one failed art lookup; the lookup is made again.
 	// ArtMissingTheater
 }
@@ -880,6 +889,7 @@ void AnimTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(SpawnsParticle);
 	crc(NumParticles);
 	crc(IsPsiWarning);
+	KeyTable::Compute_CRC(Visibility, crc);
 }
 
 

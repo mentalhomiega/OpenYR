@@ -8328,6 +8328,7 @@ void UnitClass::Explode(void)
 	// Plays with or without an Explosion list; gamemd (0x738680) draws this pick after the explosion effects.
 	if (Class->DestroyAnim.Count() > 0) {
 		AnimClass * const wreck = new AnimClass(Class->DestroyAnim.Pick(Scen->RandomNumber), PositionCoord);
+		wreck->Set_Invoker(this);
 		if (wreck->Class->CreateUnit.Type != NULL) {
 			wreck->OwnerHouse = (HousesType)House->HeapID;
 			wreck->IsFromDeathUnit = true;
@@ -8430,6 +8431,7 @@ int UnitClass::Simple_Deploy_AI(void)
 			}
 			if (Class->DeployingAnim != NULL) {
 				AnimClass * anim = new AnimClass(Class->DeployingAnim, Center_Coord());
+				anim->Set_Invoker(this);
 				// The unit's DeployAnim takes its GetRemapColour drawer, its Palette= or its house colors (UnitClass::Deploy 0x739AC0, Undeploy 0x739CD0).
 				anim->AlternativeDrawer = Remap_Converter();
 				anim->AlternativeBrightness = Map[Get_Cell()].Brightness;

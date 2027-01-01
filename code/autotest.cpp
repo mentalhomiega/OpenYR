@@ -6287,6 +6287,44 @@ static void Animemissive_Step(StepType const & step)
 }
 
 
+// animkeys <TypeID>: logs what the Phobos keys of that animation type come to for each live animation of it.
+static void Animkeys_Step(StepType const & step)
+{
+	for (int index = 0; index < Anims.Count(); index++) {
+		AnimClass const * anim = Anims[index];
+		if (anim == NULL || anim->Class == NULL || stricmp(anim->Class->Name(), step.Argument.c_str()) != 0) continue;
+		Cell const at = anim->Center_Coord().As_Cell();
+		DebugString("AUTOTEST   animkeys %s at %d,%d stage %d shown %d translucency %d invoker %s\n", anim->Class->Name(), at.X, at.Y, (int)anim->Fetch_Stage(), (int)anim->Is_Shown_To_View(),
+			AnimClass::Translucency_Percent(*anim->Class, anim->Fetch_Stage(), anim->Is_On_Cloaked()), anim->Invoker != NULL ? anim->Invoker->TClass->Name() : "-");
+	}
+}
+
+
+// animon <AnimTypeID> x y|<TypeID>: puts an animation on the object on that cell, or on the first object of that type.
+static void Animon_Step(StepType const & step)
+{
+	AnimTypeClass const * const type = AnimTypeClass::Find_Or_Make(step.Argument.c_str());
+	TechnoClass * techno = NULL;
+	if (step.Words.size() > 3 && std::isalpha((unsigned char)step.Words[3][0])) {
+		for (int index = 0; techno == NULL && index < Technos.Count(); index++) {
+			if (stricmp(Technos[index]->TClass->Name(), step.Words[3].c_str()) == 0) {
+				techno = Technos[index];
+			}
+		}
+	} else {
+		techno = Map[Cell(step.X, step.Y)].Cell_Techno();
+	}
+	if (type == NULL || techno == NULL) {
+		DebugString("AUTOTEST   animon %s %d,%d: nothing there\n", step.Argument.c_str(), step.X, step.Y);
+		return;
+	}
+	AnimClass * const anim = new AnimClass(type, techno->Center_Coord());
+	anim->OwnerHouse = (HousesType)techno->House->HeapID;
+	anim->Set_Invoker(techno);
+	anim->Attach_To(techno);
+}
+
+
 // animpalette <TypeID>: logs each live animation of that type with its CustomPalette key, whether the palette file was found (loose or in an archive), whether an AttachEffect or a cell holds it and whether it draws through the palette's converter.
 static void Animpalette_Step(StepType const & step)
 {
@@ -14268,6 +14306,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"beams", Beams_Step},
 		{"lasers", Lasers_Step},
 		{"animemissive", Animemissive_Step},
+		{"animkeys", Animkeys_Step},
+		{"animon", Animon_Step},
 		{"animpalette", Animpalette_Step},
 		{"buildingpalette", Buildingpalette_Step},
 		{"objectpalette", Objectpalette_Step},

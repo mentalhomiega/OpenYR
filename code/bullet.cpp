@@ -450,7 +450,8 @@ void BulletClass::AI(void)
 	if (Class->Trailer != NULL) {
 		int const delay = Class->ScaledSpawnDelay != 0 ? Class->ScaledSpawnDelay : Class->SpawnDelay;
 		if (delay > 0 && !(Frame % delay)) {
-			new AnimClass(Class->Trailer, coord, 1, 1);
+			AnimClass * const puff = new AnimClass(Class->Trailer, coord, 1, 1);
+			puff->Set_Invoker(Payback, CreditedHouse);
 		}
 	}
 

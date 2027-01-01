@@ -98,6 +98,10 @@ namespace KeyTable
 		void operator()(char const * key, WarheadTypeClass const * & value) const {value = SuperKeyParse::Warhead_Made(Ini.Get_String(Section, key), value);}
 		void operator()(char const * key, WeaponTypeClass const * & value) const {value = SuperKeyParse::Weapon_Made(Ini.Get_String(Section, key), value);}
 
+		// A value that reads itself, such as Keyframes.
+		template<class T> requires requires(T & value, CCINIClass const & ini, char const * name) {value.Read(ini, name, name);}
+		void operator()(char const * key, T & value) const {value.Read(Ini, Section, key);}
+
 		template<class T>
 		void operator()(char const * key, T * & value) const {value = TGet_Class(Ini, Section, key, value);}
 
@@ -156,6 +160,9 @@ namespace KeyTable
 			crc((int)value.size());
 			for (T const & entry : value) Add(crc, entry);
 		}
+
+		template<class T> requires requires(T const & value, CRCEngine & crc) {value.Compute_CRC(crc);}
+		static void Add(CRCEngine & crc, T const & value) {value.Compute_CRC(crc);}
 
 		template<class T> requires std::is_class_v<T>
 		static void Add(CRCEngine & crc, T const * value) {crc(value != nullptr ? value->Name() : "");}

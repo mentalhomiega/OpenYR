@@ -105,6 +105,24 @@ class AnimClass : public ObjectClass, public StageClass
 		Point2D DrawOffset{0, 0};
 
 		unsigned char Emissive_Strength(void) const { return(IsStatusEffect && !Class->IsEmissiveKeyed ? (unsigned char)0 : Class->EmissiveStrength); }
+		// The object and the house that made the animation (Phobos), for the keys that ask for them. They are noted only while a key does.
+		TechnoClass * Invoker = NULL;
+		HousesType InvokerHouse = HOUSE_NONE;
+		bool IsTechnoTrailer = false;	// a puff that an aircraft leaves behind
+		void Set_Invoker(TechnoClass * techno, HouseClass const * house = NULL);
+		void Copy_Invoker(AnimClass const & from);
+		HouseClass * Invoker_House(void) const;
+
+		// Does the person at the screen see the animation, by its type's VisibleTo and RestrictVisibilityIfCloaked (Phobos)?
+		bool Is_Shown_To_View(void) const;
+
+		// The translucency of the type's picture at a stage, and whether the animation is on a cloaked object that changes it (Phobos).
+		static int Translucency_Percent(AnimTypeClass const & type, int stage, bool on_cloaked);
+		bool Is_On_Cloaked(void) const;
+
+		// The object that leaves its attached animations behind as it cloaks, while it does. Those with DetachOnCloak=no stay (Phobos).
+		static TechnoClass const * CloakingObject;
+
 		void Play_Backward(void);
 		void Make_Invisible(void) {IsInvisible = true;};
 		void Make_Visible(void) {IsInvisible = false;};

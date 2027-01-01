@@ -198,7 +198,7 @@ class PhobosEffectsClass
 		bool Reset_If_Recreatable(EffectStruct & effect);
 		void Update_Anim(TechnoClass * owner, EffectStruct & effect, bool warped);
 		void Update_Cumulative_Anim(TechnoClass * owner, EffectStruct & effect, bool warped);
-		bool Anim_Shows(TechnoClass const * owner, EffectStruct const & effect, bool warped) const;
+		bool Anim_Shows(TechnoClass const * owner, EffectStruct const & effect, AnimTypeClass const * anim, bool warped) const;
 		bool Anim_Hidden_By_Other(EffectTypeClass const & type) const;
 		Point2D Anim_Offset(EffectTypeClass const & type) const;
 		// An effect that ends hands its cumulative animation to another active instance of its type.

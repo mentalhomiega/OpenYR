@@ -101,7 +101,8 @@ bool Create_Blast_Anims(TechnoClass * firer, WarheadTypeClass const * warhead, A
 			int const most = std::max((int)(rules.ScatterMax * CELL_LEPTON), 0);
 			spot = Coord_Scatter(where, Random_Pick(std::min(least, most), std::max(least, most)));
 		}
-		new AnimClass(type, spot, 0, 1, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_WIN_REL|SHAPE_CENTER), keys.AnimZAdjust.value_or(Rule->WarheadDefault.Visual.AnimZAdjust));
+		AnimClass * const blast = new AnimClass(type, spot, 0, 1, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_WIN_REL|SHAPE_CENTER), keys.AnimZAdjust.value_or(Rule->WarheadDefault.Visual.AnimZAdjust));
+		blast->Set_Invoker(firer);
 		if (keys.Changes_Anims()) AUTOTEST_LOG("blast anim %s of %s at %d,%d,%d adjust %d\n", type->Name(), warhead->Name(), spot.X, spot.Y, spot.Z,
 			keys.AnimZAdjust.value_or(Rule->WarheadDefault.Visual.AnimZAdjust));
 	}

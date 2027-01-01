@@ -723,7 +723,9 @@ void AircraftClass::AI(void)
 	}
 
 	if (Class->Trailer != NULL && Class->SpawnDelay > 0 && Frame % Class->SpawnDelay == 0) {
-		new AnimClass(Class->Trailer, PositionCoord, 1, 1);
+		AnimClass * const puff = new AnimClass(Class->Trailer, PositionCoord, 1, 1);
+		puff->Set_Invoker(this);
+		puff->IsTechnoTrailer = true;
 	}
 
 	// A fly by or fly back aircraft is removed at the playfield edge, not the local view (AircraftClass::Update, 0x414F4D).

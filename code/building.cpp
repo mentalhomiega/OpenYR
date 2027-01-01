@@ -3199,6 +3199,7 @@ void BuildingClass::Start_Destroy_Anim(void)
 			if (anim != NULL) {
 				anim->AlternativeDrawer = Remap_Converter();
 				anim->AlternativeBrightness = Apparent_Brightness();
+				anim->Set_Invoker(this);
 			}
 		}
 	}
