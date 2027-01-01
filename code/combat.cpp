@@ -83,6 +83,7 @@
 #include "warheadrules.h"
 #include <map>
 #include "warhead.h"
+#include "warheadeffects.h"
 #include "warheadhit.h"
 
 #include "mph.hh"
@@ -842,6 +843,21 @@ HouseClass const * Blast_Attacking_House(void)
  *   06/18/1996 JLB : Strength could be negative for healing effects.                          *
  *=============================================================================================*/
 bool Explosion_Damage(Coord const & coord, int strength, TechnoClass * source, WarheadTypeClass const * warhead, bool dochainreaction, HouseClass * sourcehouse, HouseClass const * spare_infantry_of, BulletTypeClass const * projectile, bool house_attacks)
+{
+	if (warhead != NULL && !Scen->Special.IsInert && Has_Burst_Effects(warhead)) {
+		Apply_Burst_Effects({
+			.Warhead = warhead,
+			.Where = coord,
+			.Firer = source,
+			.House = sourcehouse == NULL && source != NULL ? source->House : sourcehouse,
+			.Projectile = projectile,
+		});
+	}
+	return(Blast_Damage(coord, strength, source, warhead, dochainreaction, sourcehouse, spare_infantry_of, projectile, house_attacks));
+}
+
+
+bool Blast_Damage(Coord const & coord, int strength, TechnoClass * source, WarheadTypeClass const * warhead, bool dochainreaction, HouseClass * sourcehouse, HouseClass const * spare_infantry_of, BulletTypeClass const * projectile, bool house_attacks)
 {
 	struct BlastScope {
 		BulletTypeClass const * Saved;

@@ -1462,6 +1462,7 @@ void TechnoTypeClass::Read_Abilities_INI(CCINIClass const & ini)
 	IsBunkerable = ini.Get_Bool(Name(), "Bunkerable", IsBunkerable);
 	IsBunkerableAnyway = ini.Get_Bool(Name(), "BunkerableAnyway", IsBunkerableAnyway);
 	EngineerRepairAmount = ini.Get_Int(Name(), "EngineerRepairAmount", EngineerRepairAmount);
+	KeyTable::Read(WarheadVictim, ini, Name());
 	IsLightningRod = ini.Get_Bool(Name(), "LightningRod", IsLightningRod);
 	IsTrainable = ini.Get_Bool(Name(), "Trainable", IsTrainable);
 	IsCrew = ini.Get_Bool(Name(), "Crewed", IsCrew);
@@ -3267,6 +3268,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		stream.Serialize(IsBunkerableAnyway);
 		stream.Serialize(EngineerRepairAmount);
+		KeyTable::Serialize(WarheadVictim, stream);
 	}
 }
 
@@ -3290,6 +3292,7 @@ bool TechnoTypeClass::Has_Abductor_Weapon(void) const
 void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 {
 	BASECLASS::Compute_CRC(crc);
+	KeyTable::Compute_CRC(WarheadVictim, crc);
 	crc(IsDontScore);
 	crc(IsCanBeDriven);
 	crc(RadarJamRadius);

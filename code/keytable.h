@@ -19,6 +19,7 @@
 #include "optionalkeys.h"
 #include "phobostarget.h"
 #include "rgb.h"
+#include "suprkeys.h"
 #include "typelist.h"
 
 
@@ -92,6 +93,10 @@ namespace KeyTable
 
 		template<auto const & NAMES>
 		void operator()(char const * key, Choice<NAMES> & value) const {value.Value = Get_Phobos_Choice(Ini, Section, key, value.Value, NAMES);}
+
+		void operator()(char const * key, TypeList<TechnoTypeClass const *> & value) const {SuperKeyParse::Techno_List(Ini.Get_String(Section, key), value);}
+		void operator()(char const * key, WarheadTypeClass const * & value) const {value = SuperKeyParse::Warhead_Made(Ini.Get_String(Section, key), value);}
+		void operator()(char const * key, WeaponTypeClass const * & value) const {value = SuperKeyParse::Weapon_Made(Ini.Get_String(Section, key), value);}
 
 		template<class T>
 		void operator()(char const * key, T * & value) const {value = TGet_Class(Ini, Section, key, value);}

@@ -243,6 +243,7 @@
 #include "projectilerules.h"
 #include "armortypes.h"
 #include "warhead.h"
+#include "warheadeffects.h"
 #include "warheadhit.h"
 #include "warheadrules.h"
 #include "wave.h"
@@ -8593,6 +8594,13 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 			damage = 0;
 			trace("spared");
 			return(RESULT_NONE);
+		}
+		if (Has_Burst_Effects(warhead)) {
+			Apply_Effects_With_Damage(warhead, this, damage, distance, source, sourcehouse);
+			if (!IsActive || Strength <= 0) {
+				trace("gone by its effects");
+				return(RESULT_DESTROYED);
+			}
 		}
 		if (!forced && damage != 0) {
 			damage = Warhead_Scaled_Damage(damage, warhead, this, source, sourcehouse);

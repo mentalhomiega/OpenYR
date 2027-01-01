@@ -449,6 +449,7 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 			DecloakDamagedTargets = ini.Get_Bool(Name(), "DecloakDamagedTargets", true) ? 1 : 0;
 		}
 		KeyTable::Read(Keys, ini, Name());
+		Effects.Read(ini, Name());
 		Read_Launch_SW_INI(ini);
 		Read_Money_INI(ini);
 		Read_Shield_INI(ini);
@@ -601,6 +602,7 @@ void WarheadTypeClass::Compute_CRC(CRCEngine &crc) const
 	crc(DamageAirThreshold);
 	crc(IsPreventScatter);
 	KeyTable::Compute_CRC(Keys, crc);
+	Effects.Compute_CRC(crc);
 	crc(IsEffectsRequireDamage);
 	crc(IsEffectsRequireVerses);
 	crc(EMPDuration);
@@ -1148,6 +1150,7 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		stream.Serialize(ElectricAssaultLevel);
 		KeyTable::Serialize(Keys, stream);
+		Effects.Serialize(stream);
 	}
 }
 
@@ -1199,6 +1202,7 @@ void WarheadTypeClass::Detach(AbstractClass const * target, bool all)
 	}
 	ExplosionSet.Delete((AnimTypeClass *)target);
 	KeyTable::Detach(Keys, target);
+	KeyTable::Detach(Effects, target);
 	if (target == (AbstractClass *)EMPSparkles) {
 		EMPSparkles = NULL;
 	}

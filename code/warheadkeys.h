@@ -13,6 +13,11 @@
 #include <optional>
 
 #include "keytable.h"
+#include "typeconvert.h"
+
+class AnimTypeClass;
+class TechnoTypeClass;
+class WarheadTypeClass;
 
 
 inline constexpr PhobosRules::FlagName RANK_NAMES[] = {
@@ -27,6 +32,9 @@ struct WarheadCombatDefaults
 	static void Each(SELF && self, VISIT && visit)
 	{
 		visit("AffectsInvokerOnly.IgnoreInvokerState", self.IsInvokerStateIgnored);
+		visit("ApplyPerTargetEffectsOnDetonate", self.IsPerTargetAtBurst);
+		visit("ReturnWarhead.ApplyChancePerTarget", self.IsReturnChancePerTarget);
+		visit("PenetratesTransport.Level", self.TransportLevel);
 		visit("MergeBuildingDamage", self.IsBuildingDamageMerged);
 		visit("DamageOwnerMultiplier", self.OwnerMultiplier);
 		visit("DamageAlliesMultiplier", self.AlliesMultiplier);
@@ -39,6 +47,10 @@ struct WarheadCombatDefaults
 	}
 
 	bool IsInvokerStateIgnored = true;
+	bool IsPerTargetAtBurst = true;
+	bool IsReturnChancePerTarget = false;
+	// The protection of a transport and a passenger that set no PenetratesTransport.Level.
+	int TransportLevel = 10;
 	bool IsBuildingDamageMerged = false;
 
 	// The Sparing ones are for a warhead with AffectsEnemies=no, the Berzerk ones for a berzerk attacker.
@@ -153,4 +165,134 @@ struct WarheadKeys
 	double RockerAmplitudeMultiplier = 1.0;
 	std::optional<int> RockerAmplitudeOverride;
 	bool IsNonprovocative = false;
+};
+
+
+/*
+ * What a Phobos warhead does beside its damage, at the place where it bursts and to each object it reaches. Every default does
+ * nothing.
+ */
+struct WarheadEffectKeys
+{
+	template<class SELF, class VISIT>
+	static void Each(SELF && self, VISIT && visit)
+	{
+		visit("CreateGap", self.GapRange);
+		visit("Reveal", self.RevealRange);
+		visit("ApplyPerTargetEffectsOnDetonate", self.IsPerTargetAtBurst);
+		visit("ChangeOwner", self.IsChangeOwner);
+		visit("ChangeOwner.SetAsMindControl", self.IsOwnerMindControl);
+		visit("ChangeOwner.MindControlAnim", self.OwnerAnim);
+		visit("BuildingSell", self.IsSell);
+		visit("BuildingSell.IgnoreUnsellable", self.IsSellForced);
+		visit("BuildingUndeploy", self.IsUndeploy);
+		visit("BuildingUndeploy.Leave", self.IsUndeployLeaving);
+		visit("Ammo", self.Ammo);
+		visit("ReverseEngineer", self.IsReverseEngineer);
+		visit("ReturnWarhead", self.ReturnWarhead);
+		visit("ReturnWarhead.Damage", self.ReturnDamage);
+		visit("ReturnWarhead.Chance", self.ReturnChance);
+		visit("ReturnWarhead.ApplyChancePerTarget", self.IsReturnChancePerTarget);
+		visit("ReturnWarhead.FullDetonation", self.IsReturnFull);
+		visit("ReturnWarhead.AffectsTarget", self.ReturnTargets);
+		visit("ReturnWarhead.AffectsHouse", self.ReturnHouses);
+		visit("PenetratesTransport.Level", self.TransportLevel);
+		visit("PenetratesTransport.PassThrough", self.TransportPassThrough);
+		visit("PenetratesTransport.FatalRate", self.TransportFatalRate);
+		visit("PenetratesTransport.DamageMultiplier", self.TransportDamageMultiplier);
+		visit("PenetratesTransport.DamageAll", self.IsTransportDamageAll);
+		visit("PenetratesTransport.CleanSound", self.TransportCleanSound);
+		visit("Taunt", self.IsTaunt);
+		visit("IvanBomb.Detonate", self.IsSetOffBombs);
+		visit("IvanBomb.Detonate.SameInvokerOnly", self.IsSetOffOwnOnly);
+		visit("IvanBomb.Detonate.PenetratesTransport", self.IsSetOffInTransports);
+		visit("IvanBomb.Detonate.PenetratesGarrison", self.IsSetOffInGarrisons);
+		visit("IvanBomb.Detonate.AffectsParasite", self.IsSetOffOnParasites);
+		visit("IvanBomb.Detonate.AffectTypes", self.SetOffPlanters);
+	}
+
+	// Reads the table, the Convert pairs and the SpawnsCrate entries.
+	void Read(CCINIClass const & ini, char const * section);
+
+	template<class S>
+	void Serialize(S & stream)
+	{
+		KeyTable::Serialize(*this, stream);
+		stream.Serialize(CrateTypes);
+		stream.Serialize(CrateWeights);
+		Convert.Serialize(stream);
+	}
+
+	void Compute_CRC(CRCEngine & crc) const;
+
+	// Whether the warhead does anything to the objects it reaches, and whether it does anything else where it bursts.
+	bool Acts_On_Targets(void) const;
+	bool Acts_On_Place(void) const {return(GapRange != 0 || RevealRange != 0 || !CrateTypes.empty());}
+
+	// Cells around the burst, or every cell below zero.
+	int GapRange = 0;
+	int RevealRange = 0;
+
+	// The crates a burst can leave, and the weight of each.
+	std::vector<int> CrateTypes;
+	std::vector<int> CrateWeights;
+
+	// Whether the effects on objects come where the projectile bursts, or with the damage each object takes.
+	std::optional<bool> IsPerTargetAtBurst;
+
+	bool IsChangeOwner = false;
+	bool IsOwnerMindControl = false;
+	AnimTypeClass const * OwnerAnim = nullptr;
+
+	TypeConvertRules Convert;
+
+	bool IsSell = false;
+	bool IsSellForced = false;
+	bool IsUndeploy = false;
+	bool IsUndeployLeaving = false;
+
+	int Ammo = 0;
+	bool IsReverseEngineer = false;
+	bool IsTaunt = false;
+
+	WarheadTypeClass const * ReturnWarhead = nullptr;
+	int ReturnDamage = 0;
+	double ReturnChance = 1.0;
+	std::optional<bool> IsReturnChancePerTarget;
+	bool IsReturnFull = true;
+	KeyTable::TargetFlags ReturnTargets;
+	KeyTable::HouseFlags ReturnHouses;
+
+	int TransportLevel = 0;
+	double TransportPassThrough = 1.0;
+	double TransportFatalRate = 0.0;
+	double TransportDamageMultiplier = 1.0;
+	bool IsTransportDamageAll = false;
+	KeyTable::Sound TransportCleanSound;
+
+	bool IsSetOffBombs = false;
+	bool IsSetOffOwnOnly = true;
+	bool IsSetOffInTransports = false;
+	bool IsSetOffInGarrisons = false;
+	bool IsSetOffOnParasites = false;
+	TypeList<TechnoTypeClass const *> SetOffPlanters;
+};
+
+
+// How an object type stands up to Phobos warheads.
+struct WarheadVictimKeys
+{
+	template<class SELF, class VISIT>
+	static void Each(SELF && self, VISIT && visit)
+	{
+		visit("PenetratesTransport.Level", self.TransportLevel);
+		visit("PenetratesTransport.PassThroughMultiplier", self.TransportPassThroughMultiplier);
+		visit("PenetratesTransport.FatalRateMultiplier", self.TransportFatalRateMultiplier);
+		visit("PenetratesTransport.DamageMultiplier", self.TransportDamageMultiplier);
+	}
+
+	std::optional<int> TransportLevel;
+	double TransportPassThroughMultiplier = 1.0;
+	double TransportFatalRateMultiplier = 1.0;
+	double TransportDamageMultiplier = 1.0;
 };

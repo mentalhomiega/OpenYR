@@ -124,9 +124,6 @@ class BulletClass : public ObjectClass
 		void Detonate_Extra_Warheads(Coord const & coord);
 		void Detonate_Extra_Warhead(Coord const & coord, int index);
 		void Detonate_Lone_Warhead(Coord const & coord, AbstractClass * target, WarheadTypeClass const * warhead, int damage, bool full, bool bright);
-		bool Apply_Target_Effects(Coord const & coord);
-		std::vector<TechnoClass *> Detonation_Targets(Coord const & coord) const;
-		bool Apply_Critical_Hit(TechnoClass * target, double chance, double roll);
 		void Shrapnel(void);
 		void Nuke_Maker(void);
 		void Direct_Rock(void);

@@ -107,6 +107,7 @@
 #include "voxdrsys.h"
 #include "projectilerules.h"
 #include "warhead.h"
+#include "warheadeffects.h"
 #include "dbgprint.h"
 #include "ebolt.h"
 #include "laser.h"
@@ -1661,15 +1662,21 @@ void BulletClass::Detonate(Coord const & coord)
 		RadSiteClass::Irradiate(coord, (int)warhead->CellSpread, Weapon->RadLevel, Weapon->RadType, Payback != NULL ? Payback->House : CreditedHouse, Payback);
 	}
 
-	warhead->Transact_Money(coord, Payback != NULL ? Payback->House : CreditedHouse, Payback);
-
-	if (!warhead->LaunchSW.empty()) {
-		warhead->Launch_Super_Weapons(coord, Payback != NULL ? Payback->House : CreditedHouse);
-	}
-
 	// Phobos attaches effects and deals critical hits before the warhead's own damage, so a critical hit can finish a
 	// target the blast would not.
-	bool const critical = Apply_Target_Effects(coord);
+	bool critical = false;
+	if (Has_Burst_Effects(warhead)) {
+		critical = Apply_Burst_Effects({
+			.Warhead = warhead,
+			.Where = coord,
+			.Damage = Strength,
+			.Firer = Payback,
+			.House = Payback != NULL ? Payback->House : CreditedHouse,
+			.Target = TarCom,
+			.Projectile = Class,
+			.IsIntercepted = (InterceptFlags & INTERCEPT_INTERCEPTED) != 0,
+		});
+	}
 
 	// The warhead effect that applies takes the shot; the blast damage below runs only when none does.
 	// Nullified is set only by that blast damage.
@@ -1678,7 +1685,7 @@ void BulletClass::Detonate(Coord const & coord)
 		**	Non-aircraft targets apply damage to the ground.
 		*/
 		// A projectile with no firer that carries a house, as an animation's Weapon does, attacks for that house.
-		nullified = Explosion_Damage(coord, Strength, Payback, warhead, true, Payback != NULL ? Payback->House : CreditedHouse, NULL, Class, Payback == NULL);
+		nullified = Blast_Damage(coord, Strength, Payback, warhead, true, Payback != NULL ? Payback->House : CreditedHouse, NULL, Class, Payback == NULL);
 		if (!IsActive) return;
 	}
 
@@ -1851,7 +1858,10 @@ void Detonate_Warhead_At(Coord const & coord, AbstractClass * target, WarheadTyp
 		}
 		return;
 	}
-	Explosion_Damage(coord, damage, firer, warhead, true, house, NULL, projectile, firer == NULL);
+	if (Has_Burst_Effects(warhead)) {
+		Apply_Burst_Effects({.Warhead = warhead, .Where = coord, .Firer = firer, .House = house, .Target = target, .Projectile = projectile});
+	}
+	Blast_Damage(coord, damage, firer, warhead, true, house, NULL, projectile, firer == NULL);
 }
 
 

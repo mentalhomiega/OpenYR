@@ -32,6 +32,7 @@ class ShapeSet;
 #include "passengerdeletion.h"
 #include "objtype.h"
 #include "typelist.h"
+#include "warheadkeys.h"
 
 #include <optional>
 
@@ -848,6 +849,8 @@ class TechnoTypeClass : public ObjectTypeClass
 		// EngineerRepairAmount (Phobos), on the engineer or the structure it repairs: the strength restored, or below zero the
 		// percentage of the full strength. 0 restores everything.
 		int EngineerRepairAmount = 0;
+
+		WarheadVictimKeys WarheadVictim;
 
 		// A DistributedFire object spreads its shots across the targets around it.
 		bool IsDistributedFire;

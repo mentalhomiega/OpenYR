@@ -286,6 +286,7 @@ class WarheadTypeClass : public AbstractTypeClass
 
 		// The other keys Phobos adds to warheads.
 		WarheadKeys Keys;
+		WarheadEffectKeys Effects;
 
 		// The weapon calls its firer's airstrike planes onto the target instead of hitting it.
 		bool IsAirstrike;
