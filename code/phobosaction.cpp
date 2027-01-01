@@ -294,7 +294,8 @@ void Set_Mission_Timer_Look(PhobosParams const & params)
 /// </summary>
 void Configure_Drop_Crate(PhobosParams const & params)
 {
-	int const crate = params.Value == 1 && params.Param3 >= CRATE_FIRST && params.Param3 < CRATE_COUNT ? params.Param3 : -1;
+	int const crate = params.Value == -1 ? TechnoClass::DEATH_CRATE_OF_TYPE
+		: params.Value == 1 && params.Param3 >= CRATE_FIRST && params.Param3 < CRATE_COUNT ? params.Param3 : TechnoClass::DEATH_CRATE_NONE;
 	For_Each_Tagged(Technos, params.Trigger, [crate](TechnoClass & techno) { techno.DeathCrate = crate; });
 }
 

@@ -1,0 +1,24 @@
+; What Phobos adds to three trigger actions of the original game, and its Save Game. Play animation at (41) with a third parameter above 0
+; makes a real animation, which does its damage and belongs to the trigger's house; Create building at (125) lets the building build up
+; unless the third parameter is above 0, where the rules are of Ares; Save Game (500) puts the text it names into the save's description.
+; Expected: the Grizzly at 50,50 keeps its 300 strength after the first animation and has lost some after the second; the first GAPOWR is on
+; the mission Construction and the second on Guard; "SAVING GAME" names the text OK.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/trigaction-phobos-scene.txt -Uncapped -StopAfterSteps -Seconds 90 -Filter "AUTOTEST   where|SAVING GAME|trigactionline|Exception"
+10 rules trigaction-phobos-scene.ini
+11 art trigaction-phobos-scene-art.ini
+30 command CenterBase
+35 reveal
+40 own MTNK 50 50
+41 wpset 5 50 50
+42 wpset 6 60 30
+43 wpset 7 60 36
+50 trigactionline 1,41,0,0,0,0,0,0,F
+80 where MTNK
+90 trigactionline 1,41,0,0,1,0,0,0,F
+120 where MTNK
+130 trigactionline 1,125,10,GAPOWR,0,0,0,0,G
+131 where GAPOWR
+200 trigactionline 1,125,10,GAPOWR,1,0,0,0,H
+201 where GAPOWR
+250 trigactionline 1,500,4,GUI:Ok,0,0,0,0,A
+300 quit

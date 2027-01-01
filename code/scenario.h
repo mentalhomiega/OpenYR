@@ -35,6 +35,7 @@
 #include "addon.h"
 #include "coord.h"
 #include "ftimer.h"
+#include "phobosscenario.h"
 #include "random.h"
 #include "scenfile.h"
 #include "special.h"

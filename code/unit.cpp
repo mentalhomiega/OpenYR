@@ -2578,6 +2578,7 @@ bool UnitClass::Try_To_Deploy(void)
 					building->Group = Group;
 					building->Veterancy = Veterancy;
 					building->Shield.Take_Over(building, Shield, false);
+					Hand_Over_Mind_Control(*this, *building);
 					building->AttachedEffects.Phobos.Take_Over(building, this);
 					if (Are_Ares_Rules()) {
 						building->Take_Over_Bomb(*this);
@@ -4842,6 +4843,21 @@ int UnitClass::Do_MISSION_HARVEST(void)
 }
 
 
+// The state of the hunt that a Deploy script line starts.
+static constexpr int HUNT_FROM_SCRIPT = 2;
+
+
+/// <summary>
+/// Sends this vehicle to a place where the structure it deploys into fits, and has it deploy there (Phobos). The hunt does the
+/// search, as it does for a computer player's construction vehicle.
+/// </summary>
+void UnitClass::Find_Deploy_Spot(void)
+{
+	Force_Mission(MISSION_HUNT);
+	Status = HUNT_FROM_SCRIPT;
+}
+
+
 /***********************************************************************************************
  * UnitClass::Mission_Hunt -- This is the AI process for aggressive enemy units.               *
  *                                                                                             *
@@ -4860,11 +4876,15 @@ int UnitClass::Do_MISSION_HARVEST(void)
  *=============================================================================================*/
 int UnitClass::Do_MISSION_HUNT(void)
 {
-	if (Class->DeploysInto != NULL && (Rule->BuildConst.Is_In_List(Class->DeploysInto) || TarCom != NULL || House->Is_Human_Player())) {
+	if (Class->DeploysInto != NULL && (Status == HUNT_FROM_SCRIPT || Rule->BuildConst.Is_In_List(Class->DeploysInto) || TarCom != NULL || House->Is_Human_Player())) {
 		enum {
 			FIND_SPOT,
 			WAITING
 		};
+
+		if (Status == HUNT_FROM_SCRIPT) {
+			Status = FIND_SPOT;
+		}
 
 		switch (Status) {
 

@@ -40,9 +40,12 @@
 #include "dialog.hh"
 #include "tmission.hh"
 
+#include <optional>
+
 /*
 **	Forward declarations.
 */
+class AircraftTypeClass;
 class TechnoTypeClass;
 class TriggerTypeClass;
 class TeamClass;
@@ -308,6 +311,12 @@ class TeamTypeClass : public AbstractTypeClass
 		 * cargo is unloaded, then this flag will be true. The cell is kept in ArchiveTarget.
 		 */
 		bool TransportsReturnOnUnload;
+
+		// SetRecruitableOnLiberate (Phobos): may another team take a unit that leaves this one? Unset, [General] says so.
+		std::optional<int> RecruitableOnLiberate;
+
+		// ParaDropAircraft (Phobos): the aircraft that brings a Droppod team, or NULL for that of its house.
+		AircraftTypeClass const * ParaDropAircraft;
 
 		/*
 		 * If the members of this team may be poached by autocreate teams forming later, then

@@ -16,6 +16,7 @@
 #include "_rules.h"
 #include "anim.h"
 #include "animtype.h"
+#include "armortypes.h"
 #include "autotest.h"
 #include "building.h"
 #include "builtype.h"
@@ -317,6 +318,65 @@ void CaptureManagerClass::Free_Unit(TechnoClass * unit, bool silent)
 		}
 		Decide_Unit_Fate(unit);
 		Set_Ref(unit, unit->MindControlledBy, NULL);
+	}
+}
+
+
+/// <summary>
+/// Holds one object in place of another, which a vehicle and the structure it becomes need. The house that gets the unit back
+/// stays the same.
+/// </summary>
+void CaptureManagerClass::Hand_Over(TechnoClass & from, TechnoClass & to)
+{
+	for (NodeType & node : Nodes) {
+		if (node.Unit == &from) {
+			node.Unit = &to;
+			Referrer_Removed(Owner, &from);
+			Referrer_Added(Owner, &to);
+			Set_Ref(&from, from.MindControlledBy, NULL);
+			Set_Ref(&to, to.MindControlledBy, Owner);
+			AUTOTEST_LOG("mind control of %s goes to %s\n", from.TClass->Name(), to.TClass->Name());
+			return;
+		}
+	}
+}
+
+
+/// <summary>
+/// Passes the mind control of an object on to what it deploys into or packs up as, its ring included, as Phobos does. The original
+/// game ends the control there and leaves the new object with the controller's house for good, which holds without Ares rules
+/// and AllowDeployControlledMCV.
+/// </summary>
+void Hand_Over_Mind_Control(TechnoClass & from, TechnoClass & to)
+{
+	if (!Are_Ares_Rules() && !Rule->PhobosGeneral.IsControlledMCVDeployAllowed) {
+		return;
+	}
+	if (from.MindControlledBy != NULL && from.MindControlledBy->CaptureManager) {
+		from.MindControlledBy->CaptureManager->Hand_Over(from, to);
+	} else if (from.MindControlledByHouse != NULL) {
+		to.MindControlledByHouse = from.MindControlledByHouse;
+		from.MindControlledByHouse = NULL;
+	} else if (from.IsPermaControlled) {
+		to.IsPermaControlled = true;
+	} else {
+		return;
+	}
+	if (!to.IsInLimbo) {
+		Show_Mind_Control(to);
+	}
+}
+
+
+/// <summary>
+/// Shows the ring over an object whose mind control came from another one.
+/// </summary>
+void Show_Mind_Control(TechnoClass & techno)
+{
+	AnimTypeClass const * const ring = techno.MindControlledBy != NULL ? Rule->ControlledAnimationType
+		: techno.IsPermaControlled ? Rule->PermaControlledAnimationType : NULL;
+	if (ring != NULL) {
+		Attach_Control_Ring(&techno, ring);
 	}
 }
 

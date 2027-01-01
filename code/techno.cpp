@@ -435,7 +435,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	IsOnWaypointPatrol(false),
 	NearbyObject(NULL),
 	StunDuration(0),
-	DeathCrate(-1),
+	DeathCrate(DEATH_CRATE_OF_TYPE),
 	WeaponsDisabledFrames(0),
 	DamageWarhead(NULL),
 	IsDeactivated(false),
@@ -7708,6 +7708,11 @@ bool TechnoClass::Can_Deploy_Now(void) const
 		if (unit->Class->DeploysInto != NULL && ParasiteEatingMe != NULL) {
 			blocked = true;
 		}
+		// Nor does one under mind control deploy into a construction yard (0x700ED0), unless AllowDeployControlledMCV of Phobos says so.
+		if (unit->Class->DeploysInto != NULL && unit->Class->DeploysInto->IsConstructionYard && MindControlledBy != NULL
+			&& !Rule->PhobosGeneral.IsControlledMCVDeployAllowed) {
+			blocked = true;
+		}
 		if (unit->Class->Max_Passengers() > 0) {
 			if (unit->IsOnBridge) {
 				blocked = true;
@@ -9282,7 +9287,7 @@ void TechnoClass::Spring_Destroyed_By_House(TechnoClass * source, HouseClass con
 /// <param name="killer_house">The house credited with the kill, or NULL for none.</param>
 void TechnoClass::Count_The_Kill(HouseClass * killer_house)
 {
-	if (DeathCrate != -1) {
+	if (DeathCrate >= 0) {
 		Map.Place_Crate(PositionCell, DeathCrate);
 	}
 

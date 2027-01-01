@@ -803,7 +803,10 @@ class TechnoClass :	public RadioClass,
 		 */
 		int StunDuration;
 
-		// What a trigger action has this object leave behind when it is destroyed (Phobos): a crate of this kind, or -1 for none.
+		// What a trigger action has this object leave behind when it is destroyed (Phobos): a crate of this kind, DEATH_CRATE_OF_TYPE for
+		// what its type says, or DEATH_CRATE_NONE.
+		static constexpr int DEATH_CRATE_OF_TYPE = -1;
+		static constexpr int DEATH_CRATE_NONE = -2;
 		int DeathCrate;
 
 		// The frames left before this object may fire again after a DisableWeapons.Duration hit (Ares). It reloads, picks

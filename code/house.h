@@ -1049,6 +1049,7 @@ class HouseClass : public AbstractClass
 		void Pick_Enemy_By_Anger(void);
 		void Force_Enemy(int enemy);
 		int Frames_Between_Teams(void) const;
+		int Dynamic_Team_Delay(void) const;
 		bool Is_Repairing_Base_Nodes(void) const;
 		void Set_Frames_Between_Teams(int frames);
 		void Mark_Scouted(HouseClass const * house);

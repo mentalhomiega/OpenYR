@@ -9151,7 +9151,42 @@ void HouseClass::Force_Enemy(int enemy)
 /// </summary>
 int HouseClass::Frames_Between_Teams(void) const
 {
-	return(TeamDelay >= 0 ? TeamDelay : Rule->TeamDelays[Difficulty]);
+	if (TeamDelay >= 0) {
+		return(TeamDelay);
+	}
+	int const dynamic = Dynamic_Team_Delay();
+	return(dynamic > 0 ? dynamic : Rule->TeamDelays[Difficulty]);
+}
+
+
+/// <summary>
+/// The frames between two teams that TeamDelays.Count (Phobos) gives for the players of this match, or 0 when TeamDelays holds.
+/// A map whose header has fewer than two start positions, and a campaign mission, keep TeamDelays.
+/// </summary>
+int HouseClass::Dynamic_Team_Delay(void) const
+{
+	using Keys = PhobosGeneralKeys;
+	Keys const & keys = Rule->PhobosGeneral;
+	if (keys.TeamDelaysCounted == Keys::TEAM_DELAY_NONE || Session.Type == GAME_NORMAL || Scen->Phobos.StartingPoints < 2) {
+		return(0);
+	}
+
+	int players = Scen->Phobos.StartingPoints;
+	if (keys.TeamDelaysCounted != Keys::TEAM_DELAY_STARTING_POINT) {
+		Keys::TeamDelayKind const kind = keys.TeamDelaysCounted;
+		bool const is_alive = kind == Keys::TEAM_DELAY_ALIVE_COUNT || kind == Keys::TEAM_DELAY_ALIVE_ALLIES || kind == Keys::TEAM_DELAY_ALIVE_ENEMIES;
+		bool const is_ally = kind == Keys::TEAM_DELAY_ALLIES || kind == Keys::TEAM_DELAY_ALIVE_ALLIES;
+		bool const is_enemy = kind == Keys::TEAM_DELAY_ENEMIES || kind == Keys::TEAM_DELAY_ALIVE_ENEMIES;
+		players = 0;
+		for (int index = 0; index < Houses.Count(); index++) {
+			HouseClass const * house = Houses[index];
+			if ((!is_alive || !house->IsDefeated) && !house->IsObserver && !house->Class->IsMultiplayPassive
+				&& (!is_ally || (house != this && Is_Ally(house))) && (!is_enemy || !Is_Ally(house))) {
+				players++;
+			}
+		}
+	}
+	return(keys.Team_Delay(players, Difficulty));
 }
 
 
@@ -9172,7 +9207,7 @@ bool HouseClass::Is_Repairing_Base_Nodes(void) const
 void HouseClass::Set_Frames_Between_Teams(int frames)
 {
 	TeamDelay = std::max(frames, -1);
-	int const delay = Frames_Between_Teams();
+	int const delay = TeamDelay >= 0 ? TeamDelay : Rule->TeamDelays[Difficulty];
 	if (TeamTime > delay) {
 		TeamTime = delay;
 	}

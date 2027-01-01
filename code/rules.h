@@ -38,6 +38,7 @@
 #include "face.h"
 #include "flyingtext.h"
 #include "mission.hh"
+#include "phobosgeneral.h"
 #include "phobosglobals.h"
 #include "projectilekeys.h"
 #include "weaponkeys.h"
@@ -3458,6 +3459,7 @@ class RulesClass
 
 		// The superweapon and structure keys that Phobos adds to the rules' own sections.
 		PhobosGlobalKeys PhobosKeys;
+		PhobosGeneralKeys PhobosGeneral;
 };
 
 

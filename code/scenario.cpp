@@ -2794,6 +2794,7 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 	*/
 	TaskForceClass::Read_All(AIINI, SCOPE_GLOBAL);
 	if (Addon_Enabled(ADDON_FIRESTORM) == true) {
+	Scen->Phobos.Read(ini);
 		TaskForceClass::Read_All(FSAIINI, SCOPE_GLOBAL);
 	}
 	TaskForceClass::Read_All(ini, SCOPE_LOCAL);
@@ -4671,6 +4672,11 @@ ScenarioClass::ScenarioFlagType * ScenarioClass::Find_Variable(bool is_global, i
 	}
 	if (!is_global && index < ARRAY_SIZE(LocalFlags)) {
 		return(&LocalFlags[index]);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(Phobos);
+	} else {
+		Phobos = PhobosScenarioState();
+	}
 	}
 	for (auto & [number, variable] : ExtraVariables[is_global]) {
 		if (number == index) {
