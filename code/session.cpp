@@ -1687,6 +1687,10 @@ int SessionClass::Color_Index_To_Scheme(int id)
 		int const observer = Lobby_Observer_Scheme();
 		return(observer >= 0 ? observer : _table[8]);
 	}
+	// The list holds each color twice, for the plain palette and for the lit one (Phobos, its hook at 0x69A317).
+	if (Colors_Count_The_List() && id >= 0 && id < Launch_Color_Count()) {
+		return(id * 2 + 1);
+	}
 	int const listed = Lobby_Color_Scheme(id);
 	if (listed >= 0) {
 		return(listed);

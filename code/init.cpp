@@ -929,6 +929,8 @@ void Prepare_Side_Roster(void)
 {
 	Rule->Do_HouseTypes(*RuleINI);
 	Rule->Do_Sides(*RuleINI);
+	// A launch file is checked before the rules are read in full, and its colors may count the whole list.
+	Rule->PhobosKeys.IsUnlimitedColors = RuleINI->Get_Bool("General", "SkirmishUnlimitedColors", false);
 
 	for (int index = 0; index < HouseTypes.Count(); index++) {
 		HouseTypes[index]->Read_INI(*RuleINI);

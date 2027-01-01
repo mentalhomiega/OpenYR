@@ -27,6 +27,14 @@ void Lobby_Colors_Widen(bool wide);
 // The colors a match seats: more than the lobby offers in a skirmish.
 int Match_Color_Count(void);
 
+// The most colors a launch file can name, and the number the running one can: with SkirmishUnlimitedColors (Phobos) the colors
+// of the rules, and otherwise the lobby's.
+inline constexpr int LAUNCH_COLOR_MAX = 64;
+int Launch_Color_Count(void);
+
+// Whether the color indexes of this match count the entries of [Colors] in the rules.
+bool Colors_Count_The_List(void);
+
 // The swatch the lobby draws for a color index, which is clamped to the colors listed.
 RGBClass Lobby_Color_RGB(int index);
 // The same swatch as a Windows COLORREF.

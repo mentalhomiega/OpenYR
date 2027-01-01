@@ -12,6 +12,7 @@
 #include "lobbycolor.h"
 
 #include "convert.h"
+#include "_rules.h"
 #include "csf.h"
 #include "dbgprint.h"
 #include "hsv.h"
@@ -19,9 +20,10 @@
 #include "netglobal.h"
 #include "netshare.h"
 #include "playercolor.h"
+#include "rules.h"
 #include "scheme.h"
 #include "session.h"
-#include "scheme.h"
+#include "spawner.h"
 #include "uicontrol.h"
 #include "_uicontrol.h"
 
@@ -172,6 +174,18 @@ int Match_Color_Count(void)
 {
 	int const lobby = Lobby_Color_Count();
 	return(Session.Type == GAME_SKIRMISH ? std::max(lobby, static_cast<int>(PLAYER_COLOR_LISTED_MAX)) : lobby);
+}
+
+
+bool Colors_Count_The_List(void)
+{
+	return(Spawner_Is_Requested() && Rule != NULL && Rule->PhobosKeys.IsUnlimitedColors);
+}
+
+
+int Launch_Color_Count(void)
+{
+	return(Colors_Count_The_List() ? std::min(ColorSchemes.Count() / 2, LAUNCH_COLOR_MAX) : Lobby_Color_Count());
 }
 
 

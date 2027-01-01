@@ -1,0 +1,6 @@
+; SkirmishUnlimitedColors (Phobos), set by the mod in phobos-unlimited-colors: the Color of a launch file counts the entries of [Colors].
+; Expected: the game starts although the file gives a person color 20, and the schemes lines give house n the scheme 2 * color + 1: 41, 13 and 37. Without the
+;   key the launch is refused, as the lobby has no color 20.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-unlimited-colors.txt -SpawnIni src-agent125/tests/autotest/phobos-unlimited-colors-spawn.ini -Mods src-agent125/tests/autotest/phobos-unlimited-colors -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST   scheme|Spawner|Exception"
+30 schemes
+40 quit
