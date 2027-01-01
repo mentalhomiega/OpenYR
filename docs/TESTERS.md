@@ -88,7 +88,7 @@ Start OpenYR from the Start Menu or the desktop shortcut.
 - Mods: install and turn on a mod under Options > Mods, then restart. If a mod comes in parts,
   install the full download first, then each patch or music zip with Add files. You can also put a mod in
   `Mods\<name>\` inside the OpenYR folder. A `Mods` folder inside your Yuri's Revenge folder is
-  searched too, and the OpenYR folder wins. OpenYR reads many of the keys that Ares and Phobos add
+  searched too, and the OpenYR folder wins. OpenYR reads the keys that Ares and Phobos add
   for mods such as Mental Omega; they change nothing in the stock game.
 - If OpenYR does not get to the main menu with mods on, start it again: it offers to start without
   them. Nothing is deleted.
@@ -164,10 +164,15 @@ Watching and replays:
 - The spectator's table shows how often each player moves the camera.
 - Going back in a replay keeps the radar open.
 
+Mods:
+
+- The settings of the Phobos extension are supported, so mods that need Phobos can be tried. Phobos.dll itself
+  is never loaded. In a report, name the mod and its version.
+
 Missions:
 
-- Maps can use the trigger actions, events and script lines of Phobos, except its banners, and the
-  remaining trigger events of Ares. The mission pack Foehn Rising needs them.
+- Maps can use the trigger actions, events and script lines of Phobos and the remaining trigger events
+  of Ares. The mission pack Foehn Rising needs them.
 - Mission packs: Add pack on the Custom tab of the mission list takes a pack's zip and does the rest.
   Dropping the zip on the game window works too. Several packs can be installed for one game, with a list
   to choose between them, and each pack changes only its own missions.
