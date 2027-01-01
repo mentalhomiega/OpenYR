@@ -14,6 +14,18 @@ keys:
   - DropPodPuff
   - DropPodSpeed
   - DropPodWeapon
+  - DropPod.AirImage
+  - DropPod.Angle
+  - DropPod.Height
+  - DropPod.Speed
+  - DropPod.AtmosphereEntry
+  - DropPod.GroundAnim
+  - DropPod.Puff
+  - DropPod.Trailer
+  - DropPod.Trailer.Attached
+  - DropPod.Trailer.SpawnDelay
+  - DropPod.Weapon
+  - DropPod.Weapon.HitLandOnly
 related:
   - type: internal
     id: locomotion
@@ -102,3 +114,22 @@ If the passenger cannot be placed where the pod lands, it is destroyed. The land
 :::caution[Preserve the exact key spelling]
 `Droppod` in a TeamType section and `DropPod` in `[AudioVisual]` are distinct keys; the [`Droppod` key page](/keys/droppod-teamtype/) states the spelling rule.
 :::
+
+## Pods of a type
+
+Each infantry, vehicle and aircraft type can have a pod of its own (Phobos). Its keys apply to every pod the type falls in, whether the pod comes from a superweapon or a reinforcement. A type without any of them falls as described above.
+
+| Key | Default | Effect |
+| --- | --- | --- |
+| `DropPod.AirImage` | `POD` | The shape file of the falling pod, without `.shp`. |
+| `DropPod.Angle` | `DropPodAngle` | The angle of the fall, in radians. |
+| `DropPod.Height` | `DropPodHeight` | The height at which the fall starts. |
+| `DropPod.Speed` | `DropPodSpeed` | The speed of the fall. |
+| `DropPod.AtmosphereEntry` | `AtmosphereEntry` | The animation at the start of the fall. |
+| `DropPod.GroundAnim` | `DropPod` | The animation of the landed pod: one for a pod from the east and one for a pod from the west. |
+| `DropPod.Puff` | `DropPodPuff` | The animation at the landing. |
+| `DropPod.Trailer` | `SMOKEY` | The animation the pod leaves behind. |
+| `DropPod.Trailer.Attached` | `no` | The trail moves with the pod. |
+| `DropPod.Trailer.SpawnDelay` | `6` | The frames between two animations of the trail. |
+| `DropPod.Weapon` | `DropPodWeapon` | The weapon the pod fires at its landing place. |
+| `DropPod.Weapon.HitLandOnly` | `no` | The weapon goes off once, where the pod lands. |

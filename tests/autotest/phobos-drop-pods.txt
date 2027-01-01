@@ -1,0 +1,28 @@
+; The Phobos keys of a drop pod: pods without them, then pods with phobos-drop-pods.ini.
+; Expected: Without the keys no V3TRAIL plays at 75 and the soldiers stand on the ground at 300. With them four TWLT070 play at 442 where the pods come in,
+;   16 V3TRAIL at 450, and the picture at 460 shows TWLT070 in place of the pods. The landing weapon hits the Rhino.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-drop-pods.txt -Mods src-agent150/tests/autotest/ares-droppod-general -Seconds 60 -Uncapped -ShotDir <dir> -Width 1024 -Height 768 -Filter "AUTOTEST *(frame|sample|liveanim|where)|Exception"
+30 command CenterBase
+35 reveal
+40 grant TestGeneralPods
+45 sample E2 4
+60 fire TestGeneralPods 60 40
+62 liveanims
+75 liveanims V3TRAIL
+300 where E2
+400 rules phobos-drop-pods.ini
+410 grant TestGeneralPods
+430 enemy HTNK 70 30
+440 fire TestGeneralPods 70 30
+442 liveanims TWLT070
+450 liveanims V3TRAIL
+455 view 71 30
+460 command ScreenCapture
+470 liveanims V3TRAIL
+471 liveanims S_CLSN16
+472 liveanims S_CLSN22
+473 liveanims S_BANG16
+500 where HTNK
+502 liveanims
+700 where E2
+710 quit
