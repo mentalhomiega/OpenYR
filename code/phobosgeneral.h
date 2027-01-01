@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include "phobosbanner.h"
 
 #include <array>
 #include <optional>
@@ -70,6 +71,9 @@ struct PhobosGeneralKeys
 
 	// AllowDeployControlledMCV: may a construction vehicle or yard under mind control deploy and pack up?
 	bool IsControlledMCVDeployAllowed = false;
+
+	// The types of [BannerTypes].
+	std::vector<PhobosBannerType> BannerTypes;
 };
 
 

@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include "phobosbanner.h"
 #include "theme.hh"
 
 #include <vector>
@@ -30,6 +31,8 @@ struct PhobosScenarioState
 	bool IsBriefingShown = false;
 	ThemeType BriefingTheme = THEME_NONE;
 
+	// The banners that trigger actions put on the screen, in the order in which they came.
+	std::vector<PhobosBanner> Banners;
 
 	void Read(CCINIClass const & ini);
 

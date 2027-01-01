@@ -25,6 +25,7 @@
 #include "houstype.h"
 #include "mapnumbers.h"
 #include "mapvariables.h"
+#include "phobosbanner.h"
 #include "rules.h"
 #include "scenario.h"
 #include "session.h"
@@ -224,7 +225,6 @@ void For_Each_Tagged(DynamicVectorClass<T *> const & objects, TriggerClass * tri
 }
 
 
-// As in Phobos, the option counts only where the original allows a construction yard to move: not in a campaign mission.
 void Toggle_MCV_Redeploy(PhobosParams const & params)
 {
 	Scen->MCVRedeployOverride = params.Param3 != 0;
@@ -384,6 +384,12 @@ void Set_Next_Scenario(PhobosParams const & params)
 }
 
 
+void Create_Banner(PhobosParams const & params, bool is_global)
+{
+	Show_Banner(params.Param3, params.Text, params.Param4, params.Param5, params.Param6, is_global);
+}
+
+
 struct HandlerType
 {
 	int Number;
@@ -409,6 +415,9 @@ constexpr HandlerType Handlers[] = {
 	{609, Set_Radar_Mode},
 	{610, Set_Team_Delay},
 	{611, Set_Next_Scenario},
+	{800, [](PhobosParams const & params) {Create_Banner(params, false);}},
+	{801, [](PhobosParams const & params) {Create_Banner(params, true);}},
+	{802, [](PhobosParams const & params) {Remove_Banner(params.Value);}},
 };
 
 

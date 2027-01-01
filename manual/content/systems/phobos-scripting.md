@@ -14,7 +14,7 @@ related:
     id: TACTION_CREATE_AUTOSAVE
 ---
 
-A map made for Phobos can use trigger actions from `500`, trigger events from `500` and script lines from `10000`. The engine runs all that Phobos documents except the banners, actions `800` to `802`. A number that nothing here or in the lists of [actions](/mapping/actions/), [events](/mapping/events/) and [missions](/mapping/missions/) names has no effect, and the log names it with its trigger or script when the map loads.
+A map made for Phobos can use trigger actions from `500`, trigger events from `500` and script lines from `10000`. The engine runs all that Phobos documents. A number that nothing here or in the lists of [actions](/mapping/actions/), [events](/mapping/events/) and [missions](/mapping/missions/) names has no effect, and the log names it with its trigger or script when the map loads.
 
 ## Variables
 
@@ -38,28 +38,50 @@ Division by `0` leaves the variable as it was.
 
 | Action | Fields | Effect |
 | --- | --- | --- |
-| `500` | none | Saves the game, as [Create Autosave](/mapping/actions/taction-create-autosave/) does. |
+| `500` | `P2` text label, or `0` for none | Saves the game, as [Create Autosave](/mapping/actions/taction-create-autosave/) does, with the text in the description of the save. |
 | `501` | `P2` variable, `P3` operation, `P4` number, `P5` `1` for a global variable | Changes a variable. |
 | `502` | `P2` variable, `P3` lowest, `P4` highest, `P5` `1` for a global variable | Gives a variable a random number between the two, both included. |
 | `503` | `P2` variable, `P3` `1` for a global variable | Shows the variable as a message. |
 | `504` | `P2` variable, `P3` operation, `P4` second variable, `P5` and `P6` `1` when the first and the second are global | Changes a variable by another one. |
 | `505` | `P3` super weapon, `P4` house, `P5` and `P6` cell | Fires a super weapon at a cell. |
 | `506` | `P3` super weapon, `P4` house, `P5` waypoint number | Fires a super weapon at a waypoint. |
-| `510` | `P3` `1` or `0` | Turns Re-Deployable MCV on or off for the rest of the match. The lobby option stays as it was. In a campaign a construction yard still cannot move. |
+| `510` | `P3` `1` or `0` | Turns Re-Deployable MCV on or off for the rest of the match. The lobby option stays as it was. In a campaign it starts off, unless the map has `MCVRedeploys=yes` in `[Basic]`. |
 | `511` | `P1` `-10`, `P2` structure type or `<All>`, `P3` house, `P7` waypoint | Turns the house's structures back into their vehicles, which drive to the waypoint. |
 | `512` | `P3` index of the follower in `[Units]` | Has that vehicle follow the vehicle the trigger is attached to. |
 | `513` | `P3` form, `P4` base or variable, `P5` `1` to count up | Changes how the mission timer is written. The timer itself runs as before. |
-| `600` | `P2` `1` to set, `0` or `-1` to clear, `P3` crate content | Has the objects the trigger is attached to leave a crate when they are destroyed. |
+| `600` | `P2` `1` to set, `0` for no crate, `-1` for what the object's type says, `P3` crate content | Has the objects the trigger is attached to leave a crate when they are destroyed. |
 | `606` | `P2` house or `-1` for all, `P3` operation, `P4` number | Changes the anger of the trigger's house at that house. A computer house takes the house it is most angry at as its enemy. |
 | `607` | `P2` house or `-1` for all | Sets that anger to `0`. |
 | `608` | `P3` house | Gives the trigger's house a fixed enemy. `-1` lets its anger choose again, and `-2` leaves it without one. |
 | `609` | `P3` mode | Radar of the trigger's house: `0` needs a radar structure and power, `1` needs power only, `2` is always on, `3` is always off. |
 | `610` | `P3` frames | The time between two teams of the trigger's house. A negative number returns to [`TeamDelays`](/keys/teamdelays/). |
-| `611` | `P2` map file | The mission that follows this one in a campaign. The map needs [`SkipMapSelect=yes`](/keys/skipmapselect/), and the file has to be one of the choices of its [stage](/systems/campaign-progression/). |
+| `611` | `P2` map file | The mission that follows this one in a campaign. The map needs [`SkipMapSelect=yes`](/keys/skipmapselect/). |
+| `800`, `801` | `P2` banner type, `P3` ID, `P4` and `P5` place across and down in percent, `P6` variable | Shows a [banner](#banners) with that ID, in place of the one that had it. `800` reads a local and `801` a global variable. |
+| `802` | `P2` ID | Takes the banner away. |
 
 Actions `505` and `506` do not need the house to own the super weapon, and its charge stays as it is. In `P4`, `-1` is a random house that still plays, `-2` the first neutral house, and `-3` a random human player. Action `505` draws a negative coordinate at random within the playable area.
 
 The forms of action `513` are `0` hours, minutes and seconds, `1` a percentage of the base, `2` a plain number of seconds, and `3` and `4` the local or global variable that `P4` names.
+
+Two actions of the original game take more fields, as with Phobos. [Play Animation](/mapping/actions/taction-play-anim/) makes a real animation of the trigger's house, which does its damage, when `P3` is above `0`. With Ares rules, [Create Building](/mapping/actions/taction-create-building/) lets the structure build up unless `P3` is above `0`, and in a campaign `P4` above `0` has a computer house repair the structure and build it again.
+
+## Banners
+
+A banner is a picture, a shape or a text over the map. `[BannerTypes]` in the rules lists the kinds, and each has a section.
+
+| Key | Value |
+| --- | --- |
+| `PCX=`, `SHP=`, `CSF=` | The picture, the shape or the text label. The first of the three that is there is shown. |
+| `SHP.Palette=` | The palette file of the shape. `palette.pal` when omitted. |
+| `SHP.RefreshAfterDelay=` | `yes` starts the shape at its first frame each time the banner comes back. |
+| `CSF.Color=` | The text's color, as red, green and blue. The side's message color when omitted. |
+| `CSF.Background=` | `yes` puts the text on black. |
+| `CSF.VariableFormat=` | `variable` shows the number alone, `prefix` before and `suffix` after the text, and `none`, the default, leaves it out. |
+| `Duration=`, `Delay=` | The game frames the banner is shown and then stays away, in turns. A negative `Duration` shows it for good, and after a negative `Delay` it does not come back. Both are `-1` when omitted. |
+| `Horizontal=`, `Vertical=` | Which part of the banner stands on its place: `left`, `center` or `right`, and `top`, `center` or `bottom`. |
+| `ClampToScreen=` | `no` lets the banner leave the view. |
+
+The place is a percentage of the map's view, less the part that the build panel covers. A banner keeps its place when the view changes its size, and saved games keep it.
 
 ## Trigger events
 
