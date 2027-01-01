@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <span>
 #include <string_view>
+#include <vector>
 
 #include "strutil.h"
 
@@ -73,6 +74,50 @@ namespace PhobosRules
 			}
 		}
 		return(sum);
+	}
+
+	// The entry a throw from 0 to 1 picks out of a weight list, or -1 past the list's end or without weights.
+	inline int Dice_Index(std::span<int const> weights, double dice)
+	{
+		float sum = 0.0f;
+		for (int const weight : weights) {
+			sum += static_cast<float>(weight);
+		}
+		if (sum <= 0.0f) {
+			return(-1);
+		}
+		float reached = 0.0f;
+		for (size_t index = 0; index < weights.size(); index++) {
+			reached += static_cast<float>(weights[index]);
+			if (dice < reached / sum) {
+				return((int)index);
+			}
+		}
+		return(-1);
+	}
+
+	// The entries of a list of count that a superweapon's rolls pick (SWTypeExt::WeightedRollsHandler). Without chances
+	// there is one sure roll. One throw decides both whether a roll happens and what it picks, and a roll past the last
+	// weight list uses that list. throw_dice returns a number from 0 to 1 and is called once for each roll.
+	template<typename Dice>
+	std::vector<int> Weighted_Rolls(std::span<double const> chances, std::span<std::vector<int> const> weights, size_t count, Dice && throw_dice)
+	{
+		std::vector<int> picked;
+		if (weights.empty()) {
+			return(picked);
+		}
+		size_t const rolls = chances.empty() ? 1 : chances.size();
+		for (size_t roll = 0; roll < rolls; roll++) {
+			double const dice = throw_dice();
+			if (!chances.empty() && dice > chances[roll]) {
+				continue;
+			}
+			int const index = Dice_Index(weights[roll < weights.size() ? roll : weights.size() - 1], dice);
+			if (index >= 0 && (size_t)index < count) {
+				picked.push_back(index);
+			}
+		}
+		return(picked);
 	}
 
 	// The place a weighted pick lands on for a draw from 0 to Weight_Sum less 1, or -1 when no weight is above 0 or the

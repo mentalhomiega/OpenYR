@@ -38,6 +38,7 @@
 #include "face.h"
 #include "flyingtext.h"
 #include "mission.hh"
+#include "phobosglobals.h"
 #include "tunnelnet.h"
 
 #include "diff.hh"
@@ -3450,6 +3451,9 @@ class RulesClass
 
 		// EnemyWrench (Ares): whether houses not allied with a structure's owner see its repair wrench.
 		bool IsEnemyWrench;
+
+		// The superweapon and structure keys that Phobos adds to the rules' own sections.
+		PhobosGlobalKeys PhobosKeys;
 };
 
 

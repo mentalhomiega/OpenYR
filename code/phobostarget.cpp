@@ -23,7 +23,9 @@
 #include "techno.h"
 
 #include <cctype>
+#include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <string>
 
 
@@ -207,4 +209,29 @@ bool Phobos_Target_Allowed(AbstractClass const * target, HouseClass const * fire
 		}
 	}
 	return(true);
+}
+
+
+// The numbered lists are read until one is absent, and an unnumbered list replaces list 0, as Phobos reads them.
+std::vector<std::vector<int>> Get_Random_Weights(CCINIClass const & ini, char const * section, char const * entry, char const * format, std::vector<std::vector<int>> const & fallback)
+{
+	std::vector<std::vector<int>> weights;
+	for (int roll = 0; ; roll++) {
+		char key[64];
+		snprintf(key, sizeof(key), format, roll);
+		std::vector<int> list = Get_Int_Vector(ini, section, key, {});
+		if (list.empty()) {
+			break;
+		}
+		weights.push_back(std::move(list));
+	}
+	std::vector<int> first = Get_Int_Vector(ini, section, entry, {});
+	if (!first.empty()) {
+		if (weights.empty()) {
+			weights.push_back(std::move(first));
+		} else {
+			weights[0] = std::move(first);
+		}
+	}
+	return(weights.empty() ? fallback : weights);
 }

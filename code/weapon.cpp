@@ -888,28 +888,7 @@ void WeaponTypeClass::Read_Extra_Warheads_INI(CCINIClass const & ini)
 	ExtraWarheadsDetonationChances = Get_Percent_List(ini, IniName, "ExtraWarheads.DetonationChances", ExtraWarheadsDetonationChances);
 	ExtraWarheadsFullDetonation = Get_Switch_List(ini, IniName, "ExtraWarheads.FullDetonation", ExtraWarheadsFullDetonation);
 	ExtraWarheadsRollChances = Get_Percent_List(ini, IniName, "ExtraWarheads.RollChances", ExtraWarheadsRollChances);
-
-	std::vector<std::vector<int>> weights;
-	for (int roll = 0; ; roll++) {
-		char key[64];
-		snprintf(key, sizeof(key), "ExtraWarheads.RandomWeights%d", roll);
-		std::vector<int> list = Get_Int_Vector(ini, IniName, key, {});
-		if (list.empty()) {
-			break;
-		}
-		weights.push_back(std::move(list));
-	}
-	std::vector<int> first = Get_Int_Vector(ini, IniName, "ExtraWarheads.RandomWeights", {});
-	if (!first.empty()) {
-		if (weights.empty()) {
-			weights.push_back(std::move(first));
-		} else {
-			weights[0] = std::move(first);
-		}
-	}
-	if (!weights.empty()) {
-		ExtraWarheadsRandomWeights = std::move(weights);
-	}
+	ExtraWarheadsRandomWeights = Get_Random_Weights(ini, IniName, "ExtraWarheads.RandomWeights", "ExtraWarheads.RandomWeights%d", ExtraWarheadsRandomWeights);
 }
 
 

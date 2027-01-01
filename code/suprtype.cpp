@@ -202,6 +202,9 @@ void SuperWeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Range);
 	stream.Serialize(LineMultiplier);
 	stream.Serialize(Keys);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(PhobosKeys);
+	}
 }
 
 
@@ -241,6 +244,7 @@ void SuperWeaponTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(IsPostClick);
 	crc(PreDependent);
 	Keys.Compute_CRC(crc);
+	PhobosKeys.Compute_CRC(crc);
 }
 
 
@@ -287,7 +291,7 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass const & ini)
 				// A name no behavior answers to leaves the weapon inert: it charges, shows and discharges without an effect.
 				static std::set<std::string> reported;
 				if (reported.insert(std::string(Name())).second) {
-					DebugString("SuperWeaponType %s: Type=%s is not a behavior this engine implements; firing it does nothing.\n", Name(), buffer);
+					DebugString("SuperWeaponType %s: Type=%s is not a behavior this engine implements; a shot only has the effects that its other keys name.\n", Name(), buffer);
 				}
 			}
 		}
@@ -512,6 +516,7 @@ bool SuperWeaponTypeClass::Read_INI(CCINIClass const & ini)
 		Keys.ParaDefault.Aircraft = SuperKeyParse::Aircraft_Named(ini.Get_String(IniName, "ParaDrop.Aircraft"), Keys.ParaDefault.Aircraft);
 		Keys.ParaDefault.IsSet = Keys.ParaDefault.Types.Count() > 0 || Keys.ParaDefault.Num.Count() > 0 || Keys.ParaDefault.Aircraft != NULL;
 		Keys.Read_Para_Owners(ini, IniName);
+		PhobosKeys.Read(ini, IniName);
 
 		// Ares forces the charge drain on for the behaviors that run on it.
 		if (Type == SUPER_BATTERY || Type == SUPER_FIRESTORM) {

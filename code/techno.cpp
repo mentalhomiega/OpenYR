@@ -227,6 +227,7 @@
 #include "tag.h"
 #include "team.h"
 #include "techtype.h"
+#include "typeconvert.h"
 #include "tracker.h"
 #include "uicontrol.h"
 #include "unit.h"
@@ -8526,21 +8527,7 @@ void TechnoClass::Convert_On_Promotion(int rank)
 		return;
 	}
 
-	bool converted = false;
-	switch (RTTI) {
-		case RTTI_UNIT:
-			converted = static_cast<UnitClass *>(this)->Convert_To(static_cast<UnitTypeClass const *>(to));
-			break;
-		case RTTI_INFANTRY:
-			converted = static_cast<InfantryClass *>(this)->Convert_To(static_cast<InfantryTypeClass const *>(to));
-			break;
-		case RTTI_AIRCRAFT:
-			converted = static_cast<AircraftClass *>(this)->Convert_To(static_cast<AircraftTypeClass const *>(to));
-			break;
-		default:
-			break;
-	}
-	if (converted && experience != 0.0) {
+	if (Is_Foot() && Convert_Foot(static_cast<FootClass *>(this), to) && experience != 0.0) {
 		Veterancy.Experience = std::max(0.0, Veterancy.Experience + experience);
 	}
 }

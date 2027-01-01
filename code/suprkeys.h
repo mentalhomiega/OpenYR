@@ -45,6 +45,9 @@ namespace SuperKeyParse
 	UnitTypeClass const * Unit_Named(std::string const & value, UnitTypeClass const * old);
 	AircraftTypeClass const * Aircraft_Named(std::string const & value, AircraftTypeClass const * old);
 	WeaponTypeClass const * Weapon_Named(std::string const & value, WeaponTypeClass const * old);
+	// As the two above, but a name that no list or object mentions makes a new type, whose section is read with the late types.
+	WarheadTypeClass const * Warhead_Made(std::string const & value, WarheadTypeClass const * old);
+	WeaponTypeClass const * Weapon_Made(std::string const & value, WeaponTypeClass const * old);
 	void Anim_List(std::string const & value, TypeList<AnimTypeClass const *> & list, bool & is_set);
 	void Anim_Override(std::string const & value, AnimTypeClass const * & anim, bool & is_set);
 	int Deliver_Owner(std::string const & value, int old);

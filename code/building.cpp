@@ -7693,7 +7693,10 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 				}
 
 			case FIRE: {
-					WeaponTypeClass const * weap = PrimaryWeapon;
+					// EMPulse.WeaponIndex (Phobos) picks the weapon; the cannon still turns and aims by its first.
+					int const slot = Pulse_Weapon_Slot(*this, pulse_target);
+					WeaponTypeClass const * weap = slot != 0 ? Get_Class_Weapon_Data(slot)->Weapon : PrimaryWeapon;
+					Release_Other_Pulses(*House, LastSuperWeaponIndex);
 					CellClass * targ = &Map[pulse_target];
 					CellClass * targ2 = &Map[pulse_target];
 
@@ -7706,6 +7709,9 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 						MPHType speed = Calculate_Projectile_Speed(Distance(targ), Rule->Gravity);
 
 						BulletClass * bullet = Create_Bullet(weap->Bullet, targ, this, weap->Attack, weap->WarheadPtr, 3 * speed / 4, weap->IsBright);
+						if (slot != 0) {
+							bullet->Weapon = weap;
+						}
 
 						TVelocity3D<double> velocity;
 						velocity.Set(0, 0, 0);
@@ -12717,6 +12723,10 @@ void BuildingClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(PadPassFrame);
 	if (stream.Revision() >= COMPUTER_AI_REVISION) {
 		stream.Serialize(EMPulseTarget);
+	}
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(IsLimboDelivered);
+		stream.Serialize(LimboID);
 	}
 	if (stream.Is_Loading()) {
 		IsShieldTinted = false;

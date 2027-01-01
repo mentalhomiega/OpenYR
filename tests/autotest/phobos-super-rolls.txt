@@ -1,0 +1,23 @@
+; The rolls, resets, voices and firing structure of superweapons (Phobos), with the rules in tests/autotest/phobos-super-rolls/.
+; Expected:
+;   SW.Next.RollChances=100%,0% and SW.Next.RandomWeights=0,1: PrNext fires PrSecond once and never PrFirst.
+;   SW.Link.RollChances=0%,100%, SW.Link.RandomWeights=0,1 and SW.Link.Reset=yes: "super link PrReset to PrSecond granted 0 ready 0 left 4500" alone.
+;   EVA.LinkedSWAcquired and EVA.Activated.Owner: the player hears EVA_NewTechnologyAcquired and EVA_BuildingInfiltrated, not the line for enemies.
+;   Detonate.AtFirer: PrFirer detonates at 67,51, on the NATECH that gives it, and not at its target.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-super-rolls.txt -Mods src-agent150/tests/autotest/phobos-super-rolls -Seconds 120 -Uncapped -Filter "SUPER |super (link|det|announced)|Speech: request|Exception"
+20 reveal
+30 own GAPOWR 56 40
+31 own NATECH 66 50
+32 enemy NAPOWR 74 40
+50 damagetrace NAPOWR
+51 damagetrace NATECH
+78 grant PrNext
+80 fire PrNext 74 40
+97 grant PrFirst
+98 grant PrSecond
+99 grant PrReset
+100 fire PrReset 74 40
+102 supers
+120 grant PrFirer
+121 fire PrFirer 74 40
+140 quit

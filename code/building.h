@@ -160,6 +160,14 @@ class BuildingClass : public TechnoClass
 		// The cell this EM pulse cannon fires at. CELL_NONE is the house's EMPDest, as after loading a save without it.
 		Cell EMPulseTarget = CELL_NONE;
 
+		// A structure given by LimboDelivery (Phobos): it stays in limbo for good, serves its owner from there, and
+		// carries the number LimboKill.IDs names it by (limbobuilding.h).
+		bool IsLimboDelivered = false;
+		int LimboID = -1;
+
+		// Does the structure serve its owner: on the map, or delivered off it?
+		bool Is_In_Service(void) const {return(!IsInLimbo || IsLimboDelivered);}
+
 		/*
 		 * This is the lettered turret variant that this building displays. A turret drawn as
 		 * artwork rather than as a voxel has one variant per facing group, and this picks

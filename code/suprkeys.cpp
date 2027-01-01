@@ -267,6 +267,20 @@ WeaponTypeClass const * Weapon_Named(std::string const & value, WeaponTypeClass 
 }
 
 
+WarheadTypeClass const * Warhead_Made(std::string const & value, WarheadTypeClass const * old)
+{
+	std::string const name(Trim(value));
+	return(name.empty() ? old : (SuperRules::Same(name, "none") || SuperRules::Same(name, "<none>") ? NULL : WarheadTypeClass::Find_Or_Make(name.c_str())));
+}
+
+
+WeaponTypeClass const * Weapon_Made(std::string const & value, WeaponTypeClass const * old)
+{
+	std::string const name(Trim(value));
+	return(name.empty() ? old : (SuperRules::Same(name, "none") || SuperRules::Same(name, "<none>") ? NULL : WeaponTypeClass::Find_Or_Make(name.c_str())));
+}
+
+
 void Anim_List(std::string const & value, TypeList<AnimTypeClass const *> & list, bool & is_set)
 {
 	if (Trim(value).empty()) {

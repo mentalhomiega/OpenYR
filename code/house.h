@@ -890,6 +890,9 @@ class HouseClass : public AbstractClass
 		**	this distribute the overhead more evenly, but will add variety to play.
 		*/
 		CDTimerClass<FrameTimerClass> AITimer;
+
+		// Runs until the computer next looks for a superweapon to fire, under AISuperWeaponDelay (Phobos).
+		CDTimerClass<FrameTimerClass> SuperWeaponTimer;
 		CDTimerClass<FrameTimerClass> PickEnemyTimer;
 
 		/*
@@ -1103,6 +1106,8 @@ class HouseClass : public AbstractClass
 		SuperClass * Find_Super(SuperWeaponType type) const;
 		void Update_Present_Super_Weapons(void);
 		bool Super_Weapon_Allowed(SuperClass const * super) const;
+		// Has one of the house's cannons been told to fire the EMPulse weapon with this type number, and not done so yet?
+		bool Is_Firing_Pulse(int type) const;
 		bool Super_Weapon_Uses_Chosen_Target(SuperClass const * super) const;
 		bool Super_Constraints_Hold(SuperClass const * super, bool by_hand = false) const;
 		bool Pick_Super_Target(SuperClass const * super, Cell & cell, bool by_hand = false);

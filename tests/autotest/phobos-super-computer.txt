@@ -1,0 +1,11 @@
+; A computer player fires a superweapon that has only Phobos effects, and looks for one to fire as often as AISuperWeaponDelay says.
+; The mod in tests/autotest/phobos-super-computer/ gives it a weapon that delivers a power plant off the map, charges in 180 frames and is
+; looked at every 20 frames. Without the keys the weapon's unknown Type keeps the computer from firing it, and it looks about every 110 frames.
+; Expected: "SUPER PsGift fired by" the computer once its charge is full, so about every 180 frames, each time with a "limbo delivery GAPOWR" line and
+; "super announced to audience 2". All three kinds of computer player do so; the script changes the kind at frames 450 and 900.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-super-computer.txt -Mods src-agent150/tests/autotest/phobos-super-computer -Seconds 150 -Uncapped -Filter "SUPER |limbo |super announced|Exception"
+10 computerai Classic
+30 command CenterBase
+450 computerai Improved
+900 computerai Advanced
+1350 quit

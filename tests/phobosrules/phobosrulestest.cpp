@@ -129,6 +129,27 @@ void Test_Extra_Warhead_Lists(void)
 }
 
 
+void Test_Superweapon_Rolls(void)
+{
+	using namespace PhobosRules;
+	int const weights[] = {0, 3, 1};
+	Check(Dice_Index(weights, 0.0) == 1 && Dice_Index(weights, 0.74) == 1 && Dice_Index(weights, 0.75) == 2, "a throw lands on the weight that covers it");
+	Check(Dice_Index(weights, 1.0) == -1, "a throw of 1 picks nothing");
+	int const none[] = {0, 0};
+	Check(Dice_Index(none, 0.0) == -1, "weights of 0 pick nothing");
+
+	int throws = 0;
+	auto const half = [&throws] {throws++; return(0.5);};
+	std::vector<std::vector<int>> const lists = {{0, 0, 1}, {1}};
+	Check(Weighted_Rolls({}, {}, 3, half).empty() && throws == 0, "no weights, no throw");
+	Check(Weighted_Rolls({}, lists, 3, half) == std::vector<int>{2} && throws == 1, "without chances there is one sure roll");
+	std::vector<double> const chances = {1.0, 0.4, 0.5};
+	throws = 0;
+	Check(Weighted_Rolls(chances, lists, 3, half) == (std::vector<int>{2, 0}) && throws == 3, "each roll throws once, and the last list serves the rolls past it");
+	Check(Weighted_Rolls(chances, lists, 2, half) == std::vector<int>{0}, "a pick past the end of the list is dropped");
+}
+
+
 void Test_Area_Fire_Target(void)
 {
 	using namespace PhobosRules;
@@ -508,6 +529,7 @@ int main(void)
 	Test_Target_Filters();
 	Test_Set_Or();
 	Test_Area_Fire_Target();
+	Test_Superweapon_Rolls();
 	Test_Capture_Allowed();
 	Test_Extra_Warhead_Lists();
 	Test_AutoDeath();

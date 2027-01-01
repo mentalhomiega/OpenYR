@@ -530,6 +530,7 @@ bool SuperClass::Discharged(bool player, Cell const & cell)
 		}
 		ChronoSource = first->ChronoSource;
 		Place(cell, player);
+		Class->PhobosKeys.Apply(*this, cell);
 		first->Stop_Pre_Click_Anim();
 		first->IsReady = false;
 		if (first->IsOneTime) {
@@ -839,7 +840,7 @@ char const * SuperClass::State_String(void) const
 /// <returns>bool; Is the super weapon ready to be used?</returns>
 bool SuperClass::Can_Place(void) const
 {
-	if (!IsSuspended) {
+	if (!Is_Suspended()) {
 		if (Class->UseChargeDrain) {
 			return(ChargeDrainState != CHARGING ? true : false);
 		}
@@ -2004,6 +2005,9 @@ void SuperClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(WasEnabled);
 	stream.Serialize(IsVirtualCharging);
 	stream.Serialize(ReadyFrame);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(PulseHolder);
+	}
 }
 
 
@@ -2046,6 +2050,7 @@ void SuperClass::Compute_CRC(CRCEngine &crc) const
 	crc(ShotsFired);
 	crc(WasEnabled);
 	crc(IsVirtualCharging);
+	crc(PulseHolder);
 }
 
 
