@@ -1355,6 +1355,29 @@ static DWORD Write_Dump_From_Outside(char const * path, bool full_memory, DWORD 
 }
 
 
+/// <summary>
+/// Reads a yes or no launch option of Phobos straight from the command line, which is not parsed yet when the handler is installed.
+/// The option alone, or with any value but no, false and 0, means yes.
+/// </summary>
+static bool Launch_Flag(char const * option, bool fallback)
+{
+	size_t const length = strlen(option);
+	for (char const * place = GetCommandLineA(); *place != '\0'; place++) {
+		if (_strnicmp(place, option, length) != 0 || (place != GetCommandLineA() && place[-1] != ' ' && place[-1] != '"')) {
+			continue;
+		}
+		char const * const value = place + length;
+		if (*value == '=') {
+			return(_strnicmp(value + 1, "no", 2) != 0 && _strnicmp(value + 1, "false", 5) != 0 && value[1] != '0');
+		}
+		if (*value == '\0' || *value == ' ' || *value == '"') {
+			return(true);
+		}
+	}
+	return(fallback);
+}
+
+
 void Exception_Run_Dump_Writer(void)
 {
 	char const * const request = strstr(GetCommandLineA(), EXCEPTION_DUMP_WRITER_SWITCH);
@@ -1621,7 +1644,7 @@ static void Write_Crash_Artifacts(EXCEPTION_POINTERS * e_info, DWORD crashed_thr
 	// the artifact that keeps its value when the rest of the report does not survive.
 	char dump_path[MAX_PATH];
 	snprintf(dump_path, sizeof(dump_path), "%s\\minidump.dmp", ArtifactFolder);
-	bool const dumped = Write_Mini_Dump(dump_path, false, crashed_thread, e_info, NULL);
+	bool const dumped = Write_Mini_Dump(dump_path, Launch_Flag("-FullCrashDump", false), crashed_thread, e_info, NULL);
 
 	char symbols_kept[MAX_PATH];
 	Keep_Symbol_File(symbols_kept, sizeof(symbols_kept));
@@ -2742,16 +2765,19 @@ void Install_Exception_Handler(void)
 	// The handler chain goes on before anything that can fail, so that the rest of this
 	// function is covered by it. Until the symbol handler and the dumper below are up, a crash
 	// is reported without them rather than not reported at all.
-	SetUnhandledExceptionFilter(Exception_Filter);
-	_set_purecall_handler(Purecall_Handler);
-	_set_invalid_parameter_handler(Invalid_Parameter_Handler);
-	std::set_terminate(Terminate_Handler);
+	// With -ExceptionHandler=no, as with Phobos, a crash is left to Windows.
+	if (Launch_Flag("-ExceptionHandler", true)) {
+		SetUnhandledExceptionFilter(Exception_Filter);
+		_set_purecall_handler(Purecall_Handler);
+		_set_invalid_parameter_handler(Invalid_Parameter_Handler);
+		std::set_terminate(Terminate_Handler);
 
-	// Left alone, abort ends the process through a fast fail that is designed to bypass every
-	// user mode handler, so an aborted run would report nothing at all. Turning that off makes
-	// it raise the signal instead, which this subsystem can report on.
-	_set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
-	signal(SIGABRT, Abort_Handler);
+		// Left alone, abort ends the process through a fast fail that is designed to bypass every
+		// user mode handler, so an aborted run would report nothing at all. Turning that off makes
+		// it raise the signal instead, which this subsystem can report on.
+		_set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
+		signal(SIGABRT, Abort_Handler);
+	}
 
 	MainThreadId = GetCurrentThreadId();
 

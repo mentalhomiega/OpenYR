@@ -27,7 +27,7 @@ Exceptions/exception-20260817-061945-7420/
 | File | Holds |
 | --- | --- |
 | `except.txt` | The readable report |
-| `minidump.dmp` | A memory dump of the process, including the state of the thread that crashed |
+| `minidump.dmp` | A memory dump of the process, including the state of the thread that crashed. With the launch option `-FullCrashDump` it holds the whole address space |
 | `debug-tail.log` | The last 256 KiB of that run's debug log |
 | `fulldump.dmp` | The whole address space, written only when requested from the crash dialog |
 
@@ -79,6 +79,8 @@ Without a usable symbol file, the report still identifies every address by modul
 - A stack overflow on the main thread. An overflow on another thread is reported when enough of that thread's stack is left to run the handler.
 - A call to a pure virtual function, a rejected argument to a C runtime function, a `terminate` call from the C++ runtime, and an aborted run.
 - An unrecoverable error the engine reported itself. Its message appears in the report.
+
+With the launch option `-ExceptionHandler=no` the game leaves a crash to Windows and writes no folder. Hangs are reported all the same.
 
 ## The crash dialog
 

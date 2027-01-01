@@ -3938,6 +3938,8 @@ int FootClass::Do_MISSION_ENTER(void)
  *=============================================================================================*/
 void FootClass::Assign_Destination(AbstractClass * target, bool)
 {
+	Sync_Record_Destination(*this, target, (uintptr_t)_ReturnAddress());
+
 	// As FootClass::SetDestination (0x4D94B0): a passenger of an open-topped transport takes no destination.
 	if (IsInOpenToppedTransport && target != NULL) {
 		return;

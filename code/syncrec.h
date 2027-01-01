@@ -132,6 +132,7 @@ class SyncRecorderClass {
 		void Add_Random(SyncRandomEntryType const & entry) { Randoms.Add(entry); }
 		void Add_Facing(SyncFacingEntryType const & entry) { Facings.Add(entry); }
 		void Add_Target(SyncTargetEntryType const & entry) { Targets.Add(entry); }
+		void Add_Destination(SyncTargetEntryType const & entry) { Destinations.Add(entry); }
 		void Add_Mission(SyncMissionEntryType const & entry) { Missions.Add(entry); }
 		void Add_Anim(SyncAnimEntryType const & entry) { Anims.Add(entry); }
 		void Add_Executed_Event(SyncEventEntryType const & entry) { Executed.Add(entry); }
@@ -142,6 +143,7 @@ class SyncRecorderClass {
 		void Print_Randoms(FILE * fp, SyncNamesType const & names, unsigned max) const;
 		void Print_Facings(FILE * fp, unsigned max) const;
 		void Print_Targets(FILE * fp, SyncNamesType const & names, unsigned max) const;
+		void Print_Destinations(FILE * fp, SyncNamesType const & names, unsigned max) const;
 		void Print_Missions(FILE * fp, SyncNamesType const & names, unsigned max) const;
 		void Print_Anims(FILE * fp, SyncNamesType const & names, unsigned max) const;
 		void Print_Events(FILE * fp, SyncNamesType const & names, unsigned max) const;
@@ -153,6 +155,7 @@ class SyncRecorderClass {
 		SyncHistoryClass<SyncRandomEntryType, 4096> Randoms;
 		SyncHistoryClass<SyncFacingEntryType, 1024> Facings;
 		SyncHistoryClass<SyncTargetEntryType, 1024> Targets;
+		SyncHistoryClass<SyncTargetEntryType, 1024> Destinations;
 		SyncHistoryClass<SyncMissionEntryType, 1024> Missions;
 		SyncHistoryClass<SyncAnimEntryType, 512> Anims;
 		SyncHistoryClass<SyncEventEntryType, 2048> Executed;
