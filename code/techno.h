@@ -53,6 +53,7 @@ bool All_Selected_Can_Attack_Move(void);
 #include "cargo.h"
 #include "door.h"
 #include "facing.h"
+#include "firingstate.h"
 #include "flasher.h"
 #include "ftimer.h"
 #include "globals.h"
@@ -346,6 +347,9 @@ class TechnoClass :	public RadioClass,
 
 		// The rate of fire the current charge turret rearm started with, in frames.
 		int ChargeTurretDelay;
+
+		// The delays and the burst of a weapon with Phobos keys.
+		FiringStateClass FiringState;
 		int CurrentGattlingStage;
 		int GattlingValue;
 		int TurretAnimFrame;
@@ -1054,6 +1058,7 @@ class TechnoClass :	public RadioClass,
 		virtual void Override_Mission(MissionType mission, AbstractClass * tarcom, AbstractClass * navcom) override;
 		virtual bool Restore_Mission(void) override;
 		virtual BulletClass * Fire_At(AbstractClass * target, int which=0);
+		void Fire_Shots_At(AbstractClass * target, int which);
 		int Fire_Damage(WeaponTypeClass const * weapon) const;
 		int Estimated_Damage(TechnoClass const * target, WeaponTypeClass const * weapon) const;
 		virtual int Weapon_Range(int which) const override;

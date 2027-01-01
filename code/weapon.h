@@ -39,6 +39,7 @@
 #include "effecttype.h"
 #include "rgb.h"
 #include "typelist.h"
+#include "weaponkeys.h"
 
 #include "armor.hh"
 #include "mph.hh"
@@ -477,6 +478,9 @@ class WeaponTypeClass : public AbstractTypeClass
 		mutable ShapeSet const * IvanImageData;
 		mutable bool IvanImageLooked;
 		AnimTypeClass const * OpenToppedAnim;
+
+		// The keys Phobos adds.
+		WeaponKeys Keys;
 
 		// Played at the muzzle of a garrisoned structure each time an occupant fires this weapon.
 		AnimTypeClass const * OccupantAnim;

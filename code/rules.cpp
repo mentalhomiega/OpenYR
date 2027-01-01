@@ -2359,6 +2359,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		MissileROTVar = ini.Get_Float(GENERAL, "MissileROTVar", MissileROTVar);
 		MissileSpeedVar = ini.Get_Float(GENERAL, "MissileSpeedVar", MissileSpeedVar);
 		ProjectileDefault.Read_General(ini, GENERAL);
+		WeaponDefault.Read_General(ini, GENERAL);
 		MissileSafetyAltitude = ini.Get_Int(GENERAL, "MissileSafetyAltitude", MissileSafetyAltitude);
 		ApproachTargetResetMultiplier = ini.Get_Int(GENERAL, "ApproachTargetResetMultiplier", ApproachTargetResetMultiplier);
 		DropPodWeapon = TGet_Class(ini, GENERAL, "DropPodWeapon", DropPodWeapon);
@@ -4629,6 +4630,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	}
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		ProjectileDefault.Serialize(stream);
+		WeaponDefault.Serialize(stream);
 	}
 }
 

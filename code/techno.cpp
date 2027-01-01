@@ -170,6 +170,7 @@
 #include "custompalette.h"
 #include "_mixfile.h"
 #include "mixfile.h"
+#include "computerai.h"
 #include "combat.h"
 #include "data.h"
 #include "dbgprint.h"
@@ -4529,7 +4530,7 @@ void TechnoClass::Turret_Number_AI(void)
 	if (TClass->IsChargeTurret && TClass->TurretCount > 0 && !TClass->IsGattling) {
 		int turret = 0;
 		if (ChargeTurretDelay > 0) {
-			turret = std::min(std::max(TClass->TurretCount * (int)Arm / ChargeTurretDelay, 0), TClass->TurretCount - 1);
+			turret = std::min(std::max(TClass->TurretCount * FiringState.Charge_Turret_Left((int)Arm) / ChargeTurretDelay, 0), TClass->TurretCount - 1);
 		}
 		CurrentTurretNumber = turret;
 	}
@@ -5096,7 +5097,7 @@ void TechnoClass::AI(void)
 	**	changes, then flag the object to be redrawn as well as determine
 	**	if the current animation process needs to change.
 	*/
-	if (RTTI != RTTI_BUILDING) {
+	if (RTTI != RTTI_BUILDING && !FiringState.Is_Sequence_Paused()) {
 		StageClass::Graphic_Logic();
 	}
 
@@ -5908,6 +5909,10 @@ void TechnoClass::Assign_Target(AbstractClass * target)
 	*/
 	Set_Ref(this, TarCom, target);
 
+	if (target == NULL) {
+		FiringState.Stop_Delay();
+	}
+
 	// Losing the target cancels a queued spawn target (TechnoClass::SetTarget, 0x6FCDB0).
 	if (target == NULL && SpawnManager) {
 		SpawnManager->Set_Target(NULL);
@@ -5986,7 +5991,7 @@ int TechnoClass::Rearm_Delay(int which) const
 		return(weapon->ROF);
 	}
 
-	if (BurstIndex < weapon->Burst) {
+	if (BurstIndex < weapon->Burst && !FiringState.IsRearmForced) {
 		// Burst.Delays does not apply to aircraft, which fire through their own attack runs (Phobos).
 		int delay = RTTI != RTTI_AIRCRAFT ? weapon->Burst_Delay(BurstIndex) : -1;
 		if (delay < 0 && BurstIndex > 0 && BurstIndex <= 4 && What_Am_I() == RTTI_UNIT) {
@@ -5996,7 +6001,7 @@ int TechnoClass::Rearm_Delay(int which) const
 		return(delay);
 
 	} else {
-		int delay = weapon->ROF * House->ROFBias * AttachedEffects.ROF_Multiplier() + Random_Pick(0, 2);
+		int delay = weapon->ROF * House->ROFBias * AttachedEffects.ROF_Multiplier() + weapon->Keys.Pick_Rearm_Extra();
 
 		if (Has_Ability(ABILITY_ROF)) {
 			delay = VeteranRules::Multiplied(delay, Rule->VeteranROF);
@@ -6399,6 +6404,7 @@ bool TechnoClass::Fire_Without_Projectile(AbstractClass * target, WeaponTypeClas
 			LastFireFrame = Frame;
 			Arm = Rearm_Delay(which);
 			ChargeTurretDelay = (int)Arm;
+			FiringState.Start_Charge_Turret(*weapon, BurstIndex, ChargeTurretDelay);
 			BurstIndex %= weapon->Burst;
 			if (AutoTest_Active() && AutoTest_Fire_Logging()) {
 				DebugString("AUTOTEST fire frame %d %s weapon %s disk laser rearm %d\n", (int)Frame, TClass->Name(), weapon->Name(), (int)Arm);
@@ -6735,6 +6741,10 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		return(NULL);
 	}
 
+	if (weapon->Bullet != NULL && FiringState.Is_Shot_Delayed(*this, *weapon, which)) {
+		return(NULL);
+	}
+
 	// A spray or area shot strikes elsewhere, but its AttachEffect.* keys act on the object it was aimed at.
 	AbstractClass * const aimed = target;
 	target = Spray_Or_Area_Fire_Target(target, weapon);
@@ -6874,7 +6884,12 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 	BurstIndex++;
 	Arm = IsBerzerk ? (int)(Rearm_Delay(which) * ProductionRules::Type_Or_Rule(TClass->BerserkROFMultiplier, Rule->BerserkROFMultiplier)) : Rearm_Delay(which);
 	ChargeTurretDelay = (int)Arm;
+	FiringState.Start_Charge_Turret(*weapon, BurstIndex, ChargeTurretDelay);
 	BurstIndex %= weapon->Burst;
+	if (FiringState.IsRearmForced) {
+		FiringState.IsRearmForced = false;
+		BurstIndex = 0;
+	}
 
 	Play_Fire_Anim_And_Sound(weapon, fire_coord, garrison, garrison_fire);
 
@@ -6890,6 +6905,10 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 	}
 
 	Start_Beam_Effects(target, weapon, which, fire_coord, target_coord);
+
+	if (WeaponTypeClass * const feedback = weapon->Keys.FeedbackWeapon; feedback != NULL && (!IsInOpenToppedTransport || feedback->IsFireInTransport)) {
+		Detonate_Weapon_On_Self(feedback, feedback->Attack);
+	}
 
 	/*
 	**	Reduce ammunition for this object.
@@ -6942,10 +6961,31 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 			team->Assign_Mission_Target(NULL);
 			team->IsNextMission = true;
 		}
+		FiringState.IsSequenceKept = RTTI == RTTI_INFANTRY && !weapon->Keys.IsFireOnceResettingSequence;
 		Assign_Target(NULL);
 	}
 
 	return(bullet);
+}
+
+
+/// <summary>
+/// Fires at the target with one shot, or with the whole burst at once for a weapon with Burst.NoDelay (Phobos).
+/// </summary>
+void TechnoClass::Fire_Shots_At(AbstractClass * target, int which)
+{
+	WeaponTypeClass const * const weapon = Get_Class_Weapon_Data(which)->Weapon;
+	bool const at_once = weapon != NULL && weapon->Keys.Is_Burst_At_Once(weapon->Burst);
+	if (Fire_At(target, which) == NULL || !at_once || BurstIndex == 0) {
+		return;
+	}
+	int rearm = Arm;
+	Arm = 0;
+	for (int shot = BurstIndex; shot < weapon->Burst && Can_Fire(target, which) == FIRE_OK && Fire_At(target, which) != NULL; shot++) {
+		rearm = Arm;
+		Arm = 0;
+	}
+	Arm = rearm;
 }
 
 
@@ -11195,6 +11235,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 		if (DrainAnim == target) {
 			DrainAnim = NULL;
 		}
+		FiringState.Detach(target);
 		if (SpawnOwner == target) {
 			Set_Ref(this, SpawnOwner, NULL);
 		}
@@ -13804,6 +13845,12 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CurrentWeaponNumber);
 	stream.Serialize(CurrentTurretNumber);
 	stream.Serialize(ChargeTurretDelay);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		FiringState.Serialize(stream);
+		if (stream.Is_Loading() && FiringState.Is_Anim_Holder()) {
+			Track_Anim_Holder(this);
+		}
+	}
 	stream.Serialize(CurrentGattlingStage);
 	stream.Serialize(GattlingValue);
 	stream.Serialize(TurretAnimFrame);

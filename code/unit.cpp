@@ -600,7 +600,9 @@ void UnitClass::AI(void)
 		return;
 	}
 
-	FiringSyncDelay = std::max(-1, FiringSyncDelay - 1);
+	if (!FiringState.Is_Sequence_Paused()) {
+		FiringSyncDelay = std::max(-1, FiringSyncDelay - 1);
+	}
 
 	if (Rule->BuildConst.Is_In_List(Class->DeploysInto)) {
 		if (House->IsBaseBuilding && !House->Is_Human_Player()) {
@@ -1010,7 +1012,10 @@ void UnitClass::Firing_AI(void)
 					}
 				}
 
-				Fire_At(TarCom, primary);
+				if (weapon != NULL && FiringState.Is_Sequence_Delayed(*this, *weapon, primary, false)) {
+					break;
+				}
+				Fire_Shots_At(TarCom, primary);
 				break;
 
 			case FIRE_FACING:

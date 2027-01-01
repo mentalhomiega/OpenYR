@@ -50,6 +50,7 @@
 #include "bullettype.h"
 #include "combat.h"
 #include "dbgprint.h"
+#include "computerai.h"
 #include "findmake.h"
 #include "globals.h"
 #include "incdec.h"
@@ -260,6 +261,7 @@ bool WeaponTypeClass::Read_INI(CCINIClass const & ini)
 	if (has_section) {
 		AmbientDamage = ini.Get_Int(IniName, "AmbientDamage", AmbientDamage);
 		IsSonic = ini.Get_Bool(IniName, "IsSonic", IsSonic);
+		Keys.Read_INI(ini, IniName);
 		if (ini.Is_Present(IniName, "ApplyDamage")) {
 			ApplyDamage = ini.Get_Bool(IniName, "ApplyDamage", false) ? 1 : 0;
 		}
@@ -637,6 +639,7 @@ void WeaponTypeClass::Compute_CRC(CRCEngine &crc) const
 	crc(IsElectric);
 	crc(IsBright);
 	crc(UseSparkParticles);
+	Keys.Compute_CRC(crc);
 }
 
 
@@ -781,6 +784,9 @@ void WeaponTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CursorAttackOutOfRange);
 	stream.Serialize(IvanImage);
 	stream.Serialize(EmissiveStrength);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		Keys.Serialize(stream);
+	}
 	// IvanImageData -- found again from IvanImage the first time a bomb of this weapon is drawn.
 	// IvanImageLooked
 }

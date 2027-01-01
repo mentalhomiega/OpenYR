@@ -575,6 +575,9 @@ a default and returns it when the section or entry is missing.
 | `BulletTypeClass::Pull()` | `bullettype.h` | The gravity a projectile type falls under: its own or that of the rules, halved for a Floater. |
 | `BulletTypeClass::Terrain_Obstacle(source, target, is_targeting)` | `bullettype.h` | The first cell on the way whose land or water stops the projectile (`SubjectToLand`, `SubjectToWater`), or null. |
 | `LooseShot` | `looseshot.h` | A projectile of a weapon that no muzzle fires, such as a bomblet or a return shot: fill in weapon, target, firer, damage and start, then `Fire()`. It can show the weapon's muzzle effects and its beam. |
+| `TechnoClass::Fire_Shots_At(target, which)` | `techno.h` | `Fire_At` for a soldier or vehicle: one shot, or the whole burst with `Burst.NoDelay`. |
+| `OptionalKeys::Read(ini, section, entry, value)`, `OptionalKeys::Add(crc, value)` | `optionalkeys.h` | Read a switch or number that can be unset, and add it to the rules check only when it is set. |
+| `FrameRange::Pick()` | `weaponkeys.h` | A number of frames from a key with one number or a range. |
 | `Crit_Chance(warhead, firer)` | `crit.h` | A warhead's Phobos critical hit chance for a firer, with its VeteranCritChance when it has the CRITCHANCE ability. |
 | `TechnoClass::Clear_Disguise()` | `techno.h` | Drops a disguise and a Mirage vehicle's terrain look. |
 | `VeterancyClass::Set_Rank(rank)` | `veteran.h` | Sets experience to the start of rank 0 (rookie), 1 (veteran) or 2 (elite). |
