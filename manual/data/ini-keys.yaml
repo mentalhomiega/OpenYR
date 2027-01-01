@@ -2716,6 +2716,42 @@ AffectTypes:
       source: code/effecttype.cpp
       guard: null
     level: EffectTypeClass
+AffectsAbovePercent:
+  key: AffectsAbovePercent
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '0.0'
+      declared_in: WarheadKeys
+      member: AffectsAbovePercent
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+AffectsAir:
+  key: AffectsAir
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadKeys
+      member: IsAffectsAir
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 AffectsAllies:
   key: AffectsAllies
   scopes:
@@ -2734,6 +2770,24 @@ AffectsAllies:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+AffectsBelowPercent:
+  key: AffectsBelowPercent
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: WarheadKeys
+      member: AffectsBelowPercent
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 AffectsEnemies:
   key: AffectsEnemies
   scopes:
@@ -2751,6 +2805,111 @@ AffectsEnemies:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+AffectsGround:
+  key: AffectsGround
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadKeys
+      member: IsAffectsGround
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+AffectsInvokerOnly:
+  key: AffectsInvokerOnly
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadKeys
+      member: IsAffectsInvokerOnly
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+AffectsInvokerOnly.IgnoreInvokerState:
+  key: AffectsInvokerOnly.IgnoreInvokerState
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadCombatDefaults
+      member: IsInvokerStateIgnored
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: IsInvokerStateIgnored
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+AffectsInvokerOnly.Reverse:
+  key: AffectsInvokerOnly.Reverse
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadKeys
+      member: IsAffectsInvokerOnlyReversed
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+AffectsNeutral:
+  key: AffectsNeutral
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadKeys
+      member: IsAffectsNeutral
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 AffectsOwner:
   key: AffectsOwner
   scopes:
@@ -2786,6 +2945,42 @@ AffectsTarget:
       source: code/effecttype.cpp
       guard: null
     level: EffectTypeClass
+AffectsUnderground:
+  key: AffectsUnderground
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadKeys
+      member: IsAffectsUnderground
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+AffectsVeterancy:
+  key: AffectsVeterancy
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: AffectsVeterancy
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 Agent:
   key: Agent
   scopes:
@@ -3688,6 +3883,39 @@ AllowBypassBuildLimit:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AllowDamageOnSelf:
+  key: AllowDamageOnSelf
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadGeneralDefaults
+      member: IsFirerHurt
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadGeneralDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: IsFirerHurt
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 AllowParallelAIQueues:
   key: AllowParallelAIQueues
   scopes:
@@ -11828,6 +12056,24 @@ CanHideThings:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+CanKill:
+  key: CanKill
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: WarheadKeys
+      member: IsDeadly
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 CanOccupyFire:
   key: CanOccupyFire
   scopes:
@@ -12235,6 +12481,24 @@ CellSpread:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+CellSpread.Cylinder:
+  key: CellSpread.Cylinder
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadKeys
+      member: IsCylinder
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 CellSpread.MaxAffect:
   key: CellSpread.MaxAffect
   scopes:
@@ -17724,6 +17988,90 @@ DamageAirThreshold:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+DamageAlliesMultiplier:
+  key: DamageAlliesMultiplier
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: WarheadCombatDefaults
+      member: AlliesMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: AlliesMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+DamageAlliesMultiplier.Berzerk:
+  key: DamageAlliesMultiplier.Berzerk
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadCombatDefaults
+      member: BerzerkAlliesMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: BerzerkAlliesMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+DamageAlliesMultiplier.NotAffectsEnemies:
+  key: DamageAlliesMultiplier.NotAffectsEnemies
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadCombatDefaults
+      member: SparingAlliesMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
 DamageDelay:
   key: DamageDelay
   scopes:
@@ -17742,6 +18090,72 @@ DamageDelay:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+DamageEnemiesMultiplier:
+  key: DamageEnemiesMultiplier
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: WarheadCombatDefaults
+      member: EnemiesMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: EnemiesMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+DamageEnemiesMultiplier.Berzerk:
+  key: DamageEnemiesMultiplier.Berzerk
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadCombatDefaults
+      member: BerzerkEnemiesMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: BerzerkEnemiesMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 DamageFireTypes:
   key: DamageFireTypes
   scopes:
@@ -17777,6 +18191,90 @@ DamageLevels:
       source: code/overtype.cpp
       guard: null
     level: OverlayTypeClass
+DamageOwnerMultiplier:
+  key: DamageOwnerMultiplier
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: WarheadCombatDefaults
+      member: OwnerMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: OwnerMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+DamageOwnerMultiplier.Berzerk:
+  key: DamageOwnerMultiplier.Berzerk
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadCombatDefaults
+      member: BerzerkOwnerMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: BerzerkOwnerMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+DamageOwnerMultiplier.NotAffectsEnemies:
+  key: DamageOwnerMultiplier.NotAffectsEnemies
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadCombatDefaults
+      member: SparingOwnerMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
 DamageParticleSystems:
   key: DamageParticleSystems
   scopes:
@@ -17910,6 +18408,24 @@ DamageSound:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+DamageSourceHealthMultiplier:
+  key: DamageSourceHealthMultiplier
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '0.0'
+      declared_in: WarheadKeys
+      member: SourceHealthMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 DamageSparks:
   key: DamageSparks
   scopes:
@@ -17944,6 +18460,24 @@ DamageSparksParticleSystems:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+DamageTargetHealthMultiplier:
+  key: DamageTargetHealthMultiplier
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '0.0'
+      declared_in: WarheadKeys
+      member: TargetHealthMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 DamageToFirestormDamageCoefficient:
   key: DamageToFirestormDamageCoefficient
   scopes:
@@ -39370,6 +39904,39 @@ MenuTheme:
       source: code/options.cpp
       guard: null
     level: OptionsClass
+MergeBuildingDamage:
+  key: MergeBuildingDamage
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadCombatDefaults
+      member: IsBuildingDamageMerged
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadCombatDefaults
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: IsBuildingDamageMerged
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 Message.Abort:
   key: Message.Abort
   scopes:
@@ -42880,6 +43447,24 @@ NonVehicle:
       source: code/unittype.cpp
       guard: null
     level: UnitTypeClass
+Nonprovocative:
+  key: Nonprovocative
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: WarheadKeys
+      member: IsNonprovocative
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 Normal:
   key: Normal
   scopes:
@@ -52989,6 +53574,42 @@ Rocker:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+Rocker.AmplitudeMultiplier:
+  key: Rocker.AmplitudeMultiplier
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: WarheadKeys
+      member: RockerAmplitudeMultiplier
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
+Rocker.AmplitudeOverride:
+  key: Rocker.AmplitudeOverride
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: RockerAmplitudeOverride
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 Rocks:
   key: Rocks
   scopes:

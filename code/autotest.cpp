@@ -8443,6 +8443,42 @@ static void Blast_Step(StepType const & step)
 }
 
 
+// detonate <Warhead>[:damage][@<FirerTypeID>] x y [area]: sets the warhead off on the cell at the object there, as the burst of a projectile
+// of the first object of the firer's type on the map, or of no firer. area deals its area damage only.
+static void Detonate_Step(StepType const & step)
+{
+	size_t const at = step.Argument.find('@');
+	std::string const head = step.Argument.substr(0, at);
+	size_t const colon = head.find(':');
+	WarheadTypeClass const * const warhead = WarheadTypeClass::From_Name(head.substr(0, colon).c_str());
+	int const damage = colon == std::string::npos ? 100 : std::atoi(head.c_str() + colon + 1);
+	TechnoClass * firer = NULL;
+	for (int index = 0; at != std::string::npos && index < Technos.Count() && firer == NULL; index++) {
+		if (Is_Techno_On_Map_Named(Technos[index], step.Argument.substr(at + 1))) {
+			firer = Technos[index];
+		}
+	}
+	CellClass & cell = Map[Cell(step.X, step.Y)];
+	AbstractClass * target = &cell;
+	Coord where = cell.Center_Coord();
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass * const techno = Technos[index];
+		if (techno->IsActive && !techno->IsInLimbo && techno->Strength > 0 && techno->Center_Coord().As_Cell() == Cell(step.X, step.Y)) {
+			target = techno;
+			where = techno->Center_Coord();
+			break;
+		}
+	}
+	if (warhead == NULL) {
+		DebugString("AUTOTEST   detonate %s: no such warhead\n", step.Argument.c_str());
+		return;
+	}
+	DebugString("AUTOTEST   detonate %s at %d,%d damage %d by %s on %s\n", warhead->Name(), step.X, step.Y, damage, firer != NULL ? firer->TClass->Name() : "-",
+		target->As_TechnoClass() != NULL ? target->As_TechnoClass()->TClass->Name() : "the ground");
+	Detonate_Warhead_At(where, target, warhead, damage, firer, firer != NULL ? firer->House : NULL, Word(step.Words, 5) != "area", warhead->IsBright);
+}
+
+
 static void Shake_Step(StepType const & step)
 {
 	WarheadTypeClass const * warhead = WarheadTypeClass::From_Name(step.Argument.c_str());
@@ -14375,6 +14411,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"canfire", Canfire_Step},
 		{"cloakcell", Cloakcell_Step},
 		{"blast", Blast_Step},
+		{"detonate", Detonate_Step},
 		{"shake", Shake_Step},
 		{"screen", Screen_Step},
 		{"kill", Kill_Step},

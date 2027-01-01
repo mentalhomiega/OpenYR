@@ -2948,7 +2948,8 @@ ResultType BuildingClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 		float healthratio = HealthRatio;
 		int shapenum = Shape_Number();
 
-		if (source && !Considered_Vehicle()) {
+		bool const provokes = warhead == NULL || !warhead->Keys.IsNonprovocative;
+		if (source && provokes && !Considered_Vehicle()) {
 			House->LATime = Frame;
 			House->LAEnemy = source->Owner_HouseClass()->HeapID;
 			Base_Is_Attacked(source);
@@ -3109,7 +3110,7 @@ ResultType BuildingClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 			**	If any damage occurred, then inform the house of this fact. If it is the player's
 			**	house, it might announce this fact.
 			*/
-			if (!Class->IsInsignificant && !Considered_Vehicle()) {
+			if (provokes && !Class->IsInsignificant && !Considered_Vehicle()) {
 				House->Attacked(this, warhead == NULL || warhead->IsMalicious);
 			}
 

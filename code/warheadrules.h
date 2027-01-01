@@ -172,6 +172,23 @@ namespace WarheadRules
 		return(threshold != 0 && counter > limit && (threshold > 0 || in_air));
 	}
 
+	// Damage or healing times the multipliers of a hit, cut to a whole number that never becomes 0 (Phobos).
+	inline int Scaled_Damage(int damage, double multiplier)
+	{
+		if (multiplier == 1.0 || damage == 0) {
+			return(damage);
+		}
+		int const scaled = (int)(damage * multiplier);
+		return(scaled != 0 ? scaled : (damage > 0 ? 1 : -1));
+	}
+
+	// The share of a blast's damage left at a distance, for a structure whose cells in reach are counted together (Phobos).
+	inline double Share_At_Distance(double percent_at_max, int distance, int range)
+	{
+		double const share = range > 0 ? 1.0 - (1.0 - percent_at_max) * distance / range : 1.0;
+		return(std::max(share, 0.0));
+	}
+
 	// The radius of an explosion's light flash, as gamemd's Combat_Lighting (0x48A620) works it out. A CombatLightSize
 	// above zero, capped at 100%, gives that share of 63 cut to a whole number; otherwise the damage sets it, from 21 to 63.
 	inline int Combat_Light_Size(int damage, float size)

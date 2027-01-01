@@ -83,6 +83,7 @@
 #include "warheadrules.h"
 #include <map>
 #include "warhead.h"
+#include "warheadhit.h"
 
 #include "mph.hh"
 
@@ -263,8 +264,8 @@ static void Collect_Flying_Hits(Coord const & coord, Cell const & cell, WarheadT
 		}
 		for (int index = 0; index < flyers.Count(); index++) {
 			FootClass * flyer = flyers[index];
-			if (flyer->IsActive && flyer->IsDown && flyer->Strength > 0 && (flyer->In_Air() || Hovers_Low(flyer))) {
-				int const distance = (coord - flyer->PositionCoord).Gamemd_Length();
+			if (flyer->IsActive && flyer->IsDown && flyer->Strength > 0 && (flyer->In_Air() || Hovers_Low(flyer)) && Warhead_Reaches_Height(warhead, flyer)) {
+				int const distance = Blast_Distance(warhead, coord, flyer->PositionCoord);
 				if (distance <= range) {
 					if (pinpoint && distance < 85 && flyer->Is_Iron_Curtained() && !flyer->IsForceShielded) {
 						curtain_hit = true;
@@ -446,7 +447,7 @@ static void Collect_Cell_Hits(Coord const & coord, int strength, TechnoClass * s
 		 * the blast is CrushWarhead's. Harvesters are spared in a scenario that protects them.
 		 */
 		for (ObjectClass * object = cptr->Cell_Occupier(isbridge); object != NULL; object = object->Next) {
-			if (object == source && !source->TClass->IsDamageSelf && warhead != Rule->CrushWarhead) {
+			if (object == source && !source->TClass->IsDamageSelf && warhead != Rule->CrushWarhead && !Warhead_Hurts_Firer(warhead)) {
 				// The firer is spared the damage but still gets an attached effect, such as a shadow ring that cloaks the firer, and an EMP (Ares).
 				if (warhead->AttachEffect.Is_Defined() || warhead->EMPDuration != 0) {
 					hits.push_back({object, (object->Target_Coord() - coord).Gamemd_Length(), true});
@@ -454,6 +455,7 @@ static void Collect_Cell_Hits(Coord const & coord, int strength, TechnoClass * s
 				continue;
 			}
 			if (!object->IsActive) continue;
+			if (!Warhead_Reaches_Height(warhead, object)) continue;
 			if (object->RTTI == RTTI_UNIT && Scen->Special.IsHarvesterImmune && Rule->HarvesterUnit.Is_In_List((UnitTypeClass *)object->Class_Of())) continue;
 			if (spare_infantry_of != NULL && object->RTTI == RTTI_INFANTRY && spare_infantry_of->Is_Ally(((InfantryClass *)object)->House)) continue;
 
@@ -461,14 +463,14 @@ static void Collect_Cell_Hits(Coord const & coord, int strength, TechnoClass * s
 			if (object->RTTI == RTTI_BUILDING) {
 				Coord const cell_coord = cptr->Center_Coord();
 				if (index != 0) {
-					distance = (cell_coord - coord).Gamemd_Length();
-				} else if (coord.Z - cell_coord.Z > 2 * LEVEL_LEPTON_H) {
+					distance = Blast_Distance(warhead, coord, cell_coord);
+				} else if (coord.Z - cell_coord.Z > 2 * LEVEL_LEPTON_H && !warhead->Keys.IsCylinder) {
 					distance = (cell_coord - coord).Gamemd_Length() - 2 * LEVEL_LEPTON_H;
 				} else {
 					distance = 0;
 				}
 			} else {
-				distance = (object->Target_Coord() - coord).Gamemd_Length();
+				distance = Blast_Distance(warhead, coord, object->Target_Coord());
 			}
 
 			if (pinpoint && index == 0 && object->Is_Techno() && ((TechnoClass *)object)->Is_Iron_Curtained() && !((TechnoClass *)object)->IsForceShielded && distance < 85) {
@@ -487,6 +489,70 @@ static void Collect_Cell_Hits(Coord const & coord, int strength, TechnoClass * s
 }
 
 
+// Whether a blast still hurts the object when its turn comes.
+static bool Is_Open_To_Blast(ObjectClass const * object, WarheadTypeClass const * warhead, bool curtain_hit)
+{
+	if (!object->IsActive) return(false);
+	if (object->RTTI == RTTI_BUILDING && ((BuildingClass const *)object)->Class->IsInvisibleInGame) return(false);
+	return(!curtain_hit || (object->Is_Techno() && ((TechnoClass const *)object)->Is_Iron_Curtained()));
+}
+
+
+// Damages each structure once, by the damage of all its cells in reach together (MergeBuildingDamage), and returns the other hits.
+static std::vector<BlastHit> Deal_Merged_Building_Damage(std::vector<BlastHit> const & hits, int strength, TechnoClass * source, WarheadTypeClass const * warhead, HouseClass * sourcehouse, int range, bool curtain_hit)
+{
+	std::vector<BlastHit> others;
+	std::vector<std::pair<BuildingClass *, double>> buildings;
+	for (BlastHit const & hit : hits) {
+		if (hit.EffectsOnly || hit.Object->RTTI != RTTI_BUILDING) {
+			others.push_back(hit);
+			continue;
+		}
+		if (hit.Distance > range) {
+			continue;
+		}
+		BuildingClass * const building = (BuildingClass *)hit.Object;
+		auto entry = std::find_if(buildings.begin(), buildings.end(), [building](auto const & known) {return(known.first == building);});
+		if (entry == buildings.end()) {
+			entry = buildings.insert(buildings.end(), {building, 0.0});
+		}
+		entry->second += WarheadRules::Share_At_Distance(warhead->PercentAtMax, hit.Distance, range);
+	}
+	for (auto const & [building, share] : buildings) {
+		if (Is_Open_To_Blast(building, warhead, curtain_hit) && building->Strength > 0 && building->IsDown && !building->IsInLimbo) {
+			int damage = WarheadRules::Scaled_Damage(strength, share);
+			AUTOTEST_LOG("blast %s hits all of %s with %d\n", warhead->Name(), building->Class->Name(), damage);
+			building->Take_Damage(damage, 0, warhead, source, false, false, sourcehouse);
+		}
+	}
+	return(others);
+}
+
+
+// Hurts the objects that are digging below a blast of an AffectsUnderground warhead.
+static void Damage_Underground(Coord const & coord, int strength, TechnoClass * source, WarheadTypeClass const * warhead, HouseClass * sourcehouse, int range)
+{
+	std::vector<FootClass *> diggers;
+	for (int index = 0; index < DisplayClass::Layer[LAYER_UNDERGROUND].Count(); index++) {
+		FootClass * const foot = DisplayClass::Layer[LAYER_UNDERGROUND][index]->As_FootClass();
+		if (foot != NULL) {
+			diggers.push_back(foot);
+		}
+	}
+	for (FootClass * const foot : diggers) {
+		if (!foot->IsActive || foot->IsInLimbo || foot->Strength <= 0 || foot->Is_Iron_Curtained()) {
+			continue;
+		}
+		int const distance = Blast_Distance(warhead, coord, foot->Center_Coord());
+		if (distance <= range) {
+			int damage = strength;
+			AUTOTEST_LOG("blast %s hits %s underground distance %d\n", warhead->Name(), foot->TClass->Name(), distance);
+			foot->Take_Damage(damage, distance, warhead, source, false, false, sourcehouse);
+		}
+	}
+}
+
+
 // Damages every collected object that is still alive and in range. After a curtain_hit only Iron Curtained objects are damaged.
 static void Deal_Blast_Damage(std::vector<BlastHit> const & hits, Coord const & coord, int strength, TechnoClass * source, WarheadTypeClass const * warhead, HouseClass * sourcehouse, int range, bool curtain_hit)
 {
@@ -496,9 +562,7 @@ static void Deal_Blast_Damage(std::vector<BlastHit> const & hits, Coord const & 
 	for (BlastHit const & hit : hits) {
 		ObjectClass * object = hit.Object;
 		object->IsToDamage = false;
-		if (!object->IsActive) continue;
-		if (object->RTTI == RTTI_BUILDING && ((BuildingClass *)object)->Class->IsInvisibleInGame) continue;
-		if (curtain_hit && !(object->Is_Techno() && ((TechnoClass *)object)->Is_Iron_Curtained())) continue;
+		if (!Is_Open_To_Blast(object, warhead, curtain_hit)) continue;
 
 		int distance = hit.Distance;
 		if (object->RTTI == RTTI_AIRCRAFT && object->In_Air()) {
@@ -529,7 +593,7 @@ static void Deal_Blast_Damage(std::vector<BlastHit> const & hits, Coord const & 
 // Rocks the vehicles and infantry around ground zero when the warhead is a Rocker.
 static void Rock_Blast_Cells(Coord const & coord, Cell const & cell, int strength, TechnoClass * source, WarheadTypeClass const * warhead, bool isbridge)
 {
-	double rocking_force = std::min(strength * 0.01, 4.0);
+	double const rocking_force = Warhead_Rocking_Force(warhead, strength);
 	if (warhead->IsRocker && rocking_force > 0.3) {
 		for (int x = cell.X - 3; x <= cell.X + 3; x++) {
 			for (int y = cell.Y - 3; y <= cell.Y + 3; y++) {
@@ -823,7 +887,13 @@ bool Explosion_Damage(Coord const & coord, int strength, TechnoClass * source, W
 
 	Collect_Cell_Hits(coord, strength, source, warhead, dochainreaction, spare_infantry_of, cell, pinpoint, isbridge, hits, curtain_hit);
 	Keep_Nearest_Hits(warhead, hits);
+	if (Is_Building_Damage_Merged(warhead)) {
+		hits = Deal_Merged_Building_Damage(hits, strength, source, warhead, sourcehouse, range, curtain_hit);
+	}
 	Deal_Blast_Damage(hits, coord, strength, source, warhead, sourcehouse, range, curtain_hit);
+	if (warhead->Keys.IsAffectsUnderground && !curtain_hit) {
+		Damage_Underground(coord, strength, source, warhead, sourcehouse, range);
+	}
 	Rock_Blast_Cells(coord, cell, strength, source, warhead, isbridge);
 	Damage_Blast_Bridges(coord, cell, cellptr, strength, warhead);
 	Explode_Barrel(coord, cellptr, strength);

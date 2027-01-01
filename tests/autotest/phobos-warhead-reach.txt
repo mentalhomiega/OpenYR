@@ -1,0 +1,63 @@
+; The Phobos keys that decide what a warhead reaches and how much it hurts, with the rules of phobos-warhead-reach.ini.
+; Expected, by frame:
+;   60: TestGroundWH and TestSingleWH hit no flying JUMPJET, while TestAirWH, TestCylinderWH (from the ground) and TestPlainWH do; TestAirWH hits no HTNK.
+;   90: TestEliteWH leaves the rookie APOC at 800 and hurts the elite HTNK. TestWeakWH hurts only the HTNK at 40 percent.
+;   100: TestNoNeutralWH leaves the neutral CAR whole.
+;   110: TestSelfWH hurts only the MTNK that fired it, TestOthersWH only the tank beside it.
+;   120: "damage of TestHealthWH on HTNK ... scaled 10 to 20" from the healthy APOC of its own house and 10 to 37 from the damaged MTNK.
+;   130: TestSparingWH leaves the HTNK with 1 point of strength.
+;   140: "blast TestMergeWH hits all of GAPOWR" once.
+;   150: "TestRockWH rocks with a force of 3.00".
+;   160: the TNKD hit by TestQuietWH has no target, and after TestPlainWH at 170 it has the MTNK.
+;   300: "blast TestDeepWH hits LTNK underground".
+;   Without the keys every warhead hits everything in its reach, and no line says "scaled", "hits all of", "rocks" or "underground".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-warhead-reach.txt -Seconds 60 -Uncapped -Filter "AUTOTEST *(frame [0-9]+: (det|hit|where|react)|detonate|hit |reaction|where [A-Z]+ of|damage of|blast Test|warhead Test)|Exception"
+10 rules phobos-warhead-reach.ini
+30 command CenterBase
+35 reveal
+40 own MTNK 54 40
+40 own MTNK 55 40
+41 enemy JUMPJET 62 32
+41 enemy HTNK 62 34
+42 enemy APOC 66 34
+42 neutral CAR 66 38
+43 enemy GAPOWR 68 30
+44 own LTNK 54 48
+44 enemy TNKD 54 75
+50 cmove JUMPJET 62 30
+90 where JUMPJET
+91 detonate TestGroundWH:10 62 30
+92 detonate TestAirWH:10 62 30
+93 detonate TestPlainWH:10 62 30
+94 blast TestSingleWH:10 62 30
+95 blast TestCylinderWH:10 62 30
+96 detonate TestAirWH:10 62 34
+97 detonate TestPlainWH:10 62 34
+100 rank HTNK 2
+101 hit HTNK:TestEliteWH 50
+102 hit APOC:TestEliteWH 50
+103 hurtany HTNK 40
+104 hit HTNK:TestWeakWH 20
+105 hit APOC:TestWeakWH 20
+106 hit CAR:TestNoNeutralWH 20
+107 rank HTNK 0
+110 detonate TestSelfWH:30@MTNK 54 40
+111 detonate TestOthersWH:30@MTNK 54 40
+115 reaction MTNK
+115 where MTNK
+120 hit HTNK:TestHealthWH@APOC 10
+121 hit HTNK:TestHealthWH@MTNK 10
+130 hit HTNK:TestSparingWH 5000
+140 blast TestMergeWH:50 68 30
+150 detonate TestRockWH:20 66 34
+160 hit TNKD:TestQuietWH@MTNK 10
+162 reaction TNKD
+170 hit TNKD:TestPlainWH@MTNK 10
+172 reaction TNKD
+180 move LTNK 66 48
+240 where LTNK
+270 where LTNK
+300 where LTNK
+301 blast TestPlainWH:20 58 48
+302 blast TestDeepWH:20 58 48
+310 quit

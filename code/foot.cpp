@@ -2645,7 +2645,9 @@ ResultType FootClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 				if (source == NULL) {
 					return(result);
 				}
-				Base_Is_Attacked(source);
+				if (warhead == NULL || !warhead->Keys.IsNonprovocative) {
+					Base_Is_Attacked(source);
+				}
 			}
 
 			/*

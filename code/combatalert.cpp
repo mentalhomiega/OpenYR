@@ -48,7 +48,7 @@ void TechnoClass::Raise_Combat_Alert(WarheadTypeClass const * warhead, TechnoCla
 	if (!House->CombatAlertTimer.Is_Expired()) {
 		return;
 	}
-	bool const suppressed = warhead != NULL && (warhead->CombatAlertSuppress != -1 ? warhead->CombatAlertSuppress == 1 : !warhead->IsMalicious);
+	bool const suppressed = warhead != NULL && (warhead->CombatAlertSuppress != -1 ? warhead->CombatAlertSuppress == 1 : !warhead->IsMalicious || warhead->Keys.IsNonprovocative);
 	if (suppressed) {
 		return;
 	}

@@ -40,6 +40,7 @@
 #include "mission.hh"
 #include "phobosglobals.h"
 #include "radtype.h"
+#include "warheadkeys.h"
 #include "tunnelnet.h"
 
 #include "diff.hh"
@@ -3458,6 +3459,9 @@ class RulesClass
 
 		// The [RadiationTypes] a weapon's RadType names, and the keys Phobos adds to [Radiation].
 		RadiationTypes RadiationKinds;
+
+		// The keys in the rules' own sections that Phobos warheads without their own value follow.
+		WarheadDefaults WarheadDefault;
 };
 
 

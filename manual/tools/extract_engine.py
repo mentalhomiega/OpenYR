@@ -1288,6 +1288,9 @@ KEY_TABLES = [
         "RadDurationMultiple", "RadApplicationDelay", "RadLevelMax", "RadLevelDelay", "RadLightDelay",
         "RadLevelFactor", "RadLightFactor", "RadTintFactor", "RadColor", "RadSiteWarhead")}),
     ("radtype.h", "RadiationTypeKeys", {"group": "RadiationType"}),
+    ("warheadkeys.h", "WarheadCombatDefaults", {"section": "CombatDamage"}),
+    ("warheadkeys.h", "WarheadGeneralDefaults", {"section": "General"}),
+    ("warheadkeys.h", "WarheadKeys", {"group": "WarheadType"}),
 ]
 
 KEY_TABLE_VISIT_RE = re.compile(r'visit\("(?P<key>[^"]+)",\s*self\.(?P<member>\w+)\)')
@@ -1313,7 +1316,7 @@ def key_table_type(declared):
         return KEY_TABLE_TYPES[name]
     if name.startswith("TypeList<"):
         return "list of %ss" % re.search(r"(\w+)Class", name).group(1)
-    if name.startswith(("Choice<", "Flags<")):
+    if name.startswith(("Choice<", "Choices<")):
         return "string"
     if name.endswith("*"):
         return "class"

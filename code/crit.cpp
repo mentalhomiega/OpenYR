@@ -27,6 +27,7 @@
 #include "techno.h"
 #include "techtype.h"
 #include "warhead.h"
+#include "warheadhit.h"
 
 #include <algorithm>
 #include <vector>
@@ -144,7 +145,8 @@ bool BulletClass::Apply_Target_Effects(Coord const & coord)
 	bool landed = false;
 	for (TechnoClass * const target : Detonation_Targets(coord)) {
 		if (!target->IsActive || target->IsInLimbo || target->Strength <= 0 || target->IsBeingWarpedOut
-			|| !Warhead_Affects_House(Warhead, target, house) || (Warhead->IsEffectsRequireVerses && Warhead->Versus(target->TClass->Armor) == 0.0)) {
+			|| !Warhead_Affects_House(Warhead, target, house) || !Warhead_Accepts_Target(Warhead, target, Payback)
+			|| (Warhead->IsEffectsRequireVerses && (!Warhead_Reaches_Height(Warhead, target) || Warhead->Versus(target->TClass->Armor) == 0.0))) {
 			continue;
 		}
 		if (shields) {
@@ -164,6 +166,15 @@ bool BulletClass::Apply_Target_Effects(Coord const & coord)
 }
 
 
+static bool Is_In_Spread(WarheadTypeClass const * warhead, Coord where, Coord const & blast, double reach)
+{
+	if (warhead->Keys.IsCylinder) {
+		where.Z = blast.Z;
+	}
+	return((double)where.Distance_Squared(blast) <= reach * reach);
+}
+
+
 // The objects the warhead's per-object Phobos effects can reach: every one in its CellSpread, or without CellSpread
 // only its target, within 64 leptons of the burst.
 std::vector<TechnoClass *> BulletClass::Detonation_Targets(Coord const & coord) const
@@ -173,7 +184,7 @@ std::vector<TechnoClass *> BulletClass::Detonation_Targets(Coord const & coord) 
 		double const reach = (double)Warhead->CellSpread * CELL_LEPTON_W;
 		for (int index = 0; index < Technos.Count(); index++) {
 			TechnoClass * const techno = Technos[index];
-			if (techno->IsActive && !techno->IsInLimbo && techno->Strength > 0 && (double)techno->Center_Coord().Distance_Squared(coord) <= reach * reach) {
+			if (techno->IsActive && !techno->IsInLimbo && techno->Strength > 0 && Is_In_Spread(Warhead, techno->Center_Coord(), coord, reach)) {
 				targets.push_back(techno);
 			}
 		}

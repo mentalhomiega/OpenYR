@@ -243,6 +243,7 @@
 #include "projectilerules.h"
 #include "armortypes.h"
 #include "warhead.h"
+#include "warheadhit.h"
 #include "warheadrules.h"
 #include "wave.h"
 #include "weapon.h"
@@ -8586,6 +8587,18 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 		}
 	};
 
+	// The conditions and multipliers of a Phobos warhead come before everything else a hit meets.
+	if (warhead != NULL) {
+		if (!Warhead_Accepts_Target(warhead, this, source)) {
+			damage = 0;
+			trace("spared");
+			return(RESULT_NONE);
+		}
+		if (!forced && damage != 0) {
+			damage = Warhead_Scaled_Damage(damage, warhead, this, source, sourcehouse);
+		}
+	}
+
 	if (Rule->IsCombatAlert && damage > 1) {
 		Raise_Combat_Alert(warhead, source, sourcehouse);
 	}
@@ -8615,8 +8628,10 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 		}
 	}
 
-	// A Phobos Unkillable effect leaves an object that the hit would kill with 1 point of strength and takes the hit away.
-	if (!negative && damage != 0 && Strength > 0 && AttachedEffects.Phobos.Any_Active(&EffectTypeClass::IsUnkillable)
+	// A Phobos Unkillable effect, or an unforced hit of a CanKill=no warhead, leaves an object that the hit would kill with
+	// 1 point of strength and takes the hit away.
+	if (!negative && damage != 0 && Strength > 0
+		&& ((!forced && warhead != NULL && !warhead->Keys.IsDeadly) || AttachedEffects.Phobos.Any_Active(&EffectTypeClass::IsUnkillable))
 		&& (forced ? damage : Modify_Damage(damage, warhead, TClass->Armor, distance)) >= Strength) {
 		Strength = 1;
 		damage = 0;
@@ -8687,6 +8702,9 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 			((UnitClass *)this)->MirageBlockedUntil = Frame + std::max(damage, 0) * 2;
 		}
 	}
+
+	// A Nonprovocative warhead (Phobos) draws no answer from the victim or its house.
+	bool const provokes_nothing = warhead != NULL && warhead->Keys.IsNonprovocative;
 
 	/*
 	 * If the object's strength has reached zero it is destroyed regardless of the
@@ -8796,20 +8814,20 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 			 * Protected or rescue-needing AI objects notify their base when attacked.
 			 */
 			if ((TClass->IsToProtect || IsNeedingRescue) && !House->Is_Human_Player()) {
-				if (source != NULL) {
+				if (source != NULL && !provokes_nothing) {
 					Base_Is_Attacked(source);
 				}
 			}
 			break;
 	}
 
-	if (source != NULL && result != RESULT_NONE && House->AdvancedAI != nullptr) {
+	if (source != NULL && result != RESULT_NONE && !provokes_nothing && House->AdvancedAI != nullptr) {
 		House->AdvancedAI->Shot_By(*source);
 	}
 
 	// The switch above calls for help on ordinary damage only. The Improved Computer AI also does so when the hit halves the
 	// object's strength or leaves it critical, which a harvester's attacker often does in its first hits.
-	if ((result == RESULT_HALF || result == RESULT_MAJOR) && source != NULL && (TClass->IsToProtect || IsNeedingRescue) && House->Is_Improved_AI()) {
+	if ((result == RESULT_HALF || result == RESULT_MAJOR) && source != NULL && !provokes_nothing && (TClass->IsToProtect || IsNeedingRescue) && House->Is_Improved_AI()) {
 		Base_Is_Attacked(source);
 	}
 
@@ -11936,6 +11954,8 @@ bool TechnoClass::Is_Allowed_To_Retaliate(TechnoClass const * source, WarheadTyp
 	if (warhead != NULL && warhead->IsVeinhole && (!has_navqueue || !House->Is_Human_Player())) {
 		return(true);
 	}
+
+	if (warhead != NULL && warhead->Keys.IsNonprovocative) return(false);
 
 	/*
 	**	If there is no source of the damage, then retaliation cannot occur.

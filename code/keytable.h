@@ -47,6 +47,13 @@ namespace KeyTable
 		unsigned Value = NAMES[0].Value;
 	};
 
+	// A key that holds a list of names out of a table, whose first entry is the default.
+	template<auto const & NAMES>
+	struct Choices
+	{
+		unsigned Value = NAMES[0].Value;
+	};
+
 	// The sound a key names.
 	struct Sound
 	{
@@ -81,6 +88,9 @@ namespace KeyTable
 		void operator()(char const * key, std::vector<int> & value) const {value = Get_Int_Vector(Ini, Section, key, value);}
 
 		template<auto const & NAMES>
+		void operator()(char const * key, Choices<NAMES> & value) const {value.Value = Get_Phobos_Flags(Ini, Section, key, value.Value, NAMES);}
+
+		template<auto const & NAMES>
 		void operator()(char const * key, Choice<NAMES> & value) const {value.Value = Get_Phobos_Choice(Ini, Section, key, value.Value, NAMES);}
 
 		template<class T>
@@ -98,6 +108,9 @@ namespace KeyTable
 		void operator()(char const *, TargetFlags & value) const {Stream.Serialize(value.Flags);}
 		void operator()(char const *, HouseFlags & value) const {Stream.Serialize(value.Flags);}
 		void operator()(char const *, Sound & value) const {Stream.Serialize(value.Voc);}
+
+		template<auto const & NAMES>
+		void operator()(char const *, Choices<NAMES> & value) const {Stream.Serialize(value.Value);}
 
 		template<auto const & NAMES>
 		void operator()(char const *, Choice<NAMES> & value) const {Stream.Serialize(value.Value);}
@@ -118,6 +131,9 @@ namespace KeyTable
 		static void Add(CRCEngine & crc, TargetFlags const & value) {crc((int)value.Flags);}
 		static void Add(CRCEngine & crc, HouseFlags const & value) {crc((int)value.Flags);}
 		static void Add(CRCEngine & crc, Sound const & value) {crc(value.Voc);}
+
+		template<auto const & NAMES>
+		static void Add(CRCEngine & crc, Choices<NAMES> const & value) {crc((int)value.Value);}
 
 		template<auto const & NAMES>
 		static void Add(CRCEngine & crc, Choice<NAMES> const & value) {crc((int)value.Value);}
@@ -154,6 +170,27 @@ namespace KeyTable
 			Values.push_back(crc());
 		}
 	};
+
+	// Forgets a type that is going away.
+	struct Forgetter
+	{
+		void const * Target;
+
+		template<class T> requires std::is_class_v<T>
+		void operator()(char const *, T * & value) const {if (value == Target) value = nullptr;}
+
+		template<class T>
+		void operator()(char const *, TypeList<T const *> & value) const {value.Delete((T const *)Target);}
+
+		template<class T>
+		void operator()(char const *, T &) const {}
+	};
+
+	template<class KEYS>
+	void Detach(KEYS & keys, void const * target)
+	{
+		KEYS::Each(keys, Forgetter{target});
+	}
 
 	template<class KEYS>
 	void Read(KEYS & keys, CCINIClass const & ini, char const * section)

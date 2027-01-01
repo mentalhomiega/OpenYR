@@ -239,6 +239,27 @@ void Test_Relative_Damage(void)
 }
 
 
+void Test_Scaled_Damage(void)
+{
+	Check(WarheadRules::Scaled_Damage(50, 1.0) == 50, "no multiplier leaves the damage");
+	Check(WarheadRules::Scaled_Damage(50, 1.5) == 75, "a multiplier raises the damage");
+	Check(WarheadRules::Scaled_Damage(3, 0.5) == 1, "the damage is cut to a whole number");
+	Check(WarheadRules::Scaled_Damage(1, 0.1) == 1, "a hit keeps one point of damage");
+	Check(WarheadRules::Scaled_Damage(-1, 0.1) == -1, "healing keeps one point as well");
+	Check(WarheadRules::Scaled_Damage(0, 5.0) == 0, "no damage stays none");
+}
+
+
+void Test_Share_At_Distance(void)
+{
+	Check(WarheadRules::Share_At_Distance(0.5, 0, 512) == 1.0, "the center takes the whole damage");
+	Check(WarheadRules::Share_At_Distance(0.5, 512, 512) == 0.5, "the edge takes PercentAtMax");
+	Check(WarheadRules::Share_At_Distance(0.0, 256, 512) == 0.5, "half way the share is half");
+	Check(WarheadRules::Share_At_Distance(0.0, 600, 512) == 0.0, "the share never falls below none");
+	Check(WarheadRules::Share_At_Distance(0.0, 0, 0) == 1.0, "a blast without reach gives its whole damage");
+}
+
+
 int main(void)
 {
 	Test_Targeting_Switches();
@@ -257,6 +278,8 @@ int main(void)
 	Test_Keep_Warhead_Verses();
 	Test_EMEffect_Pulse();
 	Test_Relative_Damage();
+	Test_Scaled_Damage();
+	Test_Share_At_Distance();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);
