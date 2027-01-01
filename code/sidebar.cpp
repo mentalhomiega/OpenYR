@@ -913,8 +913,10 @@ int SidebarClass::Which_Column(RTTIType type, int id)
 		case RTTI_BUILDINGTYPE:
 			return(BuildingTypes[id]->BuildCat == BUILDCAT_COMBAT ? 1 : 0);
 
-		case RTTI_SPECIAL:
-			return(Super_Tab());
+		case RTTI_SPECIAL: {
+			int const own = (unsigned)id < (unsigned)SuperWeaponTypes.Count() ? SuperWeaponTypes[id]->PhobosKeys.TabIndex : -1;
+			return(own >= 0 ? own : Super_Tab());
+		}
 
 		case RTTI_INFANTRY:
 		case RTTI_INFANTRYTYPE:
@@ -2147,7 +2149,9 @@ bool SidebarClass::StripClass::Take_Superweapons(StripClass & from)
 		for (int mine = 0; mine < BuildableCount; mine++) {
 			held = held || Buildables[mine] == entry;
 		}
-		if (entry.BuildableType != RTTI_SPECIAL || !(held || Add(entry.BuildableType, entry.BuildableID))) {
+		// A weapon with a TabIndex of its own stays on that tab.
+		if (entry.BuildableType != RTTI_SPECIAL || Map.Which_Column(RTTI_SPECIAL, entry.BuildableID) != SidebarClass::Super_Tab()
+				|| !(held || Add(entry.BuildableType, entry.BuildableID))) {
 			index++;
 			continue;
 		}
@@ -3289,10 +3293,12 @@ static void Cameo_Abandon(RTTIType otype, int oid, TechnoTypeClass const * choic
 void SidebarClass::Super_Cameos(std::vector<SuperWeaponType> & list)
 {
 	list.clear();
-	StripClass const & strip = Column[Which_Column(RTTI_SPECIAL, 0)];
-	for (int index = 0; index < strip.BuildableCount; index++) {
-		if (strip.Buildables[index].BuildableType == RTTI_SPECIAL && (unsigned)strip.Buildables[index].BuildableID < (unsigned)SuperWeaponTypes.Count()) {
-			list.push_back(SuperWeaponType(strip.Buildables[index].BuildableID));
+	// TabIndex can put a cameo on any of the tabs.
+	for (StripClass const & strip : Column) {
+		for (int index = 0; index < strip.BuildableCount; index++) {
+			if (strip.Buildables[index].BuildableType == RTTI_SPECIAL && (unsigned)strip.Buildables[index].BuildableID < (unsigned)SuperWeaponTypes.Count()) {
+				list.push_back(SuperWeaponType(strip.Buildables[index].BuildableID));
+			}
 		}
 	}
 }

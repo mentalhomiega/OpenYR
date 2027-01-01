@@ -1,0 +1,18 @@
+; Overpower.KeepOnline, Overpower.ChargeWeapon and ElectricAssaultLevel (Phobos), with the rules in tests/autotest/phobos-overpower/: a Tesla
+; trooper adds a charge of two, a charge of one keeps the coil working without power, and its second weapon needs three, or four without power.
+; Expected "overpower TESLA" lines:
+;   40: chargers 0, powered 0. 90: chargers 2, overpowered 0, powered 1, and the second weapon is not used. 150, with a second trooper: chargers 4,
+;   overpowered 1.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-overpower.txt -Mods src-agent150/tests/autotest/phobos-overpower -Seconds 120 -Uncapped -Filter "overpower|poweronline|Exception"
+20 reveal
+30 own TESLA 60 50
+31 own SHK 60 53
+40 overpower 60 50
+41 poweronline TESLA
+50 strike SHK 60 50
+90 overpower 60 50
+91 poweronline TESLA
+100 own SHK 61 53
+110 strike SHK 60 50
+150 overpower 60 50
+160 quit

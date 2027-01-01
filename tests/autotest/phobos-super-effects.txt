@@ -1,0 +1,53 @@
+; The superweapon keys of Phobos that act when a weapon fires. Every weapon of the mod in tests/autotest/phobos-super-effects/
+; has a Type the engine does not know, so each effect comes from the keys alone.
+; Expected, in this order:
+;   PsLimbo: three "limbo delivery" lines (two GAPOWR with id 5, one GAAIRC with id 6; BuildLimit=1 stops the second), and in
+;     "houses" the player's power grows by the two plants less the radar's drain. "super announced to audience 0".
+;   PsKill: "limbo kill" for one GAPOWR (Counts=1) and the GAAIRC (no count, so all); the power falls again.
+;   PsNext: PsDetWeapon with damage 70, then PsDetWarhead with damage 60 and full 0, both at 70,40; PsDetWeapon's own SW.Next
+;     fires nothing, as the player has no charged PsKill (RealLaunch). The enemy MTNK loses strength twice.
+;   PsLink: "super link" for PsNext and PsConvert, granted 1 ready 1 each.
+;   PsConvert: the player's E1 becomes E2 and its MTNK stays (Convert1 affects enemies); the enemy E1 stays and the enemy MTNK
+;     becomes HTNK.
+;   PsAux is present only while the player owns a JUMPJET and no DOG; PsLab never, as the tech level is 10.
+;   PsTab: "supertab" lists it on tab 2.
+;   PsRoll: roll 0 always picks GAPILE, roll 1 never happens and roll 2 reuses list 1, which picks
+;     GAPOWR. So GAPILE id 9, then GAPOWR id 7.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-super-effects.txt -Mods src-agent150/tests/autotest/phobos-super-effects -Seconds 120 -Filter "SUPER |limbo |super (link|detonates|announced)|AUTOTEST   (house Am|super house|where|supertab)|Convert:|Exception"
+30 command CenterBase
+35 reveal
+40 own GAPOWR 56 40
+50 enemy MTNK 70 40
+51 enemy E1 66 50
+52 grantunit E1 60 50
+53 grantunit MTNK 60 54
+54 paralyze MTNK 3000
+55 paralyze E1 3000
+60 houses
+70 grant PsLimbo
+72 fire PsLimbo 66 44
+80 houses
+90 grant PsKill
+92 fire PsKill 66 44
+100 houses
+110 where MTNK
+111 grant PsNext
+113 fire PsNext 70 40
+120 where MTNK
+130 grant PsLink
+132 fire PsLink 66 44
+140 supers
+150 fire PsConvert 66 44
+160 where E1
+161 where E2
+162 where MTNK
+163 where HTNK
+200 grantunit JUMPJET 62 46
+220 supers
+230 grantunit DOG 64 46
+250 supers
+260 supercameo PsTab
+265 supertab
+270 grant PsRoll
+272 fire PsRoll 66 44
+300 quit

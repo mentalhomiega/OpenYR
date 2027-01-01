@@ -15,6 +15,7 @@
 #include <cstddef>
 #include <span>
 #include <string_view>
+#include <vector>
 
 #include "strutil.h"
 
@@ -73,6 +74,139 @@ namespace PhobosRules
 			}
 		}
 		return(sum);
+	}
+
+	// How many frames a structure's turret animation has for each of the 32 facings in each state, one block after the
+	// other in this order, and the game frames each one shows.
+	struct TurretFramesType
+	{
+		int Idle = 1;
+		int LowPowerIdle = 0;
+		int Firing = 0;
+		int LowPowerFiring = 0;
+		int IdleRate = 1;
+		int FiringRate = 1;
+
+		bool Is_Default(void) const {return(Idle == 1 && LowPowerIdle == 0 && Firing == 0 && LowPowerFiring == 0);}
+	};
+
+	// Where such an animation stands. The firing frames run once from Start_Firing.
+	struct TurretAnimType
+	{
+		int IdleFrame = 0;
+		int FiringFrame = -1;
+		int Tick = 0;
+
+		void Start_Firing(TurretFramesType const & frames, bool low_power)
+		{
+			if (FiringFrame == -1 && (low_power ? frames.LowPowerFiring : frames.Firing) > 0) {
+				FiringFrame = 0;
+				Tick = 0;
+			}
+		}
+
+		// The frame to show for the facing's place in the artwork. With advance the animation then moves on by one game frame.
+		int Frame(TurretFramesType const & frames, int facing, bool low_power, bool advance)
+		{
+			int const firing = low_power ? frames.LowPowerFiring : frames.Firing;
+			bool const fires = FiringFrame != -1 && firing > 0;
+			int per_facing = frames.Idle;
+			int base = 0;
+			if (fires) {
+				per_facing = firing;
+				base = 32 * (frames.Idle + frames.LowPowerIdle + (low_power ? frames.Firing : 0));
+			} else if (low_power && frames.LowPowerIdle > 0) {
+				per_facing = frames.LowPowerIdle;
+				base = 32 * frames.Idle;
+			}
+
+			int & running = fires ? FiringFrame : IdleFrame;
+			if (!fires && running >= per_facing) {
+				running = 0;
+			}
+			int const shown = base + facing * per_facing + (fires || per_facing > 1 ? running : 0);
+			if (advance && (fires || per_facing > 1) && ++Tick >= (fires ? frames.FiringRate : frames.IdleRate)) {
+				Tick = 0;
+				if (++running >= per_facing) {
+					running = fires ? -1 : 0;
+					IdleFrame = fires ? 0 : IdleFrame;
+				}
+			}
+			return(shown);
+		}
+	};
+
+	// The strength an engineer leaves a structure with: the lesser of what the structure's and the engineer's
+	// EngineerRepairAmount allow. 0 repairs it whole, above zero adds points and below zero adds a percentage.
+	inline int Engineer_Repaired(int strength, int full, int by_structure, int by_engineer)
+	{
+		auto repaired = [strength, full](int amount) {
+			if (amount == 0) {
+				return(full);
+			}
+			double const wanted = amount > 0 ? (double)strength + amount : full * ((double)strength / full - amount / 100.0) + 0.5;
+			return(wanted >= full ? full : (int)wanted);
+		};
+		int const first = repaired(by_structure);
+		int const second = repaired(by_engineer);
+		return(first < second ? first : second);
+	}
+
+	// What a power plant at this health, from 0 to 1, makes under PowerPlant.DamageFactor.
+	inline int Damaged_Output(int power, double factor, double health)
+	{
+		if (factor == 1.0) {
+			return((int)(power * health));
+		}
+		if (factor == 0.0) {
+			return(power);
+		}
+		int const left = (int)(power * (1.0 - factor + factor * health));
+		return(left > 0 ? left : 0);
+	}
+
+	// The entry a throw from 0 to 1 picks out of a weight list, or -1 past the list's end or without weights.
+	inline int Dice_Index(std::span<int const> weights, double dice)
+	{
+		float sum = 0.0f;
+		for (int const weight : weights) {
+			sum += static_cast<float>(weight);
+		}
+		if (sum <= 0.0f) {
+			return(-1);
+		}
+		float reached = 0.0f;
+		for (size_t index = 0; index < weights.size(); index++) {
+			reached += static_cast<float>(weights[index]);
+			if (dice < reached / sum) {
+				return((int)index);
+			}
+		}
+		return(-1);
+	}
+
+	// The entries of a list of count that a superweapon's rolls pick (SWTypeExt::WeightedRollsHandler). Without chances
+	// there is one sure roll. One throw decides both whether a roll happens and what it picks, and a roll past the last
+	// weight list uses that list. throw_dice returns a number from 0 to 1 and is called once for each roll.
+	template<typename Dice>
+	std::vector<int> Weighted_Rolls(std::span<double const> chances, std::span<std::vector<int> const> weights, size_t count, Dice && throw_dice)
+	{
+		std::vector<int> picked;
+		if (weights.empty()) {
+			return(picked);
+		}
+		size_t const rolls = chances.empty() ? 1 : chances.size();
+		for (size_t roll = 0; roll < rolls; roll++) {
+			double const dice = throw_dice();
+			if (!chances.empty() && dice > chances[roll]) {
+				continue;
+			}
+			int const index = Dice_Index(weights[roll < weights.size() ? roll : weights.size() - 1], dice);
+			if (index >= 0 && (size_t)index < count) {
+				picked.push_back(index);
+			}
+		}
+		return(picked);
 	}
 
 	// The place a weighted pick lands on for a draw from 0 to Weight_Sum less 1, or -1 when no weight is above 0 or the

@@ -603,6 +603,11 @@ bool DisplayClass::Passes_Proximity_Check(ObjectTypeClass const * object, Houses
 	int height = building->Height();
 	int width = building->Width();
 
+	// Adjacent.Disallowed.Prohibit (Phobos) keeps the structure away from others whatever else stands near.
+	if (Is_Kept_Away(*building, trycell, *Houses[house])) {
+		return(false);
+	}
+
 	int adj = (building->Adjacent + 1);
 
 	int tryX = trycell.X;
@@ -645,7 +650,7 @@ bool DisplayClass::Passes_Proximity_Check(ObjectTypeClass const * object, Houses
 				BuildingClass * newbase = cellptr->Cell_Building();
 
 				// we've found a building...
-				if (newbase != NULL && Is_Adjacency_Anchor(newbase, Houses[house])) {
+				if (newbase != NULL && Is_Adjacency_Anchor(newbase, Houses[house]) && Serves_As_Neighbour(*building, *newbase, *Houses[house])) {
 					retval = true;
 					//break;
 				}

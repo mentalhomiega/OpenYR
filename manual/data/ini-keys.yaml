@@ -230,6 +230,24 @@ AIAutoDeployFrameDelay:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AIAutoDeployMCV:
+  key: AIAutoDeployMCV
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AI
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosGlobalKeys
+      member: IsAIAutoDeployMCV
+      source: code/phobosglobals.cpp
+      guard: null
+    level: PhobosGlobalKeys
 AIBaseDefenseCoefficient:
   key: AIBaseDefenseCoefficient
   scopes:
@@ -334,6 +352,24 @@ AIBaseSpacing:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AIBiasSpawnCell:
+  key: AIBiasSpawnCell
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AI
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosGlobalKeys
+      member: IsAIBiasSpawnCell
+      source: code/phobosglobals.cpp
+      guard: null
+    level: PhobosGlobalKeys
 AIBuildCounts:
   key: AIBuildCounts
   scopes:
@@ -508,6 +544,24 @@ AICaptureWoundedMark:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AICleanWallNode:
+  key: AICleanWallNode
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AI
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosGlobalKeys
+      member: IsAICleanWallNode
+      source: code/phobosglobals.cpp
+      guard: null
+    level: PhobosGlobalKeys
 AIDefendAgainst:
   key: AIDefendAgainst
   scopes:
@@ -579,6 +633,24 @@ AIExtraRefineries:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AIForbidConYard:
+  key: AIForbidConYard
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AI
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosGlobalKeys
+      member: IsAIForbidConYard
+      source: code/phobosglobals.cpp
+      guard: null
+    level: PhobosGlobalKeys
 AIForcePredictionFudge:
   key: AIForcePredictionFudge
   scopes:
@@ -920,6 +992,24 @@ AINavalYardAdjacency:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AINodeWallsOnly:
+  key: AINodeWallsOnly
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AI
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosGlobalKeys
+      member: IsAINodeWallsOnly
+      source: code/phobosglobals.cpp
+      guard: null
+    level: PhobosGlobalKeys
 AIPickWallDefensePercent:
   key: AIPickWallDefensePercent
   scopes:
@@ -1009,6 +1099,24 @@ AISafeDistance:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AISetBaseCenter:
+  key: AISetBaseCenter
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AI
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosGlobalKeys
+      member: IsAISetBaseCenter
+      source: code/phobosglobals.cpp
+      guard: null
+    level: PhobosGlobalKeys
 AISlaveMinerNumber:
   key: AISlaveMinerNumber
   scopes:
@@ -1081,6 +1189,24 @@ AISuperDefenseProbability:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AISuperWeaponDelay:
+  key: AISuperWeaponDelay
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosGlobalKeys
+      member: AISuperWeaponDelay
+      source: code/phobosglobals.cpp
+      guard: null
+    level: PhobosGlobalKeys
 AITriggerFailureWeightDelta:
   key: AITriggerFailureWeightDelta
   scopes:
@@ -2465,6 +2591,78 @@ Adjacent:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+Adjacent.Allowed:
+  key: Adjacent.Allowed
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: null
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+Adjacent.Disallowed:
+  key: Adjacent.Disallowed
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: null
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+Adjacent.Disallowed.Prohibit:
+  key: Adjacent.Disallowed.Prohibit
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: IsAdjacentProhibited
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+Adjacent.Disallowed.ProhibitDistance:
+  key: Adjacent.Disallowed.ProhibitDistance
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: AdjacentProhibitDistance
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 AdvancedAIOrders:
   key: AdvancedAIOrders
   scopes:
@@ -2926,6 +3124,57 @@ AircraftCostBonus:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+AircraftDockingDir:
+  key: AircraftDockingDir
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: null
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+AircraftDockingDir.DefaultToPoseDir:
+  key: AircraftDockingDir.DefaultToPoseDir
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: DockingDefaultToPoseDir
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: PhobosGlobalKeys
+      member: DockingDefaultToPoseDir
+      source: code/phobosglobals.cpp
+      guard: null
+    level: PhobosGlobalKeys
 AircraftFogReveal:
   key: AircraftFogReveal
   scopes:
@@ -7452,6 +7701,24 @@ BalloonHover:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+BarracksExitCell:
+  key: BarracksExitCell
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: point (x,y)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: BarracksExitCell
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 BarracksLimit:
   key: BarracksLimit
   scopes:
@@ -9935,6 +10202,24 @@ BuildingGroupNumberOffset:
       source: code/uicontrol.cpp
       guard: null
     level: UIControlsClass
+BuildingGuardRetryDelay:
+  key: BuildingGuardRetryDelay
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: int vector
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosGlobalKeys
+      member: BuildingGuardRetryDelay
+      source: code/phobosglobals.cpp
+      guard: null
+    level: PhobosGlobalKeys
 BuildingProductionQueue:
   key: BuildingProductionQueue
   scopes:
@@ -9953,6 +10238,39 @@ BuildingProductionQueue:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+BuildingRadioLink.SyncOwner:
+  key: BuildingRadioLink.SyncOwner
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: SyncLinkedOwner
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosGlobalKeys
+      member: IsSyncLinkedOwner
+      source: code/phobosglobals.cpp
+      guard: null
+    level: PhobosGlobalKeys
 BuildingRepairedSound:
   key: BuildingRepairedSound
   scopes:
@@ -9963,7 +10281,7 @@ BuildingRepairedSound:
       kind: literal
       name: AudioVisual
     value_type: sound
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: none
       declared_in: RulesClass
@@ -9971,6 +10289,21 @@ BuildingRepairedSound:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: sound
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: BuildingRepairedSound
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 BuildingSlam:
   key: BuildingSlam
   scopes:
@@ -9989,6 +10322,42 @@ BuildingSlam:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+BuildingStartFacing:
+  key: BuildingStartFacing
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: PhobosGlobalKeys
+      member: BuildingStartFacing
+      source: code/phobosglobals.cpp
+      guard: null
+    level: PhobosGlobalKeys
+BuildingStartFacing.Random:
+  key: BuildingStartFacing.Random
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosGlobalKeys
+      member: IsBuildingStartFacingRandom
+      source: code/phobosglobals.cpp
+      guard: null
+    level: PhobosGlobalKeys
 BuildingTypeSelectable:
   key: BuildingTypeSelectable
   scopes:
@@ -10152,7 +10521,7 @@ BunkerDamageMultiplier:
       kind: literal
       name: CombatDamage
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '1.0'
       declared_in: RulesClass
@@ -10160,6 +10529,39 @@ BunkerDamageMultiplier:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: BunkerDamageMultiplier
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+BunkerROFMultMultiplier:
+  key: BunkerROFMultMultiplier
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: BunkerROFMultiplier
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 BunkerROFMultiplier:
   key: BunkerROFMultiplier
   scopes:
@@ -10178,6 +10580,39 @@ BunkerROFMultiplier:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+BunkerStateUpdateDelay:
+  key: BunkerStateUpdateDelay
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: BunkerStateUpdateDelay
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosGlobalKeys
+      member: BunkerStateUpdateDelay
+      source: code/phobosglobals.cpp
+      guard: null
+    level: PhobosGlobalKeys
 BunkerWallsDownSound:
   key: BunkerWallsDownSound
   scopes:
@@ -10188,7 +10623,7 @@ BunkerWallsDownSound:
       kind: literal
       name: AudioVisual
     value_type: sound
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: none
       declared_in: RulesClass
@@ -10196,6 +10631,21 @@ BunkerWallsDownSound:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: sound
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: BunkerWallsDownSound
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 BunkerWallsUpSound:
   key: BunkerWallsUpSound
   scopes:
@@ -10206,7 +10656,7 @@ BunkerWallsUpSound:
       kind: literal
       name: AudioVisual
     value_type: sound
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: none
       declared_in: RulesClass
@@ -10214,6 +10664,21 @@ BunkerWallsUpSound:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: sound
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: BunkerWallsUpSound
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 BunkerWeaponRangeBonus:
   key: BunkerWeaponRangeBonus
   scopes:
@@ -10246,6 +10711,23 @@ Bunkerable:
       default_candidate: null
       declared_in: TechnoTypeClass
       member: IsBunkerable
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+BunkerableAnyway:
+  key: BunkerableAnyway
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: IsBunkerableAnyway
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
@@ -13176,6 +13658,24 @@ Cloning:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+Cloning.Powered:
+  key: Cloning.Powered
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: CloningPowered
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 CloningFacility:
   key: CloningFacility
   scopes:
@@ -14036,6 +14536,24 @@ ConsideredAircraft:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+ConsideredVehicle:
+  key: ConsideredVehicle
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: IsConsideredVehicle
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 Construction:
   key: Construction
   scopes:
@@ -14157,6 +14675,42 @@ Conventional:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+Convert.AffectedHouses:
+  key: Convert.AffectedHouses
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TypeConvertRules
+      member: plain_houses
+      source: code/typeconvert.cpp
+      guard: null
+    level: TypeConvertRules
+Convert.AffectsHouse:
+  key: Convert.AffectsHouse
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TypeConvertRules
+      member: plain_houses
+      source: code/typeconvert.cpp
+      guard: null
+    level: TypeConvertRules
 Convert.Deploy:
   key: Convert.Deploy
   scopes:
@@ -14174,6 +14728,24 @@ Convert.Deploy:
       source: code/unittype.cpp
       guard: null
     level: UnitTypeClass
+Convert.From:
+  key: Convert.From
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TypeConvertRules
+      member: null
+      source: code/typeconvert.cpp
+      guard: null
+    level: TypeConvertRules
 Convert.Land:
   key: Convert.Land
   scopes:
@@ -14222,6 +14794,24 @@ Convert.Script:
       source: code/unittype.cpp
       guard: null
     level: UnitTypeClass
+Convert.To:
+  key: Convert.To
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TypeConvertRules
+      member: null
+      source: code/typeconvert.cpp
+      guard: null
+    level: TypeConvertRules
 Convert.Water:
   key: Convert.Water
   scopes:
@@ -18627,6 +19217,24 @@ DeployFire:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+DeployFireDelay:
+  key: DeployFireDelay
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: DeployFireDelay
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 DeployFireWeapon:
   key: DeployFireWeapon
   scopes:
@@ -19142,6 +19750,96 @@ DetectDisguiseRange:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+Detonate.AtFirer:
+  key: Detonate.AtFirer
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: IsDetonateAtFirer
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+Detonate.Damage:
+  key: Detonate.Damage
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: DetonateDamage
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+Detonate.Warhead:
+  key: Detonate.Warhead
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: null
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+Detonate.Warhead.Full:
+  key: Detonate.Warhead.Full
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: IsDetonateFull
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+Detonate.Weapon:
+  key: Detonate.Weapon
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: null
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
 DetonationAltitude:
   key: DetonationAltitude
   scopes:
@@ -19458,6 +20156,24 @@ DirtTunnels:
       source: code/isotype.cpp
       guard: null
     level: IsometricTileTypeClass
+DisableDamageSound:
+  key: DisableDamageSound
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: IsDamageSoundDisabled
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 DisableShadowCache:
   key: DisableShadowCache
   scopes:
@@ -21799,6 +22515,24 @@ EMPulse.PulseDelay:
       source: code/suprtype.cpp
       guard: null
     level: SuperWeaponTypeClass
+EMPulse.SuspendOthers:
+  key: EMPulse.SuspendOthers
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: IsPulseSuspendOthers
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
 EMPulse.TargetSelf:
   key: EMPulse.TargetSelf
   scopes:
@@ -21816,6 +22550,24 @@ EMPulse.TargetSelf:
       source: code/suprtype.cpp
       guard: null
     level: SuperWeaponTypeClass
+EMPulse.WeaponIndex:
+  key: EMPulse.WeaponIndex
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: PulseWeaponIndex
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
 EMPulseCannon:
   key: EMPulseCannon
   scopes:
@@ -21916,6 +22668,60 @@ EVA.Activated:
       source: code/suprtype.cpp
       guard: null
     level: SuperWeaponTypeClass
+EVA.Activated.Allies:
+  key: EVA.Activated.Allies
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: null
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+EVA.Activated.Enemies:
+  key: EVA.Activated.Enemies
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: null
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+EVA.Activated.Owner:
+  key: EVA.Activated.Owner
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: null
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
 EVA.Detected:
   key: EVA.Detected
   scopes:
@@ -21984,6 +22790,24 @@ EVA.InsufficientFunds:
       source: code/suprtype.cpp
       guard: null
     level: SuperWeaponTypeClass
+EVA.LinkedSWAcquired:
+  key: EVA.LinkedSWAcquired
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: null
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
 EVA.Lost:
   key: EVA.Lost
   scopes:
@@ -22231,6 +23055,23 @@ ElectricAssault:
       default_candidate: null
       declared_in: WarheadTypeClass
       member: IsElectricAssault
+      source: code/warhead.cpp
+      guard: null
+    level: WarheadTypeClass
+ElectricAssaultLevel:
+  key: ElectricAssaultLevel
+  scopes:
+  - applies_to: *id008
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadTypeClass
+      member: ElectricAssaultLevel
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
@@ -23635,6 +24476,23 @@ EngineerDamage:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+EngineerRepairAmount:
+  key: EngineerRepairAmount
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: EngineerRepairAmount
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
 EngineerRepairable:
   key: EngineerRepairable
   scopes:
@@ -23771,6 +24629,24 @@ EvenPacing:
       source: code/options.cpp
       guard: null
     level: OptionsClass
+ExcludeFromMultipleFactoryBonus:
+  key: ExcludeFromMultipleFactoryBonus
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: IsExcludedFromFactoryBonus
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 ExitCoord:
   key: ExitCoord
   scopes:
@@ -24572,12 +25448,12 @@ ExtraWarheads.RandomWeights:
     section:
       kind: identifier
       source: object-type
-    value_type: int vector
+    value_type: random weights
     status: generated
     _provenance:
-      default_candidate: null
+      default_candidate: ExtraWarheads.RandomWeights%d
       declared_in: WeaponTypeClass
-      member: first
+      member: ExtraWarheadsRandomWeights
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
@@ -24718,6 +25594,60 @@ FactoryPlant:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+FactoryPlant.AllowTypes:
+  key: FactoryPlant.AllowTypes
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: null
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+FactoryPlant.DisallowTypes:
+  key: FactoryPlant.DisallowTypes
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: null
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+FactoryPlant.MaxCount:
+  key: FactoryPlant.MaxCount
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: PlantMaxCount
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 FactoryPlant.Multiplier:
   key: FactoryPlant.Multiplier
   scopes:
@@ -27944,6 +28874,150 @@ Grinding:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+Grinding.AllowAllies:
+  key: Grinding.AllowAllies
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: GrindingAllowAllies
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+Grinding.AllowOwner:
+  key: Grinding.AllowOwner
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: IsGrindingAllowOwner
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+Grinding.AllowTypes:
+  key: Grinding.AllowTypes
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: null
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+Grinding.DisallowTypes:
+  key: Grinding.DisallowTypes
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: null
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+Grinding.PlayDieSound:
+  key: Grinding.PlayDieSound
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: IsGrindingPlayDieSound
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+Grinding.Sound:
+  key: Grinding.Sound
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: sound
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: GrindingSound
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+Grinding.Weapon:
+  key: Grinding.Weapon
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: null
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+Grinding.Weapon.RequiredCredits:
+  key: Grinding.Weapon.RequiredCredits
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: GrindingWeaponCredits
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 Ground:
   key: Ground
   scopes:
@@ -28184,6 +29258,24 @@ GuardRange:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+GuardRetryDelay:
+  key: GuardRetryDelay
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: GuardRetryDelay
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 GuardSlower:
   key: GuardSlower
   scopes:
@@ -33150,6 +34242,24 @@ IsAlternateColor:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+IsAnimDelayedBurst:
+  key: IsAnimDelayedBurst
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: IsAnimDelayedBurst
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 IsAnimDelayedFire:
   key: IsAnimDelayedFire
   scopes:
@@ -33348,6 +34458,24 @@ IsDesolator:
       source: code/infatype.cpp
       guard: null
     level: InfantryTypeClass
+IsDestroyableObstacle:
+  key: IsDestroyableObstacle
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: IsDestroyableObstacle
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 IsDetachedRailgun:
   key: IsDetachedRailgun
   scopes:
@@ -36339,6 +37467,150 @@ LightningWarhead:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+LimboDelivery.IDs:
+  key: LimboDelivery.IDs
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: LimboIDs
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+LimboDelivery.RandomWeights:
+  key: LimboDelivery.RandomWeights
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: random weights
+    status: generated
+    _provenance:
+      default_candidate: LimboDelivery.RandomWeights%d
+      declared_in: PhobosSuperKeys
+      member: LimboPick
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+LimboDelivery.RollChances:
+  key: LimboDelivery.RollChances
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: percent list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: LimboPick
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+LimboDelivery.Types:
+  key: LimboDelivery.Types
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: null
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+LimboKill.Affected:
+  key: LimboKill.Affected
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: LimboKillHouses
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+LimboKill.AffectsHouse:
+  key: LimboKill.AffectsHouse
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: LimboKillHouses
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+LimboKill.Counts:
+  key: LimboKill.Counts
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: LimboKillCounts
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+LimboKill.IDs:
+  key: LimboKill.IDs
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: LimboKillIDs
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
 LimboLaunch:
   key: LimboLaunch
   scopes:
@@ -38132,6 +39404,60 @@ Message.Activate:
       source: code/suprtype.cpp
       guard: null
     level: SuperWeaponTypeClass
+Message.Activated.Allies:
+  key: Message.Activated.Allies
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: null
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+Message.Activated.Enemies:
+  key: Message.Activated.Enemies
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: null
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+Message.Activated.Owner:
+  key: Message.Activated.Owner
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: null
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
 Message.CannotFire:
   key: Message.CannotFire
   scopes:
@@ -38251,6 +39577,24 @@ Message.Launch:
       source: code/suprtype.cpp
       guard: null
     level: SuperWeaponTypeClass
+Message.LinkedSWAcquired:
+  key: Message.LinkedSWAcquired
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: null
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
 Message.Lost:
   key: Message.Lost
   scopes:
@@ -40922,6 +42266,39 @@ NextScenario:
       source: code/scenario.cpp
       guard: null
     level: ScenarioClass
+NoAlphaImageOnBuildup:
+  key: NoAlphaImageOnBuildup
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: NoAlphaImageOnBuildup
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosGlobalKeys
+      member: IsNoAlphaImageOnBuildup
+      source: code/phobosglobals.cpp
+      guard: null
+    level: PhobosGlobalKeys
 NoAmmoAmount:
   key: NoAmmoAmount
   scopes:
@@ -40973,6 +42350,24 @@ NoAutoFire:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+NoBuildAreaOnBuildup:
+  key: NoBuildAreaOnBuildup
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: IsNoBuildAreaOnBuildup
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 NoCursor:
   key: NoCursor
   scopes:
@@ -41967,7 +43362,7 @@ NumberOfDocks:
       kind: identifier
       source: object-type
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
@@ -41975,6 +43370,21 @@ NumberOfDocks:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: null
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 OccupantAnim:
   key: OccupantAnim
   scopes:
@@ -42019,7 +43429,7 @@ OccupyDamageMultiplier:
       kind: literal
       name: CombatDamage
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '1.0'
       declared_in: RulesClass
@@ -42027,6 +43437,21 @@ OccupyDamageMultiplier:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: OccupyDamageMultiplier
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 OccupyHeight:
   key: OccupyHeight
   scopes:
@@ -42071,7 +43496,7 @@ OccupyROFMultiplier:
       kind: literal
       name: CombatDamage
     value_type: floating point
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '1.0'
       declared_in: RulesClass
@@ -42079,6 +43504,21 @@ OccupyROFMultiplier:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: OccupyROFMultiplier
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 OccupyWeapon:
   key: OccupyWeapon
   scopes:
@@ -43204,6 +44644,42 @@ OverloadFrames:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+Overpower.ChargeWeapon:
+  key: Overpower.ChargeWeapon
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: OverpowerChargeWeapon
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+Overpower.KeepOnline:
+  key: Overpower.KeepOnline
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: OverpowerKeepOnline
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 Overpowerable:
   key: Overpowerable
   scopes:
@@ -45556,6 +47032,114 @@ PowerEmergency:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+PowerPlant.DamageFactor:
+  key: PowerPlant.DamageFactor
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: PowerDamageFactor
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+PowerPlantEnhancer.Amount:
+  key: PowerPlantEnhancer.Amount
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: EnhancerAmount
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+PowerPlantEnhancer.Factor:
+  key: PowerPlantEnhancer.Factor
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: EnhancerFactor
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+PowerPlantEnhancer.MaxCount:
+  key: PowerPlantEnhancer.MaxCount
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: EnhancerMaxCount
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+PowerPlantEnhancer.PowerPlants:
+  key: PowerPlantEnhancer.PowerPlants
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: null
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+PowerPlantEnhancer.Range:
+  key: PowerPlantEnhancer.Range
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: EnhancerRange
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 PowerSurplus:
   key: PowerSurplus
   scopes:
@@ -45706,6 +47290,42 @@ PowersUnit:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+PowersUp.Buildings:
+  key: PowersUp.Buildings
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: null
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+PowersUp.Owner:
+  key: PowersUp.Owner
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: UpgradedOwner
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 PowersUpBuilding:
   key: PowersUpBuilding
   scopes:
@@ -49256,6 +50876,24 @@ Refinery:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+Refinery.UseNormalActiveAnim:
+  key: Refinery.UseNormalActiveAnim
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: IsRefineryNormalActiveAnim
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 Refinery.UseStorage:
   key: Refinery.UseStorage
   scopes:
@@ -50733,6 +52371,24 @@ RevealToAll:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+RevealToAll.Radius:
+  key: RevealToAll.Radius
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: RevealToAllRadius
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 RevealTriggerRadius:
   key: RevealTriggerRadius
   scopes:
@@ -51021,6 +52677,204 @@ RoofDeployingAnim:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+RoofProductionAnim:
+  key: RoofProductionAnim
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: null
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+RoofProductionAnimDamaged:
+  key: RoofProductionAnimDamaged
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: null
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+RoofProductionAnimGarrisoned:
+  key: RoofProductionAnimGarrisoned
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: null
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+RoofProductionAnimPowered:
+  key: RoofProductionAnimPowered
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: RoofAnimPowered
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+RoofProductionAnimPoweredEffect:
+  key: RoofProductionAnimPoweredEffect
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: RoofAnimPoweredEffect
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+RoofProductionAnimPoweredLight:
+  key: RoofProductionAnimPoweredLight
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: RoofAnimPoweredLight
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+RoofProductionAnimPoweredSpecial:
+  key: RoofProductionAnimPoweredSpecial
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: RoofAnimPoweredSpecial
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+RoofProductionAnimX:
+  key: RoofProductionAnimX
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: RoofAnimX
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+RoofProductionAnimY:
+  key: RoofProductionAnimY
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: RoofAnimY
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+RoofProductionAnimYSort:
+  key: RoofProductionAnimYSort
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: RoofAnimYSort
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+RoofProductionAnimZAdjust:
+  key: RoofProductionAnimZAdjust
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: RoofAnimZAdjust
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 Root:
   key: Root
   scopes:
@@ -51602,6 +53456,24 @@ SW.AuxBuildings:
       source: code/suprtype.cpp
       guard: null
     level: SuperWeaponTypeClass
+SW.AuxTechnos:
+  key: SW.AuxTechnos
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: null
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
 SW.ChargeToDrainRatio:
   key: SW.ChargeToDrainRatio
   scopes:
@@ -51772,6 +53644,114 @@ SW.InitialReady:
       source: code/suprtype.cpp
       guard: null
     level: SuperWeaponTypeClass
+SW.Link:
+  key: SW.Link
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: super list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: Link
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+SW.Link.Grant:
+  key: SW.Link.Grant
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: IsLinkGrant
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+SW.Link.RandomWeights:
+  key: SW.Link.RandomWeights
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: random weights
+    status: generated
+    _provenance:
+      default_candidate: SW.Link.RandomWeights%d
+      declared_in: PhobosSuperKeys
+      member: LinkPick
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+SW.Link.Ready:
+  key: SW.Link.Ready
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: IsLinkReady
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+SW.Link.Reset:
+  key: SW.Link.Reset
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: IsLinkReset
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+SW.Link.RollChances:
+  key: SW.Link.RollChances
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: percent list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: LinkPick
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
 SW.ManualFire:
   key: SW.ManualFire
   scopes:
@@ -51823,6 +53803,132 @@ SW.NegBuildings:
       source: code/suprtype.cpp
       guard: null
     level: SuperWeaponTypeClass
+SW.NegTechnos:
+  key: SW.NegTechnos
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: null
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+SW.Next:
+  key: SW.Next
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: super list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: Next
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+SW.Next.IgnoreDesignators:
+  key: SW.Next.IgnoreDesignators
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: IsNextIgnoreDesignators
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+SW.Next.IgnoreInhibitors:
+  key: SW.Next.IgnoreInhibitors
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: IsNextIgnoreInhibitors
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+SW.Next.RandomWeights:
+  key: SW.Next.RandomWeights
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: random weights
+    status: generated
+    _provenance:
+      default_candidate: SW.Next.RandomWeights%d
+      declared_in: PhobosSuperKeys
+      member: NextPick
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+SW.Next.RealLaunch:
+  key: SW.Next.RealLaunch
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: IsNextRealLaunch
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
+SW.Next.RollChances:
+  key: SW.Next.RollChances
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: percent list
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: NextPick
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
 SW.PostDependent:
   key: SW.PostDependent
   scopes:
@@ -51993,6 +54099,24 @@ SW.Sound:
       source: code/suprtype.cpp
       guard: null
     level: SuperWeaponTypeClass
+SW.TechLevel:
+  key: SW.TechLevel
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosSuperKeys
+      member: TechLevel
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
 SW.TimerVisibility:
   key: SW.TimerVisibility
   scopes:
@@ -53533,6 +55657,24 @@ SellBack:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+SellBuildupLength:
+  key: SellBuildupLength
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: SellBuildupLength
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 SellSound:
   key: SellSound
   scopes:
@@ -58379,6 +60521,24 @@ SpyEffect.InfantryVeterancy:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+SpyEffect.InfiltratorSuperWeapon:
+  key: SpyEffect.InfiltratorSuperWeapon
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: null
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 SpyEffect.KeepRadar:
   key: SpyEffect.KeepRadar
   scopes:
@@ -58651,6 +60811,24 @@ SpyEffect.VehicleVeterancy:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+SpyEffect.VictimSuperWeapon:
+  key: SpyEffect.VictimSuperWeapon
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: null
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 SpyMoneyStealPercent:
   key: SpyMoneyStealPercent
   scopes:
@@ -59057,7 +61235,7 @@ StartFacing:
       kind: identifier
       source: object-type
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: BuildingTypeClass
@@ -59065,6 +61243,39 @@ StartFacing:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: StartFacing
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+StartFacing.Random:
+  key: StartFacing.Random
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: StartFacingRandom
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 StartFiringFrame:
   key: StartFiringFrame
   scopes:
@@ -61636,6 +63847,24 @@ SystemError:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+TabIndex:
+  key: TabIndex
+  scopes:
+  - applies_to:
+    - SuperWeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '1'
+      declared_in: PhobosSuperKeys
+      member: TabIndex
+      source: code/suprphobos.cpp
+      guard: null
+    level: PhobosSuperKeys
 Tag:
   key: Tag
   scopes:
@@ -64510,6 +66739,114 @@ TurretAnim:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+TurretAnim.FiringFrames:
+  key: TurretAnim.FiringFrames
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: TurretFrames
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+TurretAnim.FiringRate:
+  key: TurretAnim.FiringRate
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: TurretFrames
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+TurretAnim.IdleFrames:
+  key: TurretAnim.IdleFrames
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: TurretFrames
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+TurretAnim.IdleRate:
+  key: TurretAnim.IdleRate
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: TurretFrames
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+TurretAnim.LowPowerFiringFrames:
+  key: TurretAnim.LowPowerFiringFrames
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: TurretFrames
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+TurretAnim.LowPowerIdleFrames:
+  key: TurretAnim.LowPowerIdleFrames
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: TurretFrames
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 TurretAnimDamaged:
   key: TurretAnimDamaged
   scopes:
@@ -65444,6 +67781,78 @@ UnitWithPipGroupNumberOffset:
       source: code/uicontrol.cpp
       guard: null
     level: UIControlsClass
+Units.RepairPercent:
+  key: Units.RepairPercent
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: UnitsRepairPercent
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+Units.RepairRate:
+  key: Units.RepairRate
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: UnitsRepairRate
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+Units.RepairStep:
+  key: Units.RepairStep
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: UnitsRepairStep
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
+Units.UseRepairCost:
+  key: Units.UseRepairCost
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: UnitsUseRepairCost
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 UnitsCostBonus:
   key: UnitsCostBonus
   scopes:
@@ -70280,6 +72689,24 @@ ZShapePointMove:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+ZShapePointMove.OnBuildup:
+  key: ZShapePointMove.OnBuildup
+  scopes:
+  - applies_to:
+    - BuildingType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PhobosBuildingKeys
+      member: IsZShapeMovedOnBuildup
+      source: code/phobosbuilding.cpp
+      guard: null
+    level: PhobosBuildingKeys
 ZVelocityRange:
   key: ZVelocityRange
   scopes:

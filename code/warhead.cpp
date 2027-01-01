@@ -362,6 +362,7 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		IsPsychicDamage = ini.Get_Bool(Name(), "PsychicDamage", IsPsychicDamage);
 		IsBullets = ini.Get_Bool(Name(), "Bullets", IsBullets);
 		IsElectricAssault = ini.Get_Bool(Name(), "ElectricAssault", IsElectricAssault);
+		ElectricAssaultLevel = ini.Get_Int(Name(), "ElectricAssaultLevel", ElectricAssaultLevel);
 		IsAirstrike = ini.Get_Bool(Name(), "Airstrike", IsAirstrike);
 		IsLocomotor = ini.Get_Bool(Name(), "IsLocomotor", IsLocomotor);
 		IsPenetratesBunker = ini.Get_Bool(Name(), "PenetratesBunker", IsPenetratesBunker);
@@ -1142,6 +1143,9 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsDeathWeaponSuppressVehicles);
 	stream.Serialize(IsDeathWeaponSuppressInfantry);
 	stream.Serialize(IsMindControlPermanent);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(ElectricAssaultLevel);
+	}
 }
 
 

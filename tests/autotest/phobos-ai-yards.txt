@@ -1,0 +1,11 @@
+; AIAutoDeployMCV=no and AIBiasSpawnCell=yes (Phobos), with the rules in tests/autotest/phobos-ai-yards/.
+; Expected:
+;   the Africans' AMCV at 62,52 is still on guard (mission 5) at 700. Without the key it has the unload mission (16), as it looks for a place to unfold.
+;   "base center of Africans moves to" a cell of their yard near their start, not to the yard placed at 50,50.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-ai-yards.txt -Mods src-agent150/tests/autotest/phobos-ai-yards -Seconds 120 -Uncapped -Filter "AUTOTEST *(base center|unitstate|enemy)|Exception"
+20 reveal
+200 enemy AMCV 62 52
+201 unitstate AMCV
+700 unitstate AMCV
+710 enemy GACNST 50 50
+900 quit

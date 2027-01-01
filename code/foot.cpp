@@ -1101,7 +1101,7 @@ bool FootClass::Enter_Grinder(void)
 	int best_distance = INT_MAX;
 	for (int index = Buildings.Count() - 1; index >= 0; index--) {
 		BuildingClass * building = Buildings[index];
-		if (building->House != House || building->IsInLimbo || building->Strength <= 0 || !building->Class->IsGrinding) {
+		if (building->House != House || building->IsInLimbo || building->Strength <= 0 || !building->Class->IsGrinding || !Grinder_Takes(*building, *this)) {
 			continue;
 		}
 		Coord const from = Center_Coord();
@@ -1128,6 +1128,11 @@ bool FootClass::Enter_Grinder(void)
 /// <returns>The delay in game frames before this mission should be processed again.</returns>
 int FootClass::Do_MISSION_EATEN(void)
 {
+	// A grinder whose keys refuse this object is no place to go to.
+	BuildingClass const * const grinder = NavCom != NULL ? NavCom->As_BuildingClass() : NULL;
+	if (grinder != NULL && grinder->Class->IsGrinding && !Grinder_Takes(*grinder, *this)) {
+		Assign_Destination(NULL);
+	}
 	if (NavCom == NULL) {
 		Enter_Idle_Mode();
 	}

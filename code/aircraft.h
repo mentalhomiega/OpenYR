@@ -128,6 +128,7 @@ class AircraftClass : public FootClass, public IFlyControl
 		bool Cell_Seems_Ok(Cell const & cell, bool landing=false) const;
 		bool Waypoint_Reached(void) const;
 		Dir256 Pose_Dir(void) const;
+		DirType Landing_Facing(void);
 		int Turning_Radius(void) const;
 		bool Is_Heading_To_Dock(void) const;
 		Coord Rear_Approach_Point(Coord const & destination);

@@ -842,6 +842,13 @@ class TechnoTypeClass : public ObjectTypeClass
 		// A Bunkerable object may enter a Bunker structure.
 		bool IsBunkerable;
 
+		// BunkerableAnyway (Phobos): a Bunkerable vehicle needs no turret or weapon and may hover.
+		bool IsBunkerableAnyway = false;
+
+		// EngineerRepairAmount (Phobos), on the engineer or the structure it repairs: the strength restored, or below zero the
+		// percentage of the full strength. 0 restores everything.
+		int EngineerRepairAmount = 0;
+
 		// A DistributedFire object spreads its shots across the targets around it.
 		bool IsDistributedFire;
 

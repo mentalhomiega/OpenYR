@@ -448,6 +448,11 @@ bool SuperClass::Check_Launch(Cell const & cell, bool player) const
 		return(false);
 	}
 
+	// Another weapon waits for the cannon to fire (EMPulse.SuspendOthers).
+	if (PulseHolder != -1) {
+		return(false);
+	}
+
 	if (Class->Needs_Target() && !Class->Can_Fire_At(House, cell, NULL)) {
 		return(false);
 	}
@@ -526,11 +531,15 @@ void SuperClass::Begin_Launch(Cell const & cell, bool player)
 		shot.SkyDrop = IsOneTime && IsPresent;
 		Pending.push_back(shot);
 		Play_Target_Effects(cell);
-		End_Targetting(player);
-		House->IsRecalcNeeded = true;
-		return;
+		Finish_Placement(player);
+	} else {
+		Place(cell, player);
+		if (Class->Type == SUPER_NONE) {
+			Finish_Placement(player);
+		}
 	}
-	Place(cell, player);
+	// The Phobos effects do not wait for SW.Deferment.
+	Class->PhobosKeys.Apply(*this, cell);
 }
 
 
@@ -546,7 +555,7 @@ bool SuperClass::Launch_From_Warhead(Cell const & cell, bool real_launch, bool i
 	if (Class->Has_Unknown_Type() || !Can_Afford(House->Available_Money(), Class->Keys.MoneyAmount)) {
 		return(false);
 	}
-	if (real_launch && !(IsPresent && IsReady && !IsSuspended)) {
+	if (real_launch && !(IsPresent && IsReady && !Is_Suspended())) {
 		return(false);
 	}
 	if ((!ignore_inhibitors && Class->Is_Inhibited_At(House, cell)) || (!ignore_designators && !Class->Has_Designator_At(House, cell))) {
@@ -585,6 +594,10 @@ void SuperClass::Launch_And_Keep_Charge(Cell const & cell, bool player)
 /// </summary>
 void SuperClass::Update_Deferred(void)
 {
+	// A hold for another weapon's pulse ends without the shot when no cannon is left to fire it.
+	if (PulseHolder != -1 && !House->Is_Firing_Pulse(PulseHolder)) {
+		PulseHolder = -1;
+	}
 	if (Pending.empty()) {
 		return;
 	}
@@ -947,6 +960,7 @@ void SuperClass::EM_Pulse_Launch(Cell const & cell) const
 	}
 	if (!sites.empty() && !keys.EMPulseTargetSelf) {
 		House->EMPDest = cell;
+		Suspend_Other_Pulses(*this);
 	}
 }
 

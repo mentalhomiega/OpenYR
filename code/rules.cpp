@@ -1104,6 +1104,8 @@ void RulesClass::Reset(void)
 	TechnoTypeClass::RadarJammersExist = false;
 	TechnoTypeClass::InterceptorsExist = false;
 	SuperWeaponTypeClass::BatteryTypesExist = false;
+	PhobosBuildingKeys::EnhancersExist = false;
+	PhobosBuildingKeys::ExcludedFactoriesExist = false;
 
 	if (RuleINI != NULL) {
 		MPlayer(*RuleINI);
@@ -1464,6 +1466,7 @@ bool RulesClass::Addition(CCINIClass const & ini)
 	Special_Weapons(ini);
 	Radiation(ini);
 	Elevation_Model(ini);
+	PhobosKeys.Read(ini);
 
 	// A shield type's keys can name animations and weapons, so it is read after the object types and before the late types.
 	Read_Shield_Types(ini);
@@ -4624,6 +4627,9 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 		stream.Serialize(AdvancedAIOrders);
 		stream.Serialize(IsRepairBaseNodes);
 		stream.Serialize(IsPromoteIncludeSpawns);
+	}
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(PhobosKeys);
 	}
 }
 

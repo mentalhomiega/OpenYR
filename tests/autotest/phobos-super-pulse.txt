@@ -1,0 +1,21 @@
+; EMPulse.WeaponIndex and EMPulse.SuspendOthers (Phobos). The mod in tests/autotest/phobos-super-pulse/ makes the pillbox an EM pulse
+; cannon with a second weapon. PsPulse fires that one and holds PsPulseTwo, which shares the cannon, until the shot has left.
+; Expected:
+;   frame 110 "supers": PsPulse spent, PsPulseTwo ready and suspended 1, PsPulseAny (another cannon type) suspended 0.
+;   No SUPER line for PsPulseTwo at frame 112, as it is on hold.
+;   "damagetrace" shows the NAPOWR hit by a shot of 33 by warhead PsPulseWH.
+;   frame 260 "supers": PsPulseTwo suspended 0. Its shot at frame 262 is accepted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-super-pulse.txt -Mods src-agent150/tests/autotest/phobos-super-pulse -Seconds 120 -Filter "SUPER |DAMAGETRACE|AUTOTEST   super house|Exception"
+30 command CenterBase
+35 reveal
+40 own GAPOWR 56 40
+42 own GAPILL 60 30
+50 enemy NAPOWR 66 30
+54 damagetrace NAPOWR
+90 supers
+100 fire PsPulse 66 30
+110 supers
+112 fire PsPulseTwo 66 30
+260 supers
+262 fire PsPulseTwo 66 30
+290 quit

@@ -702,7 +702,7 @@ int TechnoTypeClass::Time_To_Build_For(HouseClass const & house) const
 
 	// A ship counts the ship factories alone and a vehicle the vehicle factories alone (HouseClass 0x500910, read by TechnoClass::TimeToBuild).
 	bool const naval = RTTI == RTTI_UNITTYPE && IsNaval;
-	int extra = house.Factory_Count(RTTI, naval) - 1;
+	int extra = house.Factory_Count(RTTI, naval) - Factories_Without_Bonus(house, RTTI, naval) - 1;
 	if (Rule->MultipleFactoryCap > 0) {
 		extra = std::min(extra, Rule->MultipleFactoryCap - 1);
 	}
@@ -1460,6 +1460,8 @@ void TechnoTypeClass::Read_Abilities_INI(CCINIClass const & ini)
 	IsDrainLocal = ini.Get_Bool(Name(), "Drain.Local", IsDrainLocal);
 	DrainAmount = ini.Get_Int(Name(), "Drain.Amount", DrainAmount);
 	IsBunkerable = ini.Get_Bool(Name(), "Bunkerable", IsBunkerable);
+	IsBunkerableAnyway = ini.Get_Bool(Name(), "BunkerableAnyway", IsBunkerableAnyway);
+	EngineerRepairAmount = ini.Get_Int(Name(), "EngineerRepairAmount", EngineerRepairAmount);
 	IsLightningRod = ini.Get_Bool(Name(), "LightningRod", IsLightningRod);
 	IsTrainable = ini.Get_Bool(Name(), "Trainable", IsTrainable);
 	IsCrew = ini.Get_Bool(Name(), "Crewed", IsCrew);
@@ -3262,6 +3264,10 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	// IsClearAllWeapons -- only acts while the weapon keys are read.
 	// InsigniaShapes -- artwork, fetched again by Load_Insignia_Shapes in Post_Load.
 	// EnemyUINameText -- a text cache, filled on first use.
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(IsBunkerableAnyway);
+		stream.Serialize(EngineerRepairAmount);
+	}
 }
 
 bool TechnoTypeClass::Has_Abductor_Weapon(void) const

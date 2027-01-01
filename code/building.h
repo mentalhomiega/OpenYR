@@ -160,6 +160,20 @@ class BuildingClass : public TechnoClass
 		// The cell this EM pulse cannon fires at. CELL_NONE is the house's EMPDest, as after loading a save without it.
 		Cell EMPulseTarget = CELL_NONE;
 
+		// A structure given by LimboDelivery (Phobos): it stays in limbo for good, serves its owner from there, and
+		// carries the number LimboKill.IDs names it by (limbobuilding.h).
+		bool IsLimboDelivered = false;
+		int LimboID = -1;
+
+		// What the Phobos keys of its type have to remember for this structure.
+		PhobosBuildingState PhobosState;
+
+		// Is the structure being placed by the map's own list? Not saved, as it holds only while the map is read.
+		bool IsReadFromMap = false;
+
+		// Does the structure serve its owner: on the map, or delivered off it?
+		bool Is_In_Service(void) const {return(!IsInLimbo || IsLimboDelivered);}
+
 		/*
 		 * This is the lettered turret variant that this building displays. A turret drawn as
 		 * artwork rather than as a voxel has one variant per facing group, and this picks
@@ -330,7 +344,7 @@ class BuildingClass : public TechnoClass
 		// Was this structure in service on its last update, for its WorkingSound and NotWorkingSound?
 		bool WasOnline;
 
-		int Overpowerer_Count(void) const;
+		int Overpower_Level(void) const;
 
 		void Start_Delayed_Fire(PrismStageType stage, int extra_delay = 0);
 		bool Prism_Charge(int weapon);
@@ -578,7 +592,13 @@ class BuildingClass : public TechnoClass
 		virtual bool Considered_Vehicle(void) const override;
 		bool Extends_Base_Area(void) const;
 		virtual bool Is_Radar_Visible(DetectedType & detected) const override;
-		int Set_Turret_Frame(void);
+		int Set_Turret_Frame(bool advance = false);
+		void Begin_Production_Anim(bool through_roof);
+		Dir256 Start_Face(void);
+		int Deploy_Fire(void);
+
+		// Does a docked aircraft turn to PoseDir instead of the way this structure faces (AircraftDockingDir.DefaultToPoseDir)?
+		bool Poses_Aircraft(void) const;
 		void Set_Turret_Index(int index);
 		int Shape_Number(void) const;
 		int Body_Frame(int frames) const;

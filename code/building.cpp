@@ -518,7 +518,8 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 				}
 			}
 			if (Class->IsGrinding) {
-				return(RADIO_ROGER);
+				FootClass const * victim = dynamic_cast<FootClass const *>(from);
+				return(victim == NULL || Grinder_Takes(*this, *victim) ? RADIO_ROGER : RADIO_NEGATIVE);
 			}
 			// A Tank Bunker takes a vehicle that can be bunkered and is not already on it.
 			if (Class->IsBunker) {
@@ -1117,8 +1118,9 @@ Point2D BuildingClass::Body_Depth_Point(void) const
 	// The reference point is Yuri's Revenge's (BuildingClass::DrawIt, 0x43D290).
 	Point2D point(198, 446);
 
-	// Buildup and builddown read the depth shape from the base point, without ZShapePointMove (0x43D6E5).
-	if (Mission != MISSION_CONSTRUCTION && Mission != MISSION_DECONSTRUCTION) {
+	// Buildup and builddown read the depth shape from the base point, without ZShapePointMove (0x43D6E5), unless
+	// ZShapePointMove.OnBuildup (Phobos) says otherwise.
+	if (Class->PhobosKeys.IsZShapeMovedOnBuildup || (Mission != MISSION_CONSTRUCTION && Mission != MISSION_DECONSTRUCTION)) {
 		point += Class->ZShapePointMove;
 	}
 	Point2D const size_offset(Class->Width() * CELL_LEPTON - CELL_LEPTON, Class->Height() * CELL_LEPTON - CELL_LEPTON);
@@ -1582,9 +1584,10 @@ DirType BuildingClass::Aim_Direction(AbstractClass * target) const
 /// A charging weapon drives its turret from the charge sequence; anything else shows the
 /// frame appropriate to where the turret is currently pointed.
 /// </summary>
+/// <param name="advance">Do the frames that TurretAnim.* (Phobos) gives each facing move on by one game frame?</param>
 /// <returns>Returns with the animation stage selected, or zero if there was no turret to
 /// update.</returns>
-int BuildingClass::Set_Turret_Frame(void)
+int BuildingClass::Set_Turret_Frame(bool advance)
 {
 	int stage = 0;
 	int reset_step = false;
@@ -1596,6 +1599,9 @@ int BuildingClass::Set_Turret_Frame(void)
 			} else {
 				DirType dir = PrimaryFacing.Current();
 				stage = BASECLASS::BodyShape[dir.As_Dir32()];
+				if (!Class->PhobosKeys.TurretFrames.Is_Default()) {
+					stage = PhobosState.TurretAnim.Frame(Class->PhobosKeys.TurretFrames, stage, !Is_Powered_On(), advance);
+				}
 				reset_step = true;
 			}
 
@@ -1944,8 +1950,11 @@ void BuildingClass::AI(void)
 
 	// Three charging soldiers overpower the structure; one is enough while its house has full power (BuildingClass::Update, 0x43FB20).
 	if (Class->IsOverpowerable) {
-		int const count = Overpowerer_Count();
-		IsOverpowered = count >= 3 || (count >= 1 && House->Power_Fraction() >= 1.0 && IsPoweredOn);
+		// Overpower.KeepOnline and Overpower.ChargeWeapon (Phobos) set both numbers.
+		int const keep = Class->PhobosKeys.OverpowerKeepOnline;
+		int const charge = Class->PhobosKeys.OverpowerChargeWeapon;
+		int const level = Overpower_Level();
+		IsOverpowered = charge >= 0 && (level >= keep + charge || (level >= charge && House->Power_Fraction() >= 1.0 && IsPoweredOn));
 	}
 	if (SuperWeaponTypeClass::BatteryTypesExist) {
 		// A Battery superweapon can overpower the types it lists, with or without Overpowerable.
@@ -2389,7 +2398,9 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 		if (object != NULL && object->RTTI == RTTI_BUILDING) {
 			BuildingClass * building = (BuildingClass *)object;
 			BuildingTypeClass *btype = Class;
-			if (House == building->House && stricmp(btype->PowersUpBuilding, building->Class->IniName) == 0) {
+			if (Phobos_House_Allowed(btype->PhobosKeys.UpgradedOwner, House, building->House) && btype->Is_Upgrade_For(*building->Class)) {
+				// The upgrade belongs to the owner of the structure it is built on.
+				HouseClass * const owner = building->House;
 				bool ok = false;
 				if (btype->PowersUpToLevel != -1) {
 					if (btype->PowersUpToLevel <= 0 || btype->PowersUpToLevel > BUILDING_UPGRADE_MAX) {
@@ -2404,8 +2415,8 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 					return(false);
 				}
 
-				House->RecalcRadar = true;
-				House->RecalcPower = true;
+				owner->RecalcRadar = true;
+				owner->RecalcPower = true;
 				int levels = Class->PowersUpToLevel;
 				if (levels == -1) {
 					levels = 1;
@@ -2419,11 +2430,11 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 					levels--;
 				}
 				building->Upgrades[building->UpgradeLevel - 1] = Class;
-				Adjust_House_Power(House);
-				House->Enable_Available_Super_Weapons();
-				House->IsRecalcNeeded = true;
+				Adjust_House_Power(owner);
+				owner->Enable_Available_Super_Weapons();
+				owner->IsRecalcNeeded = true;
 				if (Class->IsThreatRatingNode) {
-					House->Activate_Threat_Node();
+					owner->Activate_Threat_Node();
 				}
 				Delete_Me();
 				return(true);
@@ -2453,6 +2464,13 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 	**	Normal building unlimbo process.
 	*/
 	if (BASECLASS::Unlimbo(coord, dir)) {
+
+		Update_Obstacle(*this, false);
+
+		// A structure of the map keeps the facing the map gives it.
+		if (!Class->IsLaserFence && !IsReadFromMap && Start_Face() != Class->StartFace) {
+			PrimaryFacing.Set(Start_Face());
+		}
 
 		if (Class->Reloads_By_Timer()) {
 			Start_Reloading();
@@ -2622,7 +2640,7 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 			HouseSet const viewers = Revealed_To_All();
 			for (int index = 0; index < Houses.Count(); index++) {
 				if (viewers[Houses[index]]) {
-					Map.Sight_From(Center_Coord(), Class->SightRange, Houses[index]);
+					Map.Sight_From(Center_Coord(), Class->PhobosKeys.RevealToAllRadius.value_or(Class->SightRange), Houses[index]);
 				}
 			}
 			if (!House->Is_Player_Control() && PlayerPtr != NULL) {
@@ -3005,7 +3023,7 @@ ResultType BuildingClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 
 				case RESULT_MAJOR:
 					// A structure without its own DamageSound plays BuildingDamageSound (BuildingClass::ReceiveDamage, 0x442230).
-					if (Class->DamageSound == VOC_NONE) {
+					if (Class->DamageSound == VOC_NONE && !Class->PhobosKeys.IsDamageSoundDisabled) {
 						Sound_Effect(Rule->BuildingDamageSound, PositionCoord);
 					}
 					while (*offset != REFRESH_EOL) {
@@ -3376,6 +3394,10 @@ bool BuildingClass::Active_Click_With(ActionType action, ObjectClass * object, b
 			OutList.push_back(EventClass(Owner(), EventClass::DEPLOY, TargetClass(this)));
 			return(true);
 		}
+		if (Class->IsDeployFire && !Class->IsGapGenerator && !Class->Is_Factory()) {
+			OutList.push_back(EventClass(Owner(), EventClass::DEPLOY, TargetClass(this)));
+			return(true);
+		}
 		if (Class->Is_Factory()) {
 			OutList.push_back(EventClass(Owner(), EventClass::PRIMARY, TargetClass(this)));
 			return(true);
@@ -3641,6 +3663,10 @@ int BuildingClass::Exit_Aircraft(TechnoClass * base)
 				air->Mark(MARK_UP);
 				air->PositionCoord = Docking_Coord_For(air);
 				air->Mark(MARK_DOWN);
+				if (Class->PhobosKeys.Docking_Dir(Find_Link_Index(air)) >= 0) {
+					air->PrimaryFacing.Set(air->Landing_Facing());
+					air->SecondaryFacing.Set(air->Landing_Facing());
+				}
 
 				AbstractClass * rally = Rally_Point_For(air);
 				if (rally != NULL) {
@@ -3827,6 +3853,9 @@ void BuildingClass::Release_Clones(TechnoClass const * base)
 		if (vat == this || vat->House != House || vat->IsInLimbo || vat->Strength <= 0) {
 			continue;
 		}
+		if (vat->Class->PhobosKeys.CloningPowered.value_or(false) && !vat->Is_Powered_On()) {
+			continue;
+		}
 		bool const ignored_factory = Rule->IsCloningFacilityIgnoresFactories && vat->Class->ToBuild != RTTI_NONE;
 		bool copies;
 		if (listed) {
@@ -3936,7 +3965,11 @@ int BuildingClass::Exit_Infantry(TechnoClass * base)
 		// A hospital or armory also exits its infantry here without having produced them.
 		// The door must pass the building's damage state: false on a damaged building flips every running anim to its healthy art.
 		if (Class->ToBuild == RTTI_INFANTRYTYPE) {
-			Begin_Anim(BANIM_PRODUCTION, Is_Damaged_Art());
+			bool const through_roof = base->TClass->IsJumpJet || base->TClass->IsBalloonHover;
+			if (through_roof && Class->PhobosKeys.Has_Roof_Anim()) {
+				End_Anim(BANIM_IDLE);
+			}
+			Begin_Production_Anim(through_roof);
 		}
 
 		// A soldier that warps already has the rally point as its destination and goes straight to it (0x444CCB). An order to
@@ -4032,7 +4065,7 @@ Coord BuildingClass::Door_Coord(Cell const & exitcell) const
 	}
 
 	Coord exitcoord = Coord(to, 0);
-	if ((Class->IsGDIBarracks && exitcell.X == cell.X + 1 && exitcell.Y == cell.Y + 2) ||
+	if (Class->PhobosKeys.BarracksExitCell || (Class->IsGDIBarracks && exitcell.X == cell.X + 1 && exitcell.Y == cell.Y + 2) ||
 			(Class->IsNODBarracks && exitcell.X == cell.X + 2 && exitcell.Y == cell.Y + 2) ||
 			(Class->IsYuriBarracks && exitcell.X == cell.X + 2 && exitcell.Y == cell.Y + 1)) {
 		exitcoord = exitcoord + Class->ExitCoordinate;
@@ -4132,6 +4165,18 @@ static void Send_Troops_Off_Site(HouseClass const & house, BuildingTypeClass con
 }
 
 
+static bool Is_Beside_Walled_Structure(Cell const & cell)
+{
+	for (FacingType face = FACING_FIRST; face < FACING_COUNT; face++) {
+		BuildingClass const * const neighbour = Map[cell].Adjacent_Cell(face).Cell_Building();
+		if (neighbour != NULL && neighbour->Class->ProtectWithWall) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
 /// <summary>
 /// Places a structure that a computer house built, where its base plan or placement search puts it. A human player
 /// places their own structures, so this returns 0 for them.
@@ -4210,8 +4255,24 @@ int BuildingClass::Exit_Structure(TechnoClass * base)
 			placementcoord.As_Cell().X, placementcoord.As_Cell().Y, node != NULL ? "yes" : "no");
 	}
 
+	// AIForbidConYard (Phobos) lets no computer player put down a construction yard.
+	if (Rule->PhobosKeys.IsAIForbidConYard && buildingtype->IsConstructionYard) {
+		AUTOTEST_LOG("no yard for %s frame %d\n", House->Class->Name(), Frame);
+		if (node != NULL) {
+			node->Placed = true;
+			node->Attempts = 0;
+		}
+		return(0);
+	}
+
 	Cell cellnum = placementcoord.As_Cell();
 	int blockage = buildingtype->Flush_For_Placement(cellnum, House);
+
+	// AICleanWallNode (Phobos) gives up a wall with no ProtectWithWall structure beside it.
+	if (Rule->PhobosKeys.IsAICleanWallNode && buildingtype->IsWall && !Is_Beside_Walled_Structure(cellnum)) {
+		AUTOTEST_LOG("wall of %s at %d,%d given up frame %d\n", House->Class->Name(), (int)cellnum.X, (int)cellnum.Y, Frame);
+		blockage = 2;
+	}
 
 	// A unit about to drive onto the place has reserved a cell there. The advanced computer player waits for it, as the finished structure would be lost.
 	bool const can_wait = House->Is_Advanced_AI() && node != NULL && buildingtype->PowersUpBuilding.empty();
@@ -4517,6 +4578,9 @@ bool BuildingClass::Limbo(void)
 
 	if (!res) {
 		res = BASECLASS::Limbo();
+		if (res) {
+			Update_Obstacle(*this, true);
+		}
 
 		if (threatnode) {
 			House->Activate_Threat_Node();
@@ -5078,6 +5142,10 @@ ActionType BuildingClass::What_Action(ObjectClass const * object, bool disallow_
 
 	bool absorbed = Holds_Absorbed();
 	if (action == ACTION_SELF && (Occupants.Count() > 0 || absorbed)) {
+		if (StunDuration > 0 || House != PlayerPtr) {
+			action = ACTION_NONE;
+		}
+	} else if (action == ACTION_SELF && Class->IsDeployFire && !Class->IsGapGenerator && !Class->Is_Factory()) {
 		if (StunDuration > 0 || House != PlayerPtr) {
 			action = ACTION_NONE;
 		}
@@ -5796,6 +5864,9 @@ std::vector<BuildingClass::CapturedDocker> BuildingClass::Hand_Over_Occupants(Ho
 	**	gets captured as well.
 	*/
 	std::vector<CapturedDocker> captured_dockers;
+	if (!Class->PhobosKeys.SyncLinkedOwner.value_or(Rule->PhobosKeys.IsSyncLinkedOwner)) {
+		return(captured_dockers);
+	}
 	for (TechnoClass * docker : Linked_Objects()) {
 		// A trigger sprung by an earlier capture can remove a docker, which empties its slot.
 		if (!Contains_Link(docker)) {
@@ -6219,6 +6290,12 @@ int BuildingClass::Do_MISSION_GUARD(void)
 		}
 	}
 
+	// GuardRetryDelay and BuildingGuardRetryDelay (Phobos) set the wait of an armed structure.
+	std::vector<int> const & own = Class->PhobosKeys.GuardRetryDelay;
+	std::vector<int> const & delay = !own.empty() ? own : Rule->PhobosKeys.BuildingGuardRetryDelay;
+	if (!delay.empty()) {
+		return(std::max(1, delay.size() > 1 ? Random_Pick(std::min(delay[0], delay[1]), std::max(delay[0], delay[1])) : delay[0]));
+	}
 	return(Current_Mission_Control().AA_Delay() + Random_Pick(0, 2));
 }
 
@@ -6283,7 +6360,7 @@ int BuildingClass::Do_MISSION_CONSTRUCTION(void)
 				Grand_Opening();
 				Assign_Mission(MISSION_GUARD);
 				if (!Class->IsLaserFence) {
-					PrimaryFacing.Set(Class->StartFace);
+					PrimaryFacing.Set(Start_Face());
 				}
 				Class->Free_Buildup_Data();
 			}
@@ -6486,9 +6563,9 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 			 * A juggernaut must rotate back to its starting facing before the
 			 * deconstruction can proceed.
 			 */
-			if (Class->IsJuggernaut && (BarrelPitch.Current() != Class->StartPitch || PrimaryFacing.Current() != Class->StartFace)) {
+			if (Class->IsJuggernaut && (BarrelPitch.Current() != Class->StartPitch || PrimaryFacing.Current() != Start_Face())) {
 				BarrelPitch.Set_Desired(Class->StartPitch);
-				PrimaryFacing.Set_Desired(Class->StartFace);
+				PrimaryFacing.Set_Desired(Start_Face());
 				return(1);
 			}
 
@@ -6502,9 +6579,9 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 			// The flames of a damaged structure go out when its sale begins, while its other animations keep running unseen (BuildingClass::Mission_Selling, 0x449C30).
 			Remove_Damage_Fires();
 
-			if (Class->IsJuggernaut && (BarrelPitch.Current() != Class->StartPitch || PrimaryFacing.Current() != Class->StartFace)) {
+			if (Class->IsJuggernaut && (BarrelPitch.Current() != Class->StartPitch || PrimaryFacing.Current() != Start_Face())) {
 				BarrelPitch.Set_Desired(Class->StartPitch);
-				PrimaryFacing.Set_Desired(Class->StartFace);
+				PrimaryFacing.Set_Desired(Start_Face());
 				return(1);
 			}
 
@@ -6623,9 +6700,9 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 				// A deployed slave miner moving on to new ore packs up for any owner.
 				if (undeploys) {
 
-					if (Class->IsArtillary && (BarrelPitch.Current() != Class->StartPitch || PrimaryFacing.Current() != Class->StartFace)) {
+					if (Class->IsArtillary && (BarrelPitch.Current() != Class->StartPitch || PrimaryFacing.Current() != Start_Face())) {
 						BarrelPitch.Set_Desired(Class->StartPitch);
-						PrimaryFacing.Set_Desired(Class->StartFace);
+						PrimaryFacing.Set_Desired(Start_Face());
 						return(1);
 					}
 
@@ -6965,9 +7042,10 @@ int BuildingClass::Do_MISSION_ATTACK(void)
 			} else if (Uses_Ares_Prism() && PrismRules::Fires(Prism_Role())) {
 				// A firing tower fires its Primary, or its Secondary while overpowered (Ares Overpowerable).
 				Ares_Prism_Charge(IsOverpowered && SecondaryWeapon != NULL ? 1 : 0);
-			} else if (Class->IsAnimDelayedFire || (Class == Rule->PrismType && Rule->PrismType != NULL)) {
+			} else if ((Class->IsAnimDelayedFire && (BurstIndex == 0 || Class->PhobosKeys.IsAnimDelayedBurst)) || (Class == Rule->PrismType && Rule->PrismType != NULL)) {
 				Prism_Charge(Class == Rule->PrismType ? 0 : primary);
 			} else {
+				PhobosState.TurretAnim.Start_Firing(Class->PhobosKeys.TurretFrames, !Is_Powered_On());
 				Fire_At(TarCom, primary);
 			}
 			animate_turret();
@@ -7105,10 +7183,11 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 		DURING
 	};
 
-	// A bunker steps its vehicle's entry every 15 frames (BuildingClass::Mission_Repair, 0x44B780).
+	// A bunker steps its vehicle's entry every 15 frames (BuildingClass::Mission_Repair, 0x44B780), or as BunkerStateUpdateDelay (Phobos) says.
 	if (Class->IsBunker) {
 		Update_Bunker();
-		return(15);
+		bool const under_way = BunkerState > BUNKER_IDLE && BunkerState < BUNKER_BUNKERED;
+		return(under_way ? std::max(1, Class->PhobosKeys.BunkerStateUpdateDelay.value_or(Rule->PhobosKeys.BunkerStateUpdateDelay)) : 15);
 	}
 
 	if (Class->IsConstructionYard) {
@@ -7149,7 +7228,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 
 			case DURING:
 				BuildingStage.Graphic_Logic();
-				if (BuildingStage.Fetch_Stage() >= (Rule->IRepairRate * TICKS_PER_MINUTE)) {
+				if (BuildingStage.Fetch_Stage() >= (Class->PhobosKeys.UnitsRepairRate.value_or(Rule->IRepairRate) * TICKS_PER_MINUTE)) {
 					IsReadyToCommence = false;
 					BuildingStage.Set_Stage(0);
 					RadioMessageType radio = Transmit_Message(RADIO_REPAIR);
@@ -7363,7 +7442,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 				**	unit is not doing something else. If these conditions are favorable,
 				**	the repair can proceed another step.
 				*/
-				if (BuildingStage.Fetch_Stage() >= (Rule->URepairRate * TICKS_PER_MINUTE)) {
+				if (BuildingStage.Fetch_Stage() >= (Class->PhobosKeys.UnitsRepairRate.value_or(Rule->URepairRate) * TICKS_PER_MINUTE)) {
 					bool stepped = false;
 					for (int slot = 0; slot < repair_slots; slot++) {
 						TechnoClass * docked = Link(slot);
@@ -7455,7 +7534,19 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 				own_rate_docked = true;
 			}
 		}
-		bool const pass = !own_rate_docked || Frame >= PadPassFrame;
+		bool const pass = (!own_rate_docked && !(Class->PhobosKeys.UnitsRepairRate.value_or(-1.0) >= 0.0)) || Frame >= PadPassFrame;
+		// With Units.RepairRate (Phobos) the pad repairs at that rate instead of on its reloading passes, or not at all below zero.
+		bool const own_repairs = Class->PhobosKeys.UnitsRepairRate.has_value();
+		int const repair_rate = own_repairs && *Class->PhobosKeys.UnitsRepairRate >= 0.0 ? std::max(1, (int)(*Class->PhobosKeys.UnitsRepairRate * TICKS_PER_MINUTE)) : 0;
+		if (repair_rate > 0 && Frame >= PhobosState.PadRepairFrame) {
+			PhobosState.PadRepairFrame = (Frame / repair_rate + 1) * repair_rate;
+			for (int slot = 0; slot < Link_Count(); slot++) {
+				TechnoClass * docked = Link(slot);
+				if (docked != NULL && !docked->In_Air() && docked->Strength < docked->TClass->MaxStrength && Transmit_Message(RADIO_NEED_TO_MOVE, docked) == RADIO_ROGER) {
+					Transmit_Message(RADIO_REPAIR, docked);
+				}
+			}
+		}
 		int next_reload = std::numeric_limits<int>::max();
 		bool serving = false;
 		for (int slot = 0; slot < Link_Count(); slot++) {
@@ -7468,6 +7559,13 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 				serving = true;
 				continue;
 			}
+			// What the pass does for an object that is full: with repairs at a rate of their own, it waits for them to finish.
+			auto Needs_Repair = [&](void) {
+				if (!own_repairs) {
+					return(Transmit_Message(RADIO_REPAIR, docked) == RADIO_ROGER);
+				}
+				return(repair_rate > 0 && docked->Strength < docked->TClass->MaxStrength);
+			};
 			bool release = Transmit_Message(RADIO_PREPARED, docked) == RADIO_ROGER && docked->Strength == docked->TClass->MaxStrength;
 			if (!release && docked->Get_Mission() != MISSION_ENTER && Transmit_Message(RADIO_NEED_TO_MOVE, docked) == RADIO_ROGER) {
 				serving = true;
@@ -7477,14 +7575,14 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 						own_rate->PadReloadFrame = Frame + Own_Reload_Delay(own_rate);
 					}
 				} else if (own_rate == NULL) {
-					release = Transmit_Message(RADIO_RELOAD, docked) != RADIO_ROGER && Transmit_Message(RADIO_REPAIR, docked) != RADIO_ROGER;
+					release = Transmit_Message(RADIO_RELOAD, docked) != RADIO_ROGER && !Needs_Repair();
 				} else if (own_rate->Ammo < own_rate->Class->MaxAmmo) {
 					if (Frame >= own_rate->PadReloadFrame) {
 						Transmit_Message(RADIO_RELOAD, docked);
 						own_rate->PadReloadFrame = Frame + Own_Reload_Delay(own_rate);
 					}
 				} else if (pass) {
-					release = Transmit_Message(RADIO_REPAIR, docked) != RADIO_ROGER;
+					release = !Needs_Repair();
 				}
 				if (own_rate != NULL && own_rate->Ammo < own_rate->Class->MaxAmmo) {
 					next_reload = std::min(next_reload, own_rate->PadReloadFrame - Frame);
@@ -7504,10 +7602,11 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 			if (pass) {
 				PadPassFrame = Frame + pass_delay;
 			}
-			if (!own_rate_docked) {
+			if (!own_rate_docked && repair_rate == 0) {
 				return(pass_delay);
 			}
-			return(std::max(std::min(next_reload, PadPassFrame - Frame), 1));
+			int const next_repair = repair_rate > 0 ? PhobosState.PadRepairFrame - Frame : std::numeric_limits<int>::max();
+			return(std::max(std::min({next_reload, next_repair, PadPassFrame - Frame}), 1));
 		}
 		Assign_Mission(MISSION_GUARD);
 		return(3);
@@ -7693,7 +7792,10 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 				}
 
 			case FIRE: {
-					WeaponTypeClass const * weap = PrimaryWeapon;
+					// EMPulse.WeaponIndex (Phobos) picks the weapon; the cannon still turns and aims by its first.
+					int const slot = Pulse_Weapon_Slot(*this, pulse_target);
+					WeaponTypeClass const * weap = slot != 0 ? Get_Class_Weapon_Data(slot)->Weapon : PrimaryWeapon;
+					Release_Other_Pulses(*House, LastSuperWeaponIndex);
 					CellClass * targ = &Map[pulse_target];
 					CellClass * targ2 = &Map[pulse_target];
 
@@ -7706,6 +7808,9 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 						MPHType speed = Calculate_Projectile_Speed(Distance(targ), Rule->Gravity);
 
 						BulletClass * bullet = Create_Bullet(weap->Bullet, targ, this, weap->Attack, weap->WarheadPtr, 3 * speed / 4, weap->IsBright);
+						if (slot != 0) {
+							bullet->Weapon = weap;
+						}
 
 						TVelocity3D<double> velocity;
 						velocity.Set(0, 0, 0);
@@ -8056,7 +8161,7 @@ int BuildingClass::Do_MISSION_UNLOAD(void)
 				Status = CLEAR_BIB;
 				IsToDisplay = true;
 				End_Anim(BANIM_IDLE);
-				Begin_Anim(BANIM_PRODUCTION, Is_Damaged_Art());
+				Begin_Production_Anim(Is_Roof_Exit());
 				break;
 
 			/*
@@ -8157,10 +8262,68 @@ int BuildingClass::Do_MISSION_UNLOAD(void)
 	// more drain, and a generator that is off stays uncharged (BuildingClass::Mission_Unload, 0x44D880).
 	if (Class->IsGapGenerator && Class->SuperGapRadiusInCells != 0) {
 		Toggle_Gap_Charge();
+	} else if (Class->IsDeployFire && !Class->IsGapGenerator) {
+		return(Deploy_Fire());
 	}
 
 	Assign_Mission(MISSION_GUARD);
 	return(1);
+}
+
+
+/// <summary>
+/// Fires the DeployFireWeapon of a DeployFire=yes structure at its own cell, as the owner's deploy order asks. It goes on
+/// until the structure gets another order, unless the weapon is a FireOnce one (Phobos).
+/// </summary>
+/// <returns>Returns with the frames until the next shot is tried: DeployFireDelay, or 14 to 16.</returns>
+int BuildingClass::Deploy_Fire(void)
+{
+	CellClass * const target = Get_Cell_Ptr();
+	if (TarCom != target) {
+		Assign_Target(target);
+	}
+	int const weapon = Class->DeployFireWeapon >= 0 ? Class->DeployFireWeapon : What_Weapon_Should_I_Use(target);
+	FireErrorType const error = Can_Fire(target, weapon);
+	bool is_over = error == FIRE_ILLEGAL || error == FIRE_CANT;
+	if (error == FIRE_OK && Fire_At(target, weapon) != NULL) {
+		WeaponTypeClass const * const fired = Get_Class_Weapon_Data(weapon)->Weapon;
+		AUTOTEST_LOG("deploy fire of %s frame %d\n", Class->Name(), Frame);
+		is_over = fired != NULL && fired->IsFireOnce;
+	}
+	if (is_over) {
+		Assign_Target(NULL);
+		Assign_Mission(MISSION_GUARD);
+		Commence();
+		return(1);
+	}
+	return(Class->PhobosKeys.DeployFireDelay ? std::max(1, *Class->PhobosKeys.DeployFireDelay) : Random_Pick(0, 2) + 14);
+}
+
+
+bool BuildingClass::Poses_Aircraft(void) const
+{
+	return(Class->PhobosKeys.DockingDefaultToPoseDir.value_or(Rule->PhobosKeys.DockingDefaultToPoseDir.value_or(false)));
+}
+
+
+/// <summary>
+/// The facing this structure's turret has once it is placed. StartFacing in the rules and BuildingStartFacing (Phobos) come
+/// before the StartFacing of its artwork. A random one is drawn once and kept.
+/// </summary>
+Dir256 BuildingClass::Start_Face(void)
+{
+	PhobosBuildingKeys const & keys = Class->PhobosKeys;
+	PhobosGlobalKeys const & rules = Rule->PhobosKeys;
+	if (keys.StartFacingRandom.value_or(rules.IsBuildingStartFacingRandom)) {
+		if (PhobosState.StartFacing < 0) {
+			PhobosState.StartFacing = Random_Pick(0, 255);
+		}
+		return(Dir256(PhobosState.StartFacing));
+	}
+	if (keys.StartFacing || rules.BuildingStartFacing) {
+		return(Dir256(keys.StartFacing.value_or(rules.BuildingStartFacing.value_or(0)) & 0xFF));
+	}
+	return(Class->StartFace);
 }
 
 
@@ -8331,12 +8494,23 @@ int BuildingClass::Power_Output(void) const
 	if (Class->Is_Absorber() && Class->ExtraPowerBonus > 0) {
 		power += Class->ExtraPowerBonus * Cargo.How_Many();
 	}
+	PlantPowerType enhanced = Enhanced_Power(*Class, power, *this);
 	if (UpgradeLevel != 0) {
 		for (int i = 0; i < BUILDING_UPGRADE_MAX; i++) {
 			if (Upgrades[i] != NULL) {
-				power += Upgrades[i]->Power;
+				PlantPowerType const upgrade = Enhanced_Power(*Upgrades[i], Upgrades[i]->Power, *this);
+				enhanced.Output += upgrade.Output;
+				enhanced.Bonus += upgrade.Bonus;
 			}
 		}
+	}
+	power = enhanced.Output;
+	// PowerPlant.DamageFactor and the enhancers (Phobos) take a path of their own; a structure without them keeps gamemd's rounding below.
+	if (enhanced.Bonus != 0 || Class->PhobosKeys.PowerDamageFactor != 1.0) {
+		if (power + enhanced.Bonus <= 0 || !IsOn || IsBeingWarpedOut) {
+			return(0);
+		}
+		return(PhobosRules::Damaged_Output(power, Class->PhobosKeys.PowerDamageFactor, HealthRatio) + enhanced.Bonus);
 	}
 
 	// A building being warped out gives no power, as BuildingClass::GetPowerOutput (0x44E7B0) returns 0 for it.
@@ -8680,7 +8854,13 @@ Cell BuildingClass::Find_Exit_Cell(TechnoClass const * techno) const
 	Cell const * ptr;
 	Cell origin = PositionCell;
 
-	if (Class->IsGDIBarracks) {
+	// BarracksExitCell (Phobos) comes before the cells of the three kinds of barracks.
+	if (Class->ToBuild == RTTI_INFANTRYTYPE && Class->PhobosKeys.BarracksExitCell) {
+		Cell const cell = origin + Cell(Class->PhobosKeys.BarracksExitCell->X, Class->PhobosKeys.BarracksExitCell->Y);
+		if (Map.In_Radar(cell) && techno->Can_Enter_Cell(&Map[cell]) == MOVE_OK) {
+			return(cell);
+		}
+	} else if (Class->IsGDIBarracks) {
 		Cell cell = origin + Cell(1,2);
 		if (Map.In_Radar(cell) && techno->Can_Enter_Cell(&Map[cell]) == MOVE_OK) {
 			return(cell);
@@ -9071,7 +9251,10 @@ void BuildingClass::Read_INI(CCINIClass const & ini)
 				b->Strength = strength;
 				if (b->Strength > b->Class->MaxStrength-3) b->Strength = b->Class->MaxStrength;
 
-				if (b->Unlimbo(cell, facing)) {
+				b->IsReadFromMap = true;
+				bool const placed = b->Unlimbo(cell, facing);
+				b->IsReadFromMap = false;
+				if (placed) {
 
 					// A structure of a campaign map keeps the map's own repair setting.
 					if (Session.Type == GAME_NORMAL) {
@@ -9722,7 +9905,7 @@ void BuildingClass::Animation_AI(void)
 		End_Anim(BANIM_SPECIAL_TWO);
 	}
 
-	if (Class->IsRefinery) {
+	if (Class->IsRefinery && !Class->PhobosKeys.IsRefineryNormalActiveAnim) {
 		Update_Storage_Anims();
 	}
 
@@ -9769,7 +9952,7 @@ void BuildingClass::Animation_AI(void)
 			**	the building graphic before the last frame is replaced by the first frame of
 			**	the loop.
 			*/
-			if (Fetch_Stage() == ctrl->Start+ctrl->Count-1  || (ArchiveTarget == NULL && Class->UndeploysInto != NULL && Mission == MISSION_DECONSTRUCTION && Fetch_Stage() == (42-19))) {
+			if (Fetch_Stage() == ctrl->Start+ctrl->Count-1  || (ArchiveTarget == NULL && Class->UndeploysInto != NULL && Mission == MISSION_DECONSTRUCTION && Fetch_Stage() == Class->PhobosKeys.SellBuildupLength)) {
 				IsReadyToCommence = true;
 			}
 
@@ -9789,7 +9972,7 @@ void BuildingClass::Animation_AI(void)
 	}
 
 	if (Is_Turret_Equipped() || Class->IsHasChargeAnim) {
-		Set_Turret_Frame();
+		Set_Turret_Frame(true);
 	}
 
 	/*
@@ -9985,6 +10168,49 @@ void BuildingClass::Begin_Anim(BAnimType anim, bool damaged, int delay, bool gar
 }
 
 
+/// <summary>
+/// Starts the animation a factory shows as a unit leaves. The RoofProductionAnim keys (Phobos) replace ProductionAnim for
+/// one that leaves through the roof.
+/// </summary>
+/// <param name="through_roof">Does the unit leave through the roof?</param>
+void BuildingClass::Begin_Production_Anim(bool through_roof)
+{
+	bool const damaged = Is_Damaged_Art();
+	PhobosBuildingKeys const & keys = Class->PhobosKeys;
+	if (!through_roof || !keys.Has_Roof_Anim()) {
+		Begin_Anim(BANIM_PRODUCTION, damaged);
+		return;
+	}
+
+	AnimTypeClass const * type = keys.RoofAnim;
+	if (damaged && keys.RoofAnimDamaged != NULL) {
+		type = keys.RoofAnimDamaged;
+	}
+	if (Occupants.Count() > 0 && keys.RoofAnimGarrisoned != NULL) {
+		type = keys.RoofAnimGarrisoned;
+	}
+
+	// The animation is placed by the roof values, which the slot holds while it is created.
+	BuildingTypeClass::AnimDataType & slot = Class->AnimData[BANIM_PRODUCTION];
+	BuildingTypeClass::AnimDataType const plain = slot;
+	slot.Location.X = keys.RoofAnimX.value_or(slot.Location.X);
+	slot.Location.Y = keys.RoofAnimY.value_or(slot.Location.Y);
+	slot.YSort = keys.RoofAnimYSort.value_or(slot.YSort);
+	slot.ZAdjust = keys.RoofAnimZAdjust.value_or(slot.ZAdjust);
+	slot.Powered = keys.RoofAnimPowered.value_or(slot.Powered);
+	slot.PoweredLight = keys.RoofAnimPoweredLight.value_or(slot.PoweredLight);
+	slot.PoweredEffect = keys.RoofAnimPoweredEffect.value_or(slot.PoweredEffect);
+	slot.PoweredSpecial = keys.RoofAnimPoweredSpecial.value_or(slot.PoweredSpecial);
+	bool const needs_power = (Class->IsPowered && Class->Drain > 0 && (slot.Powered || slot.PoweredLight || slot.PoweredEffect)) || (Class->IsPoweredSpecial && slot.PoweredSpecial);
+	char const * const name = type != NULL ? type->Name() : plain.Anim;
+	if (name[0] != '\0' && (!needs_power || Is_Powered_On())) {
+		AUTOTEST_LOG("roof animation %s of %s at %d,%d frame %d\n", name, Class->Name(), slot.Location.X, slot.Location.Y, Frame);
+		Create_Anim(name, BANIM_PRODUCTION, damaged, 0);
+	}
+	slot = plain;
+}
+
+
 // Reference runs of Mental Omega's spawner structures (Strength 10, an ActiveAnim that damages them) show the building outliving
 // its delivery superweapon's 9-frame charge, so the active animation's first damage waits this many frames.
 static int const OPENING_DAMAGE_DELAY = 5;
@@ -10013,7 +10239,7 @@ int BuildingClass::Opening_Damage_Delay(void) const
 /// <param name="placed">True when placing the building (Grand_Opening). Placement garrisons only the idle and ACTIVE_ONE slots.</param>
 void BuildingClass::Begin_Opening_Anims(bool damaged, int delay, bool placed)
 {
-	if (Class->IsRefinery) {
+	if (Class->IsRefinery && !Class->PhobosKeys.IsRefineryNormalActiveAnim) {
 		Begin_Anim((BAnimType)(BANIM_ACTIVE_ONE + Storage_Anim_Level()), damaged, delay, !placed);
 		return;
 	}
@@ -10884,6 +11110,10 @@ bool BuildingClass::Can_Bunker(FootClass const * object) const
 /// </summary>
 bool BuildingClass::Is_Bunkerable(FootClass const * object)
 {
+	// BunkerableAnyway (Phobos) lets a Bunkerable vehicle in without a turret or weapon, and a hovering one.
+	if (object != NULL && object->RTTI == RTTI_UNIT && object->TClass->IsBunkerable && object->TClass->IsBunkerableAnyway) {
+		return(object->ParasiteEatingMe == NULL);
+	}
 	return(object != NULL && object->RTTI == RTTI_UNIT && object->TClass->IsBunkerable && object->TClass->IsTurretEquipped && object->TClass->Speed != SPEED_HOVER &&
 		object->Get_Class_Weapon_Data(0)->Weapon != NULL && object->ParasiteEatingMe == NULL);
 }
@@ -10995,7 +11225,7 @@ void BuildingClass::Update_Bunker(void)
 			unit->Assign_Mission(MISSION_GUARD);
 			unit->Commence();
 			// gamemd plays the walls sounds at the structure's position, not its centre (0x45936F, 0x4594C8, 0x45960D).
-			Sound_Effect(Rule->BunkerWallsUpSound, PositionCoord);
+			Sound_Effect(Class->PhobosKeys.BunkerWallsUpSound != VOC_NONE ? Class->PhobosKeys.BunkerWallsUpSound : Rule->BunkerWallsUpSound, PositionCoord);
 			Mark(MARK_CHANGE);
 			break;
 
@@ -11042,7 +11272,7 @@ void BuildingClass::Empty_Bunker(void)
 	TechnoClass * leaving = BunkerLinkedItem;
 	Unload_Bunker();
 	Bunker_Walls_Down_Anims();
-	Sound_Effect(Rule->BunkerWallsDownSound, PositionCoord);
+	Sound_Effect(Class->PhobosKeys.BunkerWallsDownSound != VOC_NONE ? Class->PhobosKeys.BunkerWallsDownSound : Rule->BunkerWallsDownSound, PositionCoord);
 	Assign_Mission(MISSION_GUARD);
 	if (leaving != NULL && leaving->RTTI == RTTI_UNIT) {
 		Cell const outside = Map.Nearby_Location(PositionCell + Cell(-1, 1), leaving->TClass->Speed);
@@ -11070,7 +11300,7 @@ void BuildingClass::Bunker_Down(void)
 	}
 	Assign_Mission(MISSION_GUARD);
 	Bunker_Walls_Down_Anims();
-	Sound_Effect(Rule->BunkerWallsDownSound, PositionCoord);
+	Sound_Effect(Class->PhobosKeys.BunkerWallsDownSound != VOC_NONE ? Class->PhobosKeys.BunkerWallsDownSound : Rule->BunkerWallsDownSound, PositionCoord);
 	Mark(MARK_CHANGE);
 }
 
@@ -11444,10 +11674,11 @@ static T * First_Type_Named(DynamicVectorClass<T *> const & types, char const * 
 void BuildingClass::Grind(FootClass * object)
 {
 	// The ground object's death voice (heard only by its owner) and death sound play first, as gamemd's UnitClass and InfantryClass grinder entry does.
-	if (object->TClass->VoiceDie.Count() > 0 && object->House->Is_Player_Control()) {
+	bool const die_sound = Class->PhobosKeys.IsGrindingPlayDieSound;
+	if (die_sound && object->TClass->VoiceDie.Count() > 0 && object->House->Is_Player_Control()) {
 		Unit_Voice_Effect((VocType)object->TClass->VoiceDie.Pick(NonCriticalRandomNumber()), object->Get_Coord());
 	}
-	if (object->TClass->DieSound.Count() > 0) {
+	if (die_sound && object->TClass->DieSound.Count() > 0) {
 		Sound_Effect((VocType)object->TClass->DieSound.Pick(NonCriticalRandomNumber()), object->Get_Coord());
 	}
 
@@ -11510,7 +11741,9 @@ void BuildingClass::Grind(FootClass * object)
 		}
 	}
 
-	Sound_Effect(Rule->EnterGrinderSound, object->Center_Coord());
+	if (!After_Grinding(*this, *object, refund)) {
+		Sound_Effect(Rule->EnterGrinderSound, object->Center_Coord());
+	}
 	if (Anims[BANIM_ACTIVE_ONE] != NULL) {
 		End_Anim(BANIM_ACTIVE_ONE);
 		Begin_Anim(BANIM_SPECIAL_ONE, Is_Damaged_Art());
@@ -11981,7 +12214,7 @@ bool BuildingClass::Can_Repair(void) const
 /// <param name="upgrader">The house that wishes to install the upgrade.</param>
 bool BuildingClass::Can_Upgrade(BuildingTypeClass const * upgrade, HouseClass const * upgrader) const
 {
-	if (upgrader != House || stricmp(upgrade->PowersUpBuilding, Class->IniName)) {
+	if (!Phobos_House_Allowed(upgrade->PhobosKeys.UpgradedOwner, upgrader, House) || !upgrade->Is_Upgrade_For(*Class)) {
 		goto failed;
 	}
 
@@ -12718,6 +12951,11 @@ void BuildingClass::Serialize(SaveStreamClass & stream)
 	if (stream.Revision() >= COMPUTER_AI_REVISION) {
 		stream.Serialize(EMPulseTarget);
 	}
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(IsLimboDelivered);
+		stream.Serialize(LimboID);
+		stream.Serialize(PhobosState);
+	}
 	if (stream.Is_Loading()) {
 		IsShieldTinted = false;
 		Forget_Anim_Writes();
@@ -13194,7 +13432,7 @@ bool BuildingClass::Is_Powered_On(void) const
 	**	0x4555D0). The rule applies to every structure with a drain, whatever its TogglePower.
 	*/
 	bool const short_of_power = Class->IsPowered && Class->Drain > 0 && House->Power_Fraction() < 1.0 && !House->Battery_Affects(Class, false);
-	if ((!IsOn || short_of_power) && Overpowerer_Count() < 2) {
+	if ((!IsOn || short_of_power) && (Class->PhobosKeys.OverpowerKeepOnline < 0 || Overpower_Level() < Class->PhobosKeys.OverpowerKeepOnline)) {
 		return(false);
 	}
 	if (StunDuration > 0) {
@@ -14098,6 +14336,15 @@ void BuildingClass::Custom_Spy_Effect(HouseClass * house, bool victim, bool spy)
 		}
 	}
 
+	// SpyEffect.VictimSuperWeapon and SpyEffect.InfiltratorSuperWeapon (Phobos) go off at the structure at once.
+	Cell const center = Center_Coord().As_Cell();
+	if (Class->PhobosKeys.SpyVictimSuperWeapon != SUPER_NONE) {
+		House->SuperWeapon[Class->PhobosKeys.SpyVictimSuperWeapon]->Launch_And_Keep_Charge(center, House == PlayerPtr);
+	}
+	if (Class->PhobosKeys.SpyInfiltratorSuperWeapon != SUPER_NONE) {
+		house->SuperWeapon[Class->PhobosKeys.SpyInfiltratorSuperWeapon]->Launch_And_Keep_Charge(center, house == PlayerPtr);
+	}
+
 	if (Class->IsSpyRevealRadar && Class->IsRadar) {
 		RadarRevealedTo.Set(house);
 		House->Update_Units_Revealed_To();
@@ -14872,48 +15119,53 @@ bool BuildingClass::Is_Prism_Firer(void) const
 
 
 /// <summary>
-/// Counts the infantry charging this structure (the list BuildingClass::Overpowerers holds in
-/// gamemd): those targeting it from within range with an ElectricAssault second weapon whose
-/// house is this structure's or an ally of it.
+/// Adds up the ElectricAssaultLevel (Phobos, 1 without the key) of the infantry charging this structure (the list
+/// BuildingClass::Overpowerers holds in gamemd): those targeting it from within range with an ElectricAssault second
+/// weapon whose house is this structure's or an ally of it.
 /// </summary>
-int BuildingClass::Overpowerer_Count(void) const
+int BuildingClass::Overpower_Level(void) const
 {
-	auto Overpowers = [this](InfantryClass const * infantry) {
+	auto Charge_Of = [this](InfantryClass const * infantry) {
 		if (infantry->TarCom != this || infantry->IsInLimbo || infantry->Strength <= 0) {
-			return(false);
+			return(0);
 		}
 		WeaponTypeClass const * weapon = infantry->Get_Class_Weapon_Data(1)->Weapon;
 		if (weapon == NULL || weapon->WarheadPtr == NULL || !weapon->WarheadPtr->IsElectricAssault || (infantry->House != House && !infantry->House->Is_Ally(House))) {
-			return(false);
+			return(0);
 		}
 		// gamemd lists a soldier once its charge arrives (BulletClass::Detonate, 0x469210), so one on its way or one whose weapon the armor refuses is not counted.
-		return(weapon->WarheadPtr->Can_Force_Fire(Class->Armor) && infantry->In_Range(const_cast<BuildingClass *>(this), 1));
+		bool const arrives = weapon->WarheadPtr->Can_Force_Fire(Class->Armor) && infantry->In_Range(const_cast<BuildingClass *>(this), 1);
+		return(arrives ? weapon->WarheadPtr->ElectricAssaultLevel : 0);
 	};
 
 	// Only infantry overpower, and Infantry holds the same soldiers as Technos.
-	auto Count_Of_All = [&Overpowers](void) {
-		return((int)std::count_if(Infantry.begin(), Infantry.end(), Overpowers));
+	auto Level_Of_All = [&Charge_Of](void) {
+		int level = 0;
+		for (InfantryClass const * infantry : Infantry) {
+			level += Charge_Of(infantry);
+		}
+		return(level);
 	};
 	if (!Referrers_Drive_Removals()) {
-		return(Count_Of_All());
+		return(Level_Of_All());
 	}
 
 	// A soldier that targets this structure is on its referrer list, so the list is asked when it is whole.
 	// OPENYR_OVERPOWER_CHECK=1 counts over every soldier as well and logs "OVERPOWER CHECK DIFFERENCE".
-	int count = 0;
+	int level = 0;
 	std::vector<ReferrerEntry> const * const holders = Referrers_Of(this);
 	if (holders != NULL) {
 		for (ReferrerEntry const & entry : *holders) {
-			if (entry.Holder->Fetch_RTTI() == RTTI_INFANTRY && Overpowers(static_cast<InfantryClass const *>(entry.Holder))) {
-				count++;
+			if (entry.Holder->Fetch_RTTI() == RTTI_INFANTRY) {
+				level += Charge_Of(static_cast<InfantryClass const *>(entry.Holder));
 			}
 		}
 	}
 	static bool const checked = Environment_Is_Set("OPENYR_OVERPOWER_CHECK");
-	if (checked && count != Count_Of_All()) {
+	if (checked && level != Level_Of_All()) {
 		DebugString("OVERPOWER CHECK DIFFERENCE at %s frame %d\n", Class->Name(), Frame);
 	}
-	return(count);
+	return(level);
 }
 
 

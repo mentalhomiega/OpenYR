@@ -1,0 +1,13 @@
+; AISetBaseCenter=no and AIForbidConYard=yes (Phobos), with the rules in tests/autotest/phobos-ai-fixed-base/.
+; Expected:
+;   the Africans unfold the AMCV at 51,51 beside their first yard: "base center of Africans stays with 2 yards".
+;   once NACNST is gone, no BUILDTRACE line starts another one, and the plan goes on with NAREFN. Without the key it starts one at 904 and again at 2400.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-ai-fixed-base.txt -Mods src-agent150/tests/autotest/phobos-ai-fixed-base -Seconds 120 -Uncapped -Filter "BUILDTRACE|AUTOTEST *(base center|no yard|kill|census)|Exception"
+10 buildtrace 1
+20 reveal
+300 enemy AMCV 51 51
+400 unitstate AMCV
+890 census
+900 kill NACNST
+3400 census
+3401 quit

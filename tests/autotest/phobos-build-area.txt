@@ -1,0 +1,34 @@
+; Adjacent.Allowed, Adjacent.Disallowed, Adjacent.Disallowed.Prohibit, NoBuildAreaOnBuildup and PowersUp.Owner (Phobos), with the rules in
+; tests/autotest/phobos-build-area/. "queued" is a legal place.
+; Expected:
+;   GAPILE goes only beside the power plant: 66,53 queued, 64,50 (beside the yard) not legal.
+;   GAPILL stays 5 cells away from a power plant: 60,48 queued, 64,51 not legal.
+;   NASAM does not count a power plant as a neighbour: 60,48 and 64,51 queued, 69,57 not legal.
+;   PsUpgrade goes on the barracks at 56,40 and on the enemy pill box at 70,40, not on the yard at 60,50. Frame 215 shows its power with the Africans.
+;   GAPOWR at 72,62 is not legal at 220, while its only neighbour is building up, and queued at 400.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-build-area.txt -Mods src-agent150/tests/autotest/phobos-build-area -Seconds 120 -Uncapped -Filter "AUTOTEST *(own|enemy|place|produce|house A)|Exception"
+20 reveal
+30 own GACNST 60 50
+31 own GAPOWR 66 56
+32 credits 20000
+36 placeat GAPILE 66 53
+37 placeat GAPILE 64 50
+45 placeat GAPILL 60 48
+46 placeat GAPILL 64 51
+50 placeat NASAM 60 48
+51 placeat NASAM 64 51
+52 placeat NASAM 69 57
+60 own GAPILE 56 40
+61 enemy GAPILL 70 40
+70 placeat PsUpgrade 56 40
+71 placeat PsUpgrade 70 40
+72 placeat PsUpgrade 60 50
+73 houses
+80 produce PsUpgrade
+100 produce GAPOWR
+200 placeat PsUpgrade 70 40
+210 placeat GAPOWR 69 58
+215 houses
+220 placeat GAPOWR 72 62
+400 placeat GAPOWR 72 62
+410 quit

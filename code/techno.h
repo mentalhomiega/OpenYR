@@ -1112,7 +1112,7 @@ class TechnoClass :	public RadioClass,
 		/*
 		**	AI.
 		*/
-		virtual void Renovate(void);
+		virtual void Renovate(InfantryTypeClass const * engineer = NULL);
 		virtual void AI(void) override;
 		virtual bool Revealed(HouseClass * house) override;
 		virtual RadioMessageType Receive_Message(RadioClass * from, RadioMessageType message, intptr_t & param) override;

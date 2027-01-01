@@ -44,6 +44,16 @@ PATTERN_SCOPES = [
     # its outline, numbered from 0 up to Foundation.X * Foundation.Y and FoundationOutline.Length.
     ("Foundation.{0-}", "art.ini", "@image", ["BuildingType"], "point (x,y)"),
     ("FoundationOutline.{0-}", "art.ini", "@image", ["BuildingType"], "point (x,y)"),
+    # PhobosSuperKeys::Read and TypeConvertRules::Read: a list of weights for each roll, and a pair of types for each number.
+    ("LimboDelivery.RandomWeights{0-}", "rules.ini", "*", ["SuperWeaponType"], "string"),
+    ("SW.Link.RandomWeights{0-}", "rules.ini", "*", ["SuperWeaponType"], "string"),
+    ("SW.Next.RandomWeights{0-}", "rules.ini", "*", ["SuperWeaponType"], "string"),
+    ("Convert{0-}.From", "rules.ini", "*", ["SuperWeaponType"], "string"),
+    ("Convert{0-}.To", "rules.ini", "*", ["SuperWeaponType"], "string"),
+    ("Convert{0-}.AffectsHouse", "rules.ini", "*", ["SuperWeaponType"], "string"),
+    ("Convert{0-}.AffectedHouses", "rules.ini", "*", ["SuperWeaponType"], "string"),
+    # PhobosBuildingKeys::Read: a facing for each dock, up to NumberOfDocks.
+    ("AircraftDockingDir{0-}", "rules.ini", "*", ["BuildingType"], "integer"),
     # TechnoTypeClass::Read_Insignia_INI: a key for each rank.
     ("Insignia.Rookie", "rules.ini", "*", TECHNO_KINDS, "string"),
     ("Insignia.Veteran", "rules.ini", "*", TECHNO_KINDS, "string"),

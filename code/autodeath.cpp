@@ -24,6 +24,7 @@
 #include "house.h"
 #include "houstype.h"
 #include "infantry.h"
+#include "limbobuilding.h"
 #include "phobostarget.h"
 #include "rules.h"
 #include "techno.h"
@@ -160,6 +161,10 @@ void Remove_Quietly(TechnoClass * techno)
 
 bool End(TechnoClass * techno, AutoDeathRules const & rules)
 {
+	if (BuildingClass * const given = techno->As_BuildingClass(); given != NULL && given->IsLimboDelivered) {
+		Remove_Limbo_Delivered(*given);
+		return(true);
+	}
 	AUTOTEST_LOG("autodeath %s of %s behavior %d limbo %d frame %d\n", techno->TClass->Name(), techno->House->Class->Name(), rules.Behavior, (int)techno->IsInLimbo, (int)Frame);
 	if (techno->IsInLimbo) {
 		Remove_Quietly(techno);
@@ -253,7 +258,8 @@ void AutoDeath_Limbo_AI(void)
 	// removal shortened the list.
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
-		if (techno == NULL || !techno->IsInLimbo || !techno->IsAutoDeathTracked || techno->Transporter == NULL) {
+		if (techno == NULL || !techno->IsInLimbo || !techno->IsAutoDeathTracked || !techno->IsActive
+				|| (techno->Transporter == NULL && (techno->RTTI != RTTI_BUILDING || !static_cast<BuildingClass *>(techno)->IsLimboDelivered))) {
 			continue;
 		}
 		if (AutoDeath_AI(techno)) {

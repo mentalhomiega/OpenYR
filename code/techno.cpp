@@ -227,6 +227,7 @@
 #include "tag.h"
 #include "team.h"
 #include "techtype.h"
+#include "typeconvert.h"
 #include "tracker.h"
 #include "uicontrol.h"
 #include "unit.h"
@@ -1414,6 +1415,11 @@ RadioMessageType TechnoClass::Receive_Message(RadioClass * from, RadioMessageTyp
 				int cost = TClass->Repair_Cost();
 				int step = TClass->Repair_Step();
 				step = std::max(step, 1);
+				if (from->RTTI == RTTI_BUILDING) {
+					RepairStepType const by_building = Repair_Step_By(*static_cast<BuildingClass const *>(from), *this, step, cost);
+					step = by_building.Step;
+					cost = by_building.Cost;
+				}
 
 				/*
 				**	If there is sufficient money to repair the unit one step, then do so.
@@ -6001,16 +6007,20 @@ int TechnoClass::Rearm_Delay(int which) const
 			delay = VeteranRules::Multiplied(delay, Rule->VeteranROF);
 		}
 
-		if (Is_Bunkered() && Rule->BunkerROFMultiplier != 0) {
-			delay = (int)(delay / Rule->BunkerROFMultiplier);
+		if (Is_Bunkered()) {
+			double const multiplier = Bunker_Multiplier(*this, &PhobosBuildingKeys::BunkerROFMultiplier, Rule->BunkerROFMultiplier);
+			if (multiplier != 0) {
+				delay = (int)(delay / multiplier);
+			}
 		}
 
 		// A garrison fires faster the more occupants it has, as TechnoClass::GetROF (0x6FCFA0) works it out.
 		BuildingClass const * garrison = RTTI == RTTI_BUILDING ? static_cast<BuildingClass const *>(this) : NULL;
 		if (garrison != NULL && garrison->Can_Occupy_Fire()) {
 			delay /= garrison->Occupants.Count();
-			if (Rule->OccupyROFMultiplier > 0) {
-				delay = (int)(delay / Rule->OccupyROFMultiplier);
+			double const multiplier = garrison->Class->PhobosKeys.OccupyROFMultiplier.value_or(Rule->OccupyROFMultiplier);
+			if (multiplier > 0) {
+				delay = (int)(delay / multiplier);
 			}
 		}
 		return(delay);
@@ -6230,11 +6240,11 @@ int TechnoClass::Fire_Damage(WeaponTypeClass const * weapon) const
 			firepower = VeteranRules::Multiplied(firepower, Rule->VeteranCombat);
 		}
 		if (Is_Bunkered()) {
-			firepower = (int)(firepower * Rule->BunkerDamageMultiplier);
+			firepower = (int)(firepower * Bunker_Multiplier(*this, &PhobosBuildingKeys::BunkerDamageMultiplier, Rule->BunkerDamageMultiplier));
 		}
 	}
 	if (Is_Firing_Garrison()) {
-		firepower = (int)(firepower * Rule->OccupyDamageMultiplier);
+		firepower = (int)(firepower * static_cast<BuildingClass const *>(this)->Class->PhobosKeys.OccupyDamageMultiplier.value_or(Rule->OccupyDamageMultiplier));
 	}
 	if (IsInOpenToppedTransport) {
 		// The transport's OpenTopped.DamageMultiplier and the passenger's OpenTransport.DamageMultiplier both apply (Phobos).
@@ -7852,11 +7862,11 @@ bool TechnoClass::Restore_Mission(void)
  * HISTORY:                                                                                    *
  *   04/15/1996 BWG : Created.                                                                 *
  *=============================================================================================*/
-void TechnoClass::Renovate(void)
+void TechnoClass::Renovate(InfantryTypeClass const * engineer)
 {
 	Mark(MARK_CHANGE);
 	bool const damaged = Strength < TClass->MaxStrength;
-	Strength = TClass->MaxStrength;
+	Strength = engineer == NULL ? TClass->MaxStrength : PhobosRules::Engineer_Repaired(Strength, TClass->MaxStrength, TClass->EngineerRepairAmount, engineer->EngineerRepairAmount);
 	EstimatedHealth = Strength;
 	if (RTTI == RTTI_BUILDING) {
 		((BuildingClass *)this)->Repair(0);
@@ -7864,7 +7874,8 @@ void TechnoClass::Renovate(void)
 
 		// An engineer reaching a structure that is already whole is not an OnFinishRepair call (0x701410), so it makes no sound.
 		if (damaged) {
-			Sound_Effect(Rule->BuildingRepairedSound, Center_Coord());
+			VocType const own = ((BuildingClass *)this)->Class->PhobosKeys.BuildingRepairedSound;
+			Sound_Effect(own != VOC_NONE ? own : Rule->BuildingRepairedSound, Center_Coord());
 		}
 	}
 }
@@ -8526,21 +8537,7 @@ void TechnoClass::Convert_On_Promotion(int rank)
 		return;
 	}
 
-	bool converted = false;
-	switch (RTTI) {
-		case RTTI_UNIT:
-			converted = static_cast<UnitClass *>(this)->Convert_To(static_cast<UnitTypeClass const *>(to));
-			break;
-		case RTTI_INFANTRY:
-			converted = static_cast<InfantryClass *>(this)->Convert_To(static_cast<InfantryTypeClass const *>(to));
-			break;
-		case RTTI_AIRCRAFT:
-			converted = static_cast<AircraftClass *>(this)->Convert_To(static_cast<AircraftTypeClass const *>(to));
-			break;
-		default:
-			break;
-	}
-	if (converted && experience != 0.0) {
+	if (Is_Foot() && Convert_Foot(static_cast<FootClass *>(this), to) && experience != 0.0) {
 		Veterancy.Experience = std::max(0.0, Veterancy.Experience + experience);
 	}
 }
@@ -8677,7 +8674,8 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 	}
 
 	// A hit that does not change the object's condition plays its DamageSound (TechnoClass::ReceiveDamage, 0x701900).
-	if (result == RESULT_LIGHT && TClass->DamageSound != VOC_NONE) {
+	bool const is_silent = RTTI == RTTI_BUILDING && static_cast<BuildingClass const *>(this)->Class->PhobosKeys.IsDamageSoundDisabled;
+	if (result == RESULT_LIGHT && TClass->DamageSound != VOC_NONE && !is_silent) {
 		Sound_Effect(TClass->DamageSound, PositionCoord);
 	}
 

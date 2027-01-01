@@ -95,7 +95,7 @@ class SuperClass : public AbstractClass
 		bool Is_Present(void) const {return(IsPresent);}
 		bool Is_Virtual_Charging(void) const {return(IsVirtualCharging);}
 		bool Is_Charged(void) const {return(IsReady);}
-		bool Is_Suspended(void) const {return(IsSuspended);}
+		bool Is_Suspended(void) const {return(IsSuspended || PulseHolder != -1);}
 		bool Should_Flash_Tab(void) const;
 		bool Became_Ready_Last_Frame(void) const;
 		bool Is_Timer_Visible_To(HouseClass const * viewer) const;
@@ -130,6 +130,9 @@ class SuperClass : public AbstractClass
 		void Show_Message(std::string const & label) const;
 		void Play_Target_Effects(Cell const & cell) const;
 		void Play_Activation_Sound(Cell const & cell, VocType stock) const;
+		// EMPulse.SuspendOthers: the type number of the EMPulse weapon this one waits for, or -1. Its charge goes on meanwhile.
+		int Pulse_Holder(void) const {return(PulseHolder);}
+		void Hold_For_Pulse(int type) {PulseHolder = type;}
 		void Generic_Warhead(Cell const & cell) const;
 		void Unit_Delivery(Cell const & cell) const;
 		void Sonar_Pulse(Cell const & cell) const;
@@ -195,6 +198,8 @@ class SuperClass : public AbstractClass
 		// How many times the house has fired this weapon (SW.Shots), and whether it was ever enabled (SW.InitialReady).
 		int ShotsFired = 0;
 		bool WasEnabled = false;
+
+		int PulseHolder = -1;
 
 		// SW.VirtualCharge: the weapon lost its cameo but keeps its charge, and the cameo takes it back when it returns.
 		bool IsVirtualCharging = false;

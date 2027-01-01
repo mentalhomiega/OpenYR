@@ -129,6 +129,69 @@ void Test_Extra_Warhead_Lists(void)
 }
 
 
+void Test_Engineer_Repaired(void)
+{
+	using namespace PhobosRules;
+	Check(Engineer_Repaired(100, 1000, 0, 0) == 1000, "an engineer repairs everything by default");
+	Check(Engineer_Repaired(100, 1000, 250, 0) == 350, "a positive amount adds points");
+	Check(Engineer_Repaired(100, 1000, 0, -25) == 350, "a negative amount adds a percentage");
+	Check(Engineer_Repaired(100, 1000, 300, -25) == 350, "the lesser amount counts");
+	Check(Engineer_Repaired(900, 1000, 250, -25) == 1000, "the result stops at the full strength");
+}
+
+
+void Test_Turret_Frames(void)
+{
+	using namespace PhobosRules;
+	TurretFramesType frames;
+	TurretAnimType anim;
+	Check(frames.Is_Default() && anim.Frame(frames, 7, false, true) == 7, "a turret shows one frame for each facing by default");
+	anim.Start_Firing(frames, false);
+	Check(anim.FiringFrame == -1, "a turret without firing frames starts none");
+
+	frames.Idle = 2;
+	frames.LowPowerIdle = 1;
+	frames.Firing = 3;
+	frames.IdleRate = 2;
+	Check(anim.Frame(frames, 5, false, true) == 10 && anim.Frame(frames, 5, false, true) == 10 && anim.Frame(frames, 5, false, true) == 11, "idle frames change at IdleRate");
+	Check(anim.Frame(frames, 5, true, false) == 64 + 5, "the low power block follows the idle one");
+	anim.Start_Firing(frames, false);
+	Check(anim.Frame(frames, 5, false, true) == 96 + 15 && anim.Frame(frames, 5, false, true) == 96 + 16 && anim.Frame(frames, 5, false, true) == 96 + 17, "the firing block runs once");
+	Check(anim.FiringFrame == -1 && anim.Frame(frames, 5, false, true) == 10, "the idle frames start anew after the shot");
+}
+
+
+void Test_Damaged_Output(void)
+{
+	using namespace PhobosRules;
+	Check(Damaged_Output(200, 1.0, 0.5) == 100, "output follows health by default");
+	Check(Damaged_Output(200, 0.0, 0.5) == 200, "a factor of 0 keeps the full output");
+	Check(Damaged_Output(200, 0.5, 0.5) == 150, "half the output follows health");
+	Check(Damaged_Output(200, 2.0, 0.25) == 0, "the output does not go below 0");
+}
+
+
+void Test_Superweapon_Rolls(void)
+{
+	using namespace PhobosRules;
+	int const weights[] = {0, 3, 1};
+	Check(Dice_Index(weights, 0.0) == 1 && Dice_Index(weights, 0.74) == 1 && Dice_Index(weights, 0.75) == 2, "a throw lands on the weight that covers it");
+	Check(Dice_Index(weights, 1.0) == -1, "a throw of 1 picks nothing");
+	int const none[] = {0, 0};
+	Check(Dice_Index(none, 0.0) == -1, "weights of 0 pick nothing");
+
+	int throws = 0;
+	auto const half = [&throws] {throws++; return(0.5);};
+	std::vector<std::vector<int>> const lists = {{0, 0, 1}, {1}};
+	Check(Weighted_Rolls({}, {}, 3, half).empty() && throws == 0, "no weights, no throw");
+	Check(Weighted_Rolls({}, lists, 3, half) == std::vector<int>{2} && throws == 1, "without chances there is one sure roll");
+	std::vector<double> const chances = {1.0, 0.4, 0.5};
+	throws = 0;
+	Check(Weighted_Rolls(chances, lists, 3, half) == (std::vector<int>{2, 0}) && throws == 3, "each roll throws once, and the last list serves the rolls past it");
+	Check(Weighted_Rolls(chances, lists, 2, half) == std::vector<int>{0}, "a pick past the end of the list is dropped");
+}
+
+
 void Test_Area_Fire_Target(void)
 {
 	using namespace PhobosRules;
@@ -508,6 +571,10 @@ int main(void)
 	Test_Target_Filters();
 	Test_Set_Or();
 	Test_Area_Fire_Target();
+	Test_Engineer_Repaired();
+	Test_Turret_Frames();
+	Test_Damaged_Output();
+	Test_Superweapon_Rolls();
 	Test_Capture_Allowed();
 	Test_Extra_Warhead_Lists();
 	Test_AutoDeath();

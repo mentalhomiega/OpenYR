@@ -17,6 +17,7 @@
 
 #include "abstype.h"
 #include "suprkeys.h"
+#include "suprphobos.h"
 
 #include "action.hh"
 #include "mouse.hh"
@@ -226,6 +227,9 @@ class SuperWeaponTypeClass : public AbstractTypeClass
 		// The keys Ares adds to a superweapon (SW.*, Money.Amount, EVA.*, Message.*, Text.* and the per-behavior keys).
 		SuperWeaponKeys Keys;
 
+		// The keys Phobos adds to a superweapon (LimboDelivery.*, SW.Next, SW.Link, Detonate.*, Convert.* and others).
+		PhobosSuperKeys PhobosKeys;
+
 		// Does any superweapon type in the rules behave as a Battery? Power calculations skip their search when none does.
 		static bool BatteryTypesExist;
 
@@ -233,8 +237,8 @@ class SuperWeaponTypeClass : public AbstractTypeClass
 		// picks_empty_cell is true for a targeting mode that aims at empty ground, which SW.AIRequiresHouse does not apply to.
 		bool Fits_AI_Target(HouseClass const * house, Cell const & cell, bool picks_empty_cell = false) const;
 
-		// Is this weapon's Type a name the engine does not know, so that firing it does nothing?
-		bool Has_Unknown_Type(void) const {return(Type == SUPER_NONE);}
+		// Is this weapon's Type a name the engine does not know and do its Phobos keys add no effect, so that firing it does nothing?
+		bool Has_Unknown_Type(void) const {return(Type == SUPER_NONE && !PhobosKeys.Has_Effects());}
 };
 
 SuperWeaponType Special_From_Name(char const * name);

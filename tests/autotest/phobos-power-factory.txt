@@ -1,0 +1,41 @@
+; PowerPlantEnhancer, PowerPlant.DamageFactor, FactoryPlant and ExcludeFromMultipleFactoryBonus (Phobos), with the rules in
+; tests/autotest/phobos-power-factory/. GAPOWR makes 200.
+; Expected "house Americans ... power" and prices:
+;   40: 200. 60: 330, one PsBooster near the plant (200 * 1.5 + 30). 80: 510, two of them (200 * 1.5 * 1.5 + 60). 100: still 510, as the third is
+;   one too many. 120: 710, as a second plant 30 cells away gets nothing.
+;   140: the plants are at half health and lose a quarter of their own output, which the boosters' factor also raises.
+;   price HTNK falls with the first NAINDP and not with the second; price MTNK never changes.
+;   buildtime MTNK is the same with one GAWEAP and with two; that of E1 halves with the second GAPILE.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-power-factory.txt -Mods src-agent150/tests/autotest/phobos-power-factory -Seconds 120 -Uncapped -Filter "house Am|price|buildtime|Exception"
+20 reveal
+30 own GAPOWR 56 40
+40 houses
+50 own PsBooster 60 40
+60 houses
+70 own PsBooster 60 42
+80 houses
+90 own PsBooster 60 44
+100 houses
+110 own GAPOWR 70 70
+120 houses
+130 hurt GAPOWR 50
+140 houses
+150 price HTNK
+150 price MTNK
+155 own NAINDP 66 30
+160 price HTNK
+160 price MTNK
+165 own NAINDP 66 36
+170 price HTNK
+170 price MTNK
+180 own GAWEAP 60 50
+181 own GAPILE 70 58
+182 grantunit MTNK 66 44
+183 grantunit E1 66 46
+190 buildtime MTNK
+190 buildtime E1
+200 own GAWEAP 60 56
+201 own GAPILE 74 58
+210 buildtime MTNK
+210 buildtime E1
+220 quit

@@ -1283,7 +1283,7 @@ bool InfantryClass::Engineer_Arrival(TechnoClass * tech)
 			return(false);
 		}
 		if (tech->RTTI != RTTI_BUILDING || ((BuildingClass *)tech)->Class->IsEngineerRepairable || ((BuildingClass *)tech)->Class->IsMobileWar) {
-			tech->Renovate();
+			tech->Renovate(Class);
 		}
 	} else {
 		bool iscapturable = false;
@@ -1455,7 +1455,7 @@ bool InfantryClass::Transport_Arrival(void)
 
 	// A soldier on the eaten mission is ground up by the structure it reaches, ally or not (InfantryClass::UpdatePosition, 0x519746).
 	if (Mission == MISSION_EATEN && techno != NULL && techno->RTTI == RTTI_BUILDING && (NavCom == techno || TarCom == techno)
-		&& ((BuildingClass *)techno)->Class->IsGrinding && techno == Get_Cell_Ptr()->Cell_Building()) {
+		&& ((BuildingClass *)techno)->Class->IsGrinding && techno == Get_Cell_Ptr()->Cell_Building() && Grinder_Takes(*(BuildingClass *)techno, *this)) {
 		if (techno->Tag) {
 			techno->Tag->Spring(TEVENT_PLAYER_ENTERED, this);
 		}
@@ -1469,7 +1469,7 @@ bool InfantryClass::Transport_Arrival(void)
 		}
 		if (techno->RTTI == RTTI_BUILDING) {
 			// A grinder takes the soldier in for good.
-			if (((BuildingClass *)techno)->Class->IsGrinding && techno == Get_Cell_Ptr()->Cell_Building() && House->Is_Ally(techno)) {
+			if (((BuildingClass *)techno)->Class->IsGrinding && techno == Get_Cell_Ptr()->Cell_Building() && House->Is_Ally(techno) && Grinder_Takes(*(BuildingClass *)techno, *this)) {
 				((BuildingClass *)techno)->Grind(this);
 				return(true);
 			}
@@ -3733,7 +3733,7 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 					}
 					if (bldg->HealthRatio == Rule->ConditionGreen) {
 						if (bldg->Class->IsGrinding) {
-							return(bldg->House == House ? ACTION_ENTER : ACTION_NO_ENTER);
+							return(Offers_To_Grind(*bldg, *this) ? ACTION_ENTER : ACTION_NO_ENTER);
 						}
 						return(ACTION_NO_GREPAIR);
 					}
@@ -3757,7 +3757,7 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->IsGrinding && House->Is_Ally(object)) {
 		// Over an allied grinder gamemd shows the refused cursor (InfantryClass::MouseOverObject, 0x51E3B0). The enter and refuse answers
 		// belong to allied structures only, so an enemy grinder stays an ordinary target and the attack order stands.
-		return(((BuildingClass const *)object)->House == House ? ACTION_ENTER : ACTION_NO_ENTER);
+		return(Offers_To_Grind(*(BuildingClass const *)object, *this) ? ACTION_ENTER : ACTION_NO_ENTER);
 	}
 
 	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->Absorbs_Infantry() && House->Is_Ally(object)) {

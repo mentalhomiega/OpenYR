@@ -45,6 +45,10 @@ std::vector<int> Get_Int_Vector(CCINIClass const & ini, char const * section, ch
 std::vector<double> Get_Percent_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<double> const & fallback);
 std::vector<int> Get_Switch_List(CCINIClass const & ini, char const * section, char const * entry, std::vector<int> const & fallback);
 
+// Reads the weight lists of a family of keys such as SW.Next.RandomWeights and SW.Next.RandomWeights%d, one list for each
+// roll.
+std::vector<std::vector<int>> Get_Random_Weights(CCINIClass const & ini, char const * section, char const * entry, char const * format, std::vector<std::vector<int>> const & fallback);
+
 // Whether an affected-target list allows a cell, judged by its land type and whether an object stands on it. A bridge
 // over water counts as land unless bridge_is_land is cleared.
 bool Phobos_Cell_Allowed(CellClass const * cell, unsigned allowed, bool explicit_empty, bool bridge_is_land = true);

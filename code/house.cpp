@@ -172,6 +172,7 @@
 #include "ion.h"
 #include "language/language.h"
 #include "lightcon.h"
+#include "limbobuilding.h"
 #include "logic.h"
 #include "modlobby.h"
 #include "mono.h"
@@ -1111,7 +1112,7 @@ bool HouseClass::Is_Secret_Item(ObjectTypeClass const * type) const
 {
 	for (int index = 0; index < SecretLabs.Count(); index++) {
 		BuildingClass const * lab = SecretLabs[index];
-		if (lab->House == this && !lab->IsInLimbo && lab->Secret_Item() == type) {
+		if (lab->House == this && lab->Is_In_Service() && lab->Secret_Item() == type) {
 			return(true);
 		}
 	}
@@ -1886,6 +1887,12 @@ void HouseClass::AI(void)
 	if (/*IsBaseBuilding &&*/ AITimer == 0 && !Is_Human_Player() && !Class->IsMultiplayPassive) {
 		AITimer = Expert_AI();
 	}
+	if (Rule->PhobosKeys.AISuperWeaponDelay != INT_MIN && SuperWeaponTimer == 0 && !Is_Human_Player() && !Class->IsMultiplayPassive) {
+		SuperWeaponTimer = std::max(0, Rule->PhobosKeys.AISuperWeaponDelay);
+		if (Session.Type != GAME_NORMAL || IQ >= Rule->IQSuperWeapons) {
+			AI_Super_Weapons();
+		}
+	}
 
 //	if (!IsBaseBuilding && State == STATE_ENDGAME) {
 //		Fire_Sale();
@@ -2306,7 +2313,7 @@ void HouseClass::Apply_Academy(TechnoClass * techno) const
 	double best = 0.0;
 	for (int index = 0; index < Buildings.Count(); index++) {
 		BuildingClass const * const academy = Buildings[index];
-		if (academy->House != this || academy->IsInLimbo || !academy->IsActive) {
+		if (academy->House != this || !academy->Is_In_Service() || !academy->IsActive) {
 			continue;
 		}
 		BuildingTypeClass const * const data = academy->Class;
@@ -2342,7 +2349,7 @@ void HouseClass::Purified(int tiberium, TiberiumType slot)
 	int purifiers = 0;
 	for (int index = 0; index < Buildings.Count(); index++) {
 		BuildingClass const * building = Buildings[index];
-		if (building->House == this && building->Class->IsOrePurifier && !building->IsInLimbo) {
+		if (building->House == this && building->Class->IsOrePurifier && building->Is_In_Service()) {
 			purifiers++;
 		}
 	}
@@ -2452,10 +2459,20 @@ double HouseClass::Plant_Cost_Multiplier(TechnoTypeClass const * type) const
 		return(1.0);
 	}
 	double multiplier = 1.0;
+	std::vector<BuildingTypeClass const *> limited;
 	for (int index = 0; index < Buildings.Count(); index++) {
 		BuildingClass const * building = Buildings[index];
-		if (building->House == this && building->Class->IsFactoryPlant && !building->IsInLimbo && building->Strength > 0) {
+		if (building->House == this && building->Class->IsFactoryPlant && building->Is_In_Service() && building->Strength > 0) {
 			BuildingTypeClass const * plant = building->Class;
+			if (!plant->PhobosKeys.Makes_Cheaper(type)) {
+				continue;
+			}
+			if (plant->PhobosKeys.PlantMaxCount >= 0) {
+				if (std::count(limited.begin(), limited.end(), plant) >= plant->PhobosKeys.PlantMaxCount) {
+					continue;
+				}
+				limited.push_back(plant);
+			}
 			double const bonus[5] = {plant->InfantryCostBonus, plant->UnitsCostBonus, plant->AircraftCostBonus, plant->BuildingsCostBonus, plant->DefensesCostBonus};
 			multiplier *= bonus[category];
 		}
@@ -2485,7 +2502,7 @@ int HouseClass::Self_Heal_Points(bool infantry) const
 	int points = 0;
 	for (int index = 0; index < Buildings.Count(); index++) {
 		BuildingClass const * building = Buildings[index];
-		if (building->House == this && !building->IsInLimbo && building->Strength > 0) {
+		if (building->House == this && building->Is_In_Service() && building->Strength > 0) {
 			points += std::max(infantry ? building->Class->InfantryGainSelfHeal : building->Class->UnitsGainSelfHeal, 0);
 		}
 	}
@@ -4290,6 +4307,11 @@ static void Destroy_Selected(HouseClass * house, DestroyScope scope)
 	TechnoClass * last = NULL;
 	int index = 0;
 
+	// Nothing can hit a structure that is not on the map, so it goes without the shot the others die of.
+	if (scope == DESTROY_SCOPE_EVERYTHING || scope == DESTROY_SCOPE_BUILDINGS) {
+		Limbo_Kill_All(*house);
+	}
+
 	while (index < Technos.Count()) {
 		TechnoClass * techno = Technos[index];
 		bool const spared = scope == DESTROY_SCOPE_EVERYTHING && Leave_To_Civilians(techno, house);
@@ -5155,6 +5177,41 @@ Coord HouseClass::Starting_Coord_Or_Default(void) const
 }
 
 
+/// <summary>
+/// Moves the center of a computer player's base to the construction yard nearest to its start position, for a house with
+/// more than one (AIBiasSpawnCell, Phobos). A yard 362 cells or further from the start is not considered.
+/// </summary>
+void HouseClass::Center_Base_Near_Start(void)
+{
+	if (Session.Type == GAME_NORMAL || ConYards.Count() <= 1 || SpawnWaypoint < 0) {
+		return;
+	}
+	Cell const start = Scen->Get_Waypoint_Cell(SpawnWaypoint);
+	Cell nearest = start;
+	int shortest = 131072;
+	for (int index = 0; index < ConYards.Count(); index++) {
+		BuildingClass const * const yard = ConYards[index];
+		if (yard == NULL || !yard->IsActive || yard->Strength <= 0 || yard->IsInLimbo) {
+			continue;
+		}
+		Cell const cell = yard->PositionCoord.As_Cell();
+		int const x = cell.X - start.X;
+		int const y = cell.Y - start.Y;
+		if (x * x + y * y < shortest) {
+			shortest = x * x + y * y;
+			nearest = cell;
+		}
+	}
+	if (nearest != start && BaseSpawnCell != nearest) {
+		AUTOTEST_LOG("base center of %s moves to %d,%d frame %d\n", Class->Name(), (int)nearest.X, (int)nearest.Y, Frame);
+	}
+	if (nearest != start) {
+		BaseSpawnCell = nearest;
+		Center = Coord(nearest, 0);
+	}
+}
+
+
 /***********************************************************************************************
  * HouseClass::Expert_AI -- Handles expert AI processing.                                      *
  *                                                                                             *
@@ -5178,6 +5235,10 @@ int HouseClass::Expert_AI(void)
 
 	if (Is_Improved_AI()) {
 		Remember_Enemy_Force(true);
+	}
+
+	if (Rule->PhobosKeys.IsAIBiasSpawnCell) {
+		Center_Base_Near_Start();
 	}
 
 	/*
@@ -5229,7 +5290,7 @@ int HouseClass::Expert_AI(void)
 		Enemy = main_enemy != NULL ? static_cast<HousesType>(main_enemy->HeapID) : HOUSE_NONE;
 	}
 
-	if (Session.Type != GAME_NORMAL || IQ >= Rule->IQSuperWeapons) {
+	if (Rule->PhobosKeys.AISuperWeaponDelay == INT_MIN && (Session.Type != GAME_NORMAL || IQ >= Rule->IQSuperWeapons)) {
 		AI_Super_Weapons();
 	}
 
@@ -5632,6 +5693,11 @@ bool HouseClass::AI_Raise_Money(UrgencyType urgency)
 /// last took damage. The campaign never waits.
 bool HouseClass::Can_Replace_Node(int index) const
 {
+	// With AIForbidConYard (Phobos) a yard that was lost or refused is not tried again.
+	if (Rule->PhobosKeys.IsAIForbidConYard && Base.Nodes[index].Placed && Base.Nodes[index].Type >= STRUCT_FIRST && BuildingTypes[Base.Nodes[index].Type]->IsConstructionYard) {
+		return(false);
+	}
+
 	if (Session.Type == GAME_NORMAL) {
 		return(true);
 	}
@@ -5973,7 +6039,7 @@ int HouseClass::AI_Building(void)
 
 		if (existing_building == NULL) {
 			node->CellID = Cell(0, 0);
-		} else if (existing_building->Class != powerup) {
+		} else if (existing_building->Class != powerup && !b->Is_Upgrade_For(*existing_building->Class)) {
 			node->CellID = Cell(0, 0);
 		} else if (existing_building->Class->PowersUpToLevel == -1 && existing_building->UpgradeLevel >= existing_building->Class->Upgrades || existing_building->Class->PowersUpToLevel > 0 && existing_building->UpgradeLevel > 0) {
 			node->CellID = Cell(0, 0);
@@ -6448,6 +6514,9 @@ void HouseClass::Tracking_Remove(TechnoClass * techno)
 	CounterClass * const owned = Owned_Tally(*this, techno);
 	if (owned != NULL && techno->TClass != NULL) {
 		owned->Decrement(techno->TClass->Fetch_Heap_ID());
+		if (PhobosSuperKeys::Counts_For_Weapons(techno->TClass)) {
+			IsRecalcNeeded = true;
+		}
 	}
 
 	// Insignificant and DontScore types are not counted as owned (HouseClass::RemoveTracking, 0x4FF550).
@@ -6510,6 +6579,9 @@ void HouseClass::Tracking_Add(TechnoClass * techno)
 	CounterClass * const owned = Owned_Tally(*this, techno);
 	if (owned != NULL && techno->TClass != NULL) {
 		owned->Increment(techno->TClass->Fetch_Heap_ID());
+		if (PhobosSuperKeys::Counts_For_Weapons(techno->TClass)) {
+			IsRecalcNeeded = true;
+		}
 	}
 
 	// Insignificant and DontScore types are not counted as owned (HouseClass::AddTracking, 0x4FF700).
@@ -7538,6 +7610,11 @@ bool HouseClass::Place_Scenario_Building(BuildingTypeClass const * type, Cell co
 void HouseClass::Start_Computer_Base(BuildingClass const & yard)
 {
 	if (Is_Human_Player() || !yard.Class->IsConstructionYard || Session.Type == GAME_NORMAL) {
+		return;
+	}
+	// AISetBaseCenter=no (Phobos) leaves the base where it is for a further yard.
+	if (!Rule->PhobosKeys.IsAISetBaseCenter && ConYards.Count() > 1) {
+		AUTOTEST_LOG("base center of %s stays with %d yards frame %d\n", Class->Name(), ConYards.Count(), Frame);
 		return;
 	}
 	Cell center = yard.PositionCoord.As_Cell();
@@ -8878,6 +8955,9 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 		RecentEnemyForce = EnemyForceType();
 		RecentBaseLosses = {};
 	}
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(SuperWeaponTimer);
+	}
 }
 
 
@@ -9243,7 +9323,7 @@ bool HouseClass::Is_Acted_Tower(BuildingTypeClass const * type) const
 static void Keep_Upgrades_Of(DynamicVectorClass<BuildingTypeClass *> & defenses, BuildingTypeClass const * tower)
 {
 	for (int index = defenses.Count() - 1; index >= 0; index--) {
-		if (stricmp(defenses[index]->PowersUpBuilding, tower->Name()) != 0) {
+		if (!defenses[index]->Is_Upgrade_For(*tower)) {
 			defenses.Delete_Index(index);
 		}
 	}
@@ -9992,19 +10072,13 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 /// none.</returns>
 Cell HouseClass::Where_To_Place_Upgrade(BuildingTypeClass const * upgrade) const
 {
-	StructType upgradee_id = BuildingTypeClass::From_Name(upgrade->PowersUpBuilding);
-	if (upgradee_id == STRUCT_NONE) {
-		return(Cell(0, 0));
-	}
-
-	BuildingTypeClass const * upgradee_type = BuildingTypes[upgradee_id];
 	BuildingClass * upgradee = NULL;
-	int upgrade_level = upgradee_type->Upgrades + 10;
+	int upgrade_level = INT_MAX;
 	bool anyslot = upgrade->PowersUpToLevel == -1;
 
 	for (int i = 0; i < Buildings.Count(); i++) {
 		BuildingClass * b = Buildings[i];
-		if (b->House == this && b->Class == upgradee_type && b->Can_Upgrade(upgrade, this)) {
+		if (b->House == this && b->Can_Upgrade(upgrade, this)) {
 			if (anyslot && upgrade_level > b->UpgradeLevel || !anyslot && b->UpgradeLevel == 0) {
 				upgrade_level = b->UpgradeLevel;
 				upgradee = b;
@@ -11114,7 +11188,7 @@ void HouseClass::Recalc_Power_Drain(void)
 
 	for (int i = 0; i < Buildings.Count(); i++) {
 		BuildingClass * b = Buildings[i];
-		if (b && b->House == this && !b->IsInLimbo && b->IsDown) {
+		if (b && b->House == this && b->Is_In_Service() && b->IsDown) {
 			if (Is_Player_Control() && !b->DiscoveredBy[PlayerPtr] && Session.Type == GAME_NORMAL) continue;
 			Power += Buildings[i]->Power_Output();
 			Drain += b->Power_Drain();
@@ -11183,7 +11257,7 @@ void HouseClass::Recalc_Radar_Availability(void)
 			} else if (Power >= Drain) {
 				for (int i = 0; i < Buildings.Count(); i++) {
 					BuildingClass * b = Buildings[i];
-					if (b && b->House == this && b->IsOn && b->Class->IsRadar && !b->IsInLimbo && b->IsDown && !b->Is_Radar_Jammed()) {
+					if (b && b->House == this && b->IsOn && b->Class->IsRadar && b->Is_In_Service() && b->IsDown && !b->Is_Radar_Jammed()) {
 						if (Is_Player_Control() && !b->DiscoveredBy[PlayerPtr] && Session.Type == GAME_NORMAL) continue;
 						if (b->CurrentMission != MISSION_DECONSTRUCTION && b->MissionQueue != MISSION_DECONSTRUCTION) {
 							if (b->StunDuration == 0) {
@@ -11226,7 +11300,7 @@ void HouseClass::Update_Spy_Satellite(void)
 	bool spysat = false;
 	for (int i = 0; i < Buildings.Count(); i++) {
 		BuildingClass * b = Buildings[i];
-		if (b != NULL && b->House == this && b->Class->IsSpySat && !b->IsInLimbo && b->IsDown && b->Is_Powered_On() && !b->Is_Radar_Jammed()) {
+		if (b != NULL && b->House == this && b->Class->IsSpySat && b->Is_In_Service() && b->IsDown && b->Is_Powered_On() && !b->Is_Radar_Jammed()) {
 			if (Is_Player_Control() && !b->DiscoveredBy[PlayerPtr] && Session.Type == GAME_NORMAL) continue;
 			if (b->CurrentMission != MISSION_DECONSTRUCTION && b->MissionQueue != MISSION_DECONSTRUCTION) {
 				spysat = true;
@@ -12552,7 +12626,7 @@ void HouseClass::Update_Present_Super_Weapons(void)
 				if (!IsDefeated) {
 					for (int j = 0; j < Buildings.Count(); j++) {
 						BuildingClass * b = Buildings[j];
-						if (!b->IsInLimbo && b->IsActive && b->House->Fetch_ID() == Fetch_ID()) {
+						if (b->Is_In_Service() && b->IsActive && b->House->Fetch_ID() == Fetch_ID()) {
 							// A structure being chrono-erased stops enabling its weapons unless ChronoErasedSuperWeapons keeps them usable.
 							bool const on = b->IsOn && (Rule->ChronoErasedSuperWeapons || !b->IsBeingWarpedOut);
 							for (int k = 0; k < 3; k++) {
@@ -12638,7 +12712,7 @@ void HouseClass::Enable_Available_Super_Weapons(void)
 				bool switched_on = granted || !Are_Ares_Rules();
 				for (int j = Buildings.Count() - 1; j >= 0 && (!granted || !switched_on); j--) {
 					BuildingClass * b = Buildings[j];
-					if (!b->IsActive || b->House != this || b->IsInLimbo) {
+					if (!b->IsActive || b->House != this || !b->Is_In_Service()) {
 						continue;
 					}
 					bool grants = b->Grants_Super_Weapon(s);
@@ -12996,7 +13070,20 @@ bool HouseClass::Super_Weapon_Allowed(SuperClass const * super) const
 			return(false);
 		}
 	}
-	return(true);
+	return(super->Class->PhobosKeys.Is_Available_To(*this));
+}
+
+
+bool HouseClass::Is_Firing_Pulse(int type) const
+{
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass const * building = Buildings[index];
+		if (building->House == this && building->LastSuperWeaponIndex == type && !building->IsInLimbo && building->Strength > 0
+				&& (building->Mission == MISSION_MISSILE || building->MissionQueue == MISSION_MISSILE)) {
+			return(true);
+		}
+	}
+	return(false);
 }
 
 

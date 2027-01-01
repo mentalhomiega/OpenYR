@@ -36,8 +36,8 @@ The From column says where a key comes from:
 
 ## Contents
 
-- [Rules](#rules): 1269 entries
-- [Art](#art): 42 entries
+- [Rules](#rules): 1390 entries
+- [Art](#art): 57 entries
 - [Client settings](#client-settings): 100 entries
 - [UI.INI](#uiini): 52 entries
 - [Other game files](#other-game-files): 17 entries
@@ -202,32 +202,77 @@ Bounty.Value=200
 | [`Academy.InfantryVeterancy`](../manual/content/keys/academy.infantryveterancy--buildingtype.md) | 0, so the structure gives no veterancy | The veterancy levels a structure gives new soldiers and Organic vehicles of its house. | Ares |
 | [`Academy.Types`](../manual/content/keys/academy.types--buildingtype.md) | none, so the levels reach every type | The types a structure's Academy levels are limited to. | Ares |
 | [`Academy.VehicleVeterancy`](../manual/content/keys/academy.vehicleveterancy--buildingtype.md) | 0, so the structure gives no veterancy | The veterancy levels a structure gives new vehicles of its house. | Ares |
+| [`Adjacent.Allowed`](../manual/content/keys/adjacent.allowed.md) | any structure that extends the build area | Lists the only structures beside which this one can be placed. | Phobos |
+| [`Adjacent.Disallowed`](../manual/content/keys/adjacent.disallowed.md) | no structure is left out | Lists the structures whose surroundings do not count as build area for this one. | Phobos |
+| [`Adjacent.Disallowed.Prohibit`](../manual/content/keys/adjacent.disallowed.prohibit.md) | `no` | Whether this structure cannot be placed near a structure of Adjacent.Disallowed at all. | Phobos |
+| [`Adjacent.Disallowed.ProhibitDistance`](../manual/content/keys/adjacent.disallowed.prohibitdistance.md) | 0, the value of `Adjacent` | The cells that must lie between this structure and one of Adjacent.Disallowed. | Phobos |
 | [`AIBaseNormal`](../manual/content/keys/aibasenormal.md) | Depends; see the page | Whether the structure extends the base space in which its owner's computer-controlled buildings are placed. | Ares |
 | [`AIBuildCounts`](../manual/content/keys/aibuildcounts.md) | `1,1,1`, one copy | How many copies of the BuildingType a computer house plans, per difficulty slot. | Ares |
 | [`AIExtraCounts`](../manual/content/keys/aiextracounts.md) | `0,0,0`, no extra copies | The most extra copies of the BuildingType a computer house may add to its plan at random, per difficulty slot. | Ares |
 | [`AIInnerBase`](../manual/content/keys/aiinnerbase--buildingtype.md) | the value of CloakGenerator | Makes the computer place the structure near the center of its base. | Ares |
+| [`AircraftDockingDir`](../manual/content/keys/aircraftdockingdir.md) | the direction of the structure | The direction in which an aircraft stands on this structure, from 0 to 255. | Phobos |
+| [`BarracksExitCell`](../manual/content/keys/barracksexitcell.md) | the exit of its kind of barracks | The cell at which soldiers leave this barracks, counted from its own cell. | Phobos |
 | [`BarrelAnimZAdjust`](../manual/content/keys/barrelanimzadjust--buildingtype.md) | `-21` | Sets the depth bias, in pixels, of a building's voxel barrel. | OpenYR |
+| [`BuildingRadioLink.SyncOwner`](../manual/content/keys/buildingradiolink.syncowner--buildingtype.md) | the value of `BuildingRadioLink.SyncOwner` in `[General]` | Whether units docked with this structure change their owner together with it. | Phobos |
+| [`BuildingRepairedSound`](../manual/content/keys/buildingrepairedsound--buildingtype.md) | the value of `BuildingRepairedSound` in `[AudioVisual]` | The sound of an engineer repairing this structure. | Phobos |
 | [`BuildupTime`](../manual/content/keys/builduptime--buildingtype.md) | The [General] BuildupTime | How long a structure of this type plays its construction animation, in game minutes. | Ares |
+| [`BunkerDamageMultiplier`](../manual/content/keys/bunkerdamagemultiplier--buildingtype.md) | the value of `BunkerDamageMultiplier` in `[CombatDamage]` | The factor for the damage of a vehicle in this tank bunker. | Phobos |
+| [`BunkerROFMultMultiplier`](../manual/content/keys/bunkerrofmultmultiplier.md) | the value of `BunkerROFMultiplier` in `[CombatDamage]` | The factor for the firing rate of a vehicle in this tank bunker. | Phobos |
+| [`BunkerStateUpdateDelay`](../manual/content/keys/bunkerstateupdatedelay--buildingtype.md) | the value of `BunkerStateUpdateDelay` in `[General]` | The frames between the steps in which this tank bunker takes in a vehicle or lets it out. | Phobos |
+| [`BunkerWallsDownSound`](../manual/content/keys/bunkerwallsdownsound--buildingtype.md) | the value of `BunkerWallsDownSound` in `[AudioVisual]` | The sound of this tank bunker as its walls sink. | Phobos |
+| [`BunkerWallsUpSound`](../manual/content/keys/bunkerwallsupsound--buildingtype.md) | the value of `BunkerWallsUpSound` in `[AudioVisual]` | The sound of this tank bunker as its walls rise around a vehicle. | Phobos |
 | [`Chronoshift.IsVehicle`](../manual/content/keys/chronoshift.isvehicle--buildingtype.md) | `no` | Marks a structure as a deployed vehicle for the chronosphere. | Ares |
 | [`Cloakable.Powered`](../manual/content/keys/cloakable.powered.md) | `no` | With yes, a structure of this type cloaks itself only while it has power. | Ares |
+| [`Cloning.Powered`](../manual/content/keys/cloning.powered.md) | they work without power | Whether these cloning vats need power to release a copy. | Phobos |
 | [`CloningFacility`](../manual/content/keys/cloningfacility.md) | `no` | Makes the structure release a copy of every vehicle its owner's factories produce. | Ares |
+| [`ConsideredVehicle`](../manual/content/keys/consideredvehicle.md) | yes for a structure of one cell with `UndeploysInto`, no for any other | Whether this structure is treated as a vehicle. | Phobos |
 | [`Cursor.Spy`](../manual/content/keys/cursor.spy.md) | `Enter` | The cursor shown over a structure of this type when a spy could infiltrate it. | Ares |
 | [`Degrade.Amount`](../manual/content/keys/degrade.amount.md) | `[General]` `Degrade.AmountNormal` for `Power` of 0 or more, else `Degrade.AmountConsumer` | Hitpoints this structure loses at each low-power wear step. | Ares |
 | [`Degrade.Percentage`](../manual/content/keys/degrade.percentage--buildingtype.md) | `[General]` `Degrade.Percentage` | The share of full strength down to which structures wear in low power. | Ares |
+| [`DeployFireDelay`](../manual/content/keys/deployfiredelay.md) | 14 to 16, drawn at random | The frames between two tries of this structure to fire its `DeployFireWeapon`. | Phobos |
+| [`DisableDamageSound`](../manual/content/keys/disabledamagesound.md) | `no` | Whether this structure makes no sound as it takes heavy damage. | Phobos |
 | [`DisplayIncome.Delay`](../manual/content/keys/displayincome.delay--buildingtype.md) | the [AudioVisual] value | The frames over which this structure's income is added up into one text. | Phobos |
 | [`EligibileForAllyBuilding`](../manual/content/keys/eligibileforallybuilding.md) | `no` | Whether an ally's placements may anchor on a building of this type. | OpenTS |
 | [`EngineerRepairable`](../manual/content/keys/engineerrepairable--buildingtype.md) | The value of Repairable | With no, an engineer cannot restore this structure to full strength. | Ares |
+| [`ExcludeFromMultipleFactoryBonus`](../manual/content/keys/excludefrommultiplefactorybonus.md) | `no` | Whether this factory is left out of the production bonus for several factories. | Phobos |
 | [`FactoryOwners.Permanent`](../manual/content/keys/factoryowners.permanent.md) | `no` | Lets a house that captures this structure keep its first owner's plans for good. | Ares |
+| [`FactoryPlant.AllowTypes`](../manual/content/keys/factoryplant.allowtypes.md) | every type | Lists the only types this structure makes cheaper. | Phobos |
+| [`FactoryPlant.DisallowTypes`](../manual/content/keys/factoryplant.disallowtypes.md) | no type is left out | Lists the types this structure does not make cheaper. | Phobos |
+| [`FactoryPlant.MaxCount`](../manual/content/keys/factoryplant.maxcount.md) | -1, no limit | How many structures of this type count for the lower prices of their owner. | Phobos |
 | [`Firestorm.Wall`](../manual/content/keys/firestorm.wall--buildingtype.md) | the value of FirestormWall | Another name for FirestormWall, except in the sale of a structure. | Ares |
 | [`GateDownSound`](../manual/content/keys/gatedownsound--buildingtype.md) | the GateDown sound of the AudioVisual section | The sound a gate plays as it opens. | Ares |
 | [`GateUpSound`](../manual/content/keys/gateupsound--buildingtype.md) | the GateUp sound of the AudioVisual section | The sound a gate plays as it closes. | Ares |
+| [`Grinding.AllowAllies`](../manual/content/keys/grinding.allowallies.md) | an ally's unit can be sent in, but the pointer does not offer it | Whether this grinder takes the units of its owner's allies. | Phobos |
+| [`Grinding.AllowOwner`](../manual/content/keys/grinding.allowowner.md) | `yes` | Whether this grinder takes the units of its owner. | Phobos |
+| [`Grinding.AllowTypes`](../manual/content/keys/grinding.allowtypes.md) | every type | Lists the only units this grinder takes. | Phobos |
+| [`Grinding.DisallowTypes`](../manual/content/keys/grinding.disallowtypes.md) | no type is refused | Lists the units this grinder refuses. | Phobos |
+| [`Grinding.PlayDieSound`](../manual/content/keys/grinding.playdiesound.md) | `yes` | Whether a unit plays its `DieSound` as this grinder destroys it. | Phobos |
+| [`Grinding.Sound`](../manual/content/keys/grinding.sound.md) | the unit's `EnterGrinderSound` | The sound of a unit going into this grinder. | Phobos |
+| [`Grinding.Weapon`](../manual/content/keys/grinding.weapon.md) | no weapon | The weapon this grinder fires at itself when it destroys a unit. | Phobos |
+| [`Grinding.Weapon.RequiredCredits`](../manual/content/keys/grinding.weapon.requiredcredits.md) | 0, so every unit fires it | The credits this grinder must earn before it fires Grinding.Weapon. | Phobos |
+| [`GuardRetryDelay`](../manual/content/keys/guardretrydelay.md) | the value of `BuildingGuardRetryDelay` in `[General]` | The frames between two looks of this armed structure for a target. | Phobos |
 | [`Harvester.ScanCorrection`](../manual/content/keys/harvester.scancorrection.md) | `[General]` `SlaveMinerScanCorrection` | How many cells nearer a new spot must be before this slave miner structure moves. | Ares |
+| [`IsDestroyableObstacle`](../manual/content/keys/isdestroyableobstacle.md) | `no` | Whether paths of units treat this structure as a wall that they can shoot down. | Phobos |
 | [`IsPassable`](../manual/content/keys/ispassable--buildingtype.md) | `no` | With yes, vehicles and soldiers can enter the cells of this structure. | Ares |
 | [`LightningRod.Modifier`](../manual/content/keys/lightningrod.modifier--buildingtype.md) | `1.0` | Scales the damage a lightning storm bolt does to a structure with LightningRod=yes. | Ares |
 | [`LostEvaEvent`](../manual/content/keys/lostevaevent.md) | `EVA_TechBuildingLost` | The EVA line the player hears on losing a structure of this type that needs an engineer to a capture. | Ares |
 | [`MassSelectable`](../manual/content/keys/massselectable--buildingtype.md) | Computed; see the page | Whether a drag selection includes this structure. | Ares |
 | [`Message.Capture`](../manual/content/keys/message.capture.md) | `none` | The text shown to the player who captures a structure of this type that needs an engineer. | Ares |
 | [`Message.Lost`](../manual/content/keys/message.lost.md) | `none` | The text shown to the player who loses a structure of this type that needs an engineer to a capture. | Ares |
+| [`NoAlphaImageOnBuildup`](../manual/content/keys/noalphaimageonbuildup--buildingtype.md) | the value of `NoAlphaImageOnBuildup` in `[AudioVisual]` | Whether this structure shows its `AlphaImage` only once it is built. | Phobos |
+| [`NoBuildAreaOnBuildup`](../manual/content/keys/nobuildareaonbuildup.md) | `no` | Whether this structure gives no build area until it is built. | Phobos |
+| [`OccupyDamageMultiplier`](../manual/content/keys/occupydamagemultiplier--buildingtype.md) | the value of `OccupyDamageMultiplier` in `[CombatDamage]` | The factor for the damage of soldiers firing from this structure. | Phobos |
+| [`OccupyROFMultiplier`](../manual/content/keys/occupyrofmultiplier--buildingtype.md) | the value of `OccupyROFMultiplier` in `[CombatDamage]` | The factor for the firing rate of soldiers firing from this structure. | Phobos |
+| [`Overpower.ChargeWeapon`](../manual/content/keys/overpower.chargeweapon.md) | `1` | The charge at which this structure fires its second weapon. | Phobos |
+| [`Overpower.KeepOnline`](../manual/content/keys/overpower.keeponline.md) | `2` | The charge that keeps this structure working without power. | Phobos |
+| [`PowerPlant.DamageFactor`](../manual/content/keys/powerplant.damagefactor.md) | 1.0, all of it | How much of this power plant's output depends on its health, from 0 to 1. | Phobos |
+| [`PowerPlantEnhancer.Amount`](../manual/content/keys/powerplantenhancer.amount.md) | `0` | The power this structure adds to each plant of PowerPlantEnhancer.PowerPlants. | Phobos |
+| [`PowerPlantEnhancer.Factor`](../manual/content/keys/powerplantenhancer.factor.md) | `1.0` | The factor this structure applies to the output of each plant of PowerPlantEnhancer.PowerPlants. | Phobos |
+| [`PowerPlantEnhancer.MaxCount`](../manual/content/keys/powerplantenhancer.maxcount.md) | -1, no limit | How many structures of this type can enhance one power plant. | Phobos |
+| [`PowerPlantEnhancer.PowerPlants`](../manual/content/keys/powerplantenhancer.powerplants.md) | no power plant | Lists the power plants that make more power because of this structure. | Phobos |
+| [`PowerPlantEnhancer.Range`](../manual/content/keys/powerplantenhancer.range.md) | 0, any distance | The distance in cells within which this structure enhances power plants. | Phobos |
+| [`PowersUp.Buildings`](../manual/content/keys/powersup.buildings.md) | only the one of `PowersUpBuilding` | Lists the structures on which this upgrade can be placed. | Phobos |
+| [`PowersUp.Owner`](../manual/content/keys/powersup.owner.md) | `owner` | Whose structures this upgrade can be placed on. | Phobos |
 | [`PrismForwarding`](../manual/content/keys/prismforwarding.md) | yes for the [General] PrismType structure, no for every other one | What this structure does in a prism network under Ares rules: yes, no, forward or attack. | Ares |
 | [`PrismForwarding.BreakSupport`](../manual/content/keys/prismforwarding.breaksupport.md) | `no` | With yes, this prism tower fires at a target of its own in place of its support beam when it can, under Ares rules. | Ares |
 | [`PrismForwarding.ChargeDelay`](../manual/content/keys/prismforwarding.chargedelay.md) | `1` | The frames each link of a prism network waits before it charges, so the farthest towers start first, under Ares rules. | Ares |
@@ -246,6 +291,7 @@ Bounty.Value=200
 | [`ProduceCashResetOnCapture`](../manual/content/keys/producecashresetoncapture.md) | `no` | Hands each new owner of a cash-producing structure a fresh budget, reviving one that had already spent it. | OpenTS |
 | [`ProduceCashStartupOneTime`](../manual/content/keys/producecashstartuponetime.md) | `no` | Limits a structure's capture bonus to the first time it is paid, however often the structure changes hands afterward. | OpenTS |
 | [`Refinery.UseStorage`](../manual/content/keys/refinery.usestorage.md) | `no` | With yes, ore unloaded at this refinery goes into its owner's storage buildings instead of the bank. | Ares |
+| [`RevealToAll.Radius`](../manual/content/keys/revealtoall.radius.md) | its `Sight` | The cells around this structure that `RevealToAll` reveals to every player. | Phobos |
 | [`ReverseEngineersVictims`](../manual/content/keys/reverseengineersvictims.md) | `no` | Makes this grinding structure teach its owner to build the types it grinds up. | Ares |
 | [`Rubble.Destroyed`](../manual/content/keys/rubble.destroyed--buildingtype.md) | `none` | The structure type that takes this structure's place when it is destroyed. | Ares |
 | [`Rubble.Destroyed.Anim`](../manual/content/keys/rubble.destroyed.anim--buildingtype.md) | `none` | An animation played where a structure of this type stood when Rubble.Destroyed replaces or removes it. | Ares |
@@ -254,6 +300,7 @@ Bounty.Value=200
 | [`Rubble.Destroyed.Strength`](../manual/content/keys/rubble.destroyed.strength--buildingtype.md) | 0, full strength | The strength the structure Rubble.Destroyed puts in this structure's place starts with. | Ares |
 | [`SecretLab.GenerateOnCapture`](../manual/content/keys/secretlab.generateoncapture.md) | `no` | With yes, this tech secret lab draws a new item each time a playing country takes it, under Ares rules. | Ares |
 | [`SecretLab.PossibleBoons`](../manual/content/keys/secretlab.possibleboons.md) | [General] SecretInfantry, SecretUnits and SecretBuildings | The items this tech secret lab may draw under Ares rules, in place of the [General] secret lists. | Ares |
+| [`SellBuildupLength`](../manual/content/keys/sellbuilduplength.md) | `23` | The buildup frames that this structure plays before it turns into its vehicle. | Phobos |
 | [`SellTime`](../manual/content/keys/selltime.md) | The construction animation's timing from BuildupTime | How long a structure of this type takes to play its sell animation, in game minutes. | Ares |
 | [`SolidHeight`](../manual/content/keys/solidheight.md) | 0, so the building is not solid | How many cells of a building's height stop a SubjectToBuildings projectile. | Ares |
 | [`SortCameoAsBaseDefense`](../manual/content/keys/sortcameoasbasedefense.md) | Follows `IsBaseDefense=` | Sorts a BuildingType's cameo into the base-defense group of the structures strip. | OpenTS |
@@ -263,6 +310,7 @@ Bounty.Value=200
 | [`SpyEffect.BuildingVeterancy`](../manual/content/keys/spyeffect.buildingveterancy.md) | `no` | With yes, infiltrating this structure makes the infiltrator's new trainable structures veterans. | Ares |
 | [`SpyEffect.Custom`](../manual/content/keys/spyeffect.custom.md) | `no` | With yes, a spy that infiltrates this structure does what the other SpyEffect keys say, instead of the stock effect. | Ares |
 | [`SpyEffect.InfantryVeterancy`](../manual/content/keys/spyeffect.infantryveterancy.md) | `no` | With yes, infiltrating this structure makes the infiltrator's new trainable soldiers veterans. | Ares |
+| [`SpyEffect.InfiltratorSuperWeapon`](../manual/content/keys/spyeffect.infiltratorsuperweapon.md) | no weapon fires | The superweapon that the spy's house fires at this structure when the spy enters it. | Phobos |
 | [`SpyEffect.KeepRadar`](../manual/content/keys/spyeffect.keepradar.md) | `no` | With yes, the reveal from SpyEffect.RevealRadar outlasts the loss of the spied structure. | Ares |
 | [`SpyEffect.NavalVeterancy`](../manual/content/keys/spyeffect.navalveterancy.md) | `no` | With yes, infiltrating this structure makes the infiltrator's new trainable ships veterans. | Ares |
 | [`SpyEffect.PowerOutageDuration`](../manual/content/keys/spyeffect.poweroutageduration.md) | `0` | How many frames infiltrating this structure cuts the owner's power. | Ares |
@@ -279,11 +327,24 @@ Bounty.Value=200
 | [`SpyEffect.UndoReverseEngineer`](../manual/content/keys/spyeffect.undoreverseengineer.md) | `no` | With yes, infiltrating this structure takes away what its owner has reverse engineered. | Ares |
 | [`SpyEffect.UnitVeterancy`](../manual/content/keys/spyeffect.unitveterancy.md) | `no` | The same key as SpyEffect.VehicleVeterancy under its other spelling. | Ares |
 | [`SpyEffect.VehicleVeterancy`](../manual/content/keys/spyeffect.vehicleveterancy.md) | `no` | With yes, infiltrating this structure makes the infiltrator's new trainable land vehicles veterans. | Ares |
+| [`SpyEffect.VictimSuperWeapon`](../manual/content/keys/spyeffect.victimsuperweapon.md) | no weapon fires | The superweapon that its owner fires at this structure when a spy enters it. | Phobos |
+| [`StartFacing`](../manual/content/keys/startfacing--buildingtype.md) | the value of `BuildingStartFacing` in `[General]`, then `StartFacing` in its art section | The direction of this structure's turret when it is placed, from 0 to 255. | Phobos |
+| [`StartFacing.Random`](../manual/content/keys/startfacing.random.md) | the value of `BuildingStartFacing.Random` in `[General]` | Whether this structure's turret has a random direction when it is placed. | Phobos |
 | [`SuperWeapons`](../manual/content/keys/superweapons--buildingtype.md) | `none` | The superweapons a structure grants, or the house intelligence level at which a computer house fires them. | Ares |
 | [`Tunnel`](../manual/content/keys/tunnel.md) | `none` | The tunnel network this structure is an entrance to. | Ares |
+| [`TurretAnim.FiringFrames`](../manual/content/keys/turretanim.firingframes.md) | 0, the turret shows no firing frames | The frames this structure's turret animation plays for each facing as it fires. | Phobos |
+| [`TurretAnim.FiringRate`](../manual/content/keys/turretanim.firingrate.md) | `1` | The game frames that each firing frame of this structure's turret animation lasts. | Phobos |
+| [`TurretAnim.IdleFrames`](../manual/content/keys/turretanim.idleframes.md) | `1` | The frames this structure's turret animation has for each of its 32 facings while idle. | Phobos |
+| [`TurretAnim.IdleRate`](../manual/content/keys/turretanim.idlerate.md) | `1` | The game frames that each idle frame of this structure's turret animation lasts. | Phobos |
+| [`TurretAnim.LowPowerFiringFrames`](../manual/content/keys/turretanim.lowpowerfiringframes.md) | 0, the turret shows no firing frames without power | The frames this structure's turret animation plays for each facing as it fires without power. | Phobos |
+| [`TurretAnim.LowPowerIdleFrames`](../manual/content/keys/turretanim.lowpoweridleframes.md) | 0, the idle frames are used | The frames this structure's turret animation has for each facing while idle without power. | Phobos |
 | [`UC.DamageMultiplier`](../manual/content/keys/uc.damagemultiplier.md) | `100%` | Multiplies the damage of a passed-through shot that is not fatal, before the occupant's own damage rules. | Ares |
 | [`UC.FatalRate`](../manual/content/keys/uc.fatalrate.md) | `0%` | The share of passed-through shots that kill one occupant of the structure outright. | Ares |
 | [`UC.PassThrough`](../manual/content/keys/uc.passthrough.md) | `0%` | The share of shots at an occupied structure that hit one of its occupants instead of the structure. | Ares |
+| [`Units.RepairPercent`](../manual/content/keys/units.repairpercent.md) | the value of `RepairPercent` | The price of a full repair by this structure, as a part of the unit's cost. | Phobos |
+| [`Units.RepairRate`](../manual/content/keys/units.repairrate.md) | `URepairRate`, `IRepairRate` or `ReloadRate` | The minutes between two repair steps of this service depot, hospital or reloading pad. | Phobos |
+| [`Units.RepairStep`](../manual/content/keys/units.repairstep.md) | `RepairStep` for vehicles and aircraft, `IRepairStep` for soldiers | The health this structure gives back with each repair step. | Phobos |
+| [`Units.UseRepairCost`](../manual/content/keys/units.userepaircost.md) | yes for vehicles, no for soldiers and for aircraft on a reloading pad | Whether repairs by this structure cost credits. | Phobos |
 | [`UnitSell`](../manual/content/keys/unitsell--buildingtype.md) | The value of UnitRepair | Whether a vehicle or aircraft at this structure can be sold there. | Ares |
 
 ### BulletType
@@ -437,6 +498,7 @@ Bounty.Value=200
 | [`BuildTime.MinLowPower`](../manual/content/keys/buildtime.minlowpower.md) | [General] MinLowPowerProductionSpeed | The lowest production speed for this type, in place of MinLowPowerProductionSpeed. | Ares |
 | [`BuildTime.MultipleFactory`](../manual/content/keys/buildtime.multiplefactory.md) | [General] MultipleFactory | The build-time multiplier each factory past the first applies to production of this type, in place of MultipleFactory. | Ares, Phobos |
 | [`BuildTime.Speed`](../manual/content/keys/buildtime.speed.md) | [General] BuildSpeed | The minutes this type takes per 1000 credits of build cost, in place of BuildSpeed. | Ares |
+| [`BunkerableAnyway`](../manual/content/keys/bunkerableanyway.md) | `no` | Whether this vehicle can enter a tank bunker that its other keys keep it out of. | Phobos |
 | [`CameoPriority`](../manual/content/keys/cameopriority--aircrafttype.md) | `0` | A greater value puts this type's cameo ahead of the others on its strip, before every other ordering rule. | Phobos |
 | [`CameoSortOrder`](../manual/content/keys/cameosortorder--aircrafttype.md) | `0` | Orders a type's sidebar cameo among the cameos of the same kind. | OpenTS |
 | [`CanBeDriven`](../manual/content/keys/canbedriven--aircrafttype.md) | `yes` | Whether a CanDrive soldier can take over vehicles of this type. | Ares |
@@ -488,6 +550,7 @@ Bounty.Value=200
 | [`EMP.Threshold`](../manual/content/keys/emp.threshold.md) | no; a stun never destroys the object | The longest EM pulse stun this object survives; a longer stun destroys it. | Ares |
 | [`EmptyReloadAmount`](../manual/content/keys/emptyreloadamount.md) | The value of ReloadAmount | Shots a vehicle with no ammunition left regains when its reload timer runs out. | Ares |
 | [`EnemyUIName`](../manual/content/keys/enemyuiname--aircrafttype.md) | none, so such a player sees the generic enemy text | The name a player who is not an ally sees over an object of this type. | Ares |
+| [`EngineerRepairAmount`](../manual/content/keys/engineerrepairamount.md) | 0, full health | The health this structure gains from an engineer. | Phobos |
 | [`EVA.ElitePromoted`](../manual/content/keys/eva.elitepromoted.md) | `EVA_UnitPromoted` | The EVA line announced when the player's object of this type is promoted to elite. | Ares |
 | [`EVA.Lost`](../manual/content/keys/eva.lost.md) | Computed; see the page | The EVA line announced when the player loses an object of this type, or "none" for silence. | Ares |
 | [`EVA.VeteranPromoted`](../manual/content/keys/eva.veteranpromoted.md) | `EVA_UnitPromoted` | The EVA line announced when the player's object of this type is promoted to veteran. | Ares |
@@ -801,11 +864,20 @@ Bounty.Value=200
 | [`Chronosphere.KillOrganic`](../manual/content/keys/chronosphere.killorganic--superweapontype.md) | `yes` | Chooses whether a chronoshift destroys organic units. | Ares |
 | [`Chronosphere.KillTeleporters`](../manual/content/keys/chronosphere.killteleporters--superweapontype.md) | `no` | Chooses whether a chronoshift destroys units that can teleport. | Ares |
 | [`Chronosphere.ReconsiderBuildings`](../manual/content/keys/chronosphere.reconsiderbuildings--superweapontype.md) | `yes` | Chooses whether a structure flagged as a deployed vehicle counts as a vehicle for the chronosphere. | Ares |
+| [`Convert.AffectedHouses`](../manual/content/keys/convert.affectedhouses.md) | `owner` | The former name of Convert.AffectsHouse. | Phobos |
+| [`Convert.AffectsHouse`](../manual/content/keys/convert.affectshouse.md) | `owner` | The houses whose units this superweapon converts. | Phobos |
+| [`Convert.From`](../manual/content/keys/convert.from.md) | every type that can become Convert.To | Lists the types of units that this superweapon converts. | Phobos |
+| [`Convert.To`](../manual/content/keys/convert.to.md) | nothing is converted | The type that this superweapon turns units on the map into. | Phobos |
 | [`Cursor`](../manual/content/keys/cursor--superweapontype.md) | the cursor for the Action | Names the cursor shown over cells where the weapon may be aimed. | Ares |
 | [`Deliver.BaseNormal`](../manual/content/keys/deliver.basenormal--superweapontype.md) | `yes` | Reads whether delivered structures count as part of the base; it has no effect yet. | Ares |
 | [`Deliver.Buildups`](../manual/content/keys/deliver.buildups--superweapontype.md) | `yes` | Whether delivered structures play their construction animation. | Ares |
 | [`Deliver.Owner`](../manual/content/keys/deliver.owner--superweapontype.md) | Invoker | Chooses who owns the objects a unit delivery brings in. | Ares |
 | [`Deliver.Types`](../manual/content/keys/deliver.types--superweapontype.md) | `none` | Lists the objects a unit delivery brings in. | Ares |
+| [`Detonate.AtFirer`](../manual/content/keys/detonate.atfirer.md) | no, so it happens at the target cell | Whether the detonation happens at the structure that fires the superweapon. | Phobos |
+| [`Detonate.Damage`](../manual/content/keys/detonate.damage.md) | the damage of the weapon; `SW.Damage` for a warhead | The damage of Detonate.Warhead or Detonate.Weapon. | Phobos |
+| [`Detonate.Warhead`](../manual/content/keys/detonate.warhead.md) | no warhead goes off | The warhead that goes off at the target cell when this superweapon fires. | Phobos |
+| [`Detonate.Warhead.Full`](../manual/content/keys/detonate.warhead.full.md) | `yes` | Whether the detonation has all effects of its warhead instead of its damage alone. | Phobos |
+| [`Detonate.Weapon`](../manual/content/keys/detonate.weapon.md) | no weapon goes off | The weapon whose shot goes off at the target cell when this superweapon fires. | Phobos |
 | [`Dominator.Capture`](../manual/content/keys/dominator.capture--superweapontype.md) | `yes` | Chooses whether a psychic dominator takes units over. | Ares |
 | [`Dominator.CaptureImmuneToPsionics`](../manual/content/keys/dominator.captureimmunetopsionics--superweapontype.md) | `no` | Chooses whether a psychic dominator takes over units that are immune to psionics. | Ares |
 | [`Dominator.CaptureMindControlled`](../manual/content/keys/dominator.capturemindcontrolled--superweapontype.md) | `yes` | Chooses whether a psychic dominator takes over units that are mind controlled. | Ares |
@@ -826,11 +898,17 @@ Bounty.Value=200
 | [`EMPulse.Linked`](../manual/content/keys/empulse.linked--superweapontype.md) | `no` | Reads a flag for EM pulse cannons; it has no effect yet. | Ares |
 | [`EMPulse.PulseBall`](../manual/content/keys/empulse.pulseball--superweapontype.md) | `PULSBALL` | Names the animation a cannon plays before it fires. | Ares |
 | [`EMPulse.PulseDelay`](../manual/content/keys/empulse.pulsedelay--superweapontype.md) | `32` | Sets how many frames a cannon waits before it fires. | Ares |
+| [`EMPulse.SuspendOthers`](../manual/content/keys/empulse.suspendothers.md) | `no` | Whether the other superweapons that fire the same cannons wait until this one has fired. | Phobos |
 | [`EMPulse.TargetSelf`](../manual/content/keys/empulse.targetself--superweapontype.md) | `no` | Makes each firing cannon detonate its weapon on itself. | Ares |
+| [`EMPulse.WeaponIndex`](../manual/content/keys/empulse.weaponindex.md) | 0, the primary weapon | The weapon slot that the EMPulse cannon fires for this superweapon. | Phobos |
 | [`EVA.Activated`](../manual/content/keys/eva.activated--superweapontype.md) | The behavior's own line | Names the announcer line played when the weapon fires. | Ares |
+| [`EVA.Activated.Allies`](../manual/content/keys/eva.activated.allies.md) | no line of its own | The EVA line allies of the firing player hear when this superweapon fires. | Phobos |
+| [`EVA.Activated.Enemies`](../manual/content/keys/eva.activated.enemies.md) | no line of its own | The EVA line all other players hear when this superweapon fires. | Phobos |
+| [`EVA.Activated.Owner`](../manual/content/keys/eva.activated.owner.md) | no line of its own | The EVA line the firing player hears when this superweapon fires. | Phobos |
 | [`EVA.Detected`](../manual/content/keys/eva.detected--superweapontype.md) | The behavior's own line | Names the announcer line played when an enemy builds the structure that grants the weapon. | Ares |
 | [`EVA.Impatient`](../manual/content/keys/eva.impatient--superweapontype.md) | `ImpatientVoice` | Names the announcer line played when the cameo is clicked before the weapon is ready. | Ares |
 | [`EVA.InsufficientFunds`](../manual/content/keys/eva.insufficientfunds--superweapontype.md) | `EVA_InsufficientFunds` | Names the announcer line played when a shot is refused for lack of money. | Ares |
+| [`EVA.LinkedSWAcquired`](../manual/content/keys/eva.linkedswacquired.md) | no line | The EVA line its player hears when SW.Link grants a weapon. | Phobos |
 | [`EVA.Ready`](../manual/content/keys/eva.ready--superweapontype.md) | The behavior's own line | Names the announcer line played when the weapon is charged. | Ares |
 | [`EVA.SelectTarget`](../manual/content/keys/eva.selecttarget--superweapontype.md) | The select-target line | Names the announcer line played when the cameo starts aiming. | Ares |
 | [`HunterSeeker.Buildings`](../manual/content/keys/hunterseeker.buildings--superweapontype.md) | [SpecialWeapons] HSBuilding | Lists the structures that launch a hunter seeker. | Ares |
@@ -858,14 +936,26 @@ Bounty.Value=200
 | [`Lightning.ScatterDelay`](../manual/content/keys/lightning.scatterdelay--superweapontype.md) | [General] LightningScatterDelay | Sets how often clouds gather around the center of a lightning storm. | Ares |
 | [`Lightning.Separation`](../manual/content/keys/lightning.separation--superweapontype.md) | [General] LightningSeparation | Sets how far apart the random clouds of a lightning storm must be. | Ares |
 | [`Lightning.Sounds`](../manual/content/keys/lightning.sounds--superweapontype.md) | [AudioVisual] LightningSounds | Lists the sounds a lightning bolt can play. | Ares |
+| [`LimboDelivery.IDs`](../manual/content/keys/limbodelivery.ids.md) | the structures have no number and cannot be removed | The numbers under which LimboKill.IDs finds the structures of LimboDelivery.Types, in the same order. | Phobos |
+| [`LimboDelivery.RandomWeights`](../manual/content/keys/limbodelivery.randomweights.md) | every listed structure is delivered | The weight of each structure of LimboDelivery.Types when a roll picks one. | Phobos |
+| [`LimboDelivery.RollChances`](../manual/content/keys/limbodelivery.rollchances.md) | every roll happens | The chance of each roll that picks a structure from LimboDelivery.Types, such as `50%`. | Phobos |
+| [`LimboDelivery.Types`](../manual/content/keys/limbodelivery.types.md) | nothing is delivered | Lists the structures this superweapon gives the firing house without placing them on the map. | Phobos |
+| [`LimboKill.Affected`](../manual/content/keys/limbokill.affected.md) | `owner` | The former name of LimboKill.AffectsHouse. | Phobos |
+| [`LimboKill.AffectsHouse`](../manual/content/keys/limbokill.affectshouse.md) | `owner` | The houses that lose structures to LimboKill.IDs. | Phobos |
+| [`LimboKill.Counts`](../manual/content/keys/limbokill.counts.md) | all of them | How many structures of each number in LimboKill.IDs are removed, in the same order. | Phobos |
+| [`LimboKill.IDs`](../manual/content/keys/limbokill.ids.md) | nothing is removed | Lists the numbers of the delivered structures that this superweapon removes. | Phobos |
 | [`Message.Abort`](../manual/content/keys/message.abort--superweapontype.md) | The stock refusal message | Replaces the refusal message of a lightning storm or psychic dominator. | Ares |
 | [`Message.Activate`](../manual/content/keys/message.activate--superweapontype.md) | `none` | Prints a message to every player when the effect starts. | Ares |
+| [`Message.Activated.Allies`](../manual/content/keys/message.activated.allies.md) | no message | The CSF label of the message allies of the firing player see when this superweapon fires. | Phobos |
+| [`Message.Activated.Enemies`](../manual/content/keys/message.activated.enemies.md) | no message | The CSF label of the message all other players see when this superweapon fires. | Phobos |
+| [`Message.Activated.Owner`](../manual/content/keys/message.activated.owner.md) | no message | The CSF label of the message the firing player sees when this superweapon fires. | Phobos |
 | [`Message.CannotFire`](../manual/content/keys/message.cannotfire--superweapontype.md) | `MSG:CannotFire` | Names the message shown when cameo-click targeting finds no target. | Ares |
 | [`Message.Color`](../manual/content/keys/message.color--superweapontype.md) | The local player's color | Prints the weapon's messages in a named color scheme. | Ares |
 | [`Message.Detected`](../manual/content/keys/message.detected--superweapontype.md) | `none` | Prints a message when an enemy builds the structure that grants the weapon. | Ares |
 | [`Message.FirerColor`](../manual/content/keys/message.firercolor--superweapontype.md) | `no` | Prints the weapon's messages in the firing house's color. | Ares |
 | [`Message.InsufficientFunds`](../manual/content/keys/message.insufficientfunds--superweapontype.md) | `none` | Prints a message when a shot is refused for lack of money. | Ares |
 | [`Message.Launch`](../manual/content/keys/message.launch--superweapontype.md) | `none` | Prints a message to every player when the weapon fires. | Ares |
+| [`Message.LinkedSWAcquired`](../manual/content/keys/message.linkedswacquired.md) | no message | The CSF label of the message its player sees when SW.Link grants a weapon. | Phobos |
 | [`Message.Ready`](../manual/content/keys/message.ready--superweapontype.md) | `none` | Prints a message to the owner when the weapon is charged. | Ares |
 | [`Money.Amount`](../manual/content/keys/money.amount--superweapontype.md) | `0` | Charges or pays the house each time the weapon fires. | Ares |
 | [`Mutate.Explosion`](../manual/content/keys/mutate.explosion--superweapontype.md) | The rules' MutateExplosion | Chooses for one genetic mutator whether it strikes as a blast or mutates the infantry in an area. | Ares |
@@ -910,6 +1000,7 @@ Bounty.Value=200
 | [`SW.AnyInhibitor`](../manual/content/keys/sw.anyinhibitor--superweapontype.md) | `no` | Lets any enemy object inhibit this superweapon. | Ares |
 | [`SW.AutoFire`](../manual/content/keys/sw.autofire--superweapontype.md) | `no` | Fires the weapon as soon as it is ready, at the cell the computer's rules pick. | Ares |
 | [`SW.AuxBuildings`](../manual/content/keys/sw.auxbuildings--superweapontype.md) | `none` | Holds this superweapon only while the house owns one of the listed structures. | Ares |
+| [`SW.AuxTechnos`](../manual/content/keys/sw.auxtechnos.md) | no object is needed | Lists the object types of which a house must own one to have this superweapon. | Phobos |
 | [`SW.ChargeToDrainRatio`](../manual/content/keys/sw.chargetodrainratio--superweapontype.md) | [General] ChargeToDrainRatio | Sets how long a charge-draining weapon runs compared with its charge time. | Ares |
 | [`SW.CreateRadarEvent`](../manual/content/keys/sw.createradarevent--superweapontype.md) | `no` | Flashes a superweapon event on every player's radar at the target. | Ares |
 | [`SW.Damage`](../manual/content/keys/sw.damage--superweapontype.md) | `-1` | Sets the damage a generic warhead, missile strike, lightning bolt or dominator blast deals. | Ares |
@@ -920,9 +1011,22 @@ Bounty.Value=200
 | [`SW.Group`](../manual/content/keys/sw.group--superweapontype.md) | `0` | Gives the weapon a group number that the Iron Curtain me team script line matches. | Ares |
 | [`SW.Inhibitors`](../manual/content/keys/sw.inhibitors--superweapontype.md) | `none` | Blocks this superweapon near enemy objects of the listed types. | Ares |
 | [`SW.InitialReady`](../manual/content/keys/sw.initialready--superweapontype.md) | `no` | Makes the weapon fully charged the first time the house holds it. | Ares |
+| [`SW.Link`](../manual/content/keys/sw.link.md) | no weapon is linked | Lists the superweapons that this one grants, charges or resets for the firing house. | Phobos |
+| [`SW.Link.Grant`](../manual/content/keys/sw.link.grant.md) | `no` | Whether the house receives the weapons of SW.Link that it does not have. | Phobos |
+| [`SW.Link.RandomWeights`](../manual/content/keys/sw.link.randomweights.md) | every listed weapon is used | The weight of each superweapon of SW.Link when a roll picks one. | Phobos |
+| [`SW.Link.Ready`](../manual/content/keys/sw.link.ready.md) | `no` | Whether the weapons of SW.Link are charged at once. | Phobos |
+| [`SW.Link.Reset`](../manual/content/keys/sw.link.reset.md) | `no` | Whether the weapons of SW.Link start to charge anew. | Phobos |
+| [`SW.Link.RollChances`](../manual/content/keys/sw.link.rollchances.md) | every roll happens | The chance of each roll that picks a weapon from SW.Link, such as `50%`. | Phobos |
 | [`SW.ManualFire`](../manual/content/keys/sw.manualfire--superweapontype.md) | `yes` | Whether clicking the cameo fires or aims the weapon. | Ares |
 | [`SW.MaxCount`](../manual/content/keys/sw.maxcount--superweapontype.md) | `1` | Sets how many launch structures a hunter seeker or EM pulse shot uses. | Ares |
 | [`SW.NegBuildings`](../manual/content/keys/sw.negbuildings--superweapontype.md) | `none` | Withdraws this superweapon while the house owns any of the listed structures. | Ares |
+| [`SW.NegTechnos`](../manual/content/keys/sw.negtechnos.md) | no object takes it away | Lists the object types that take this superweapon away from a house that owns one. | Phobos |
+| [`SW.Next`](../manual/content/keys/sw.next.md) | no other weapon fires | Lists the superweapons that fire at the same cell after this one. | Phobos |
+| [`SW.Next.IgnoreDesignators`](../manual/content/keys/sw.next.ignoredesignators.md) | `yes` | Whether the weapons of SW.Next fire at a cell outside the range of their designators. | Phobos |
+| [`SW.Next.IgnoreInhibitors`](../manual/content/keys/sw.next.ignoreinhibitors.md) | `no` | Whether the weapons of SW.Next fire at a cell that an inhibitor covers. | Phobos |
+| [`SW.Next.RandomWeights`](../manual/content/keys/sw.next.randomweights.md) | every listed weapon fires | The weight of each superweapon of SW.Next when a roll picks one. | Phobos |
+| [`SW.Next.RealLaunch`](../manual/content/keys/sw.next.reallaunch.md) | `yes` | Whether the house must own the weapons of SW.Next and have them charged. | Phobos |
+| [`SW.Next.RollChances`](../manual/content/keys/sw.next.rollchances.md) | every roll happens | The chance of each roll that picks a weapon from SW.Next, such as `50%`. | Phobos |
 | [`SW.PostDependent`](../manual/content/keys/sw.postdependent--superweapontype.md) | the first PostClick=yes weapon whose PreDependent= names ChronoSphere | Names the weapon whose second click completes a chronosphere shot. | Ares |
 | [`SW.Range`](../manual/content/keys/sw.range--superweapontype.md) | Computed; see the page | Sets the area an iron curtain, chronosphere, genetic mutator, psychic dominator, psychic reveal, sonar pulse or lightning storm covers. | Ares |
 | [`SW.RangeMaximum`](../manual/content/keys/sw.rangemaximum--superweapontype.md) | No limit | Sets how far from its launch structure this superweapon may be aimed. | Ares |
@@ -933,11 +1037,13 @@ Bounty.Value=200
 | [`SW.Shots`](../manual/content/keys/sw.shots--superweapontype.md) | `-1` | Limits how many times each house may fire this superweapon. | Ares |
 | [`SW.ShowCameo`](../manual/content/keys/sw.showcameo--superweapontype.md) | `yes` | Hides this superweapon's sidebar cameo when set to no. | Ares |
 | [`SW.Sound`](../manual/content/keys/sw.sound--superweapontype.md) | `none` | Plays a sound at the target cell when the weapon is fired. | Ares |
+| [`SW.TechLevel`](../manual/content/keys/sw.techlevel.md) | `0` | The tech level a house needs to have this superweapon. | Phobos |
 | [`SW.TimerVisibility`](../manual/content/keys/sw.timervisibility--superweapontype.md) | `all` | Chooses which players see the countdown of a ShowTimer=yes superweapon. | Ares |
 | [`SW.Unstoppable`](../manual/content/keys/sw.unstoppable--superweapontype.md) | `no` | Reads a flag that is meant to keep a running weapon from being switched off; it has no effect yet. | Ares |
 | [`SW.UseAITargeting`](../manual/content/keys/sw.useaitargeting--superweapontype.md) | `no` | Fires at the cell the computer's rules pick, when a player clicks the cameo. | Ares |
 | [`SW.VirtualCharge`](../manual/content/keys/sw.virtualcharge--superweapontype.md) | `no` | Keeps a weapon's charge while its house does not hold it. | Ares |
 | [`SW.Warhead`](../manual/content/keys/sw.warhead--superweapontype.md) | `none` | Names the warhead a generic warhead, missile strike, lightning bolt or dominator blast detonates. | Ares |
+| [`TabIndex`](../manual/content/keys/tabindex.md) | the cameo goes to the tab of support powers | The sidebar tab that shows the cameo of this superweapon, from 0 to 3. | Phobos |
 | [`Text.Active`](../manual/content/keys/text.active--superweapontype.md) | `Activated` | Names the cameo caption of a charge-draining weapon while it runs. | Ares |
 | [`Text.Charging`](../manual/content/keys/text.charging--superweapontype.md) | Charging | Names the cameo caption of a charge-draining weapon while it charges. | Ares |
 | [`Text.Hold`](../manual/content/keys/text.hold--superweapontype.md) | On Hold | Names the cameo caption shown while the weapon is suspended. | Ares |
@@ -1072,6 +1178,7 @@ Bounty.Value=200
 | [`DisableWeapons.Duration`](../manual/content/keys/disableweapons.duration--warheadtype.md) | 0, so the warhead jams nothing | Keeps the objects a warhead hits from firing for this many frames. | Ares |
 | [`EffectsRequireDamage`](../manual/content/keys/effectsrequiredamage.md) | `no` | With yes, the extra effects of a warhead reach an object only when the hit damages it by at least one point. | Ares |
 | [`EffectsRequireVerses`](../manual/content/keys/effectsrequireverses.md) | `yes` | With no, the extra effects of a warhead reach an object whose armor has a Verses of 0%. | Ares |
+| [`ElectricAssaultLevel`](../manual/content/keys/electricassaultlevel.md) | `1` | The charge that a weapon with this warhead adds to the structure it overpowers. | Phobos |
 | [`EMP.Cap`](../manual/content/keys/emp.cap.md) | -1, so a hit sets the stun to its duration unless the object already has more | How an EMP.Duration hit combines with the stun frames an object already has. | Ares |
 | [`EMP.Duration`](../manual/content/keys/emp.duration.md) | 0, so the warhead stuns nothing through this key | Makes a warhead stun the objects its blast damages for this many frames, or reactivate them when negative. | Ares |
 | [`EMP.Sparkles`](../manual/content/keys/emp.sparkles--warheadtype.md) | The [General] EMPulseSparkles animation | The animation shown on an object this warhead stuns, in place of EMPulseSparkles. | Ares |
@@ -1257,7 +1364,13 @@ Bounty.Value=200
 | Key | Default | Effect | From |
 | --- | --- | --- | --- |
 | [`AdvancedAIOrders`](../manual/content/keys/advancedaiorders.md) | `40` | Orders that an advanced computer player may give its army each second. | OpenYR |
+| [`AIAutoDeployMCV`](../manual/content/keys/aiautodeploymcv.md) | `yes` | Whether a computer player with a construction yard unfolds further construction vehicles on its own. | Phobos |
+| [`AIBiasSpawnCell`](../manual/content/keys/aibiasspawncell.md) | `no` | Whether the base of a computer player with several construction yards centers on the one nearest its start position. | Phobos |
+| [`AICleanWallNode`](../manual/content/keys/aicleanwallnode.md) | `no` | Whether computer players give up planned walls that protect nothing. | Phobos |
+| [`AIForbidConYard`](../manual/content/keys/aiforbidconyard.md) | `no` | Whether computer players cannot place construction yards. | Phobos |
+| [`AINodeWallsOnly`](../manual/content/keys/ainodewallsonly.md) | `no` | Whether the walls of computer players grow only where their base plan has wall. | Phobos |
 | [`AIPlacementSearchFailures`](../manual/content/keys/aiplacementsearchfailures--global-rules.md) | `3` | The number of times the placement search may find no place for a computer house's structure before its base node is removed from the plan, or passed over in a campaign. | OpenYR |
+| [`AISetBaseCenter`](../manual/content/keys/aisetbasecenter.md) | `yes` | Whether a further construction yard of a computer player becomes the center of its base. | Phobos |
 | [`FireSaleKeepThreshold`](../manual/content/keys/firesalekeepthreshold.md) | `8` | How strong a house must be for a Short Game fire sale to leave one structure standing. | OpenTS |
 | [`FireSaleStructureWeight`](../manual/content/keys/firesalestructureweight.md) | `2` | What each structure adds to a house's forces when a Short Game fire sale decides whether to keep one. | OpenTS |
 
@@ -1265,6 +1378,7 @@ Bounty.Value=200
 
 | Key | Default | Effect | From |
 | --- | --- | --- | --- |
+| [`AircraftDockingDir.DefaultToPoseDir`](../manual/content/keys/aircraftdockingdir.defaulttoposedir--global-rules.md) | no, it faces the way its dock does | Whether an aircraft on a dock without AircraftDockingDir faces `PoseDir`. | Phobos |
 | [`AirstrikeRechargeCue`](../manual/content/keys/airstrikerechargecue--global-rules.md) | auto, so the player decides | Turns the airstrike recharge cue on or off for every player. | OpenYR |
 | [`AnimationFires`](../manual/content/keys/animationfires.md) | `no` | Whether Flamer and Scorch animations, and damaged or destroyed structures, light SmallFire and LargeFire fires. | OpenYR |
 | [`BlockedPlacementCross`](../manual/content/keys/blockedplacementcross--global-rules.md) | auto, so the player decides | Turns the cross over blocked placement cells on or off for every player. | OpenYR |
@@ -1291,6 +1405,7 @@ Bounty.Value=200
 | [`IronCurtainFlash`](../manual/content/keys/ironcurtainflash--global-rules.md) | `yes` | Whether a hit on an Iron Curtained or force-shielded object makes a flash over it. | Ares |
 | [`KeepMoviesPlaying`](../manual/content/keys/keepmoviesplaying--global-rules.md) | auto, so the player decides | Keeps movies playing, or pauses them, when the game window loses focus, for every player. | OpenYR |
 | [`MindControl.Permanent.ReplaceSilent`](../manual/content/keys/mindcontrol.permanent.replacesilent.md) | `no` | With yes, a permanent capture that takes an object from a conventional controller plays no release sound. | Phobos |
+| [`NoAlphaImageOnBuildup`](../manual/content/keys/noalphaimageonbuildup--global-rules.md) | `no` | Whether structures show their `AlphaImage` only once they are built. | Phobos |
 | [`Pips.Shield`](../manual/content/keys/pips.shield--global-rules.md) | frame 16 | The pips.shp frames of a shield strength bar on an object that is not a building, for shield types that do not say. | Phobos |
 | [`Pips.Shield.Background`](../manual/content/keys/pips.shield.background--global-rules.md) | `PIPBRD.SHP` | The SHP file drawn behind a shield strength bar, for shield types that do not say. | Phobos |
 | [`Pips.Shield.Building`](../manual/content/keys/pips.shield.building--global-rules.md) | frame 5 | The pips.shp frames of a shield strength bar beside a structure, for shield types that do not say. | Phobos |
@@ -1365,6 +1480,7 @@ Bounty.Value=200
 | [`AIFriendlyDistance`](../manual/content/keys/aifriendlydistance.md) | The value of AISafeDistance | How many cells from its own base center a team gathers on a Regroup at friendly base line. | Ares |
 | [`AircraftWaypointReload`](../manual/content/keys/aircraftwaypointreload--global-rules.md) | `yes` | Lets an armed aircraft with limited ammunition take planned orders in planning mode, and resume them after it rearms at a dock. | OpenYR |
 | [`AirstrikeRechargeAnyTarget`](../manual/content/keys/airstrikerechargeanytarget--global-rules.md) | `yes` | Whether a recharging airstrike refuses a call on any target, or only on the last strike's target. | OpenYR |
+| [`AISuperWeaponDelay`](../manual/content/keys/aisuperweapondelay.md) | it looks when it makes its other decisions | The frames between the times at which a computer player looks whether it can fire a superweapon. | Phobos |
 | [`AmphibiousEnter`](../manual/content/keys/amphibiousenter--global-rules.md) | `no` | Whether passengers can board vehicle transports that stand on water, for types that do not say. | Phobos |
 | [`AmphibiousUnload`](../manual/content/keys/amphibiousunload--global-rules.md) | `no` | Whether vehicle transports unload onto cells their passengers' speed type can cross, for types that do not say. | Phobos |
 | [`ApproachTarget.StopWhenInRange`](../manual/content/keys/approachtarget.stopwheninrange--global-rules.md) | `no` | Whether objects stop as soon as their target is in range, for types that do not say. | Phobos |
@@ -1372,8 +1488,13 @@ Bounty.Value=200
 | [`AttachEffects.AttachOnOwnerChange`](../manual/content/keys/attacheffects.attachonownerchange.md) | `no` | Whether an object a house takes over gets its new country's attached effects, for countries that do not say. | Phobos |
 | [`AttackMove.StopWhenTargetAcquired`](../manual/content/keys/attackmove.stopwhentargetacquired--global-rules.md) | `no` | Whether objects stop as soon as their target is in range, for types that do not say. | Phobos |
 | [`BountyEnablers`](../manual/content/keys/bountyenablers.md) | `none` | The structures a house must own before it collects any bounty. | Ares |
+| [`BuildingGuardRetryDelay`](../manual/content/keys/buildingguardretrydelay.md) | the delay of the guard mission | The frames between two looks of an armed structure for a target. | Phobos |
 | [`BuildingProductionQueue`](../manual/content/keys/buildingproductionqueue.md) | `no` | With yes, structures can be queued behind the one under construction, as units are. | Phobos |
+| [`BuildingRadioLink.SyncOwner`](../manual/content/keys/buildingradiolink.syncowner--global-rules.md) | `yes` | Whether units docked with a structure change their owner together with it. | Phobos |
+| [`BuildingStartFacing`](../manual/content/keys/buildingstartfacing.md) | `StartFacing` in the art section of the structure | The direction of a structure's turret when it is placed, from 0 to 255. | Phobos |
+| [`BuildingStartFacing.Random`](../manual/content/keys/buildingstartfacing.random.md) | `no` | Whether the turret of a structure has a random direction when it is placed. | Phobos |
 | [`BuildingTypeSelectable`](../manual/content/keys/buildingtypeselectable.md) | `no` | With yes, the type-select key selects structures of the selected types too. | Phobos |
+| [`BunkerStateUpdateDelay`](../manual/content/keys/bunkerstateupdatedelay--global-rules.md) | `15` | The frames between the steps in which a tank bunker takes in a vehicle or lets it out. | Phobos |
 | [`ChronoErasedSuperWeapons`](../manual/content/keys/chronoerasedsuperweapons--global-rules.md) | `no` | Whether a superweapon that a structure grants stays usable while a Chrono Legionnaire erases that structure. | OpenYR |
 | [`ChronoInfantryCrush`](../manual/content/keys/chronoinfantrycrush.md) | `yes` | Sets whether a chronoshifted infantryman destroys a vehicle or aircraft on its landing cell, or dies instead. | Ares |
 | [`CloningFacilityIgnoresFactories`](../manual/content/keys/cloningfacilityignoresfactories.md) | `yes` | Whether a cloning structure that also builds objects is passed over when vehicles are copied. | OpenYR |
@@ -1500,8 +1621,23 @@ Bounty.Value=200
 
 | Key | Default | Effect | From |
 | --- | --- | --- | --- |
+| [`AircraftDockingDir.DefaultToPoseDir`](../manual/content/keys/aircraftdockingdir.defaulttoposedir--buildingtype.md) | the value of `AircraftDockingDir.DefaultToPoseDir` in `[AudioVisual]` | Whether an aircraft on a dock of this structure without AircraftDockingDir faces `PoseDir`. | Phobos |
 | [`DockUnloadCell`](../manual/content/keys/dockunloadcell.md) | The last foundation column, in the middle row, which is 3,1 for a 4 by 3 foundation | The foundation cell where a harvester stops before it unloads at this refinery. | Ares |
 | [`DockUnloadFacing`](../manual/content/keys/dockunloadfacing.md) | `East` | The facing a harvester turns to as it unloads at this refinery. | Ares |
+| [`IsAnimDelayedBurst`](../manual/content/keys/isanimdelayedburst.md) | `yes` | Whether every shot of a burst waits for the firing animation of this structure. | Phobos |
+| [`Refinery.UseNormalActiveAnim`](../manual/content/keys/refinery.usenormalactiveanim.md) | `no` | Whether this refinery plays its `ActiveAnim` keys like any other structure. | Phobos |
+| [`RoofProductionAnim`](../manual/content/keys/roofproductionanim.md) | the value of `ProductionAnim` | The animation this factory plays as a unit leaves through its roof. | Phobos |
+| [`RoofProductionAnimDamaged`](../manual/content/keys/roofproductionanimdamaged.md) | the value of `RoofProductionAnim` | The version of RoofProductionAnim for a damaged factory. | Phobos |
+| [`RoofProductionAnimGarrisoned`](../manual/content/keys/roofproductionanimgarrisoned.md) | the damaged or plain version | The version of RoofProductionAnim for a garrisoned factory. | Phobos |
+| [`RoofProductionAnimPowered`](../manual/content/keys/roofproductionanimpowered.md) | the value of `ProductionAnimPowered` | Whether RoofProductionAnim stops without power. | Phobos |
+| [`RoofProductionAnimPoweredEffect`](../manual/content/keys/roofproductionanimpoweredeffect.md) | the value of `ProductionAnimPoweredEffect` | Whether RoofProductionAnim counts as a power effect. | Phobos |
+| [`RoofProductionAnimPoweredLight`](../manual/content/keys/roofproductionanimpoweredlight.md) | the value of `ProductionAnimPoweredLight` | Whether RoofProductionAnim is removed without power. | Phobos |
+| [`RoofProductionAnimPoweredSpecial`](../manual/content/keys/roofproductionanimpoweredspecial.md) | the value of `ProductionAnimPoweredSpecial` | Whether RoofProductionAnim needs the special power of its factory. | Phobos |
+| [`RoofProductionAnimX`](../manual/content/keys/roofproductionanimx.md) | the value of `ProductionAnimX` | The horizontal position of RoofProductionAnim, in pixels. | Phobos |
+| [`RoofProductionAnimY`](../manual/content/keys/roofproductionanimy.md) | the value of `ProductionAnimY` | The vertical position of RoofProductionAnim, in pixels. | Phobos |
+| [`RoofProductionAnimYSort`](../manual/content/keys/roofproductionanimysort.md) | the value of `ProductionAnimYSort` | The sorting offset of RoofProductionAnim. | Phobos |
+| [`RoofProductionAnimZAdjust`](../manual/content/keys/roofproductionanimzadjust.md) | the value of `ProductionAnimZAdjust` | The depth offset of RoofProductionAnim. | Phobos |
+| [`ZShapePointMove.OnBuildup`](../manual/content/keys/zshapepointmove.onbuildup.md) | `no` | Whether `ZShapePointMove` also applies while this structure is built or sold. | Phobos |
 
 ### BulletType
 

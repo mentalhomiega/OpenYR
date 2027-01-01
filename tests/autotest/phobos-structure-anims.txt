@@ -1,0 +1,48 @@
+; Structure animation keys of Phobos, with the rules and artwork keys in tests/autotest/phobos-structure-anims/. GAPOWR_A stands in for artwork
+; with enough frames.
+; Expected:
+;   Refinery.UseNormalActiveAnim: slots 3 to 6 of GAREFN all have an animation at 41. Without the key only slot 3 has one.
+;   TurretAnim.*: slot 9 of NASAM is at facing * 2 and that plus 1 while idle, at 176 or 177 (96 + facing * 4 + step) while it fires, and at 84
+;     (64 + facing) with its power off.
+;   IsAnimDelayedBurst=no: the three shots of a burst come 3 frames apart, not more than 20.
+;   RoofProductionAnim: one "roof animation GAPOWR_A of NAWEAP at 0,-40" for the Kirov.
+;   DisableDamageSound: GAPOWR takes damage without a sound, NAPOWR with its own DamageSound MIGMissionAborted.
+;   SellBuildupLength=3: the yard at 50,50 is gone at 710. It is still there at 718 without the key.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-structure-anims.txt -Mods src-agent150/tests/autotest/phobos-structure-anims -Seconds 120 -Uncapped -Filter "AUTOTEST *(  slot|where|roof|fire)|Sound: |Exception"
+20 reveal
+30 own NACNST 60 50
+31 own GAPOWR 56 40
+32 own NAPOWR 56 44
+33 own NAWEAP 64 56
+34 own NATECH 72 50
+35 own NARADR 76 56
+36 own NASAM 62 38
+37 credits 30000
+38 own GAREFN 66 30
+40 produce HTNK
+41 banimstate GAREFN
+50 banimstate NASAM
+53 banimstate NASAM
+56 banimstate NASAM
+59 firelog 1
+60 enemy GAPILE 66 38
+62 strike NASAM 66 38
+64 banimstate NASAM
+68 banimstate NASAM
+72 banimstate NASAM
+76 banimstate NASAM
+190 firelog 0
+200 produce ZEP
+600 sounds 1
+610 damage GAPOWR 50
+611 damage GAPOWR 500
+613 damage NAPOWR 50
+614 damage NAPOWR 500
+620 own GACNST 50 50
+700 sell 50 50
+702 where GACNST
+710 where GACNST
+718 where GACNST
+720 poweroff NASAM
+730 banimstate NASAM
+740 quit
