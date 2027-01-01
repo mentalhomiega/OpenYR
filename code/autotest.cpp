@@ -6294,8 +6294,10 @@ static void Animkeys_Step(StepType const & step)
 		AnimClass const * anim = Anims[index];
 		if (anim == NULL || anim->Class == NULL || stricmp(anim->Class->Name(), step.Argument.c_str()) != 0) continue;
 		Cell const at = anim->Center_Coord().As_Cell();
-		DebugString("AUTOTEST   animkeys %s at %d,%d stage %d shown %d translucency %d invoker %s\n", anim->Class->Name(), at.X, at.Y, (int)anim->Fetch_Stage(), (int)anim->Is_Shown_To_View(),
-			AnimClass::Translucency_Percent(*anim->Class, anim->Fetch_Stage(), anim->Is_On_Cloaked()), anim->Invoker != NULL ? anim->Invoker->TClass->Name() : "-");
+		std::string palette;
+		DebugString("AUTOTEST   animkeys %s at %d,%d stage %d shown %d translucency %d invoker %s layer %d offset %d,%d height %d hidden %d scheme %d\n", anim->Class->Name(), at.X, at.Y, (int)anim->Fetch_Stage(), (int)anim->Is_Shown_To_View(),
+			AnimClass::Translucency_Percent(*anim->Class, anim->Fetch_Stage(), anim->Is_On_Cloaked()), anim->Invoker != NULL ? anim->Invoker->TClass->Name() : "-",
+			(int)anim->In_Which_Layer(), anim->Offset_By_Keys().X, anim->Offset_By_Keys().Y, anim->Center_Coord().Z - Map.Get_Height_GL(anim->Center_Coord()), (int)anim->Is_Hidden_By_Type(), Scheme_Drawer_Source(anim->Draw_Converter(), palette));
 	}
 }
 

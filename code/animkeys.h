@@ -179,3 +179,53 @@ struct AnimFireKeys
 	std::vector<double> LargeChances;
 	std::vector<double> LargeDistances;
 };
+
+
+// Where and through which palette the animation is drawn.
+struct AnimPlaceKeys
+{
+	enum {
+		PLACE_DEFAULT,
+		PLACE_CENTER,
+		PLACE_GROUND,
+	};
+	static constexpr PhobosRules::FlagName PLACE_NAMES[] = {{"default", PLACE_DEFAULT}, {"center", PLACE_CENTER}, {"centre", PLACE_CENTER}, {"ground", PLACE_GROUND}};
+
+	template<class SELF, class VISIT>
+	static void Each(SELF && self, VISIT && visit)
+	{
+		visit("XDrawOffset", self.XOffset);
+		visit("XDrawOffset.ApplyBracketWidth", self.IsXFromBracket);
+		visit("XDrawOffset.InvertBracketShift", self.IsXInverted);
+		visit("XDrawOffset.BracketAdjust", self.XAdjust);
+		visit("XDrawOffset.BracketAdjust.Buildings", self.XAdjustBuildings);
+		visit("YDrawOffset.ApplyBracketHeight", self.IsYFromBracket);
+		visit("YDrawOffset.InvertBracketShift", self.IsYInverted);
+		visit("YDrawOffset.BracketAdjust", self.YAdjust);
+		visit("YDrawOffset.BracketAdjust.Buildings", self.YAdjustBuildings);
+		visit("AttachedAnimPosition", self.Attached);
+		visit("Layer.UseObjectLayer", self.IsObjectLayer);
+		visit("Tiled.Interval", self.TileInterval);
+		visit("Tiled.AlignToCenter", self.IsTiledFromCenter);
+		visit("TheaterPalette", self.IsTheaterPalette);
+		visit("AltPalette.ApplyLighting", self.IsAltPaletteLit);
+		visit("HideIfNoOre.Threshold", self.OreThreshold);
+	}
+
+	int XOffset = 0;
+	bool IsXFromBracket = false;
+	bool IsXInverted = false;
+	int XAdjust = 0;
+	std::optional<int> XAdjustBuildings;
+	bool IsYFromBracket = false;
+	bool IsYInverted = false;
+	int YAdjust = 0;
+	std::optional<int> YAdjustBuildings;
+	KeyTable::Choice<PLACE_NAMES> Attached;
+	std::optional<bool> IsObjectLayer;
+	int TileInterval = 0;
+	bool IsTiledFromCenter = false;
+	std::optional<bool> IsTheaterPalette;
+	std::optional<bool> IsAltPaletteLit;
+	int OreThreshold = 0;
+};

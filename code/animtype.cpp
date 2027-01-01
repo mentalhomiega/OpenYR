@@ -660,6 +660,9 @@ bool AnimTypeClass::Read_INI(CCINIClass const & ini)
 		KeyTable::Read(DamageKeys, ini, Name());
 		KeyTable::Read(Impact, ini, Name());
 		KeyTable::Read(Fires, ini, Name());
+		// Phobos documents this name and reads XDrawOffset.ApplyBracketWidth.
+		Place.IsXFromBracket = ini.Get_Bool(Name(), "XDrawOffset.ApplyBracketHeight", Place.IsXFromBracket);
+		KeyTable::Read(Place, ini, Name());
 		IsEmissiveKeyed = !ini.Get_String(Name(), "Emissive", "").empty();
 		EmissiveStrength = Emissive_Parse_Strength(ini.Get_String(Name(), "Emissive", "").c_str(), std::max(Emissive_Anim_Default(IsTranslucent, IsUseNormalLight, Translucency, IsAnimatedTiberium), Emissive_Anim_Name_Default(Name())));
 
@@ -837,6 +840,7 @@ void AnimTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsEmissiveKeyed);
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		KeyTable::Serialize(Visibility, stream);
+		KeyTable::Serialize(Place, stream);
 		KeyTable::Serialize(Fires, stream);
 		KeyTable::Serialize(Impact, stream);
 		KeyTable::Serialize(DamageKeys, stream);
@@ -895,6 +899,7 @@ void AnimTypeClass::Compute_CRC(CRCEngine & crc) const
 	crc(SpawnsParticle);
 	crc(NumParticles);
 	crc(IsPsiWarning);
+	KeyTable::Compute_CRC(Place, crc);
 	KeyTable::Compute_CRC(Fires, crc);
 	KeyTable::Compute_CRC(Impact, crc);
 	KeyTable::Compute_CRC(DamageKeys, crc);

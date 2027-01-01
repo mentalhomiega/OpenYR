@@ -129,6 +129,12 @@ class AnimClass : public ObjectClass, public StageClass
 		void Light_Fires(int count, TypeList<AnimTypeClass const *> const & fires, AnimTypeClass const * fallback, std::vector<double> const & chances,
 			std::vector<double> const & distances, std::pair<double, int> first, std::pair<double, int> rest);
 
+		// The pixels that the draw offset keys of the type move the picture by (Phobos).
+		Point2D Offset_By_Keys(void) const;
+
+		// Does HideIfNoOre hide the animation now?
+		bool Is_Hidden_By_Type(void) const {return(IsInvisible);}
+
 		// Does the person at the screen see the animation, by its type's VisibleTo and RestrictVisibilityIfCloaked (Phobos)?
 		bool Is_Shown_To_View(void) const;
 
@@ -177,7 +183,7 @@ class AnimClass : public ObjectClass, public StageClass
 
 		void Attach_To_Cell(int zadjust)
 		{
-			IsAttachedToCell = true;
+			IsAttachedToCell = Class->Place.IsTheaterPalette.value_or(true);
 			ZAdjust = zadjust;
 			IsToDeleteOnOverpass = true;
 		}

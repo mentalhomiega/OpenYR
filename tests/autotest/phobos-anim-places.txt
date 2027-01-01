@@ -1,0 +1,31 @@
+; The Phobos keys for where an animation is drawn, with the art of phobos-anim-places-art.ini.
+; Expected, by frame:
+;   60: RING1 on the MTNK is moved 12 pixels to the right. EMP_FX01 is drawn at the top right corner of the bracket of the MTNK and of the GAPOWR.
+;   90: on the JUMPJET in the air TWLT070 (Layer.UseObjectLayer=yes) has the layer of that soldier, and TWLT100 (AttachedAnimPosition=ground) has height 0.
+;   100: TWLT036 uses the palette of the terrain and is lit. TWLT026 with AltPalette has the color scheme of its owner.
+;   110: the twinkles on the ore are hidden by the high HideIfNoOre.Threshold.
+;   Without the keys the offsets are 0,0, the layer is 2, TWLT100 is as high as the JUMPJET, and the twinkles are hidden 0.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-anim-places.txt -Seconds 90 -Uncapped -Filter "AUTOTEST *(animkeys|animpalette|where JUMPJET)|Exception"
+10 art phobos-anim-places-art.ini
+30 command CenterBase
+35 reveal
+40 own MTNK 50 40
+41 own GAPOWR 54 40
+42 own JUMPJET 60 40
+50 move JUMPJET 66 40
+58 animon RING1 50 40
+59 animon EMP_FX01 50 40
+59 animon EMP_FX01 54 40
+60 animkeys RING1
+60 animkeys EMP_FX01
+88 animon TWLT070 JUMPJET
+88 animon TWLT100 JUMPJET
+90 animkeys TWLT070
+90 animkeys TWLT100
+90 where JUMPJET
+98 playanim TWLT036 50 46
+99 playanim TWLT026 52 46 Africans
+100 animpalette TWLT036
+100 animkeys TWLT026
+110 animkeys TWNK1
+120 quit

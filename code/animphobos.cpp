@@ -329,3 +329,54 @@ void AnimClass::Light_Fires(void)
 		Light_Fires(count, keys.SmallAnims, Rule->SmallFire, keys.SmallChances, keys.SmallDistances, {1.0, 0}, {1.0, 0});
 	}
 }
+
+
+/// <summary>
+/// The pixels that the draw offset keys of Phobos move the picture by. With a bracket key the place is taken from the selection
+/// bracket of the object the animation is attached to.
+/// </summary>
+Point2D AnimClass::Offset_By_Keys(void) const
+{
+	AnimPlaceKeys const & keys = Class->Place;
+	Point2D offset(keys.XOffset, 0);
+	TechnoClass const * const techno = keys.IsXFromBracket || keys.IsYFromBracket ? dynamic_cast<TechnoClass const *>(xObject) : NULL;
+	if (techno == NULL) {
+		return(offset);
+	}
+
+	// The object's place on the screen as seen from this animation.
+	Point2D const at = TacticalMap->Coord_To_Pixel_Absolute(techno->Center_Coord()) - TacticalMap->Coord_To_Pixel_Absolute(Render_Coord());
+	auto const moves = [](int side, bool inverted) {return(inverted ? side < 0 : side >= 0);};
+
+	if (techno->RTTI == RTTI_BUILDING) {
+		Point3D const size = techno->TClass->Lepton_Dimensions();
+		int const width = size.X / CELL_LEPTON_W;
+		int const bar = (size.Y / CELL_LEPTON_W) * 7 + (size.Y / CELL_LEPTON_W) / 2;
+		Point2D const corner = TacticalMap->Coord_To_Pixel_Absolute(Coord(-size.X / 2, size.Y / 2, size.Z));
+		if (keys.IsYFromBracket && moves(static_cast<BuildingClass const *>(techno)->Class->ZHeight, keys.IsYInverted)) {
+			offset.Y = at.Y + corner.Y + 4 - 2 * bar + keys.YAdjustBuildings.value_or(keys.YAdjust);
+		}
+		if (keys.IsXFromBracket) {
+			int const shift = (int)(ISO_TILE_PIXEL_W * (width / 2.0)) * (keys.IsXInverted ? -1 : 1);
+			offset.X = at.X + corner.X + 3 + 4 * bar + shift + keys.XAdjustBuildings.value_or(keys.XAdjust);
+		}
+	} else {
+		bool const soldier = techno->RTTI == RTTI_INFANTRY;
+		int const length = soldier ? 8 : 17;
+		int const delta = techno->TClass->PixelSelectionBracketDelta;
+		if (keys.IsYFromBracket && moves(-delta, keys.IsYInverted)) {
+			offset.Y = at.Y - 28 + soldier + delta + keys.YAdjust;
+		}
+		if (keys.IsXFromBracket) {
+			offset.X = at.X - length + soldier + 1 + (keys.IsXInverted ? 0 : 2 * length) + keys.XAdjust;
+		}
+	}
+
+	if (keys.IsYFromBracket && techno->Shield.Is_Bar_Shown()) {
+		int const delta = techno->Shield.Type()->BracketDelta;
+		if (moves(-delta, keys.IsYInverted)) {
+			offset.Y += delta - 3;
+		}
+	}
+	return(offset);
+}

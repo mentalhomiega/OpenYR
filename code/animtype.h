@@ -529,6 +529,9 @@ class AnimTypeClass : public ObjectTypeClass
 		// A PsiWarning=yes animation is shown only to players whose psychic detectors cover its cell (see AnimClass::AI).
 		bool IsPsiWarning;
 
+		// Where and through which palette the animation is drawn (Phobos).
+		AnimPlaceKeys Place;
+
 		// The fires that a Flamer or Scorch animation lights (Phobos).
 		AnimFireKeys Fires;
 

@@ -93,6 +93,7 @@ class ShieldClass
 
 		// Draw the strength bar of the object, below the health bar for an object that is not a building and beside it
 		// for a building. start is the first pip of a building's bar.
+		bool Is_Bar_Shown(void) const;
 		void Draw_Bar(TechnoClass const * owner, Point2D const & point, Rect const & cliprect) const;
 
 		bool Has_Idle_Anim(void) const {return(IdleAnim != nullptr);}
@@ -109,7 +110,6 @@ class ShieldClass
 		void Set_Self_Healing(ShieldModifierRules const & rules);
 		void Attach(TechnoClass * owner, int type_index);
 		void Remove(TechnoClass * owner);
-		bool Is_Bar_Shown(void) const;
 		PhobosRules::FrameTimer & Running_Timer(void) {return(Strength > 0 ? HealTimer : RespawnTimer);}
 
 		int TypeIndex = -1;
