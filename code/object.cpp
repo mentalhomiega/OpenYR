@@ -143,6 +143,7 @@
 #include "tagtype.h"
 #include "tevent.h"
 #include "tracker.h"
+#include "unitmotion.h"
 #include "watchview.h"
 #include "warhead.h"
 
@@ -317,6 +318,7 @@ void ObjectClass::AI(void)
 	*/
 	if (IsFalling) {
 		LayerType layer = In_Which_Layer();
+		bool const has_chute = IsAnimAttached;
 
 		Height += Riser.Z;
 		if (HeightAGL <= 0) {
@@ -343,7 +345,9 @@ void ObjectClass::AI(void)
 			}
 
 			if (!IsFalling) {
-				if (IsToExplode && Strength > 0) {
+				if (IsToExplode && Strength > 0 && Is_Techno()) {
+					Land_After_Fall(static_cast<TechnoClass *>(this), has_chute);
+				} else if (IsToExplode && Strength > 0) {
 					int damage = Strength;
 					Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, true);
 				}

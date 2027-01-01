@@ -125,6 +125,14 @@ records:
   added-phobos-structure-look: Phobos
   added-phobos-structure-exits: Phobos
   added-phobos-structure-behaviour: Phobos
+  added-phobos-aircraft: Phobos
+  added-phobos-drop-pod-types: Phobos
+  added-phobos-unit-motion: Phobos
+  added-phobos-deploying: Phobos
+  added-phobos-weapon-choice: Phobos
+  added-phobos-unit-service: Phobos
+  added-phobos-teleport: Phobos
+  added-phobos-turret-recoil: Phobos
   rank-insignia-keys: Ares, Phobos
   tiberium-spread-queue-original: Phobos
   phobos-opentopped-values: Phobos

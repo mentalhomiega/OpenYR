@@ -227,7 +227,7 @@ bool TunnelLocomotionClass::Process(void)
 				break;
 
 			case STATE_DESCENDING:
-				if (hgt == -CELL_LEPTON) {
+				if (hgt == Travel_Height()) {
 					LinkedTo->Mark(MARK_UP);
 					State = STATE_TUNNELING;
 				} else {
@@ -352,7 +352,7 @@ void TunnelLocomotionClass::Process_Descending(void)
 {
 	Coord coord = LinkedTo->PositionCoord;
 
-	int mheight = -CELL_LEPTON;
+	int const mheight = Travel_Height();
 
 	if (coord.Z > mheight) {
 
@@ -373,6 +373,26 @@ void TunnelLocomotionClass::Process_Descending(void)
 }
 
 
+// The depth this unit travels at (SubterraneanHeight, Phobos).
+int TunnelLocomotionClass::Travel_Height(void) const
+{
+	return(LinkedTo->TClass->Unit.Motion.TunnelHeight.value_or(Rule->UnitDefault.General.TunnelHeight));
+}
+
+
+/// <summary>
+/// The leptons this unit travels underground in a frame: 19, or SubterraneanSpeed (Phobos) with the unit's speed bonuses.
+/// </summary>
+int TunnelLocomotionClass::Travel_Speed(void) const
+{
+	int top_speed = LinkedTo->TClass->Unit.Motion.TunnelSpeed.Value;
+	if (top_speed < 0) {
+		top_speed = Rule->UnitDefault.General.TunnelSpeed.Value;
+	}
+	return(top_speed < 0 ? 19 : LinkedTo->Speed_With(top_speed, 1.0));
+}
+
+
 /// <summary>
 /// Underground travel state. The unit is below ground burrowing toward the
 /// destination. When it arrives under the destination it picks a nearby valid
@@ -383,10 +403,11 @@ void TunnelLocomotionClass::Process_Tunneling(void)
 {
 	Coord coord = LinkedTo->PositionCoord;
 
-	if (Point2D(DestinationCoord).Gamemd_Distance_To(coord) < 20) {
+	int const speed = Travel_Speed();
+	if (Point2D(DestinationCoord).Gamemd_Distance_To(coord) < speed + 1) {
 
 		coord = DestinationCoord;
-		coord.Z = -CELL_LEPTON;
+		coord.Z = Travel_Height();
 
 		if (LinkedTo->Can_Enter_Cell(&Map[(Coord const &)(LinkedTo->PositionCoord)]) && Map.In_Local_Radar(LinkedTo->PositionCoord)) {
 
@@ -414,7 +435,7 @@ void TunnelLocomotionClass::Process_Tunneling(void)
 		}
 
 	} else {
-		coord = Move_Coord(coord, DirType().Direction(coord, DestinationCoord), 19);
+		coord = Move_Coord(coord, DirType().Direction(coord, DestinationCoord), speed);
 	}
 
 	LinkedTo->PositionCoord = coord;

@@ -289,6 +289,9 @@ class InfantryClass : public FootClass
 		bool In_Death_Sequence(void) const;
 		virtual int Current_Speed(void) override;
 		virtual void Approach_Target(void) override;
+		virtual void Walk_Ended(void) override;
+		bool Is_Auto_Deploying(void) const;
+		void Deploy_Near_Target(void);
 		virtual void Stop_Movement_Animation(void) override;
 		bool Is_JumpJet(void) const;
 		bool Should_JumpJet_Fly(Cell const & from, Cell const & to);

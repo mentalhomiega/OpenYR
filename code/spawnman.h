@@ -33,6 +33,7 @@ class SpawnManagerClass
 		void Set_Target(AbstractClass * target);
 		void Reset_Target(void);
 		void Kill_Nodes(void);
+		void Lose_Power(void);
 		void Detach(AbstractClass const * target);
 		void Spawn_Deleted(AircraftClass const * unit);
 		int Docked_Count(void) const;

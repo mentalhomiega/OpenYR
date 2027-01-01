@@ -180,6 +180,7 @@
 #include "mpmode.h"
 #include "overtype.h"
 #include "phobosrules.h"
+#include "planeentry.h"
 #include "playerdisplay.h"
 #include "productionrules.h"
 #include "quarry.h"
@@ -208,6 +209,7 @@
 #include "trigger.h"
 #include "trigtype.h"
 #include "unit.h"
+#include "unitservice.h"
 #include "unittype.h"
 #include "vector.h"
 #include "vein.h"
@@ -8337,6 +8339,7 @@ void HouseClass::Tracking_Active_Remove(TechnoClass * techno, bool bycapture)
 	if (techno->IsInLimbo) return;
 
 	TechnoTypeClass const * ttype = techno->TClass;
+	RecalcPower = RecalcPower || Rule->UnitDefault.General.IsUnitPowerCounted;
 	if (ttype->IsResourceGatherer) {
 		CountResourceGatherers--;
 	}
@@ -8403,6 +8406,7 @@ void HouseClass::Tracking_Active_Add(TechnoClass * techno, bool bycapture)
 	if (techno->IsInLimbo) return;
 
 	TechnoTypeClass const * ttype = techno->TClass;
+	RecalcPower = RecalcPower || Rule->UnitDefault.General.IsUnitPowerCounted;
 	if (ttype->IsResourceGatherer) {
 		CountResourceGatherers++;
 	}
@@ -11236,6 +11240,8 @@ void HouseClass::Recalc_Power_Drain(void)
 		}
 	}
 
+	Add_Unit_Power(*this);
+
 	// A spy's blackout, or a power-producing structure being drained, leaves the house's structures
 	// making nothing, as HouseClass::UpdatePower (0x508C30) and BuildingClass::IsPowerOnline do.
 	if (IsPowerBlackout || Is_Being_Drained()) {
@@ -11970,8 +11976,11 @@ void HouseClass::Update_Base_Edge(BuildingClass const * factory)
 /// </summary>
 AircraftClass * HouseClass::Send_Plane(AircraftTypeClass const * type, MissionType mission, Cell const & target, TechnoTypeClass const * passengers, int count, AbstractClass * target_object, FootClass * cargo, Cell const & start)
 {
-	Cell const cell = start != CELL_NONE ? start : Map.Calculated_Cell(Entry_Edge(), CELL_NONE, CELL_NONE, SPEED_WINGED);
-	if (type == NULL || cell == CELL_NONE) {
+	if (type == NULL) {
+		return(NULL);
+	}
+	Cell const cell = start != CELL_NONE ? start : Plane_Edge_Cell(type, Entry_Edge(), target, false);
+	if (cell == CELL_NONE) {
 		return(NULL);
 	}
 
@@ -11985,16 +11994,20 @@ AircraftClass * HouseClass::Send_Plane(AircraftTypeClass const * type, MissionTy
 	}
 	plane->IsALoaner = true;
 
+	Coord const entry = Plane_Start_Coord(type, cell, Coord(target, 0));
 	DirType facing;
-	facing.Direction(Coord(cell, 0), Coord(target, 0));
+	facing.Direction(entry, Coord(target, 0));
 	bool placed;
 	{
 		ScenarioInitScope const scope;
-		placed = plane->Unlimbo(Coord(cell, 0), facing.As_Dir256());
+		placed = plane->Unlimbo(entry, facing.As_Dir256());
 	}
 	if (!placed) {
 		delete plane;
 		return(NULL);
+	}
+	if (type->Unit.Plane.SpawnHeight) {
+		plane->Set_Height_AGL(*type->Unit.Plane.SpawnHeight);
 	}
 	plane->Assign_Target(target_object != NULL ? target_object : &Map[target]);
 	plane->Assign_Mission(mission);

@@ -287,6 +287,7 @@ bool HoverLocomotionClass::Process(void)
 			if (Map[LinkedTo->Get_Coord()].Land_Type() == LAND_WATER) {
 				if (LinkedTo->Get_Coord().Z < Map.Get_Height_GL(LinkedTo->Get_Coord()) + LEVEL_LEPTON_H) {
 					LinkedTo->Fall_From_Height();
+					LinkedTo->UnitState.IsHoverDown = true;
 				}
 			}
 		}

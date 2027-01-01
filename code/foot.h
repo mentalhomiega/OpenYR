@@ -607,6 +607,7 @@ class FootClass : public TechnoClass
 		void Carry_Locomotor_In_Teleport(void);
 		void Drop_Step(void);
 		virtual bool Is_Chrono_Warping(void) const override;
+		bool Is_Guarding_Miner(void);
 
 		virtual void Assign_Destination(AbstractClass * target, bool = true) override;
 		virtual bool Enter_Idle_Mode(bool initial=false, bool = true) override;
@@ -637,6 +638,7 @@ class FootClass : public TechnoClass
 		virtual VisualType Visual_Character(bool raw = false, HouseClass const * = NULL) const override;
 		virtual bool Limbo(void) override;
 		virtual bool Unlimbo(Coord const & , Dir256 dir = DIR_N) override;
+		virtual bool Paradrop(Coord const & coord) override;
 		virtual LayerType In_Which_Layer(void) const override;
 		virtual void Draw_It(Point2D const & point, Rect const & cliprect) const override;
 		virtual bool Mark(MarkType mark=MARK_CHANGE) override;
@@ -755,7 +757,11 @@ class FootClass : public TechnoClass
 		void Spill_Tiberium(Coord const & where) const;
 		virtual void Overrun_Square(Cell const & cell, bool threaten) {};
 		virtual int Current_Speed(void);
+		int Speed_With(int top_speed, double throttle) const;
+		void Start_Crash_Spin(void);
 		virtual void Approach_Target(void);
+		// The walking locomotor calls this when a walk ends with no destination left (vt_entry_54C).
+		virtual void Walk_Ended(void) {}
 		virtual void Fixup_Path(PathStruct *) {};
 		virtual void Set_Speed(double speed);
 		virtual void Stop_Movement_Animation(void);

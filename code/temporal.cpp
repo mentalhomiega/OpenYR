@@ -30,6 +30,7 @@
 #include "techno.h"
 #include "techtype.h"
 #include "unit.h"
+#include "unitservice.h"
 #include "unittype.h"
 #include "vox.h"
 #include "warhead.h"
@@ -265,8 +266,8 @@ void TemporalClass::Update(void)
 		target->IsBeingWarpedOut = true;
 	}
 
-	if (Rule->WarpAway != nullptr) {
-		new AnimClass(Rule->WarpAway, target->PositionCoord);
+	if (AnimTypeClass const * const anim = Warp_Anim(target->TClass->Unit.Teleport.AwayAnims, {}, Rule->WarpAway); anim != nullptr) {
+		new AnimClass(anim, target->PositionCoord);
 	}
 
 	// The erasure earns the target's value here and again as a kill below (TemporalClass::Update, 0x71A978). Ares counts only the kill.

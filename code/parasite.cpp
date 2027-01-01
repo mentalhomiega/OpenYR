@@ -353,12 +353,18 @@ void ParasiteClass::Update_Squid(void)
 							Owner->Veterancy.Made_A_Kill(Owner->TClass->Cost_Of(Owner->House), victim->TClass->Cost_Of(victim->House));
 						}
 						Exit_Unit();
-						victim->IsSinking = true;
-						// The culling warhead is the cause of this kill, so only its UnitLost.Suppress applies.
-						victim->DamageWarhead = warhead;
-						((FootClass *)victim)->Death_Announcement(Owner);
-						victim->DamageWarhead = NULL;
-						victim->Stun();
+						if (victim->RTTI == RTTI_UNIT && !victim->TClass->Unit.Motion.IsSunkBySquid.value_or(Rule->UnitDefault.General.IsSunkBySquid)) {
+							// The ship then sinks or blows up as its own Sinkable says (Phobos).
+							int damage = victim->TClass->MaxStrength;
+							victim->Take_Damage(damage, 0, Rule->C4Warhead, Owner, true, false);
+						} else {
+							victim->IsSinking = true;
+							// The culling warhead is the cause of this kill, so only its UnitLost.Suppress applies.
+							victim->DamageWarhead = warhead;
+							((FootClass *)victim)->Death_Announcement(Owner);
+							victim->DamageWarhead = NULL;
+							victim->Stun();
+						}
 						Reset_Grapple();
 						Set_Paralysis(Owner, 0);
 						return;
@@ -588,7 +594,12 @@ bool ParasiteClass::Can_Exist_On_Victim_Cell(void) const
 		return(false);
 	}
 	CellClass const & cell = Map[Victim->Center_Coord()];
-	if (!Owner->TClass->IsNaval) {
+	std::optional<bool> const & own_exit = Owner->TClass->Unit.Motion.IsLeavingVictimOnWater;
+	std::optional<bool> const & exits = own_exit ? own_exit : Rule->UnitDefault.General.IsLeavingVictimOnWater;
+	if (exits && !*exits) {
+		return(false);
+	}
+	if (!exits.value_or(Owner->TClass->IsNaval)) {
 		if (Owner->RTTI == RTTI_UNIT && cell.Cell_Terrain() != nullptr) {
 			return(false);
 		}

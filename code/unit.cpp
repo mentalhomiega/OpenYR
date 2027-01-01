@@ -174,6 +174,7 @@
 #include "tiberium.h"
 #include "tracker.h"
 #include "tube.h"
+#include "unitservice.h"
 #include "unittype.h"
 #include "voc.h"
 #include "vox.h"
@@ -623,6 +624,10 @@ void UnitClass::AI(void)
 		Commence();
 	}
 	BASECLASS::AI();
+	if (IsActive) {
+		Ammo_Deploy_AI();
+		Kept_Target_AI();
+	}
 	Airborne_Look();
 
 	if (IsSinking && Advance_Sinking()) {
@@ -823,7 +828,7 @@ void UnitClass::Rotation_AI(void)
 				// (UnitClass::UpdateRotation, 0x736990).
 				bool const settled = Frame - LastFireFrame >= Rule->GuardAreaTargetingDelay + 5 && BunkerLinkedItem == NULL;
 				bool const deployed = Class->IsSimpleDeployer && IsSimpleDeployed;
-				if (settled && !deployed) {
+				if (settled && !deployed && Class->Unit.Armament.IsTurretReturning.value_or(true)) {
 					if (NavCom == NULL) {
 						SecondaryFacing.Set_Desired(PrimaryFacing.Current());
 					} else if (!IsAttackedByLocomotor) {
@@ -974,6 +979,10 @@ void UnitClass::Firing_AI(void)
 			Turn_Body_For_Omni_Fire(*weapon);
 		}
 
+		if (ok == FIRE_REARM && weapon != NULL && Class->Unit.Armament.IsTrackingTarget.value_or(Rule->UnitDefault.General.IsTrackingTarget)) {
+			Turn_Body_While_Reloading(*weapon);
+		}
+
 		switch (ok) {
 			case FIRE_ILLEGAL:
 				if (Combat_Damage(primary) < 0) {
@@ -996,7 +1005,7 @@ void UnitClass::Firing_AI(void)
 					Set_Rate(5);
 				}
 
-				if (primary != 1) {
+				if (!Class->Is_Second_Weapon(primary)) {
 					WeaponTypeClass const * weap = Get_Class_Weapon_Data(primary)->Weapon;
 					if (weap != NULL) {
 						int burst = BurstIndex % weap->Burst;
@@ -2002,7 +2011,7 @@ ResultType UnitClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 			}
 			Strength = 1;
 			IsActive = true;
-		} else if (Class->IsNaval && !Class->IsUnderwater && !Class->IsOrganic && Class->Weight >= Rule->ShipSinkingWeight
+		} else if (Class->Sinks_When_Destroyed()
 			&& !IsOnBridge && !IsBeingWarpedOut && Map[Get_Coord()].Land_Type() == LAND_WATER) {
 
 			// A heavy ship on open water sinks instead of vanishing (UnitClass::ReceiveDamage, 0x737D80).
@@ -2215,6 +2224,13 @@ MissionType UnitClass::Idle_Guard_Mission(void) const
 	**	on a team, a slave, nor a slave manager.
 	*/
 	bool const area = House->IQ >= Rule->IQGuardArea || Has_Ability(ABILITY_GUARD_AREA) || Class->IsDefaultToGuardArea;
+	if (area && Class->IsGunner) {
+		std::vector<int> const & modes = House->Is_Human_Player() ? Class->Unit.Armament.GuardAreaModes : Class->Unit.Armament.AIGuardAreaModes;
+		bool const is_any = modes.empty() || (modes.size() == 1 && modes[0] == -1);
+		if (!is_any && std::find(modes.begin(), modes.end(), CurrentWeaponNumber) == modes.end()) {
+			return(MISSION_GUARD);
+		}
+	}
 	if (!area || Team != NULL || SlaveOwner != NULL || SlaveManager || Is_Bunkered()) {
 		return(MISSION_GUARD);
 	}
@@ -3014,7 +3030,9 @@ void UnitClass::Per_Cell_Process(PCPType why)
 			Sound_Effect(optr->CrushSound, Center_Coord());
 			cellptr->Reduce_Wall(-1);
 			IsCrushing = false;
-			RockingForwardsPerFrame += 0.02f;
+			if (Class->Unit.Motion.IsTiltingOnOverlays.value_or(true)) {
+				RockingForwardsPerFrame += (float)Class->Unit.Motion.CrushOverlayTilt;
+			}
 		}
 	}
 
@@ -3934,7 +3952,7 @@ void UnitClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 	**	with the render process.
 	*/
 	// A simple deployer is hidden while its deploying animation plays in its place.
-	if (SimpleDeployFrame != -1) {
+	if (SimpleDeployFrame != -1 && !Class->Unit.Deploy.IsVisibleInAnim) {
 		return;
 	}
 
@@ -4119,12 +4137,24 @@ int UnitClass::Do_MISSION_UNLOAD(void)
 		return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
 	}
 
+	// A harvester unloads at its dock before anything else, and with Deploy.NoTiberium (Phobos) deploys only when it is empty.
+	bool const is_harvester = Class->IsToHarvest || Class->IsToVeinHarvest;
+	if (is_harvester && (Class->IsSimpleDeployer || Class->IsDeployFire || Class->Unit.Deploy.IsBlockedByTiberium)
+		&& (In_Radio_Contact() || IsDumping || (Class->Unit.Deploy.IsBlockedByTiberium && Storage.Get_Total_Amount() > 0))) {
+		return(Unload_Harvester());
+	}
+
+	// Passengers get out before the vehicle deploys in any other way (0x73D6EC), and the unloading that has begun goes on to its end.
+	if (Class->Max_Passengers() > 0 && (Class->IsSimpleDeployer || Class->IsDeployFire) && (!Skips_Passenger_Unload() || (Status != 0 && !Class->Unit.Deploy.IsKeepingPassengers && SimpleDeployFrame == -1 && !IsSimpleDeployed))) {
+		return(Unload_Passengers());
+	}
+
 	int delay = 0;
 	if (Do_Special_Unload(delay)) {
 		return(delay);
 	}
 
-	if (Class->Max_Passengers() > 0) {
+	if (Class->Max_Passengers() > 0 && !Skips_Passenger_Unload()) {
 		return(Unload_Passengers());
 	} else if ((Class->IsToHarvest || Class->IsToVeinHarvest) && Class->DeploysInto == NULL) {
 		return(Unload_Harvester());
@@ -4150,7 +4180,7 @@ bool UnitClass::Do_Special_Unload(int & delay)
 
 	// A DeployFire=yes vehicle without IsSimpleDeployer or passenger seats fires its first weapon at its own cell
 	// and retries after 14 to 16 frames (UnitClass::Mission_Unload, 0x73D630). It never deploys, so it never uses DeployFireWeapon.
-	if (Class->IsDeployFire && Class->Max_Passengers() < 1) {
+	if (Class->IsDeployFire && (Class->Max_Passengers() < 1 || Skips_Passenger_Unload())) {
 		Assign_Target(&Map[Get_Cell()]);
 		Fire_At(&Map[Get_Cell()], 0);
 		delay = 14 + Random_Pick(0, 2);
@@ -4444,8 +4474,10 @@ int UnitClass::Dump_Harvester_Load(void)
 		bool dumped = false;
 		int slot = Storage.First_Used_Slot();
 		if (slot != -1) {
-			// Each pass hands over everything held of one ore type.
-			int amount = Storage.Decrease_Amount(Storage.Get_Amount(slot), slot);
+			// Each pass hands over everything held of one ore type, or HarvesterDumpAmount of it (Phobos).
+			int const held = Storage.Get_Amount(slot);
+			double const limit = Class->Unit.Service.DumpAmount.value_or(Rule->UnitDefault.General.DumpAmount);
+			int amount = Storage.Decrease_Amount(limit > 0.0 && limit < held ? std::max((int)limit, 1) : held, slot);
 			if (amount > 0) {
 				dumped = true;
 				// Ore is paid to the house that owns the dock building, as UnitClass::Mission_Unload
@@ -5468,7 +5500,7 @@ ActionType UnitClass::What_Action(ObjectClass const * object, bool disallow_forc
 			if (Is_Bunkered()) {
 				// The deploy order takes the vehicle out of its tank bunker (UnitClass::MouseOverObject, 0x73FD50).
 				action = ACTION_SELF;
-			} else if (Class->Max_Passengers() > 0) {
+			} else if (Class->Max_Passengers() > 0 && !Skips_Passenger_Unload()) {
 				if (Class->IsNoManualUnload) {
 					// A NoManualUnload transport shows no deploy cursor and cannot be told to unload (Ares).
 					action = ACTION_SELECT;
@@ -6518,8 +6550,8 @@ void UnitClass::Overrun_Square(Cell const & cell, bool threaten)
 				Do_Uncloak();
 
 				// Crushing a vehicle rocks the crusher back once, as TryCrushCell does.
-				if (crushed_vehicle && RockingForwardsPerFrame == 0.0f) {
-					RockingForwardsPerFrame = -0.05f;
+				if (crushed_vehicle && RockingForwardsPerFrame == 0.0f && Class->Unit.Motion.IsTiltingOnVehicles.value_or(true)) {
+					RockingForwardsPerFrame = (float)Class->Unit.Motion.CrushTilt.value_or(-0.05);
 				}
 			}
 
@@ -7088,19 +7120,14 @@ AbstractClass * UnitClass::Greatest_Threat(ThreatType threat, Coord const & coor
 	if (!(threat & (THREAT_INFANTRY|THREAT_VEHICLES|THREAT_BUILDINGS|THREAT_TIBERIUM|THREAT_CIVILIANS|THREAT_POWER|THREAT_FACTORIES|THREAT_BASE_DEFENSE|THREAT_OCCUPIABLE|THREAT_TECH))) {
 		// A multi-turret, non-gattling unit scans with the weapon of the turret it aims with
 		// (UnitClass::GreatestThreat, 0x743190); any other unit scans with primary and secondary.
-		if (Class->Has_Multiple_Turrets() && !Class->IsGattling) {
+		if (Class->Fires_Turret_Weapon()) {
 			int const turret = (CurrentTurretNumber >= 0 && CurrentTurretNumber < TechnoTypeClass::WEAPON_SLOT_COUNT) ? CurrentTurretNumber : 0;
 			WeaponTypeClass const * turret_weapon = Get_Class_Weapon_Data(turret)->Weapon;
 			if (turret_weapon != NULL) {
 				threat = ThreatType(threat | turret_weapon->Allowed_Threats());
 			}
 		} else {
-			if (PrimaryWeapon != NULL) {
-				threat = ThreatType(threat | PrimaryWeapon->Allowed_Threats());
-			}
-			if (SecondaryWeapon != NULL) {
-				threat = ThreatType(threat | SecondaryWeapon->Allowed_Threats());
-			}
+			threat = ThreatType(threat | Weapon_Threats());
 		}
 	}
 
@@ -8350,7 +8377,7 @@ void UnitClass::Explode(void)
 
 	// Plays with or without an Explosion list; gamemd (0x738680) draws this pick after the explosion effects.
 	if (Class->DestroyAnim.Count() > 0) {
-		AnimClass * const wreck = new AnimClass(Class->DestroyAnim.Pick(Scen->RandomNumber), PositionCoord);
+		AnimClass * const wreck = new AnimClass(Wreck_Anim(*this), PositionCoord);
 		wreck->Set_Invoker(this);
 		if (wreck->Class->CreateUnit.Type != NULL) {
 			wreck->OwnerHouse = (HousesType)House->HeapID;
@@ -8452,19 +8479,32 @@ int UnitClass::Simple_Deploy_AI(void)
 			if (!IsSimpleDeployed && Locomotion->Is_Moving()) {
 				return(5);
 			}
-			if (Class->DeployingAnim != NULL) {
-				AnimClass * anim = new AnimClass(Class->DeployingAnim, Center_Coord());
+			// A vehicle with DeployDir or DeployingAnims (Phobos) turns first.
+			if (!IsSimpleDeployed) {
+				std::optional<Dir256> const facing = Deploy_Facing();
+				if (facing && PrimaryFacing.Current().As_Dir8() != DirType(*facing).As_Dir8()) {
+					if (!PrimaryFacing.Is_Rotating()) {
+						Locomotion->Do_Turn(DirType(*facing));
+					}
+					return(1);
+				}
+			}
+			if (AnimTypeClass const * const deploying = Deploying_Anim()) {
+				bool const is_reversed = IsSimpleDeployed && Class->Unit.Deploy.IsUndeployReversed;
+				AnimClass * anim = new AnimClass(deploying, Center_Coord());
 				anim->Set_Invoker(this);
 				// The unit's DeployAnim takes its GetRemapColour drawer, its Palette= or its house colors (UnitClass::Deploy 0x739AC0, Undeploy 0x739CD0).
-				anim->AlternativeDrawer = Remap_Converter();
-				anim->AlternativeBrightness = Map[Get_Cell()].Brightness;
-				if (IsSimpleDeployed) {
+				if (Class->Unit.Deploy.IsAnimInUnitColors) {
+					anim->AlternativeDrawer = Remap_Converter();
+					anim->AlternativeBrightness = Map[Get_Cell()].Brightness;
+				}
+				if (is_reversed) {
 					anim->Play_Backward();
 				}
 				// The unit steps its animation value once per Rate frames from Start. Deploy ends after End-1 steps,
 				// undeploy after End-2 (UnitClass::Deploy 0x739AC0, Undeploy 0x739CD0).
-				int const steps = Class->DeployingAnim->Stages - (IsSimpleDeployed ? 2 : 1);
-				SimpleDeployFrame = Frame + std::max(steps, 0) * std::max(Class->DeployingAnim->Delay, 1);
+				int const steps = deploying->Stages - (is_reversed ? 2 : 1);
+				SimpleDeployFrame = Frame + std::max(steps, 0) * std::max(deploying->Delay, 1);
 			}
 			// As UnitClass::Deploy (0x739AC0) and Undeploy (0x739CD0).
 			Sound_Effect(IsSimpleDeployed ? Class->AuxSound2 : Class->AuxSound1, Center_Coord());
@@ -8479,6 +8519,7 @@ int UnitClass::Simple_Deploy_AI(void)
 			IsSimpleDeployed = !IsSimpleDeployed;
 			DebugString("Deploy: %s %s\n", Class->Name(), IsSimpleDeployed ? "deploys" : "packs up");
 			Mark(MARK_CHANGE);
+			Change_Ammo_On_Deploy(IsSimpleDeployed && Class->ConvertDeploy != NULL ? Class->ConvertDeploy : Class);
 			// A vehicle with Convert.Deploy becomes that type as it finishes deploying, and stands undeployed as the new type.
 			if (IsSimpleDeployed && Class->ConvertDeploy != NULL && Convert_To(Class->ConvertDeploy)) {
 				IsSimpleDeployed = false;
@@ -8525,7 +8566,7 @@ Cell UnitClass::Nearby_Landing_Cell(void) const
 {
 	auto const fits = [this](Cell const & cell) {
 		CellClass * cellptr = &Map[cell];
-		if (cellptr->Land_Type() == LAND_WATER || cellptr->Land_Type() == LAND_BEACH || cellptr->IsUnderBridge) {
+		if (!May_Simple_Deploy(*cellptr, false, true) || cellptr->IsUnderBridge) {
 			return(false);
 		}
 		if (Can_Enter_Cell(cellptr) != MOVE_OK) {

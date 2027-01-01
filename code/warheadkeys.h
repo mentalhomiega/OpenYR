@@ -167,6 +167,7 @@ struct WarheadKeys
 		visit("Rocker.AmplitudeMultiplier", self.RockerAmplitudeMultiplier);
 		visit("Rocker.AmplitudeOverride", self.RockerAmplitudeOverride);
 		visit("Nonprovocative", self.IsNonprovocative);
+		visit("AirstrikeTargets", self.AirstrikeTargets);
 	}
 
 	// Which objects a blast reaches.
@@ -200,6 +201,9 @@ struct WarheadKeys
 	double RockerAmplitudeMultiplier = 1.0;
 	std::optional<int> RockerAmplitudeOverride;
 	bool IsNonprovocative = false;
+
+	// The kinds of object an Airstrike warhead can be aimed at.
+	KeyTable::TargetFlags AirstrikeTargets = {PhobosRules::TARGET_BUILDINGS};
 };
 
 

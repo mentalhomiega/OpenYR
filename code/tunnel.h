@@ -54,6 +54,8 @@ class TunnelLocomotionClass : public LocomotionClass
 		void Process_Digging_In(void);
 		void Process_Descending(void);
 		void Process_Tunneling(void);
+		int Travel_Height(void) const;
+		int Travel_Speed(void) const;
 		void Process_Ascending(void);
 		void Process_Emerging(void);
 		void Process_Aborting(void);

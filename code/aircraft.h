@@ -195,6 +195,9 @@ class AircraftClass : public FootClass, public IFlyControl
 		int Paradrop_Cargo(void);
 		void Drop_Off_Cargo(void);
 		void Drop_Paratrooper(void);
+		int Paradrop_Delay(void) const;
+		// Whether ParadropEndDelay (Phobos) keeps this plane on its heading, off the map, after its drop.
+		bool Is_Flying_On_After_Drop(void) const;
 		bool Spy_Plane_Photograph(void);
 		void Spy_Plane_Exit(void);
 		virtual void AI(void) override;

@@ -211,6 +211,7 @@
 #include "phobosobject.h"
 #include "phobosteamtarget.h"
 #include "phobostarget.h"
+#include "planeentry.h"
 #include "productionrules.h"
 #include "psystype.h"
 #include "queue.h"
@@ -236,6 +237,7 @@
 #include "tracker.h"
 #include "uicontrol.h"
 #include "unit.h"
+#include "unitservice.h"
 #include "unittype.h"
 #include "vanim.h"
 #include "vein.h"
@@ -607,9 +609,12 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 		}
 	}
 
-	// A type with limited ammunition that has run low fires only its NoAmmoWeapon (Ares).
+	// A type with limited ammunition that has run low fires only its NoAmmoWeapon (Ares), or one of its NoAmmoWeapons (Phobos).
 	if (Uses_No_Ammo_Weapon()) {
-		return(TClass->NoAmmoWeapon);
+		int const low = No_Ammo_Weapon_Against(target);
+		if (low >= 0) {
+			return(low);
+		}
 	}
 
 	// An object aimed at its own cell uses the weapon that strikes there.
@@ -625,7 +630,7 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 	// As TechnoClass::SelectWeapon (0x6F3330): a multi-turret object fires its turret's weapon,
 	// and a gattling object its stage's pair, the second only at an aircraft in the air when
 	// the first stage's second weapon can hit aircraft.
-	if (TClass->Has_Multiple_Turrets() && !TClass->IsGattling) {
+	if (TClass->Fires_Turret_Weapon()) {
 		return(std::max(CurrentWeaponNumber, 0));
 	}
 
@@ -643,6 +648,12 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 			int const forced = Forced_Weapon(this, target);
 			if (forced >= 0) {
 				return(forced);
+			}
+			if (TClass->Unit.Armament.IsMultiWeapon) {
+				int const picked = Pick_Of_Many_Weapons(target);
+				if (picked >= 0) {
+					return(picked);
+				}
 			}
 		}
 	}
@@ -663,15 +674,12 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 		return(TClass->OpenTransportWeapon);
 	}
 
-	// An Airstrike second weapon is used only against a structure that allows C4 and is not both a
-	// ResourceGatherer and a ResourceDestination; everything else gets the first (TechnoClass::SelectWeapon, 0x6F3477).
+	// An Airstrike second weapon is used only against what an airstrike can be called on (TechnoClass::SelectWeapon, 0x6F3477).
 	{
 		WeaponTypeClass const * second = Get_Class_Weapon_Data(1)->Weapon;
 		if (second != NULL && second->WarheadPtr != NULL && second->WarheadPtr->IsAirstrike) {
-			if (targetbuilding == NULL || !targetbuilding->Class->IsCanC4) {
-				return(0);
-			}
-			return((targetbuilding->Class->IsResourceDestination && targetbuilding->Class->IsResourceGatherer) ? 0 : 1);
+			TechnoClass const * const marked = target->As_TechnoClass();
+			return(marked != NULL && marked->Takes_Airstrike(*second->WarheadPtr) ? 1 : 0);
 		}
 	}
 
@@ -837,9 +845,19 @@ int TechnoClass::Combat_Damage(int which) const
 
 	// A turreted object that is not a gattling reports its turret weapon alone, so a healing secondary weapon
 	// does not pull the average below zero (TechnoClass::CombatDamage, 0x6F3970).
-	if (which == -1 && TClass->Has_Multiple_Turrets() && !TClass->IsGattling) {
+	if (which == -1 && TClass->Fires_Turret_Weapon()) {
 		WeaponTypeClass const * current = Get_Class_Weapon_Data(std::max(CurrentWeaponNumber, 0))->Weapon;
 		return(current != NULL ? current->Attack + current->AmbientDamage : 0);
+	}
+	if (which > 1 || (which == -1 && TClass->Picks_Of_Many_Weapons())) {
+		for (int slot = which == -1 ? 0 : which; slot < (which == -1 ? TClass->Armed_Slots() : which + 1); slot++) {
+			WeaponTypeClass const * const weapon = Get_Class_Weapon_Data(slot)->Weapon;
+			if (weapon != NULL) {
+				value += weapon->Attack + weapon->AmbientDamage;
+				divisor++;
+			}
+		}
+		return(divisor > 1 ? value / divisor : value);
 	}
 
 	if (which == 0 || which == -1) {
@@ -2784,7 +2802,7 @@ bool TechnoClass::Acquires_Harmless(TechnoClass const * structure) const
 {
 	bool const fallback = !House->Is_Human_Player();
 	// The weapon is chosen only when one of them has the key.
-	if ((PrimaryWeapon == NULL || !PrimaryWeapon->Keys.IsAcquiringHarmless) && (SecondaryWeapon == NULL || !SecondaryWeapon->Keys.IsAcquiringHarmless)) {
+	if (!Has_Weapon_That([](WeaponTypeClass const & weapon) {return(weapon.Keys.IsAcquiringHarmless.has_value());})) {
 		return(fallback);
 	}
 	WeaponTypeClass const * const weapon = Get_Class_Weapon_Data(What_Weapon_Should_I_Use(const_cast<TechnoClass *>(structure)))->Weapon;
@@ -2798,13 +2816,11 @@ bool TechnoClass::Acquires_Harmless(TechnoClass const * structure) const
 /// </summary>
 bool TechnoClass::Attacks_Friends(TechnoClass const * target) const
 {
-	bool const is_set = (PrimaryWeapon != NULL && PrimaryWeapon->Keys.IsAttackingFriends) || (SecondaryWeapon != NULL && SecondaryWeapon->Keys.IsAttackingFriends);
-	if (!is_set) {
+	if (!Has_Weapon_That([](WeaponTypeClass const & weapon) {return(weapon.Keys.IsAttackingFriends.has_value());})) {
 		return(TClass->IsAttackFriendlies);
 	}
 	if (target == NULL) {
-		return(TClass->IsAttackFriendlies || (PrimaryWeapon != NULL && PrimaryWeapon->Keys.IsAttackingFriends.value_or(false))
-			|| (SecondaryWeapon != NULL && SecondaryWeapon->Keys.IsAttackingFriends.value_or(false)));
+		return(TClass->IsAttackFriendlies || Has_Weapon_That([](WeaponTypeClass const & weapon) {return(weapon.Keys.IsAttackingFriends.value_or(false));}));
 	}
 	WeaponTypeClass const * const weapon = Get_Class_Weapon_Data(What_Weapon_Should_I_Use(const_cast<TechnoClass *>(target)))->Weapon;
 	return(weapon != NULL ? weapon->Keys.IsAttackingFriends.value_or(TClass->IsAttackFriendlies) : TClass->IsAttackFriendlies);
@@ -3710,6 +3726,10 @@ AbstractClass * TechnoClass::Greatest_Threat_Scan(ThreatType method, Coord const
 			// of its current weapon, so a gunner vehicle reaches the weapon its passenger's IFVMode names.
 			if (TClass->Has_Multiple_Turrets() && !TClass->IsGattling) {
 				crange = Weapon_Range(std::max(CurrentWeaponNumber, 0)) / CELL_LEPTON;
+			} else if (TClass->Picks_Of_Many_Weapons()) {
+				for (int slot = 0; slot < TClass->Selectable_Slots(); slot++) {
+					crange = std::max(crange, Weapon_Range(slot) / CELL_LEPTON);
+				}
 			} else {
 				crange = std::max(Weapon_Range(0), Weapon_Range(1)) / CELL_LEPTON;
 			}
@@ -4170,7 +4190,7 @@ void TechnoClass::Call_Airstrike(AbstractClass * target)
 	} else if (type != NULL && count > 0 && target->As_ObjectClass() != NULL) {
 		Cell const cell = target->As_ObjectClass()->Center_Coord().As_Cell();
 		// The whole strike starts around one edge cell, and the first plane that cannot be placed ends the call (HouseClass::SendAirstrikePlanes, 0x65E850).
-		Cell const edge = Map.Calculated_Cell(House->Entry_Edge(), CELL_NONE, CELL_NONE, SPEED_WINGED);
+		Cell const edge = Plane_Edge_Cell(type, House->Entry_Edge(), cell, false);
 		for (int index = 0; index < count; index++) {
 			AircraftClass * plane = House->Send_Plane(type, MISSION_ATTACK, cell, NULL, 0, target, NULL, Map.Nearby_Location(edge, SPEED_WINGED));
 			if (plane == NULL) {
@@ -5573,6 +5593,12 @@ FireErrorType TechnoClass::Weapon_Target_Refusal(WeaponTypeClass const * weapon,
 	}
 
 	// A bomb disarming weapon fires only at an object that carries a bomb.
+	// With AirstrikeTargets or AllowAirstrike (Phobos) the check counts for a weapon in any slot.
+	if (weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsAirstrike && techno != NULL && !techno->Takes_Airstrike(*weapon->WarheadPtr)
+		&& (techno->TClass->Unit.Armament.IsAirstrikeAllowed || weapon->WarheadPtr->Keys.AirstrikeTargets.Flags != PhobosRules::TARGET_BUILDINGS)) {
+		return(FIRE_ILLEGAL);
+	}
+
 	if (weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsBombDisarm && (techno == NULL || techno->BombDetonateFrame == -1)) {
 		return(FIRE_ILLEGAL);
 	}
@@ -5834,8 +5860,9 @@ FireErrorType TechnoClass::Can_Fire(AbstractClass * target, int which) const
 	**	Without the rounds a shot uses it can't fire, and waits for them to reload (Ares weapon Ammo). A type
 	**	with a NoAmmoWeapon fires that weapon once its ammunition is low, and no other (Ares).
 	*/
-	if (Uses_No_Ammo_Weapon()) {
-		if (which != TClass->NoAmmoWeapon) {
+	int const low = Uses_No_Ammo_Weapon() ? No_Ammo_Weapon_Against(target) : -1;
+	if (low >= 0) {
+		if (which != low) {
 			return(FIRE_AMMO);
 		}
 	} else if (Ammo >= 0 && Ammo < Rounds_Per_Shot(weapon)) {
@@ -6977,7 +7004,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 	}
 
 	// gamemd starts the recoil of any object with a turret in TechnoClass::Fire (0x6FDD50), for units and buildings alike.
-	if (Is_Turret_Equipped()) {
+	if (Is_Turret_Equipped() && !weapon->Keys.IsRecoilSuppressed) {
 		Start_Turret_Recoil();
 	}
 
@@ -7262,7 +7289,7 @@ void TechnoClass::Player_Assign_Mission(MissionType mission, AbstractClass * tar
 		return;
 	}
 
-	Order_Voice(mission, target);
+	Order_Voice(mission, target, destination);
 
 	/*
 	**	Cooerce the movement mission into a queued movement mission if the ALT key was
@@ -7745,6 +7772,10 @@ bool TechnoClass::Can_Deploy_Now(void) const
 		blocked = unit->Is_Immobilized() || unit->CurrentTube >= TUBE_FIRST;
 		// A DeployFire=yes vehicle fires where it stands, so a vehicle with no seats is not blocked for it.
 		if (unit->Class->DeploysInto == NULL && unit->Class->Max_Passengers() == 0 && !unit->Class->IsMobileEMP && !unit->Class->IsSimpleDeployer && !unit->Class->IsDeployFire && !Is_Bunkered()) {
+			blocked = true;
+		}
+		// Phobos: the vehicle needs the ammunition of Ammo.DeployUnlock*, and a simple deployer a cell it may deploy on.
+		if (!Is_Bunkered() && (!unit->Has_Ammo_To_Deploy() || !unit->May_Simple_Deploy(Map[PositionCell], true, false))) {
 			blocked = true;
 		}
 		// A vehicle that deploys into a structure cannot deploy while a parasite is inside it (TechnoClass::CanDeploySlashUnload, 0x700EB4).
@@ -8945,7 +8976,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 				// A Suicide weapon as the current weapon also sets off the death weapon, without the cargo scatter (TechnoClass::ReceiveDamage, 0x701900, 0x7025F5).
 				bool const exploding = TClass->IsExploding || Has_Ability(ABILITY_EXPLODES);
 				WeaponTypeClass const * current = Get_Class_Weapon_Data(CurrentWeaponNumber)->Weapon;
-				if (!exploding && (current == NULL || !current->IsSuicide)) {
+				if ((!exploding && (current == NULL || !current->IsSuicide)) || Is_Unfinished_Without_Blast(*this)) {
 					break;
 				}
 
@@ -12536,8 +12567,17 @@ VocType TechnoClass::Weapon_Attack_Voice(AbstractClass * target) const
 		}
 	}
 
-	VocType const normal = which == 0 ? TClass->VoicePrimaryWeaponAttack : TClass->VoiceSecondaryWeaponAttack;
-	VocType const elite_voice = which == 0 ? TClass->VoicePrimaryEliteWeaponAttack : TClass->VoiceSecondaryEliteWeaponAttack;
+	ArmamentKeys const & keys = TClass->Unit.Armament;
+	if (which >= 0 && which < (int)keys.Voices.size()) {
+		int const own = elite ? keys.EliteVoices[which] : keys.Voices[which];
+		if (own != VOC_NONE) {
+			return((VocType)own);
+		}
+	}
+
+	bool const is_first = TClass->Unit.Armament.IsMultiWeapon ? !TClass->Is_Second_Weapon(which) : which == 0;
+	VocType const normal = is_first ? TClass->VoicePrimaryWeaponAttack : TClass->VoiceSecondaryWeaponAttack;
+	VocType const elite_voice = is_first ? TClass->VoicePrimaryEliteWeaponAttack : TClass->VoiceSecondaryEliteWeaponAttack;
 	// In Ares rules an elite object without an elite line for the weapon uses the ordinary one.
 	bool const has_line = elite_voice != VOC_NONE || !Are_Ares_Rules();
 	return(elite && has_line ? elite_voice : normal);
@@ -12626,7 +12666,7 @@ VocType TechnoClass::Deploy_Voice(void) const
 /// falls back to VoiceEnter first). A deploy order answers with VoiceDeploy, or VoiceUndeploy from a dug-in soldier.
 /// Any other order, such as guard, plays a VoiceSpecialAttack entry, or nothing when that list is empty.
 /// </summary>
-void TechnoClass::Order_Voice(MissionType mission, AbstractClass * target)
+void TechnoClass::Order_Voice(MissionType mission, AbstractClass * target, AbstractClass const * destination)
 {
 	switch (mission) {
 		case MISSION_HARVEST:
@@ -12649,10 +12689,21 @@ void TechnoClass::Order_Voice(MissionType mission, AbstractClass * target)
 
 		case MISSION_MOVE:
 		case MISSION_ATTACK_MOVE:
+			// A Carryall sent to a vehicle it can lift answers with its VoicePickup (Phobos).
+			if (RTTI == RTTI_AIRCRAFT && static_cast<AircraftClass const *>(this)->Class->IsCarryall && destination != NULL && destination->As_FootClass() != NULL && TClass->Unit.Plane.VoicePickup.Voc != VOC_NONE) {
+				Queue_Voice((VocType)TClass->Unit.Plane.VoicePickup.Voc);
+				break;
+			}
 			Response_Move();
 			break;
 
 		case MISSION_ENTER:
+		case MISSION_EATEN:
+			if (BuildingClass const * grinder = destination != NULL && destination->RTTI == RTTI_BUILDING ? static_cast<BuildingClass const *>(destination) : NULL;
+				grinder != NULL && grinder->Class->IsGrinding && TClass->Unit.Service.VoiceEnterGrinder.Voc != VOC_NONE) {
+				Queue_Voice((VocType)TClass->Unit.Service.VoiceEnterGrinder.Voc);
+				break;
+			}
 			if (TClass->VoiceEnter != VOC_NONE) {
 				Queue_Voice(TClass->VoiceEnter);
 			} else {
@@ -13640,7 +13691,7 @@ HouseSet TechnoClass::Look_Houses(void) const
 /// </summary>
 void TechnoClass::Look_Around(int sight_range, bool incremental, bool dontmap)
 {
-	Map.Sight_From(PositionCoord, sight_range, House, incremental, dontmap);
+	Map.Sight_From(PositionCoord, sight_range, Own_Look_Viewers(), incremental, dontmap);
 
 	HouseSet const houses = Look_Houses();
 	for (int index = 0; index < Houses.Count(); index++) {
@@ -14154,6 +14205,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		stream.Serialize(BlastAnimWait);
 		stream.Serialize(ControlledThreatFrame);
+		stream.Serialize(UnitState);
 	}
 }
 
@@ -15141,7 +15193,8 @@ void TechnoClass::Airstrike_Tint_AI(void)
 /// </summary>
 bool TechnoClass::Uses_No_Ammo_Weapon(void) const
 {
-	return(ObjectKeyRules::No_Ammo_Weapon_Active(TClass->NoAmmoWeapon, TClass->MaxAmmo, Ammo, TClass->NoAmmoAmount));
+	int const any = TClass->Unit.Armament.NoAmmoSlots.empty() ? TClass->NoAmmoWeapon : 0;
+	return(ObjectKeyRules::No_Ammo_Weapon_Active(any, TClass->MaxAmmo, Ammo, TClass->NoAmmoAmount));
 }
 
 

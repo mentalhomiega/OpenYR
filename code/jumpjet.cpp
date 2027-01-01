@@ -28,6 +28,7 @@
 #include "mouse.h"
 #include "rules.h"
 #include "unit.h"
+#include "unitservice.h"
 #include "unittype.h"
 #include "saveload.h"
 #include "savestream.h"
@@ -997,8 +998,10 @@ void JumpjetLocomotionClass::Process_Descent(void)
 {
 	// A DeployToLand vehicle turns to DeployDir as it comes down (JumpjetLocomotionClass, 0x54C550).
 	if (LinkedTo->RTTI == RTTI_UNIT && static_cast<UnitClass const *>(LinkedTo)->Class->IsDeployToLand) {
-		DirType const deploy(Rule->DeployDir);
-		if (Facing.Current() != deploy) {
+		UnitClass const * const unit = static_cast<UnitClass const *>(LinkedTo);
+		DirType const deploy(unit->Deploy_Facing().value_or(Rule->DeployDir));
+		bool const is_any = unit->Class->Unit.Deploy.Facing.value_or(0) < 0;
+		if (!is_any && Facing.Current() != deploy) {
 			Facing.Set_Desired(deploy);
 		}
 	}
@@ -1008,9 +1011,9 @@ void JumpjetLocomotionClass::Process_Descent(void)
 	int spot = CellClass::Spot_Index(HeadToCoord);
 	bool stop = true;
 
-	// A DeployToLand unit does not come down on water or beach; its landing is retargeted below.
+	// A DeployToLand unit does not come down on water or beach, or the land types of its IsSimpleDeployer.DisallowedLandTypes; its landing is retargeted below.
 	bool const deploy_landing = LinkedTo->RTTI == RTTI_UNIT && static_cast<UnitClass *>(LinkedTo)->IsLandingToDeploy;
-	bool const wet = Map[HeadToCoord].Land_Type() == LAND_WATER || Map[HeadToCoord].Land_Type() == LAND_BEACH;
+	bool const refused = deploy_landing && !static_cast<UnitClass *>(LinkedTo)->May_Simple_Deploy(*cellptr, false, true);
 
 	if (Hovers_Over_Water(HeadToCoord)) {
 		if (Relocate_If_Claimed(HeadToCoord.As_Cell())) {
@@ -1021,7 +1024,7 @@ void JumpjetLocomotionClass::Process_Descent(void)
 		return;
 	}
 
-	if (!(deploy_landing && wet && !IsLanding) &&
+	if (!(refused && !IsLanding) &&
 		(cellptr->Is_Spot_Free(spot, cellptr->IsUnderBridge) || IsLanding) &&
 		(Map[HeadToCoord].IsUnderBridge || move <= MOVE_MOVING_BLOCK && (move != MOVE_MOVING_BLOCK || IsLanding))) {
 
@@ -1082,23 +1085,32 @@ void JumpjetLocomotionClass::Process_Descent(void)
 		if (landing != CELL_NONE) {
 			Move_To(Map[landing].Center_Coord());
 		} else {
-			if (IsLanding) {
-				LinkedTo->Clear_Occupy_Bit(HeadToCoord);
-				IsLanding = false;
-			}
 			unit->IsLandingToDeploy = false;
 			unit->Assign_Mission(MISSION_GUARD);
-			unit->Assign_Destination(NULL);
-			HeadToCoord = COORD_NONE;
-			IsMoving = false;
-			CurrentSpeed = 0;
-			TargetSpeed = 0;
-			CurrentState = HOVERING;
+			Cancel_Landing();
 		}
 		return;
 	}
 
 	if (stop) Stop_Moving();
+}
+
+
+/// <summary>
+/// Gives up a landing and hovers where the unit is.
+/// </summary>
+void JumpjetLocomotionClass::Cancel_Landing(void)
+{
+	if (IsLanding) {
+		LinkedTo->Clear_Occupy_Bit(HeadToCoord);
+		IsLanding = false;
+	}
+	LinkedTo->Assign_Destination(NULL);
+	HeadToCoord = COORD_NONE;
+	IsMoving = false;
+	CurrentSpeed = 0;
+	TargetSpeed = 0;
+	CurrentState = HOVERING;
 }
 
 
@@ -1116,7 +1128,7 @@ void JumpjetLocomotionClass::Process_Crashing(void)
 	fallen.Z = static_cast<int>(fallen.Z - CrashSpeed);
 	if (LinkedTo->IsAttackedByLocomotor) {
 		CrashSpeed += 1.0;
-	} else {
+	} else if (LinkedTo->TClass->Unit.Service.IsSpinningInCrash.value_or(Rule->UnitDefault.Jumpjet.IsSpinningInCrash)) {
 		// A vehicle that crashed on its own keeps turning on the spot, 45 units of a 256 circle each frame (0x54CB35).
 		Facing.Set_Desired(Facing.Current() + DirType(0x2d00));
 	}
@@ -1313,7 +1325,11 @@ void JumpjetLocomotionClass::Movement_AI(void)
 	}
 
 	// A unit too low for its wanted height stops dead until it has climbed, except on its destination cell.
-	if (LinkedTo->Get_Cell() != HeadToCoord.As_Cell()) {
+	bool is_way_clear = Rule->UnitDefault.General.IsClimbWithoutStop;
+	if (!is_way_clear && Rule->UnitDefault.General.IsClimbPredicted) {
+		Predicted_Flight_Level(is_way_clear);
+	}
+	if (LinkedTo->Get_Cell() != HeadToCoord.As_Cell() && !is_way_clear) {
 		if (height_diff < desired_height / 2 || height_diff < desired_height / 4) {
 			CurrentSpeed = 0;
 		}
@@ -1411,7 +1427,15 @@ Coord JumpjetLocomotionClass::Closest_Free_Spot(Coord const & to) const
 /// <returns>Returns with the height, in leptons, that the terrain below demands.</returns>
 int JumpjetLocomotionClass::Desired_Flight_Level(void) const
 {
+	if (Rule->UnitDefault.General.IsClimbPredicted) {
+		bool is_way_clear;
+		return(Predicted_Flight_Level(is_way_clear));
+	}
+
 	Coord coord = LinkedTo->PositionCoord;
+	if (Ignores_Buildings_In_Climb(*LinkedTo->TClass)) {
+		return(Map.Get_Height_GL(coord));
+	}
 
 	int height = Map[coord].Occupier_Height();
 	if (Map[coord].IsUnderBridge) {

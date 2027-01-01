@@ -120,6 +120,7 @@
 #include "map.h"
 #include "mono.h"
 #include "partsys.h"
+#include "planeentry.h"
 #include "queue.h"
 #include "rocket.h"
 #include "rules.h"
@@ -333,6 +334,7 @@ bool AircraftClass::Unlimbo(Coord const & coord, Dir256 dir)
 		if (!Class->IsSelectable || !Class->IsLandable || (PrimaryWeapon != NULL && PrimaryWeapon->IsCamera)) {
 			IsALoaner = true;
 		}
+		IsALoaner = Class->Unit.Plane.IsALoaner.value_or(IsALoaner);
 
 		/*
 		**	Hack it so that aircraft that are both passenger and cargo carrying
@@ -1009,7 +1011,7 @@ int AircraftClass::Do_MISSION_RETREAT(void)
 {
 	// Heads for a cell on the owner's map edge (AircraftClass::Mission_Retreat, 0x415A50).
 	if (NavCom == NULL) {
-		Cell const exit = Map.Calculated_Cell(House->Entry_Edge(), CELL_NONE, CELL_NONE, SPEED_WINGED);
+		Cell const exit = Plane_Edge_Cell(Class, House->Entry_Edge(), PositionCoord.As_Cell(), true);
 		if (exit != CELL_NONE) {
 			Assign_Destination(&Map[exit]);
 		}
@@ -2144,7 +2146,7 @@ void AircraftClass::Player_Assign_Mission(MissionType mission, AbstractClass * t
 	if (mission == MISSION_MOVE) {
 		mission = Attack_Move_Order(mission, target, destination);
 	}
-	Order_Voice(mission, target);
+	Order_Voice(mission, target, destination);
 	TargetClass dest(destination);
 	TargetClass targ(target);
 	Queue_Mission(TargetClass(this), mission, targ, dest);
@@ -2307,7 +2309,15 @@ ActionType AircraftClass::What_Action(Cell const & cell, bool check_fog, bool di
  *=============================================================================================*/
 Dir256 AircraftClass::Pose_Dir(void) const
 {
-	return(Rule->PoseDir);
+	std::optional<int> const & dir = Class->Unit.Plane.LandingDir;
+	if (!dir) {
+		return(Rule->PoseDir);
+	}
+	// Below zero, LandingDir (Phobos) lets an aircraft that can land anywhere keep the facing it has.
+	if (*dir < 0 && !Class->IsAirportBound) {
+		return(PrimaryFacing.Current().As_Dir256());
+	}
+	return((Dir256)(*dir & 0xFF));
 }
 
 
@@ -2571,7 +2581,7 @@ enum {
 
 void AircraftClass::Announce_Incoming(void) const
 {
-	if (TarCom != NULL) {
+	if (TarCom != NULL && Class->Unit.Plane.IsScatteringTarget.value_or(Rule->UnitDefault.General.IsAircraftScatteringTarget)) {
 		Map[TarCom->Center_Coord()].Incoming(PositionCoord, true);
 	}
 }
@@ -4596,6 +4606,12 @@ DirType AircraftClass::Landing_Facing(void)
 			return(DirType(Dir256(dir & 0xFF)));
 		}
 	}
+	if (Class->Unit.Plane.LandingDir) {
+		bool const follows_contact = contact != NULL && (contact->RTTI == RTTI_BUILDING ? !static_cast<BuildingClass const *>(contact)->Poses_Aircraft() : !Class->IsAirportBound);
+		if (!follows_contact) {
+			return(DirType(Pose_Dir()));
+		}
+	}
 	return(DirType(FacingType(Landing_Direction())));
 }
 
@@ -4722,12 +4738,12 @@ int AircraftClass::Do_MISSION_PARADROP_OVERFLY(void)
 			if (Map.In_Local_Radar(PositionCell)) {
 				Drop_Paratrooper();
 			}
-			return(5);
+			return(Paradrop_Delay());
 		}
 		IsLockedStraight = false;
 		if (ParadropPasses > 0) {
 			Assign_Mission(MISSION_PARADROP_APPROACH);
-			return(5);
+			return(Paradrop_Delay());
 		}
 	} else {
 		IsLockedStraight = false;
@@ -4735,7 +4751,29 @@ int AircraftClass::Do_MISSION_PARADROP_OVERFLY(void)
 	Assign_Target(NULL);
 	Assign_Destination(NULL);
 	Assign_Mission(MISSION_RETREAT);
-	return(5);
+	return(Paradrop_Delay());
+}
+
+
+/// <summary>
+/// The frames to the next step of a paradrop run: ParadropDelay with paratroopers aboard, else ParadropEndDelay (Phobos). A
+/// plane whose end delay is below zero takes no further step.
+/// </summary>
+int AircraftClass::Paradrop_Delay(void) const
+{
+	PlaneKeys const & keys = Class->Unit.Plane;
+	UnitGeneralDefaults const & rules = Rule->UnitDefault.General;
+	if (Cargo.Is_Something_Attached()) {
+		return(keys.ParadropDelay.value_or(rules.ParadropDelay));
+	}
+	int const delay = keys.ParadropEndDelay.value_or(rules.ParadropEndDelay);
+	return(delay < 0 ? INT_MAX : delay);
+}
+
+
+bool AircraftClass::Is_Flying_On_After_Drop(void) const
+{
+	return(Mission == MISSION_PARADROP_OVERFLY && !Cargo.Is_Something_Attached() && Paradrop_Delay() == INT_MAX);
 }
 
 
@@ -4935,11 +4973,7 @@ bool AircraftClass::Crash(TechnoClass * source)
 		Stun();
 		Kill_Cargo(source);
 
-		RockingSidewaysPerFrame = Random_Double(0.10, 0.25);
-		if (Random_Pick(0, 1) == 0) {
-			RockingSidewaysPerFrame = -RockingSidewaysPerFrame;
-		}
-		RockingForwardsPerFrame = Random_Double(0.0, 0.1);
+		Start_Crash_Spin();
 		// The rates are still drawn with CrashSpin=no so the random sequence does not depend on the key.
 		if (!Class->IsCrashSpin) {
 			RockingSidewaysPerFrame = 0.0f;

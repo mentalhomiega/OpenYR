@@ -1074,7 +1074,7 @@ void BuildingClass::Draw_It(Point2D const & xdrawpoint, Rect const & xcliprect) 
 bool BuildingClass::Is_Roof_Exit(void) const
 {
 	TechnoClass const * const unit = Mission == MISSION_UNLOAD ? Contact_With_Whom() : NULL;
-	return(unit != NULL && (unit->Techno_Type_Class()->IsJumpJet || unit->Techno_Type_Class()->IsBalloonHover));
+	return(unit != NULL && unit->TClass->Leaves_By_Roof());
 }
 
 
@@ -1948,6 +1948,10 @@ void BuildingClass::AI(void)
 
 	if (Temporal_AI()) {
 		return;
+	}
+
+	if (Class->Unit.Plane.IsKillingSpawnsWithoutPower && SpawnManager && !Is_Powered_On()) {
+		SpawnManager->Lose_Power();
 	}
 
 	if (PrismStage != PRISM_IDLE) {
@@ -3186,7 +3190,9 @@ void BuildingClass::Destroy_Docked_Objects(std::vector<TechnoClass *> const & do
 		if (!contact->IsActive || contact->IsInLimbo || contact == BunkerLinkedItem) {
 			continue;
 		}
-		if (Class->IsHelipad || Gamemd_Distance(Center_Coord(), contact->Center_Coord()) < CELL_LEPTON) {
+		// An aircraft with FastScramble (Phobos) gets off a destroyed airfield.
+		bool const scrambles = Class->IsHelipad && contact->RTTI == RTTI_AIRCRAFT && static_cast<AircraftClass const *>(contact)->Class->Extended_Fast_Scramble();
+		if (!scrambles && (Class->IsHelipad || Gamemd_Distance(Center_Coord(), contact->Center_Coord()) < CELL_LEPTON)) {
 			int damage = contact->TClass->MaxStrength * 10;
 			contact->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, true);
 		} else {
@@ -3989,7 +3995,7 @@ int BuildingClass::Exit_Infantry(TechnoClass * base)
 		// A hospital or armory also exits its infantry here without having produced them.
 		// The door must pass the building's damage state: false on a damaged building flips every running anim to its healthy art.
 		if (Class->ToBuild == RTTI_INFANTRYTYPE) {
-			bool const through_roof = base->TClass->IsJumpJet || base->TClass->IsBalloonHover;
+			bool const through_roof = base->TClass->Leaves_By_Roof();
 			if (through_roof && Class->PhobosKeys.Has_Roof_Anim()) {
 				End_Anim(BANIM_IDLE);
 			}
@@ -4684,12 +4690,7 @@ DirType BuildingClass::Turret_Facing(void) const
 AbstractClass * BuildingClass::Greatest_Threat(ThreatType threat, Coord const & coord, bool onlyenemy) const
 {
 	PerfScope threat_scope(PERF_FRAME_THREAT);
-	if (PrimaryWeapon != NULL) {
-		threat = ThreatType(threat | PrimaryWeapon->Allowed_Threats());
-	}
-	if (SecondaryWeapon != NULL) {
-		threat = ThreatType(threat | SecondaryWeapon->Allowed_Threats());
-	}
+	threat = ThreatType(threat | Weapon_Threats());
 	if (House->Is_Human_Player()) {
 		threat = ThreatType(threat & ~THREAT_BUILDINGS);
 	}
@@ -7859,7 +7860,7 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 
 						if (valid && bullet->Unlimbo(ucoord, velocity)) {
 							// The launched shell takes no AI tick here, as gamemd's BuildingClass::Mission_Missile (0x44C980) does not update it.
-							if (Is_Turret_Equipped()) {
+							if (Is_Turret_Equipped() && !weap->Keys.IsRecoilSuppressed) {
 								Start_Turret_Recoil();
 							}
 							Sound_Effect((VocType)weap->Sound.Pick(NonCriticalRandomNumber), Turret_Coord(0));
@@ -9533,10 +9534,14 @@ void BuildingClass::Factory_AI(void)
 				**	money available. In cases where there is no practical money left, then
 				**	production can never complete -- don't bother starting it.
 				*/
-				if (House->IsStarted && House->Available_Money() > 10 && !Other_Factory_Producing()) {
+				if (House->IsStarted && House->Available_Money() > 10 && !(Builds_Alone(NULL) && Other_Factory_Producing())) {
 					// The advanced computer player keeps its naval yards at work beside the war factories.
 					bool const makes_ships = Class->IsNaval && House->Leads_Own_Army();
 					TechnoTypeClass const * techno = makes_ships ? House->AdvancedAI->Choose_Production(RecruiterClass::SHIPS) : House->Suggest_New_Object(Class->ToBuild, false);
+
+					if (techno != NULL && techno->Unit.Service.IsBuiltAlone && Other_Factory_Producing()) {
+						return;
+					}
 
 					// A naval factory builds only naval units, and any other factory only other units.
 					if (techno != NULL && techno->What_Am_I() == RTTI_UNITTYPE && techno->IsNaval != Class->IsNaval) {
@@ -9558,14 +9563,11 @@ void BuildingClass::Factory_AI(void)
 
 
 /// <summary>
-/// With AllowParallelAIQueues=no, is another structure of this owner that builds the same kind already producing? Ares
-/// then lets one factory of a kind work at a time, so extra factories no longer build a copy each. Otherwise false.
+/// Is another structure of this owner that builds the same kind already producing? Where Builds_Alone, one factory of a
+/// kind works at a time, so extra factories do not build a copy each.
 /// </summary>
 bool BuildingClass::Other_Factory_Producing(void) const
 {
-	if (Rule->IsAllowParallelAIQueues) {
-		return(false);
-	}
 	for (int index = 0; index < Buildings.Count(); index++) {
 		BuildingClass const * other = Buildings[index];
 		if (other != this && other->House == House && other->Factory != NULL && other->Class->ToBuild == Class->ToBuild

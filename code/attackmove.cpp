@@ -360,12 +360,7 @@ void FootClass::Approach_Target_Stop_When_In_Range(bool in_range)
 AbstractClass * AircraftClass::Greatest_Threat(ThreatType threat, Coord const & coord, bool onlyenemy) const
 {
 	if (Class->Extended_Missions() && Team == NULL && Ammo != 0 && !IsALoaner) {
-		if (PrimaryWeapon != NULL) {
-			threat = ThreatType(threat | PrimaryWeapon->Allowed_Threats());
-		}
-		if (SecondaryWeapon != NULL) {
-			threat = ThreatType(threat | SecondaryWeapon->Allowed_Threats());
-		}
+		threat = ThreatType(threat | Weapon_Threats());
 	}
 	return(BASECLASS::Greatest_Threat(threat, coord, onlyenemy));
 }

@@ -102,6 +102,17 @@ class UnitClass : public FootClass
 		bool IsLandingToDeploy;
 		int SimpleDeployFrame;
 		int Simple_Deploy_AI(void);
+
+		// The Phobos keys of deploying vehicles (unitdeploy.cpp).
+		bool Has_Ammo_To_Deploy(void) const;
+		bool May_Simple_Deploy(CellClass const & cell, bool otherwise, bool is_landing) const;
+		bool Skips_Passenger_Unload(void) const;
+		std::optional<Dir256> Deploy_Facing(void) const;
+		AnimTypeClass const * Deploying_Anim(void) const;
+		void Change_Ammo_On_Deploy(TechnoTypeClass const * type);
+		void Ammo_Deploy_AI(void);
+		void Kept_Target_AI(void);
+		void Turn_Body_While_Reloading(WeaponTypeClass const & weapon);
 		Cell Nearby_Landing_Cell(void) const;
 		bool Is_Amphibious_Unload(void) const;
 		SpeedType Unload_Speed(void) const;

@@ -117,6 +117,7 @@ class AircraftTypeClass : public TechnoTypeClass
 		bool Extended_Smooth_Moving(void) const;
 		bool Extended_Early_Descend(void) const;
 		bool Extended_Rear_Approach(void) const;
+		bool Extended_Fast_Scramble(void) const;
 		int Unland_Damage(void) const;
 
 		/*

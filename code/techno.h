@@ -623,6 +623,8 @@ class TechnoClass :	public RadioClass,
 		// The bursts without animations left of AnimList.CreationInterval (Phobos), over all the warheads this object fires.
 		int BlastAnimWait = 0;
 
+		::UnitState UnitState;
+
 		// MindControl.ThreatDelay (Phobos): the frame from which the former allies of a unit under mind control aim at it on their own.
 		int ControlledThreatFrame = 0;
 		bool Is_Spared_After_Capture(TechnoClass const * shooter) const;
@@ -1016,7 +1018,7 @@ class TechnoClass :	public RadioClass,
 		bool May_Speak(void) const;
 		void Queue_Voice(VocType voc);
 		void Voice_AI(void);
-		void Order_Voice(MissionType mission, AbstractClass * target);
+		void Order_Voice(MissionType mission, AbstractClass * target, AbstractClass const * destination = NULL);
 		virtual VocType Deploy_Voice(void) const;
 		bool Can_Attack_Move(void) const;
 		MissionType Attack_Move_Order(MissionType mission, AbstractClass const * target, AbstractClass const * destination) const;
@@ -1254,6 +1256,25 @@ class TechnoClass :	public RadioClass,
 		virtual void Iron_Curtain(int duration, HouseClass * source, bool force_shield);
 		bool Is_Immune_To_Iron_Curtain(bool force_shield) const;
 		bool Uses_No_Ammo_Weapon(void) const;
+		int No_Ammo_Weapon_Against(AbstractClass * target) const;
+		int Pick_Of_Many_Weapons(AbstractClass * target) const;
+		bool Can_Strike_With(WeaponTypeClass const * weapon, AbstractClass * target) const;
+		bool Takes_Airstrike(WarheadTypeClass const & warhead) const;
+		ThreatType Weapon_Threats(void) const;
+
+		// Whether one of the weapons the object chooses from answers the question.
+		template<class TEST>
+		bool Has_Weapon_That(TEST && test) const
+		{
+			for (int slot = 0; slot < TClass->Armed_Slots(); slot++) {
+				WeaponTypeClass const * const weapon = Get_Class_Weapon_Data(slot)->Weapon;
+				if (weapon != NULL && test(*weapon)) {
+					return(true);
+				}
+			}
+			return(false);
+		}
+
 		void Create_Initial_Payload(void);
 		void Apply_Iron_Curtain_Warhead(WarheadTypeClass const * warhead, TechnoClass * source, HouseClass * sourcehouse);
 		virtual bool Is_Ready_To_Random_Animate(void) const;
@@ -1264,6 +1285,7 @@ class TechnoClass :	public RadioClass,
 		virtual void Look(bool incremental=false, bool dontmap=false) override;
 		int Look_Range(void) const;
 		HouseSet Look_Houses(void) const;
+		HouseSet Own_Look_Viewers(void) const;
 		bool Keeps_Watch(void) const;
 		virtual void Radar_Track(void);
 		virtual void Radar_Untrack(void);

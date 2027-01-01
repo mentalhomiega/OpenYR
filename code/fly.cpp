@@ -67,6 +67,7 @@
 #include "sun.h"
 #include "team.h"
 #include "unit.h"
+#include "unitmotion.h"
 #include "unittype.h"
 #include "weapon.h"
 
@@ -458,7 +459,8 @@ bool FlyLocomotionClass::Landing_Takeoff_AI(void)
 bool FlyLocomotionClass::Edge_Of_World_AI(void)
 {
 	if (!Map.In_Local_Radar((Coord const &)LinkedTo->PositionCoord)) {
-		if (LinkedTo->Mission == MISSION_RETREAT) {
+		bool const flies_on = LinkedTo->RTTI == RTTI_AIRCRAFT && static_cast<AircraftClass const *>(LinkedTo)->Is_Flying_On_After_Drop();
+		if (LinkedTo->Mission == MISSION_RETREAT || flies_on) {
 
 			/*
 			**	Check to see if there are any civilians aboard. If so, then flag the house
@@ -1076,11 +1078,7 @@ bool FlyLocomotionClass::Process_Landing(void)
 		coord.Z = Map.Get_Height_GL(coord);
 		CommencedLanding = true;
 
-		if (LinkedTo->TClass->IsDropship) {
-			Spawn_Named_Anim("DROPLAND", coord);
-		} else if (LinkedTo->RTTI == RTTI_AIRCRAFT && ((AircraftClass*)LinkedTo)->Class->IsCarryall) {
-			Spawn_Named_Anim("CARYLAND", coord);
-		}
+		Play_Landing_Anim(LinkedTo, coord);
 
 		if (LinkedTo->Strength > 0) {
 			Sound_Effect(LinkedTo->TClass->AuxSound2, coord);
@@ -1510,7 +1508,8 @@ Point2D FlyLocomotionClass::Draw_Point(void)
 		landing_altitude = flyctrl->Landing_Altitude();
 	}
 
-	if (!LinkedTo->TClass->IsDropship && !IsLanding && !IsTakingOff && LinkedTo->HeightAGL > landing_altitude) {
+	bool const is_steady = LinkedTo->TClass->Unit.Motion.IsFlyingSteady.value_or(Rule->UnitDefault.Visual.IsFlyingSteady.value_or(LinkedTo->TClass->IsDropship));
+	if (!is_steady && !IsLanding && !IsTakingOff && LinkedTo->HeightAGL > landing_altitude) {
 		y = (Sim_Sin((Frame % 20) * M_PI / 10)) * 1.5 + 0.5;
 	}
 

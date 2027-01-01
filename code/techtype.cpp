@@ -1464,6 +1464,7 @@ void TechnoTypeClass::Read_Abilities_INI(CCINIClass const & ini)
 	EngineerRepairAmount = ini.Get_Int(Name(), "EngineerRepairAmount", EngineerRepairAmount);
 	KeyTable::Read(WarheadVictim, ini, Name());
 	KeyTable::Read(Debris, ini, Name());
+	Unit.Read(ini, Name(), Graphic_Name());
 	IsLightningRod = ini.Get_Bool(Name(), "LightningRod", IsLightningRod);
 	IsTrainable = ini.Get_Bool(Name(), "Trainable", IsTrainable);
 	IsCrew = ini.Get_Bool(Name(), "Crewed", IsCrew);
@@ -1905,10 +1906,19 @@ void TechnoTypeClass::Read_Weapons_INI(CCINIClass const & ini)
 	BombSight = ini.Get_Int(Name(), "BombSight", BombSight);
 	TurretCount = ini.Get_Int(Name(), "TurretCount", TurretCount);
 	WeaponCount = ini.Get_Int(Name(), "WeaponCount", WeaponCount);
+	bool const was_numbered = Has_Numbered_Weapons();
+	Unit.Armament.IsMultiWeapon = ini.Get_Bool(Name(), "MultiWeapon", Unit.Armament.IsMultiWeapon);
+	if (Unit.Armament.IsMultiWeapon && !was_numbered) {
+		// Weapon1 and Weapon2 take the places of Primary and Secondary (Phobos).
+		for (int slot = 0; slot < 2; slot++) {
+			Weapons[slot].Weapon = NULL;
+			EliteWeapons[slot].Weapon = NULL;
+		}
+	}
 	IsClearAllWeapons = ini.Get_Bool(Name(), "ClearAllWeapons", IsClearAllWeapons);
 	IsMobileFire = ini.Get_Bool(Name(), "MobileFire", IsMobileFire);
 	IsPreventAttackMove = ini.Get_Bool(Name(), "PreventAttackMove", IsPreventAttackMove);
-	if (!Has_Multiple_Turrets()) {
+	if (!Has_Numbered_Weapons()) {
 		Weapons[0].Weapon = TGet_Class(ini, Name(), "Primary", Weapons[0].Weapon);
 		Weapons[1].Weapon = TGet_Class(ini, Name(), "Secondary", Weapons[1].Weapon);
 		EliteWeapons[0].Weapon = TGet_Class(ini, Name(), "ElitePrimary", EliteWeapons[0].Weapon);
@@ -1921,6 +1931,7 @@ void TechnoTypeClass::Read_Weapons_INI(CCINIClass const & ini)
 			sprintf(buf, "EliteWeapon%d", i + 1);
 			EliteWeapons[i].Weapon = TGet_Class(ini, Name(), buf, EliteWeapons[i].Weapon);
 		}
+		Read_Weapon_Voices_INI(ini);
 	}
 	if (IsClearAllWeapons) {
 		Weapons[0].Weapon = NULL;
@@ -2386,7 +2397,7 @@ void TechnoTypeClass::Read_Art_INI(void)
 void TechnoTypeClass::Read_Weapon_FLH_INI(void)
 {
 	// An elite weapon fires from where its normal counterpart does unless the art says otherwise.
-	if (!Has_Multiple_Turrets()) {
+	if (!Has_Numbered_Weapons()) {
 		Weapons[0].FireFLH = ArtINI.Get_Point(Graphic_Name(), "PrimaryFireFLH", Weapons[0].FireFLH);
 		Weapons[0].BarrelLength = ArtINI.Get_Int(Graphic_Name(), "PBarrelLength", Weapons[0].BarrelLength);
 		Weapons[0].BarrelThickness = ArtINI.Get_Int(Graphic_Name(), "PBarrelThickness", Weapons[0].BarrelThickness);
@@ -2410,7 +2421,7 @@ void TechnoTypeClass::Read_Weapon_FLH_INI(void)
 	}
 
 	BurstFLH.clear();
-	if (!Has_Multiple_Turrets()) {
+	if (!Has_Numbered_Weapons()) {
 		Read_Burst_FLH_INI(0, "PrimaryFire");
 		Read_Burst_FLH_INI(1, "SecondaryFire");
 	} else {
@@ -3270,6 +3281,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 		stream.Serialize(EngineerRepairAmount);
 		KeyTable::Serialize(WarheadVictim, stream);
 		KeyTable::Serialize(Debris, stream);
+		stream.Serialize(Unit);
 	}
 }
 
@@ -3295,6 +3307,7 @@ void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 	BASECLASS::Compute_CRC(crc);
 	KeyTable::Compute_CRC(WarheadVictim, crc);
 	KeyTable::Compute_CRC(Debris, crc);
+	Unit.Compute_CRC(crc);
 	crc(IsDontScore);
 	crc(IsCanBeDriven);
 	crc(RadarJamRadius);

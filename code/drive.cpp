@@ -966,8 +966,8 @@ bool DriveLocomotionClass::While_Moving(bool just_started)
 				forced_speed = true;
 			}
 
-			if (LinkedTo->IsCrushing) {
-				TargetSpeed = std::min(TargetSpeed, Rule->CrushSpeed);
+			if (LinkedTo->IsCrushing && !LinkedTo->TClass->Skips_Crush_Slowdown()) {
+				TargetSpeed = std::min(TargetSpeed, LinkedTo->TClass->Crush_Slowdown().value_or(Rule->CrushSpeed));
 				LinkedTo->Set_Speed(TargetSpeed);
 			} else if (forced_speed) {
 				LinkedTo->Set_Speed(speed);
@@ -1128,15 +1128,21 @@ bool DriveLocomotionClass::While_Moving(bool just_started)
 					if (!LinkedTo->IsActive) return(false);
 					LinkedTo->Mark(MARK_DOWN);
 
+					// With CrushSlowdownMultiplier (Phobos) a vehicle that crushes everything is slowed on the cell of another vehicle too (0x4B1A04).
+					if (LinkedTo->TClass->MZone == MZONE_CRUSHER_ALL && LinkedTo->TClass->Crush_Slowdown()) {
+						LinkedTo->IsCrushing = IsRocking && newcellptr->Cell_Unit() != NULL && newcellptr->Cell_Unit() != LinkedTo;
+					}
+
 					if (newcellptr->Overlay != OVERLAY_NONE) {
 						OverlayTypeClass * otype = OverlayTypes[newcellptr->Overlay];
 						if (IsRocking && (LinkedTo->TClass->IsCrusher || LinkedTo->Has_Ability(ABILITY_CRUSHER)) && otype->IsWall) {
 							// Any wall tips the vehicle back and none slows it (0x4B19D8). A CrushSpeed below 1 slows it on sandbags.
-							if (otype->HeapID == OVERLAY_SANDBAG_WALL && Rule->CrushSpeed < 1.0) {
+							bool const slows = LinkedTo->TClass->Crush_Slowdown().has_value() ? LinkedTo->TClass->MZone == MZONE_CRUSHER_ALL : otype->HeapID == OVERLAY_SANDBAG_WALL && Rule->CrushSpeed < 1.0;
+							if (slows) {
 								LinkedTo->IsCrushing = true;
 							}
 							if (LinkedTo->TClass->IsTiltsWhenCrushes) {
-								LinkedTo->RockingForwardsPerFrame = -0.05f;
+								LinkedTo->RockingForwardsPerFrame = (float)LinkedTo->TClass->Unit.Motion.CrushTilt.value_or(Class_ID() == ClassID_ShipLocomotion ? -0.02 : -0.05);
 							}
 						}
 					}
@@ -1821,7 +1827,7 @@ bool DriveLocomotionClass::Start_Of_Move(bool & stop_processing, bool retry, boo
 		**	A damaged unit has a reduced speed.
 		*/
 		if (LinkedTo->HealthRatio <= Rule->ConditionYellow) {
-			speed *= 0.75;	// Three quarters speed.
+			speed *= LinkedTo->TClass->Unit.Motion.DamagedSpeed.value_or(Rule->UnitDefault.General.DamagedSpeed);
 		}
 		if (TrackNumber < BACKUP_INTO_REFINERY) {
 			TargetSpeed = speed;

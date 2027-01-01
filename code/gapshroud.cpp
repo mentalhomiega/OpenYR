@@ -114,7 +114,7 @@ GapWatchClass::GapWatchClass(GapCircleClass const & circle, HouseSet houses) :
 		HouseSet const lookers = techno->Look_Houses();
 		for (int house = 0; house < Houses.Count(); house++) {
 			if (lookers[Houses[house]]) {
-				viewers |= Houses[house]->Sight_Viewers();
+				viewers |= Houses[house] == techno->House ? techno->Own_Look_Viewers() : Houses[house]->Sight_Viewers();
 			}
 		}
 		Add_Look(techno->PositionCoord, techno->Look_Range(), viewers & houses);

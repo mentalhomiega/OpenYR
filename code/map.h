@@ -133,6 +133,7 @@ class MapClass: public GScreenClass
 		*/
 		void Fresh_Map(void);
 		void Sight_From(Coord const & coord, int sightrange, HouseClass * house, bool incremental=false, bool=false, bool=false, bool=true);
+		void Sight_From(Coord const & coord, int sightrange, HouseSet const & sharing, bool incremental, bool dont_map, bool unfog=false, bool byheight=true);
 		static Cell Sight_Center_Cell(Coord const & coord);
 		// Defined in sightcells.h.
 		template<typename Fn>

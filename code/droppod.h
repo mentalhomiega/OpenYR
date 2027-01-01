@@ -19,6 +19,9 @@
 #include <memory>
 
 
+class WeaponTypeClass;
+
+
 class DropPodLocomotionClass : public LocomotionClass, public IPiggyback
 {
 		typedef LocomotionClass BASECLASS;
@@ -78,4 +81,12 @@ class DropPodLocomotionClass : public LocomotionClass, public IPiggyback
 		 * the way its type normally does.
 		 */
 		PiggybackSlot Piggybacker;
+
+		// The frame the fall began. The trailer and the weapon of a type with DropPod keys (Phobos) count from it.
+		int StartFrame = 0;
+
+		double Angle(void) const;
+		int Top_Speed(void) const;
+		void Fall_AI(Coord const & trail, Coord const & coord);
+		void Strike_Landing_Zone(WeaponTypeClass const * weapon, Coord const & coord);
 };

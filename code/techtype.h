@@ -32,6 +32,7 @@ class ShapeSet;
 #include "passengerdeletion.h"
 #include "objtype.h"
 #include "typelist.h"
+#include "unitkeys.h"
 #include "warheadkeys.h"
 
 #include <optional>
@@ -398,6 +399,9 @@ class TechnoTypeClass : public ObjectTypeClass
 		std::optional<double> VeteranCritChance;
 
 		// Does any weapon slot of the type, elite ones included, hold an Abductor weapon?
+		bool Sinks_When_Destroyed(void) const;
+		std::optional<double> Crush_Slowdown(void) const;
+		bool Skips_Crush_Slowdown(void) const;
 		bool Has_Abductor_Weapon(void) const;
 
 		// ProtectedDriver and ProtectedDriver.MinHealth (Ares): a KillDriver hit takes the driver only while the vehicle's
@@ -852,6 +856,7 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		WarheadVictimKeys WarheadVictim;
 		DebrisKeys Debris;
+		UnitKeys Unit;
 
 		// A DistributedFire object spreads its shots across the targets around it.
 		bool IsDistributedFire;
@@ -1741,6 +1746,14 @@ class TechnoTypeClass : public ObjectTypeClass
 		TPoint3D<int> const * Burst_FLH(int which, bool elite, int burst) const;
 		Coord Particle_System_Offset(void) const;
 		bool Has_Multiple_Turrets(void) const { return(TurretCount > 0); }
+		bool Serves_As(TechnoTypeClass const * type) const;
+		bool Leaves_By_Roof(void) const {return(Unit.Service.IsExitByRoof.value_or(IsJumpJet || IsBalloonHover));}
+		bool Has_Numbered_Weapons(void) const { return(TurretCount > 0 || Unit.Armament.IsMultiWeapon); }
+		bool Fires_Turret_Weapon(void) const;
+		bool Picks_Of_Many_Weapons(void) const;
+		bool Is_Second_Weapon(int which) const;
+		int Armed_Slots(void) const;
+		int Selectable_Slots(void) const;
 
 		// A weapon position outside the list is ignored.
 		void Map_Turret_Weapon(int turret, int weapon) { if (weapon >= 0 && weapon < WEAPON_SLOT_COUNT) TurretWeapon[weapon] = turret; }
@@ -1861,5 +1874,6 @@ class TechnoTypeClass : public ObjectTypeClass
 		void Read_Sounds_INI(CCINIClass const & ini);
 		void Read_Art_INI(void);
 		void Read_Weapon_FLH_INI(void);
+		void Read_Weapon_Voices_INI(CCINIClass const & ini);
 		void Read_Burst_FLH_INI(int slot, char const * key);
 };

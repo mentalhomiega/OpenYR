@@ -15,6 +15,7 @@
 
 #include "abstype.h"
 #include "effecttype.h"
+#include "keytable.h"
 #include "paragroup.h"
 
 #include "house.hh"
@@ -217,6 +218,8 @@ class HouseTypeClass : public AbstractTypeClass
 		EffectAttachRules EffectAttach;
 		// AttachEffect.AttachOnOwnerChange (Phobos): 1 or 0 when set, -1 for [General] AttachEffects.AttachOnOwnerChange.
 		int AttachEffectAttachOnOwnerChange = -1;
+		// RevealHouses (Phobos): who sees what the objects of a house of this country see.
+		KeyTable::MaybeHouses RevealHouses;
 
 		//------------------------------------------------------------------------
 		HouseTypeClass(char const * ininame = NULL);

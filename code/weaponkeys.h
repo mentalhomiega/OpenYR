@@ -66,6 +66,8 @@ struct WeaponKeys
 	AnimTypeClass * DelayOpenToppedAnim = nullptr;
 	std::optional<TPoint3D<int>> DelayAnimOffset;
 	bool IsDelaySkippedInTransport = false;
+	// TurretRecoil.Suppress: a shot does not push the barrel back.
+	bool IsRecoilSuppressed = false;
 	bool IsDelayAnimAttached = true;
 	bool IsDelayAnimOnTurret = true;
 	bool IsDelayAnimCentered = false;

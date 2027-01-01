@@ -502,6 +502,11 @@ bool AircraftTypeClass::Extended_Rear_Approach(void) const
 	return(PhobosRules::Set_Or(ExtendedMissionsRearApproach, Extended_Missions()));
 }
 
+bool AircraftTypeClass::Extended_Fast_Scramble(void) const
+{
+	return(Unit.Plane.IsFastScramble.value_or(Extended_Missions()));
+}
+
 // The damage an aircraft with nowhere to land takes every four frames; a negative value crashes it at once.
 int AircraftTypeClass::Unland_Damage(void) const
 {

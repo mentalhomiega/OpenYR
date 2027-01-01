@@ -1519,7 +1519,7 @@ void FootClass::Begin_Chrono_Warp(Coord dest)
 		Locomotion->Power_On();
 	}
 	TeleportLocomotionClass * teleport = static_cast<TeleportLocomotionClass *>(Locomotion.get());
-	teleport->Begin_Chrono_Warp(dest, TeleportLocomotionClass::CHRONO_WAIT_FRAMES);
+	teleport->Begin_Chrono_Warp(dest, TClass->Unit.Teleport.SpherePreDelay.value_or(Rule->UnitDefault.General.SpherePreDelay));
 }
 
 
@@ -1833,15 +1833,29 @@ bool FootClass::Crash(TechnoClass * source)
 
 	// A soldier does not rock as it falls.
 	if (RTTI != RTTI_INFANTRY && ScenarioInit == 0) {
-		RockingSidewaysPerFrame = Random_Double(0.10, 0.25);
-		if (Random_Pick(0, 1) == 0) {
-			RockingSidewaysPerFrame = -RockingSidewaysPerFrame;
-		}
-		RockingForwardsPerFrame = Random_Double(0.0, 0.1);
+		Start_Crash_Spin();
 	}
 
 	Detach_This_From_All(this, false);
 	return(true);
+}
+
+
+/// <summary>
+/// Picks the rates at which a crashing object rolls and pitches. CrashSpin.Multiplier (Phobos) scales them, and leaves them as
+/// they are when it is zero or less.
+/// </summary>
+void FootClass::Start_Crash_Spin(void)
+{
+	double const multiplier = TClass->Unit.Motion.CrashSpin;
+	if (multiplier <= 0.0) {
+		return;
+	}
+	RockingSidewaysPerFrame = (float)(Random_Double(0.10, 0.25) * multiplier);
+	if (Random_Pick(0, 1) == 0) {
+		RockingSidewaysPerFrame = -RockingSidewaysPerFrame;
+	}
+	RockingForwardsPerFrame = (float)(Random_Double(0.0, 0.1) * multiplier);
 }
 
 
@@ -2336,7 +2350,7 @@ int FootClass::Do_MISSION_GUARD_AREA(void)
 		}
 	}
 
-	if (RTTI == RTTI_UNIT && static_cast<UnitClass *>(this)->Class->IsToHarvest) {
+	if (RTTI == RTTI_UNIT && static_cast<UnitClass *>(this)->Class->IsToHarvest && !Is_Guarding_Miner()) {
 		Assign_Mission(MISSION_HARVEST);
 		Commence();
 		return(1+Random_Pick(1, 10));
@@ -2402,6 +2416,32 @@ int FootClass::Do_MISSION_GUARD_AREA(void)
 	}
 	dtime += Random_Pick(1, 5);
 	return(Is_Closing_In_For_Melee() ? dtime / 6 : dtime);
+}
+
+
+/// <summary>
+/// Drops this object by parachute and gives it the order it carries out on the ground. ParadropMission and AIParadropMission
+/// (Phobos) name that order. Without them a soldier guards, or hunts for a computer player, and a vehicle gets no order.
+/// </summary>
+bool FootClass::Paradrop(Coord const & coord)
+{
+	if (!BASECLASS::Paradrop(coord)) {
+		return(false);
+	}
+	PlaneKeys const & keys = TClass->Unit.Plane;
+	UnitGeneralDefaults const & rules = Rule->UnitDefault.General;
+	bool const is_human = House->Is_Human_Player();
+	MissionType mission = is_human ? keys.ParadropMission.Value : keys.AIParadropMission.Value;
+	if (mission == MISSION_NONE) {
+		mission = is_human ? rules.ParadropMission.Value : rules.AIParadropMission.Value;
+	}
+	if (mission == MISSION_NONE && RTTI == RTTI_INFANTRY) {
+		mission = is_human ? MISSION_GUARD : MISSION_HUNT;
+	}
+	if (mission != MISSION_NONE) {
+		Assign_Mission(mission);
+	}
+	return(true);
 }
 
 
@@ -5051,7 +5091,8 @@ void FootClass::Update_Move_Sound(bool stepped)
 /// </summary>
 bool FootClass::Advance_Sinking(void)
 {
-	PositionCoord = Coord(PositionCoord.X, PositionCoord.Y, PositionCoord.Z - 5);
+	int const speed = RTTI == RTTI_UNIT ? TClass->Unit.Motion.SinkSpeed.value_or(Rule->UnitDefault.General.SinkSpeed) : 5;
+	PositionCoord = Coord(PositionCoord.X, PositionCoord.Y, PositionCoord.Z - speed);
 	if (HeightAGL < -400) {
 		return(true);
 	}
@@ -5178,11 +5219,18 @@ bool FootClass::Draw_Cached_Voxel_Shadow(VoxelDataStruct const & voxeldata, int 
 /// <returns>Returns with the current speed of the object.</returns>
 int FootClass::Current_Speed(void)
 {
-	int speed = Get_Max_Speed() * House->Country_Speed_Multiplier(TClass) * SpeedBias * AttachedEffects.Speed_Multiplier();
+	return(Speed_With(Get_Max_Speed(), Speed));
+}
+
+
+// The speed of this object if it had the top speed and the throttle given.
+int FootClass::Speed_With(int top_speed, double throttle) const
+{
+	int speed = top_speed * House->Country_Speed_Multiplier(TClass) * SpeedBias * AttachedEffects.Speed_Multiplier();
 	if (Has_Ability(ABILITY_FASTER)) {
 		speed = VeteranRules::Multiplied(speed, Rule->VeteranSpeed);
 	}
-	speed *= Speed;
+	speed *= throttle;
 	if (RTTI == RTTI_UNIT && ((UnitClass *)this)->Flagged != HOUSE_NONE) {
 		speed /= 2;
 	}

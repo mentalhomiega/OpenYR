@@ -234,6 +234,7 @@
 #include "trigger.h"
 #include "tube.h"
 #include "tutorial.h"
+#include "unitservice.h"
 #include "ui/dev/uiperfoverlay.h"
 #include "ui/uimodtheme.h"
 #include "ui/screens/campaign/uicampaign.h"
@@ -6267,7 +6268,7 @@ class SelectSameTypeCommandClass : public CommandClass
 					continue;
 				}
 				TechnoTypeClass const * type = obj->TClass;
-				SoughtTypes.insert(type->Select_Group());
+				SoughtTypes.insert(Select_Group_Of(*(TechnoClass *)obj));
 				// Under Ares rules a type's deployed and undeployed forms are selected with it (TypeSelectUseDeploy).
 				if (Are_Ares_Rules() && Rule->IsTypeSelectUseDeploy) {
 					if (type->DeploysInto != NULL) {
@@ -6308,7 +6309,7 @@ class SelectSameTypeCommandClass : public CommandClass
 		/// <remarks>SoughtTypes must hold the desired types before calling this routine.</remarks>
 		static void Select_Callback(ObjectClass * obj)
 		{
-			if (obj != NULL && obj->Is_Techno() && obj->IsDown && !obj->IsSelected && SoughtTypes.contains(obj->TClass->Select_Group()) && ((TechnoClass *)obj)->House->Is_Player_Control()) {
+			if (obj != NULL && obj->Is_Techno() && obj->IsDown && !obj->IsSelected && SoughtTypes.contains(Select_Group_Of(*(TechnoClass *)obj)) && ((TechnoClass *)obj)->House->Is_Player_Control()) {
 				obj->Select();
 			}
 		}
@@ -7739,7 +7740,7 @@ class TypeSelectCommandClass : public CommandClass
 					continue;
 				}
 				TechnoTypeClass const * type = obj->TClass;
-				names.insert(type->Select_Group());
+				names.insert(Select_Group_Of(*(TechnoClass const *)obj));
 				if (use_deploy && type->DeploysInto != NULL) {
 					names.insert(type->DeploysInto->Select_Group());
 				}
@@ -7755,7 +7756,7 @@ class TypeSelectCommandClass : public CommandClass
 		// BuildingTypeSelectable (Phobos) every structure that can be selected matches.
 		static bool Matches(TechnoClass const * techno, std::set<std::string> const & sought)
 		{
-			if (sought.count(techno->TClass->Select_Group()) == 0) {
+			if (sought.count(Select_Group_Of(*techno)) == 0) {
 				return(false);
 			}
 			bool const can_select = techno->Transporter == NULL && !techno->IsAttackedByLocomotor && techno->Class_Of()->IsSelectable;

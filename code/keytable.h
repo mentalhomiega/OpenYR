@@ -17,6 +17,7 @@
 #include "crc.h"
 #include "findmake.h"
 #include "optionalkeys.h"
+#include "mission.h"
 #include "phobostarget.h"
 #include "rgb.h"
 #include "suprkeys.h"
@@ -59,6 +60,169 @@ namespace KeyTable
 	struct Sound
 	{
 		int Voc = VOC_NONE;
+	};
+
+	// A distance the key gives in cells, in leptons.
+	struct Distance
+	{
+		void Read(CCINIClass const & ini, char const * section, char const * key)
+		{
+			if (ini.Is_Present(section, key)) {
+				Leptons = (int)(ini.Get_Float(section, key, 0.0) * CELL_LEPTON_W);
+			}
+		}
+
+		template<class S>
+		void Serialize(S & stream) {stream.Serialize(Leptons);}
+
+		void Compute_CRC(CRCEngine & crc) const
+		{
+			crc(Leptons.has_value());
+			crc(Leptons.value_or(0));
+		}
+
+		std::optional<int> Leptons;
+	};
+
+	// The name of a shape file, with its extension. Empty when it is not set.
+	struct ShapeName
+	{
+		void Read(CCINIClass const & ini, char const * section, char const * key)
+		{
+			if (ini.Is_Present(section, key)) {
+				File = ini.Get_String(section, key);
+				if (!File.empty() && File.find('.') == std::string::npos) {
+					File += ".SHP";
+				}
+			}
+		}
+
+		template<class S>
+		void Serialize(S & stream) {stream.Serialize(File);}
+
+		void Compute_CRC(CRCEngine &) const {}
+
+		std::string File;
+	};
+
+	// The land types a key lists, a bit for each.
+	inline constexpr PhobosRules::FlagName LAND_NAMES[] = {
+		{"none", 0}, {"clear", 1u << 0}, {"road", 1u << 1}, {"water", 1u << 2}, {"rock", 1u << 3}, {"wall", 1u << 4}, {"tiberium", 1u << 5},
+		{"beach", 1u << 6}, {"rough", 1u << 7}, {"ice", 1u << 8}, {"railroad", 1u << 9}, {"tunnel", 1u << 10}, {"weeds", 1u << 11},
+	};
+
+	struct LandFlags
+	{
+		void Read(CCINIClass const & ini, char const * section, char const * key)
+		{
+			if (ini.Is_Present(section, key)) {
+				Flags = Get_Phobos_Flags(ini, section, key, 0u, LAND_NAMES);
+			}
+		}
+
+		template<class S>
+		void Serialize(S & stream) {stream.Serialize(Flags);}
+
+		void Compute_CRC(CRCEngine & crc) const
+		{
+			crc(Flags.has_value());
+			crc((int)Flags.value_or(0));
+		}
+
+		bool Holds(LandType land, unsigned fallback) const {return((Flags.value_or(fallback) & (1u << land)) != 0);}
+
+		std::optional<unsigned> Flags;
+	};
+
+	// A list of houses a key may leave out.
+	struct MaybeHouses
+	{
+		void Read(CCINIClass const & ini, char const * section, char const * key)
+		{
+			if (ini.Is_Present(section, key)) {
+				Flags = Get_Affected_Houses(ini, section, key, PhobosRules::HOUSE_ALL);
+			}
+		}
+
+		template<class S>
+		void Serialize(S & stream) {stream.Serialize(Flags);}
+
+		void Compute_CRC(CRCEngine & crc) const
+		{
+			crc(Flags.has_value());
+			crc((int)Flags.value_or(0));
+		}
+
+		std::optional<unsigned> Flags;
+	};
+
+	// The mission a key names, MISSION_NONE when it is not set.
+	struct Mission
+	{
+		void Read(CCINIClass const & ini, char const * section, char const * key)
+		{
+			if (ini.Is_Present(section, key)) {
+				Value = MissionClass::Mission_From_Name(ini.Get_String(section, key).c_str());
+			}
+		}
+
+		template<class S>
+		void Serialize(S & stream) {stream.Serialize(Value);}
+
+		void Compute_CRC(CRCEngine & crc) const {crc((int)Value);}
+
+		MissionType Value = MISSION_NONE;
+	};
+
+	// The type a key names, apart from a key that is not set: "none" is a value of its own.
+	template<class T>
+	struct Named
+	{
+		void Read(CCINIClass const & ini, char const * section, char const * key)
+		{
+			if (ini.Is_Present(section, key)) {
+				IsSet = true;
+				Type = TGet_Class(ini, section, key, Type);
+			}
+		}
+
+		template<class S>
+		void Serialize(S & stream)
+		{
+			stream.Serialize(Type);
+			stream.Serialize(IsSet);
+		}
+
+		void Compute_CRC(CRCEngine & crc) const
+		{
+			crc(IsSet);
+			crc(Type != nullptr ? Type->Name() : "");
+		}
+
+		T const * Value_Or(T const * fallback) const {return(IsSet ? Type : fallback);}
+
+		T const * Type = nullptr;
+		bool IsSet = false;
+	};
+
+	// A speed as Speed= gives it, from 0 to 100, in the game's 256ths.
+	struct Speed
+	{
+		void Read(CCINIClass const & ini, char const * section, char const * key)
+		{
+			double const percent = ini.Get_Float(section, key, -1.0);
+			if (percent >= 0.0) {
+				Value = std::min((int)(std::min(percent, 100.0) * 256.0 / 100.0), 255);
+			}
+		}
+
+		template<class S>
+		void Serialize(S & stream) {stream.Serialize(Value);}
+
+		void Compute_CRC(CRCEngine & crc) const {crc(Value);}
+
+		// Below zero when it is not set.
+		int Value = -1;
 	};
 
 	struct Reader

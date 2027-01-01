@@ -3845,13 +3845,13 @@ bool CellClass::Goodie_Check(FootClass * object)
 				};
 				bool any_goodie = false;
 				for (int index = UNIT_FIRST; index < UnitTypes.Count() && !any_goodie; index++) {
-					any_goodie = qualifies(UnitTypes[index]);
+					any_goodie = qualifies(UnitTypes[index]) && UnitTypes[index]->Unit.Service.CrateReroll < 1.0;
 				}
 
 				// Redrawing with nothing to draw would never end.
 				while (utp == NULL && any_goodie) {
 					utp = UnitTypes[Random_Pick(UNIT_FIRST, (UnitType)(UnitTypes.Count()-1))];
-					if (!qualifies(utp)) {
+					if (!qualifies(utp) || (utp->Unit.Service.CrateReroll > 0.0 && utp->Unit.Service.CrateReroll >= Random_Double(0.0, 1.0))) {
 						utp = NULL;
 					}
 				}

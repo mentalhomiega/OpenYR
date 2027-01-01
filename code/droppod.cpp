@@ -15,8 +15,10 @@
 #include "_rand.h"
 #include "_rules.h"
 #include "anim.h"
+#include "animtype.h"
 #include "cell.h"
 #include "combat.h"
+#include "computerai.h"
 #include "coord.h"
 #include "foot.h"
 #include "globals.h"
@@ -26,10 +28,13 @@
 #include "saveload.h"
 #include "savestream.h"
 #include "sun.h"
+#include "techtype.h"
 #include "weapon.h"
 
 #include "layer.hh"
 #include "simmath.h"
+
+#include <algorithm>
 
 
 /// <summary>
@@ -91,11 +96,12 @@ bool DropPodLocomotionClass::Process(void)
 	Coord smoke_coord = coord;
 
 	int speed = LinkedTo->HeightAGL / 10 + 2;
-	if (Rule->DropPodSpeed > speed) {
-		speed = Rule->DropPodSpeed;
+	if (Top_Speed() > speed) {
+		speed = Top_Speed();
 	}
 
-	double horspeed = Sim_Cos(Rule->DropPodAngle) * speed;
+	double const angle = Angle();
+	double horspeed = Sim_Cos(angle) * speed;
 
 	switch (Direction) {
 		case DPOD_DIR_NE:
@@ -113,7 +119,7 @@ bool DropPodLocomotionClass::Process(void)
 			break;
 	}
 
-	coord.Z -= Sim_Sin(Rule->DropPodAngle) * speed;
+	coord.Z -= Sim_Sin(angle) * speed;
 
 	int height = LinkedTo->HeightAGL;
 	FootClass * linked = LinkedTo;
@@ -138,9 +144,27 @@ bool DropPodLocomotionClass::Process(void)
 			}
 			linked->Delete_Me();
 		} else {
+			DropPodKeys const & keys = linked->TClass->Unit.Pod;
+			if (keys.IsSet) {
+				AnimTypeClass const * const puff = keys.PuffAnim.Value_Or(Rule->DropPodPuff);
+				if (puff != NULL) {
+					(new AnimClass(puff, coord))->Set_Invoker(linked);
+				}
+			}
 			// Rules that list no DropPod animations leave the landing without one.
-			if (Rule->DropPod.Count() > 0) {
-				new AnimClass(Rule->DropPod[Direction % Rule->DropPod.Count()], coord);
+			TypeList<AnimTypeClass const *> const & wrecks = keys.GroundAnims.Count() > 0 ? keys.GroundAnims : Rule->DropPod;
+			if (wrecks.Count() > 0) {
+				AnimClass * const wreck = new AnimClass(wrecks[Direction % wrecks.Count()], coord);
+				if (keys.IsSet) {
+					wreck->Set_Invoker(linked);
+				}
+			}
+			if (keys.IsWeaponForLanding && keys.Weapon.Value_Or(Rule->DropPodWeapon) != NULL) {
+				WeaponTypeClass * const weapon = const_cast<WeaponTypeClass *>(keys.Weapon.Value_Or(Rule->DropPodWeapon));
+				linked->Detonate_Weapon_On_Self(weapon, weapon->Attack);
+				if (!linked->IsActive) {
+					return(true);
+				}
 			}
 			linked->Mark(MARK_DOWN);
 			linked->HeightAGL = 0;
@@ -150,6 +174,10 @@ bool DropPodLocomotionClass::Process(void)
 		}
 	} else {
 		LinkedTo->PositionCoord = coord;
+		if (linked->TClass->Unit.Pod.IsSet) {
+			Fall_AI(smoke_coord, coord);
+			return(true);
+		}
 		WeaponTypeClass const * weapon = Rule->DropPodWeapon;
 
 		if (Rule->IsDropPodTrailerSet) {
@@ -162,19 +190,70 @@ bool DropPodLocomotionClass::Process(void)
 
 		if (weapon != NULL) {
 			if (Frame % 3 == 0) {
-				if (!LinkedTo->House->Is_Ally(Map[DestinationCoord].Cell_Techno())) {
-					Coord scattered_coord = Coord_Scatter(DestinationCoord, CELL_LEPTON / 3, false);
-					Sound_Effect((VocType)weapon->Sound.Pick(NonCriticalRandomNumber), coord);
-					Explosion_Damage(scattered_coord, 2 * weapon->Attack, LinkedTo, weapon->WarheadPtr);
-					AnimTypeClass const * hit_anim = Combat_Anim(2 * weapon->Attack, weapon->WarheadPtr, LAND_CLEAR, scattered_coord);
-					if (hit_anim != NULL) {
-						new AnimClass(hit_anim, scattered_coord, 0, 1, ShapeFlags_Type(SHAPE_CENTER | SHAPE_WIN_REL | SHAPE_ZGRAD), Get_Explosion_Z(scattered_coord));
-					}
-				}
+				Strike_Landing_Zone(weapon, coord);
 			}
 		}
 	}
 	return(true);
+}
+
+
+/// <summary>
+/// Sets off one round of the pod's covering fire near the landing site, unless an ally stands on it.
+/// </summary>
+void DropPodLocomotionClass::Strike_Landing_Zone(WeaponTypeClass const * weapon, Coord const & coord)
+{
+	if (LinkedTo->House->Is_Ally(Map[DestinationCoord].Cell_Techno())) {
+		return;
+	}
+	Coord scattered_coord = Coord_Scatter(DestinationCoord, CELL_LEPTON / 3, false);
+	Sound_Effect((VocType)weapon->Sound.Pick(NonCriticalRandomNumber), coord);
+	Explosion_Damage(scattered_coord, 2 * weapon->Attack, LinkedTo, weapon->WarheadPtr);
+	AnimTypeClass const * hit_anim = Combat_Anim(2 * weapon->Attack, weapon->WarheadPtr, LAND_CLEAR, scattered_coord);
+	if (hit_anim != NULL) {
+		new AnimClass(hit_anim, scattered_coord, 0, 1, ShapeFlags_Type(SHAPE_CENTER | SHAPE_WIN_REL | SHAPE_ZGRAD), Get_Explosion_Z(scattered_coord));
+	}
+}
+
+
+/// <summary>
+/// The trailer and the covering fire of a pod whose type has DropPod keys (Phobos), for one frame of its fall.
+/// </summary>
+void DropPodLocomotionClass::Fall_AI(Coord const & trail, Coord const & coord)
+{
+	DropPodKeys const & keys = LinkedTo->TClass->Unit.Pod;
+	int const age = Frame - StartFrame;
+	AnimTypeClass const * trailer = Rule->DropPodTrailer;
+	if (!Rule->IsDropPodTrailerSet) {
+		AnimType const smoke = AnimTypeClass::From_Name("SMOKEY");
+		trailer = smoke != ANIM_NONE ? AnimTypes[smoke] : NULL;
+	}
+	trailer = keys.TrailerAnim.Value_Or(trailer);
+	if (trailer != NULL && age % std::max(keys.TrailerDelay, 1) == (keys.TrailerDelay > 1 ? 1 : 0)) {
+		AnimClass * const anim = new AnimClass(trailer, trail);
+		anim->Set_Invoker(LinkedTo);
+		if (keys.IsTrailerAttached) {
+			anim->Attach_To(LinkedTo);
+		}
+	}
+	WeaponTypeClass const * const weapon = keys.Weapon.Value_Or(Rule->DropPodWeapon);
+	if (weapon != NULL && !keys.IsWeaponForLanding && age % std::max(weapon->ROF, 3) == 1) {
+		Strike_Landing_Zone(weapon, coord);
+	}
+}
+
+
+// The angle of the fall in radians: DropPod.Angle (Phobos) of the type, which has no limits but those of the ground, or DropPodAngle.
+double DropPodLocomotionClass::Angle(void) const
+{
+	std::optional<double> const & angle = LinkedTo->TClass->Unit.Pod.Angle;
+	return(angle ? std::clamp(*angle, 0.01, M_PI / 2) : Rule->DropPodAngle);
+}
+
+
+int DropPodLocomotionClass::Top_Speed(void) const
+{
+	return(LinkedTo->TClass->Unit.Pod.Speed.value_or(Rule->DropPodSpeed));
 }
 
 
@@ -194,13 +273,22 @@ void DropPodLocomotionClass::Move_To(Coord to)
 		DestinationCoord.Z = Map.Get_Height_GL(DestinationCoord);
 
 		Coord dropcoord = DestinationCoord;
-		dropcoord.Z += Rule->DropPodHeight;
-		double dropradius = (double)Rule->DropPodHeight / Sim_Tan(Rule->DropPodAngle);
+		DropPodKeys const & keys = LinkedTo->TClass->Unit.Pod;
+		int const drop_height = keys.Height.value_or(Rule->DropPodHeight);
+		dropcoord.Z += drop_height;
+		double dropradius = (double)drop_height / Sim_Tan(Angle());
+		StartFrame = Frame;
 		dropcoord.X += dropradius;
 
 		CellClass * cptr = &Map[dropcoord];
 
-		if (Map.In_Local_Radar(dropcoord)) {
+		if (keys.IsSet) {
+			// Such a pod falls from the east, and from the west for a place outside the usable map (Phobos).
+			Direction = Map.In_Local_Radar(DestinationCoord) ? DPOD_DIR_NE : DPOD_DIR_NW;
+			if (Direction == DPOD_DIR_NW) {
+				dropcoord.X = DestinationCoord.X - dropradius;
+			}
+		} else if (Map.In_Local_Radar(dropcoord)) {
 			Direction = DPOD_DIR_NE;
 		} else {
 			dropcoord.X = DestinationCoord.X - dropradius;
@@ -228,8 +316,12 @@ void DropPodLocomotionClass::Move_To(Coord to)
 		if (LinkedTo->Unlimbo(dropcoord, DIR_S)) {
 			LinkedTo->PositionCoord = dropcoord;
 			LinkedTo->PrimaryFacing.Set(DIR_S << 8);
-			if (Rule->AtmosphereEntry != NULL) {
-				new AnimClass(Rule->AtmosphereEntry, dropcoord);
+			AnimTypeClass const * const entry = keys.EntryAnim.Value_Or(Rule->AtmosphereEntry);
+			if (entry != NULL) {
+				AnimClass * const anim = new AnimClass(entry, dropcoord);
+				if (keys.IsSet) {
+					anim->Set_Invoker(LinkedTo);
+				}
 			}
 		} else {
 			LinkedTo->Unlimbo(dropcoord, DIR_S);
@@ -259,6 +351,9 @@ void DropPodLocomotionClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DestinationCoord);
 
 	Piggybacker.Serialize(stream);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(StartFrame);
+	}
 }
 
 

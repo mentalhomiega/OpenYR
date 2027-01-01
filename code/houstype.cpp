@@ -293,6 +293,7 @@ bool HouseTypeClass::Read_INI(CCINIClass const & ini)
 			CanBeDriven = ini.Get_Bool(Name(), "CanBeDriven", false) ? 1 : 0;
 		}
 		IsGivesBounty = ini.Get_Bool(Name(), "GivesBounty", IsGivesBounty);
+		RevealHouses.Read(ini, Name(), "RevealHouses");
 		EffectAttach.AttachTypes = Get_Effect_Type_List(ini, Name(), "AttachEffect.AttachTypes", EffectAttach.AttachTypes);
 		EffectAttach.DurationOverrides = Get_Int_Vector(ini, Name(), "AttachEffect.DurationOverrides", EffectAttach.DurationOverrides);
 		EffectAttach.Delays = Get_Int_Vector(ini, Name(), "AttachEffect.Delays", EffectAttach.Delays);
@@ -462,6 +463,7 @@ void HouseTypeClass::Inherit_Lists(HouseTypeClass const & country)
 	ParaDrop = country.ParaDrop;
 	EffectAttach = country.EffectAttach;
 	AttachEffectAttachOnOwnerChange = country.AttachEffectAttachOnOwnerChange;
+	RevealHouses = country.RevealHouses;
 }
 
 

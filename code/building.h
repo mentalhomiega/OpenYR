@@ -729,6 +729,7 @@ class BuildingClass : public TechnoClass
 		void Factory_AI(void);
 		bool Start_Production_Of(TechnoTypeClass const & type);
 		bool Other_Factory_Producing(void) const;
+		bool Builds_Alone(TechnoTypeClass const * type) const;
 		void Repair_AI(void);
 		void Produce_Cash_AI(void);
 		void Update_Service_State(void);

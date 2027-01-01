@@ -397,6 +397,15 @@ InfantryClass::~InfantryClass(void)
 }
 
 
+// The picture of the pod an infantryman of the type falls in: DropPod.AirImage (Phobos), or POD.SHP without it and where that file is missing.
+static ShapeSet const * Pod_Shape(InfantryTypeClass const * type)
+{
+	std::string const & own = type->Unit.Pod.AirImage.File;
+	ShapeSet const * const shape = own.empty() ? NULL : (ShapeSet const *)MFCD::Retrieve(own.c_str());
+	return(shape != NULL ? shape : (ShapeSet const *)MFCD::Retrieve("POD.SHP"));
+}
+
+
 // A virus death of a NotHuman soldier or a paradropper leaves no animation. gamemd builds the InfantryVirus animation, spawns one more
 // particle of its particle type at the soldier and destroys the animation (InfantryClass::Destroy, 0x517FA0).
 static void Spawn_Virus_Cloud(Coord const & coord)
@@ -853,7 +862,7 @@ void InfantryClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 		ClassID const clsid = Locomotion_Class_ID(Locomotion.get());
 
 		if (HeightAGL > 0 && clsid == ClassID_BallisticLocomotion) {
-			ShapeSet const * shapefile = (ShapeSet const *)MFCD::Retrieve("POD.SHP");
+			ShapeSet const * shapefile = Pod_Shape(Class);
 			Point2D spoint = xpoint + Point2D(Locomotion->Shadow_Point());
 			Draw_Shape(
 				*LogicalSurface,
@@ -1085,7 +1094,7 @@ void InfantryClass::Draw_Item(InfantryRenderItem const & item, Point2D const & p
 	}
 
 	if (item.IsParachuting) {
-		ShapeSet const * shapefile = (ShapeSet const *)MFCD::Retrieve("POD.SHP");
+		ShapeSet const * shapefile = Pod_Shape(static_cast<InfantryClass const *>(object)->Class);
 		Draw_Shape(*LogicalSurface, *NormalDrawer, shapefile, item.ChuteFrame, point + item.ChuteShadowOffset, cliprect, ShapeFlags_Type(SHAPE_ZGRAD|SHAPE_ALPHA|SHAPE_WIN_REL|SHAPE_CENTER|SHAPE_DARKEN), NULL, item.ZAdjust - 2);
 		Draw_Item_Body(item, shapefile, item.ChuteFrame, point, cliprect, 0, item.ChuteBrightness);
 		return;
@@ -3640,12 +3649,7 @@ AbstractClass * InfantryClass::Greatest_Threat(ThreatType threat, Coord const & 
 	}
 
 	if ((threat & (THREAT_INFANTRY|THREAT_VEHICLES|THREAT_BUILDINGS|THREAT_TIBERIUM|THREAT_CIVILIANS|THREAT_POWER|THREAT_FACTORIES|THREAT_BASE_DEFENSE|THREAT_OCCUPIABLE|THREAT_TECH)) == 0) {
-		if (PrimaryWeapon != NULL) {
-			threat = ThreatType(threat | PrimaryWeapon->Allowed_Threats());
-		}
-		if (SecondaryWeapon != NULL) {
-			threat = ThreatType(threat | SecondaryWeapon->Allowed_Threats());
-		}
+		threat = ThreatType(threat | Weapon_Threats());
 	}
 
 	/*
@@ -4786,6 +4790,7 @@ void InfantryClass::Firing_AI(void)
 
 	if (TarCom != NULL) {
 		int primary = What_Weapon_Should_I_Use(TarCom);
+		bool const fires_second = Class->Unit.Armament.IsMultiWeapon ? Class->Is_Second_Weapon(primary) : primary != 0;
 
 		if (!IsFiring) {
 			switch (Can_Fire(TarCom, primary)) {
@@ -4820,7 +4825,7 @@ void InfantryClass::Firing_AI(void)
 						// A secondary weapon plays SecondaryProne when the soldier is prone and the art has it, else SecondaryFire when the
 						// art has that, even if the soldier is prone (InfantryClass 0x5206B0).
 						DoType fire = IsProne ? DO_FIRE_PRONE : DO_FIRE_WEAPON;
-						if (primary != 0) {
+						if (fires_second) {
 							if (IsProne && Class->DoControls[DO_SECONDARY_PRONE].Count > 0) {
 								fire = DO_SECONDARY_PRONE;
 							} else if (Class->DoControls[DO_SECONDARY_FIRE].Count > 0) {
@@ -4854,7 +4859,7 @@ void InfantryClass::Firing_AI(void)
 		*/
 		int firestage = Class->FireLaunch;
 		if (IsProne) firestage = Class->ProneLaunch;
-		if (primary != 0) {
+		if (fires_second) {
 			if (IsProne) {
 				if (Class->DoControls[DO_SECONDARY_PRONE].Count > 0) firestage = Class->SecondaryProneLaunch;
 			} else if (Class->DoControls[DO_SECONDARY_FIRE].Count > 0) {
@@ -5257,11 +5262,6 @@ bool InfantryClass::Is_Ready_To_Random_Animate(void) const
 bool InfantryClass::Paradrop(Coord const & coord)
 {
 	if (BASECLASS::Paradrop(coord)) {
-		if (House->Is_Human_Player()) {
-			Assign_Mission(MISSION_GUARD);
-		} else {
-			Assign_Mission(MISSION_HUNT);
-		}
 		Do_Action(DO_PARADROP, true);
 		return(true);
 	}
@@ -5560,7 +5560,10 @@ Coord InfantryClass::Turret_Coord(int which, TPoint3D<int> /* base */) const
 int InfantryClass::Current_Speed(void)
 {
 	int speed = BASECLASS::Current_Speed();
-	if (IsProne) {
+	std::optional<double> const & pace = Class->IsCrawling ? Rule->UnitDefault.General.CrawlSpeed : Rule->UnitDefault.General.DuckedSpeed;
+	if (IsProne && (Class->Unit.Motion.ProneSpeed || pace)) {
+		speed = (int)((double)speed * (Class->Unit.Motion.ProneSpeed ? *Class->Unit.Motion.ProneSpeed : *pace));
+	} else if (IsProne) {
 		if (Class->IsCrawling) {
 			speed -= speed / 3;
 		} else {
@@ -5715,11 +5718,54 @@ void InfantryClass::Approach_Target(void)
 	if (TarCom) {
 		if (!Class->IsEngineer || NavCom == TarCom)	{
 			BASECLASS::Approach_Target();
+			Deploy_Near_Target();
 		}
 		else {
 			Assign_Destination(TarCom, true);
 		}
 	}
+}
+
+
+/// <summary>
+/// Digs a computer player's soldier with InfantryAutoDeploy (Phobos) in when its deploy weapon reaches the target. The code is at the end of
+/// InfantryClass::ApproachTarget (0x522378), which returns before it gets there.
+/// </summary>
+void InfantryClass::Deploy_Near_Target(void)
+{
+	if (!Is_Auto_Deploying() || TarCom == NULL || House->Is_Human_Player() || !Class->IsDeployer || !Class->IsDeployFire || Is_Area_Fire_Deployer() || Is_Deployed()) {
+		return;
+	}
+	if (Get_Class_Weapon_Data(Class->DeployFireWeapon)->Weapon == NULL || !Is_Close_Enough(TarCom, Class->DeployFireWeapon)) {
+		return;
+	}
+	if (!Locomotion->Is_Moving()) {
+		Do_Action(DO_DEPLOY, true);
+		return;
+	}
+	Locomotion->Stop_Moving();
+	ShouldDeploy = true;
+	// gamemd draws a number here and does not use it.
+	Random_Pick(0, 2);
+}
+
+
+/// <summary>
+/// Digs in a soldier that Deploy_Near_Target stopped (InfantryClass::vt_entry_54C, 0x521B40). Without InfantryAutoDeploy the guard code
+/// digs the soldier in at its next turn.
+/// </summary>
+void InfantryClass::Walk_Ended(void)
+{
+	if (ShouldDeploy && Is_Auto_Deploying()) {
+		ShouldDeploy = false;
+		Do_Action(DO_DEPLOY, true);
+	}
+}
+
+
+bool InfantryClass::Is_Auto_Deploying(void) const
+{
+	return(Class->Unit.Deploy.IsAutoDeployingInfantry.value_or(Rule->UnitDefault.General.IsAutoDeployingInfantry));
 }
 
 

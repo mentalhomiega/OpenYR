@@ -1149,7 +1149,7 @@ bool TeamClass::Can_Add(FootClass * obj, int & typeindex, bool force) const
 	**	occur.
 	*/
 	for (typeindex = 0; typeindex < Class->TaskForce->ClassCount; typeindex++) {
-		if (Class->TaskForce->Members[typeindex].Class == obj->Class_Of()) {
+		if (obj->TClass->Serves_As(Class->TaskForce->Members[typeindex].Class)) {
 			break;
 		}
 	}
@@ -1225,7 +1225,7 @@ bool TeamClass::Remove(FootClass * obj, int typeindex, bool enter_idle)
 	*/
 	if (typeindex == -1 && Class != NULL && Class->TaskForce != NULL) {
 		for (typeindex = 0; typeindex < Class->TaskForce->ClassCount; typeindex++) {
-			if (Class->TaskForce->Members[typeindex].Class == obj->Class_Of()) {
+			if (obj->TClass->Serves_As(Class->TaskForce->Members[typeindex].Class)) {
 				break;
 			}
 		}
@@ -1426,7 +1426,7 @@ int TeamClass::Recruit(int typeindex)
 								d += 12800;
 							}
 
-							if (unit->House == House && unit->Class == Class->TaskForce->Members[typeindex].Class) {
+							if (unit->House == House && unit->Class->Serves_As(Class->TaskForce->Members[typeindex].Class)) {
 
 								if ((d < bestdist || bestdist == -1) && Can_Add(unit, typeindex)) {
 									best = unit;
@@ -4450,7 +4450,10 @@ void TeamClass::Team_Members(TEAM_MEMBER_LIST & list)
 
 	FootClass *unit = Member;
 	while (unit != NULL) {
-		list.Delete(unit->TClass);
+		if (!list.Delete(unit->TClass)) {
+			TypeList<TechnoTypeClass const *> const & stand_ins = unit->TClass->Unit.Service.TeamTypes;
+			for (int index = 0; index < stand_ins.Count() && !list.Delete(stand_ins[index]); index++) {}
+		}
 		unit = unit->Member;
 	}
 }

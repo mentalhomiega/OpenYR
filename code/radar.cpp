@@ -117,6 +117,7 @@
 #include "session.h"
 #include "suprtype.h"
 #include "tactical.h"
+#include "unitservice.h"
 #include "voc.h"
 #include "vox.h"
 #include "vqa.h"
@@ -2123,7 +2124,7 @@ TechnoClass * RadarTrackingClass::First_Drawn(Point2D const & pixel, bool shroud
 		if (shrouded && !object->House->Is_Player_Control()) {
 			continue;
 		}
-		if (type->IsStealthy && (PlayerPtr == NULL || !PlayerPtr->Is_Ally(object))) {
+		if (type->IsStealthy && Is_Hidden_On_Radar(*object)) {
 			continue;
 		}
 		if (type->IsInsignificant && !type->IsRadarVisible && object->House->Class->IsMultiplayPassive) {

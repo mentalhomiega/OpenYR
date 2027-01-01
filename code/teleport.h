@@ -82,9 +82,6 @@ class TeleportLocomotionClass final : public LocomotionClass, public IPiggyback
 		void Begin_Chrono_Arrival(Coord to);
 		void Start_Chrono_Arrival(void) {IsArrivalPending = true;}
 
-		// The warp-out wait of a chronosphere warp, in frames (gamemd sets it at 0x7197E4).
-		static constexpr int CHRONO_WAIT_FRAMES = 60;
-
 		virtual bool Is_Stationary(void);
 
 		/*

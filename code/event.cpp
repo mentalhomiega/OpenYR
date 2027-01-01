@@ -1247,7 +1247,13 @@ void EventClass::Execute(void)
 						if (foot != NULL) {
 							foot->Clear_Navigation_List();
 						}
-						techno->Assign_Target(Data.MegaMission.Target.As_Abstract());
+						// A vehicle with KeepTargetOnMove (Phobos) goes on firing at a target in reach while it moves.
+						bool const is_kept = Data.MegaMission.Mission == MISSION_MOVE && techno->TClass->Unit.Armament.IsKeepingTarget && techno->RTTI == RTTI_UNIT
+							&& techno->TarCom != NULL && !Data.MegaMission.Target.Is_Valid() && techno->Is_Close_Enough_With_Selected_Weapon(techno->TarCom);
+						techno->UnitState.IsTargetKept = is_kept;
+						if (!is_kept) {
+							techno->Assign_Target(Data.MegaMission.Target.As_Abstract());
+						}
 						techno->Assign_Destination(Data.MegaMission.Destination.As_Abstract());
 					}
 				}

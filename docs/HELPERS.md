@@ -402,6 +402,14 @@ a default and returns it when the section or entry is missing.
 | `Explosion_Damage(...)`, `Blast_Damage(...)` | `combat.h` | Area damage with the effects of the warhead on its targets (critical hits, attached effects, the Phobos actions), and without them for a caller that has applied them. |
 | `Apply_Burst_Effects(burst)`, `Has_Burst_Effects(warhead)` | `warheadeffects.h` | What a warhead does besides damage where it bursts. |
 | `KeyTable::Read/Serialize/Compute_CRC(keys, ...)` | `keytable.h` | Read, save and check every key of a structure from the one table in its static `Each(self, visit)`. Use it for a new group of INI keys, and add the structure to `KEY_TABLES` of `manual/tools/extract_engine.py`. |
+| `KeyTable::Distance`, `Speed`, `Mission`, `LandFlags`, `MaybeHouses`, `ShapeName`, `Named<T>` | `keytable.h` | Members of a key structure that tell "not set" apart from a value: cells read as leptons, a speed in percent, a mission, land types, houses, a shape file, a type. |
+| `UnitKeys`, `UnitDefaults`, `UnitState` | `unitkeys.h` | The Phobos keys of all object types in groups (`Type->Unit.Motion`), their defaults in the rules (`Rule->UnitDefault.General`), and what one object has to remember of them. Use them for a new key of a TechnoType. |
+| `TechnoClass::Has_Weapon_That(test)` | `techno.h` | Whether any weapon the object can use passes a test. |
+| `TechnoClass::Takes_Airstrike(warhead)` | `armament.cpp` | Whether an `Airstrike` warhead can be aimed at the object. |
+| `TechnoTypeClass::Is_Second_Weapon(slot)` | `armament.cpp` | Whether a slot counts as a secondary weapon, also with `MultiWeapon`. |
+| `TechnoTypeClass::Serves_As(type)`, `Leaves_By_Roof()` | `techtype.h` | Whether a team takes the type in place of another, and whether it leaves its factory through the roof. |
+| `Warp_Anim(anims, others, fallback)` | `unitservice.h` | An entry of the first list that has any, drawn at random when there are several. |
+| `Select_Group_Of(techno)` | `unitservice.h` | The group that selecting a type goes by. |
 | `SaveStreamClass::Revision()` | `savestream.h` | The layout revision of the save being read, so that a `Serialize` can read an older layout that `Reads_Revision` allows. |
 | `SaveStreamClass::Begin_Block(room)`, `End_Block()` | `savestream.h` | Collects a save without growing the buffer at every member. The buffer has spare bytes at its end until `End_Block` or the end of the stream, so do not read it before then. |
 | `SaveStreamClass::Serialize_Group(pointer, numbers...)` | `savestream.h` | Saves or loads a pointer and the numbers after it with one check for room, for a group that a save holds many thousand times. |

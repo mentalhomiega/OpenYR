@@ -149,7 +149,11 @@ void WalkLocomotionClass::Move_To(Coord to)
 			IsMoving = true;
 		} else {
 			if (HeadToCoord == COORD_NONE) {
+				bool const was_moving = IsMoving;
 				IsMoving = false;
+				if (was_moving) {
+					LinkedTo->Walk_Ended();
+				}
 			}
 		}
 	}
@@ -167,6 +171,7 @@ void WalkLocomotionClass::Stop_Moving(void)
 	if (HeadToCoord == COORD_NONE) {
 		IsMoving = false;
 		IsReallyMoving = false;
+		LinkedTo->Walk_Ended();
 	}
 }
 

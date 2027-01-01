@@ -100,6 +100,7 @@ void WeaponKeys::Read_INI(CCINIClass const & ini, char const * section)
 {
 	Read_Range(ini, section, "DelayedFire.Duration", DelayDuration);
 	IsDelaySkippedInTransport = ini.Get_Bool(section, "DelayedFire.SkipInTransport", IsDelaySkippedInTransport);
+	IsRecoilSuppressed = ini.Get_Bool(section, "TurretRecoil.Suppress", IsRecoilSuppressed);
 	DelayAnim = TGet_Class(ini, section, "DelayedFire.Animation", DelayAnim);
 	DelayOpenToppedAnim = TGet_Class(ini, section, "DelayedFire.OpenToppedAnimation", DelayOpenToppedAnim);
 	IsDelayAnimAttached = ini.Get_Bool(section, "DelayedFire.AnimIsAttached", IsDelayAnimAttached);
@@ -178,6 +179,7 @@ void WeaponKeys::Compute_CRC(CRCEngine & crc) const
 {
 	Add_Range(crc, DelayDuration);
 	if (IsDelaySkippedInTransport) crc(IsDelaySkippedInTransport);
+	if (IsRecoilSuppressed) crc(IsRecoilSuppressed);
 	if (IsDelayPausingSequence) crc(IsDelayPausingSequence);
 	if (IsDelayOnFirstShotOnly) crc(IsDelayOnFirstShotOnly);
 	if (IsBurstInSequence) crc(IsBurstInSequence);
@@ -248,6 +250,7 @@ void WeaponKeys::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DelayOpenToppedAnim);
 	stream.Serialize(DelayAnimOffset);
 	stream.Serialize(IsDelaySkippedInTransport);
+	stream.Serialize(IsRecoilSuppressed);
 	stream.Serialize(IsDelayAnimAttached);
 	stream.Serialize(IsDelayAnimOnTurret);
 	stream.Serialize(IsDelayAnimCentered);

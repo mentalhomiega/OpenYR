@@ -758,16 +758,18 @@ void SlaveManagerClass::Free_All(TechnoClass * killer)
 			slave->Delete_Me();
 			continue;
 		}
-		if (house == NULL) {
+		SlaveFateType const fate = (SlaveFateType)slave->Class->Unit.Service.SlaveFate.Value;
+		HouseClass * const heir = fate == SLAVES_STAY ? slave->House : fate == SLAVES_TO_NEUTRAL && Civilian_House() != NULL ? Civilian_House() : house;
+		if (heir == NULL || fate == SLAVES_DIE) {
 			int damage = slave->Strength;
-			slave->Take_Damage(damage, 0, Rule->C4Warhead, NULL, false);
+			slave->Take_Damage(damage, 0, Rule->C4Warhead, NULL, fate == SLAVES_DIE);
 			continue;
 		}
 		slave->Storage = StorageClass();
 		slave->Assign_Destination(NULL);
 		slave->Assign_Target(NULL);
-		if (house != slave->House) {
-			slave->Set_Owning_House(house, true);
+		if (heir != slave->House) {
+			slave->Set_Owning_House(heir, true);
 		}
 		slave->Assign_Mission(MISSION_GUARD);
 		slave->Cheer(true);

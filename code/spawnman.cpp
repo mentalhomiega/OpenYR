@@ -538,6 +538,22 @@ void SpawnManagerClass::AI(void)
 
 
 /// <summary>
+/// Gives up the target and destroys the spawns that attack or fly home, for a structure with Powered.KillSpawns (Phobos)
+/// that has no power.
+/// </summary>
+void SpawnManagerClass::Lose_Power(void)
+{
+	Reset_Target();
+	for (int index = 0; index < (int)Nodes.size(); index++) {
+		NodeType const & node = Nodes[index];
+		if (node.Unit != NULL && (node.Status == NODE_ATTACKING || node.Status == NODE_RETURNING)) {
+			node.Unit->Take_Damage(node.Unit->Strength, 0, Rule->C4Warhead, NULL, true, false);
+		}
+	}
+}
+
+
+/// <summary>
 /// Disposes of the spawns when the owner is destroyed, removed or changes hands. A docked or
 /// reloading spawn and a missile still taking off are removed. Any other spawn goes to the
 /// kamikaze list: a missile flies on, and an aircraft in flight crashes. The replacement timer

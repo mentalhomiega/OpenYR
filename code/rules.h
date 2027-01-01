@@ -43,6 +43,7 @@
 #include "projectilekeys.h"
 #include "weaponkeys.h"
 #include "radtype.h"
+#include "unitkeys.h"
 #include "warheadkeys.h"
 #include "tunnelnet.h"
 
@@ -3470,6 +3471,7 @@ class RulesClass
 
 		// The same for the keys of animations.
 		AnimDefaults AnimDefault;
+		UnitDefaults UnitDefault;
 };
 
 

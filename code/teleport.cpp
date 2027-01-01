@@ -34,6 +34,7 @@
 #include "savestream.h"
 #include "slaveman.h"
 #include "unit.h"
+#include "unitservice.h"
 #include "unittype.h"
 #include "voc.h"
 
@@ -125,15 +126,20 @@ int TeleportLocomotionClass::Warp_Delay(Coord const & to) const
 
 	int const distance = Warp_Distance(to);
 
+	// A type can have its own values (Phobos).
+	TeleportKeys const & keys = LinkedTo->TClass->Unit.Teleport;
+	int const factor = keys.DistanceFactor.value_or(Rule->ChronoDistanceFactor);
+	int const minimum = keys.MinimumDelay.value_or(Rule->ChronoMinimumDelay);
+
 	int delay = 0;
-	if (Rule->ChronoTrigger && Rule->ChronoDistanceFactor > 0) {
-		delay = distance / Rule->ChronoDistanceFactor;
+	if (keys.IsDelayByDistance.value_or(Rule->ChronoTrigger) && factor > 0) {
+		delay = distance / factor;
 	}
-	if (delay <= Rule->ChronoMinimumDelay) {
-		delay = Rule->ChronoMinimumDelay;
+	if (delay <= minimum) {
+		delay = minimum;
 	}
-	if (distance < Rule->ChronoRangeMinimum) {
-		delay = Rule->ChronoMinimumDelay;
+	if (distance < keys.MinimumRange.value_or(Rule->ChronoRangeMinimum)) {
+		delay = minimum;
 	}
 	return(delay);
 }
@@ -500,6 +506,10 @@ bool TeleportLocomotionClass::Process(void)
 				// The end of the hold runs while the phase still holds, so that ending it cannot hand the carried locomotor back and destroy this one.
 				FootClass * const foot = LinkedTo;
 				bool const staged = WarpPhase == TELEPORT_ARRIVAL_HOLD;
+				if (foot->UnitState.IsHeldByChronosphere) {
+					foot->UnitState.IsHeldByChronosphere = false;
+					foot->IsBeingWarpedOut = false;
+				}
 				End_Wait_Or_Hold();
 				if (!foot->IsActive) {
 					break;
@@ -739,8 +749,8 @@ void TeleportLocomotionClass::Chrono_Clear_Stage(bool first)
 {
 	FootClass * const foot = LinkedTo;
 	if (first) {
-		if (Rule->WarpOut != NULL) {
-			new AnimClass(Rule->WarpOut, foot->PositionCoord);
+		if (AnimTypeClass const * const anim = Warp_Anim(foot->TClass->Unit.Teleport.ShiftOutAnims, foot->TClass->Unit.Teleport.OutAnims, Rule->WarpOut); anim != NULL) {
+			new AnimClass(anim, foot->PositionCoord);
 		}
 		VocType const out_sound = Chrono_Out_Sound(foot->TClass);
 		if (out_sound != VOC_NONE) {
@@ -748,7 +758,7 @@ void TeleportLocomotionClass::Chrono_Clear_Stage(bool first)
 		}
 		foot->IsBeingWarpedOut = false;
 	} else {
-		foot->ChronoArrivalHold = Rule->ChronoDelay;
+		foot->ChronoArrivalHold = foot->TClass->Unit.Teleport.MovedLandingDelay.value_or(Rule->ChronoDelay);
 	}
 
 	ClearResult const result = Clear_Landing();
@@ -875,8 +885,15 @@ void TeleportLocomotionClass::Chrono_Arrive_Stage(void)
 	}
 	Take_Spot();
 	foot->Assign_Destination(NULL);
-	if (Rule->WarpOut != NULL) {
-		new AnimClass(Rule->WarpOut, landing);
+	if (AnimTypeClass const * const anim = Warp_Anim(foot->TClass->Unit.Teleport.ShiftInAnims, foot->TClass->Unit.Teleport.InAnims, Rule->WarpOut); anim != NULL) {
+		new AnimClass(anim, landing);
+	}
+	// A unit a Chronosphere moved waits for ChronoSphereDelay (Phobos), out of reach as during the jump.
+	int const sphere_delay = foot->TClass->Unit.Teleport.SphereDelay.value_or(Rule->UnitDefault.General.SphereDelay);
+	if (!IsArrival && sphere_delay > 0) {
+		foot->UnitState.IsHeldByChronosphere = true;
+		foot->IsBeingWarpedOut = true;
+		WarpEnd = Frame + std::max(foot->ChronoArrivalHold, sphere_delay);
 	}
 	AUTOTEST_LOG("  chrono arrived %s cell %d,%d frame %d hold until %d sinking %d\n", foot->TClass->Name(), foot->Get_Cell().X, foot->Get_Cell().Y, Frame, WarpEnd, (int)foot->IsSinking);
 }
@@ -916,8 +933,8 @@ void TeleportLocomotionClass::Start_Warp(void)
 	// The sounds play from the type's override when it has one (gamemd: 0x7195EE and 0x7196D2).
 	VocType const out = Chrono_Out_Sound(LinkedTo->TClass);
 	VocType const in = Chrono_In_Sound(LinkedTo->TClass);
-	if (Rule->WarpOut != NULL) {
-		new AnimClass(Rule->WarpOut, from);
+	if (AnimTypeClass const * const anim = Warp_Anim(LinkedTo->TClass->Unit.Teleport.OutAnims, {}, Rule->WarpOut); anim != NULL) {
+		new AnimClass(anim, from);
 	}
 	if (out != VOC_NONE) {
 		Sound_Effect(out, from);
@@ -942,8 +959,8 @@ void TeleportLocomotionClass::Start_Warp(void)
 	WarpPhase = TELEPORT_HOLD;
 	WarpEnd = Frame + delay;
 	// gamemd creates the WarpOut anim here as well (0x719788 reads Rules+0x33C), not WarpIn (+0x338).
-	if (Rule->WarpOut != NULL) {
-		new AnimClass(Rule->WarpOut, landing);
+	if (AnimTypeClass const * const anim = Warp_Anim(LinkedTo->TClass->Unit.Teleport.InAnims, {}, Rule->WarpOut); anim != NULL) {
+		new AnimClass(anim, landing);
 	}
 	if (in != VOC_NONE) {
 		Sound_Effect(in, landing);

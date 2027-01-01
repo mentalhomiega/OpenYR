@@ -1497,7 +1497,15 @@ void MapClass::Sight_From(Coord const & coord, int sightrange, HouseClass * hous
 {
 	if (house == NULL) return;
 
-	HouseSet const sharing = house->Sight_Viewers();
+	Sight_From(coord, sightrange, house->Sight_Viewers(), incremental, dont_map, unfog, byheight);
+}
+
+
+/// <summary>
+/// Marks the cells within a radius as visible to each of the houses given.
+/// </summary>
+void MapClass::Sight_From(Coord const & coord, int sightrange, HouseSet const & sharing, bool incremental, bool dont_map, bool unfog, bool byheight)
+{
 	HouseClass * viewers[HOUSE_MAX];
 	int viewer_count = 0;
 	for (int index = 0; index < Houses.Count(); index++) {

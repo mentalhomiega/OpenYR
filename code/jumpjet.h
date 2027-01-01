@@ -80,11 +80,13 @@ class JumpjetLocomotionClass final : public LocomotionClass, public IPiggyback
 		bool Relocate_If_Claimed(Cell const & cell);
 		void Process_Cruise(void);
 		void Process_Descent(void);
+		void Cancel_Landing(void);
 		void Process_Crashing(void);
 		void Begin_Crash(void);
 		void Movement_AI(void);
 		Coord Closest_Free_Spot(Coord const & to) const;
 		int Desired_Flight_Level(void) const;
+		int Predicted_Flight_Level(bool & is_way_clear) const;
 
 		int Turn_Rate(void) const;
 		int Cruise_Speed(void) const;

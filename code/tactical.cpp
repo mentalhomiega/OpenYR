@@ -5745,7 +5745,7 @@ bool Is_Working_Psychic_Detector(BuildingClass const & building)
 // Can the player see this foot's order lines at all, whatever the detectors cover?
 bool Is_Psychic_Candidate(FootClass const & foot)
 {
-	return(PlayerPtr != NULL && !PlayerPtr->Is_Ally(foot.House) && !foot.House->Is_Player_Control() && !foot.IsInLimbo);
+	return(PlayerPtr != NULL && foot.TClass->Unit.Service.IsPsychicDetectable && !PlayerPtr->Is_Ally(foot.House) && !foot.House->Is_Player_Control() && !foot.IsInLimbo);
 }
 
 
