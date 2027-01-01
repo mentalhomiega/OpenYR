@@ -341,7 +341,7 @@ class BuildingClass : public TechnoClass
 		// Was this structure in service on its last update, for its WorkingSound and NotWorkingSound?
 		bool WasOnline;
 
-		int Overpowerer_Count(void) const;
+		int Overpower_Level(void) const;
 
 		void Start_Delayed_Fire(PrismStageType stage, int extra_delay = 0);
 		bool Prism_Charge(int weapon);

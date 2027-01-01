@@ -8373,7 +8373,7 @@ static void Overpower_Step(StepType const & step)
 {
 	BuildingClass const * building = Map[step.Argument_Cell()].Cell_Building();
 	if (building != NULL) {
-		DebugString("AUTOTEST   overpower %s chargers %d overpowered %d powered %d\n", building->Class->Name(), building->Overpowerer_Count(), (int)building->IsOverpowered, (int)building->Is_Powered_On());
+		DebugString("AUTOTEST   overpower %s chargers %d overpowered %d powered %d\n", building->Class->Name(), building->Overpower_Level(), (int)building->IsOverpowered, (int)building->Is_Powered_On());
 	}
 }
 

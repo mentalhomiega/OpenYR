@@ -12,14 +12,18 @@
 
 #include "phobosbuilding.h"
 
+#include "_map.h"
+#include "_rules.h"
 #include "autotest.h"
 #include "building.h"
 #include "builtype.h"
 #include "ccini.h"
+#include "cell.h"
 #include "crc.h"
 #include "foot.h"
 #include "globals.h"
 #include "house.h"
+#include "mouse.h"
 #include "phobostarget.h"
 #include "rules.h"
 #include "savestream.h"
@@ -37,27 +41,21 @@ bool PhobosBuildingKeys::ExcludedFactoriesExist = false;
 
 namespace {
 
-void Read_Switch(CCINIClass const & ini, char const * section, char const * entry, std::optional<bool> & value)
+std::optional<bool> Get_Switch(CCINIClass const & ini, char const * section, char const * entry, std::optional<bool> fallback)
 {
-	if (ini.Is_Present(section, entry)) {
-		value = ini.Get_Bool(section, entry, value.value_or(false));
-	}
+	return(ini.Is_Present(section, entry) ? std::optional<bool>(ini.Get_Bool(section, entry, fallback.value_or(false))) : fallback);
 }
 
 
-void Read_Number(CCINIClass const & ini, char const * section, char const * entry, std::optional<int> & value)
+std::optional<int> Get_Number(CCINIClass const & ini, char const * section, char const * entry, std::optional<int> fallback)
 {
-	if (ini.Is_Present(section, entry)) {
-		value = ini.Get_Int(section, entry, value.value_or(0));
-	}
+	return(ini.Is_Present(section, entry) ? std::optional<int>(ini.Get_Int(section, entry, fallback.value_or(0))) : fallback);
 }
 
 
-void Read_Decimal(CCINIClass const & ini, char const * section, char const * entry, std::optional<double> & value)
+std::optional<double> Get_Decimal(CCINIClass const & ini, char const * section, char const * entry, std::optional<double> fallback)
 {
-	if (ini.Is_Present(section, entry)) {
-		value = ini.Get_Double(section, entry, value.value_or(0.0));
-	}
+	return(ini.Is_Present(section, entry) ? std::optional<double>(ini.Get_Double(section, entry, fallback.value_or(0.0))) : fallback);
 }
 
 }
@@ -66,7 +64,7 @@ void Read_Decimal(CCINIClass const & ini, char const * section, char const * ent
 void PhobosBuildingKeys::Read(CCINIClass const & ini, char const * section)
 {
 	IsGrindingAllowOwner = ini.Get_Bool(section, "Grinding.AllowOwner", IsGrindingAllowOwner);
-	Read_Switch(ini, section, "Grinding.AllowAllies", GrindingAllowAllies);
+	GrindingAllowAllies = Get_Switch(ini, section, "Grinding.AllowAllies", GrindingAllowAllies);
 	SuperKeyParse::Techno_List(ini.Get_String(section, "Grinding.AllowTypes"), GrindingAllowTypes);
 	SuperKeyParse::Techno_List(ini.Get_String(section, "Grinding.DisallowTypes"), GrindingDisallowTypes);
 	IsGrindingPlayDieSound = ini.Get_Bool(section, "Grinding.PlayDieSound", IsGrindingPlayDieSound);
@@ -82,23 +80,25 @@ void PhobosBuildingKeys::Read(CCINIClass const & ini, char const * section)
 	SuperKeyParse::Techno_List(ini.Get_String(section, "FactoryPlant.AllowTypes"), PlantAllowTypes);
 	SuperKeyParse::Techno_List(ini.Get_String(section, "FactoryPlant.DisallowTypes"), PlantDisallowTypes);
 	PlantMaxCount = ini.Get_Int(section, "FactoryPlant.MaxCount", PlantMaxCount);
-	Read_Switch(ini, section, "Cloning.Powered", CloningPowered);
+	CloningPowered = Get_Switch(ini, section, "Cloning.Powered", CloningPowered);
 	IsExcludedFromFactoryBonus = ini.Get_Bool(section, "ExcludeFromMultipleFactoryBonus", IsExcludedFromFactoryBonus);
 	EnhancersExist = EnhancersExist || Is_Enhancer();
 	ExcludedFactoriesExist = ExcludedFactoriesExist || IsExcludedFromFactoryBonus;
-	Read_Decimal(ini, section, "OccupyDamageMultiplier", OccupyDamageMultiplier);
-	Read_Decimal(ini, section, "OccupyROFMultiplier", OccupyROFMultiplier);
-	Read_Decimal(ini, section, "BunkerDamageMultiplier", BunkerDamageMultiplier);
+	OccupyDamageMultiplier = Get_Decimal(ini, section, "OccupyDamageMultiplier", OccupyDamageMultiplier);
+	OccupyROFMultiplier = Get_Decimal(ini, section, "OccupyROFMultiplier", OccupyROFMultiplier);
+	BunkerDamageMultiplier = Get_Decimal(ini, section, "BunkerDamageMultiplier", BunkerDamageMultiplier);
 	// The doubled Mult is how Phobos spells the key.
-	Read_Decimal(ini, section, "BunkerROFMultMultiplier", BunkerROFMultiplier);
+	BunkerROFMultiplier = Get_Decimal(ini, section, "BunkerROFMultMultiplier", BunkerROFMultiplier);
 	BunkerWallsUpSound = ini.Get_VocType(section, "BunkerWallsUpSound", BunkerWallsUpSound);
 	BunkerWallsDownSound = ini.Get_VocType(section, "BunkerWallsDownSound", BunkerWallsDownSound);
-	Read_Number(ini, section, "BunkerStateUpdateDelay", BunkerStateUpdateDelay);
-	Read_Decimal(ini, section, "Units.RepairRate", UnitsRepairRate);
-	Read_Number(ini, section, "Units.RepairStep", UnitsRepairStep);
-	Read_Decimal(ini, section, "Units.RepairPercent", UnitsRepairPercent);
-	Read_Switch(ini, section, "Units.UseRepairCost", UnitsUseRepairCost);
+	BunkerStateUpdateDelay = Get_Number(ini, section, "BunkerStateUpdateDelay", BunkerStateUpdateDelay);
+	UnitsRepairRate = Get_Decimal(ini, section, "Units.RepairRate", UnitsRepairRate);
+	UnitsRepairStep = Get_Number(ini, section, "Units.RepairStep", UnitsRepairStep);
+	UnitsRepairPercent = Get_Decimal(ini, section, "Units.RepairPercent", UnitsRepairPercent);
+	UnitsUseRepairCost = Get_Switch(ini, section, "Units.UseRepairCost", UnitsUseRepairCost);
 	BuildingRepairedSound = ini.Get_VocType(section, "BuildingRepairedSound", BuildingRepairedSound);
+	OverpowerKeepOnline = ini.Get_Int(section, "Overpower.KeepOnline", OverpowerKeepOnline);
+	OverpowerChargeWeapon = ini.Get_Int(section, "Overpower.ChargeWeapon", OverpowerChargeWeapon);
 }
 
 
@@ -144,6 +144,8 @@ void PhobosBuildingKeys::Serialize(SaveStreamClass & stream)
 	stream.Serialize(UnitsRepairPercent);
 	stream.Serialize(UnitsUseRepairCost);
 	stream.Serialize(BuildingRepairedSound);
+	stream.Serialize(OverpowerKeepOnline);
+	stream.Serialize(OverpowerChargeWeapon);
 }
 
 
@@ -160,6 +162,8 @@ void PhobosBuildingKeys::Compute_CRC(CRCEngine & crc) const
 	crc(PlantDisallowTypes.Count());
 	crc(PlantMaxCount);
 	crc(IsExcludedFromFactoryBonus);
+	crc(OverpowerKeepOnline);
+	crc(OverpowerChargeWeapon);
 }
 
 

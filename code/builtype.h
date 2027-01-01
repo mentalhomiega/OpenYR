@@ -15,6 +15,7 @@
 
 #include "face.h"
 #include "flyingtext.h"
+#include "phobosbuilding.h"
 #include "techtype.h"
 
 #include "banim.hh"

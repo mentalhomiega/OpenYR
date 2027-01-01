@@ -1945,8 +1945,11 @@ void BuildingClass::AI(void)
 
 	// Three charging soldiers overpower the structure; one is enough while its house has full power (BuildingClass::Update, 0x43FB20).
 	if (Class->IsOverpowerable) {
-		int const count = Overpowerer_Count();
-		IsOverpowered = count >= 3 || (count >= 1 && House->Power_Fraction() >= 1.0 && IsPoweredOn);
+		// Overpower.KeepOnline and Overpower.ChargeWeapon (Phobos) set both numbers.
+		int const keep = Class->PhobosKeys.OverpowerKeepOnline;
+		int const charge = Class->PhobosKeys.OverpowerChargeWeapon;
+		int const level = Overpower_Level();
+		IsOverpowered = charge >= 0 && (level >= keep + charge || (level >= charge && House->Power_Fraction() >= 1.0 && IsPoweredOn));
 	}
 	if (SuperWeaponTypeClass::BatteryTypesExist) {
 		// A Battery superweapon can overpower the types it lists, with or without Overpowerable.
@@ -13248,7 +13251,7 @@ bool BuildingClass::Is_Powered_On(void) const
 	**	0x4555D0). The rule applies to every structure with a drain, whatever its TogglePower.
 	*/
 	bool const short_of_power = Class->IsPowered && Class->Drain > 0 && House->Power_Fraction() < 1.0 && !House->Battery_Affects(Class, false);
-	if ((!IsOn || short_of_power) && Overpowerer_Count() < 2) {
+	if ((!IsOn || short_of_power) && (Class->PhobosKeys.OverpowerKeepOnline < 0 || Overpower_Level() < Class->PhobosKeys.OverpowerKeepOnline)) {
 		return(false);
 	}
 	if (StunDuration > 0) {
@@ -14926,48 +14929,53 @@ bool BuildingClass::Is_Prism_Firer(void) const
 
 
 /// <summary>
-/// Counts the infantry charging this structure (the list BuildingClass::Overpowerers holds in
-/// gamemd): those targeting it from within range with an ElectricAssault second weapon whose
-/// house is this structure's or an ally of it.
+/// Adds up the ElectricAssaultLevel (Phobos, 1 without the key) of the infantry charging this structure (the list
+/// BuildingClass::Overpowerers holds in gamemd): those targeting it from within range with an ElectricAssault second
+/// weapon whose house is this structure's or an ally of it.
 /// </summary>
-int BuildingClass::Overpowerer_Count(void) const
+int BuildingClass::Overpower_Level(void) const
 {
-	auto Overpowers = [this](InfantryClass const * infantry) {
+	auto Charge_Of = [this](InfantryClass const * infantry) {
 		if (infantry->TarCom != this || infantry->IsInLimbo || infantry->Strength <= 0) {
-			return(false);
+			return(0);
 		}
 		WeaponTypeClass const * weapon = infantry->Get_Class_Weapon_Data(1)->Weapon;
 		if (weapon == NULL || weapon->WarheadPtr == NULL || !weapon->WarheadPtr->IsElectricAssault || (infantry->House != House && !infantry->House->Is_Ally(House))) {
-			return(false);
+			return(0);
 		}
 		// gamemd lists a soldier once its charge arrives (BulletClass::Detonate, 0x469210), so one on its way or one whose weapon the armor refuses is not counted.
-		return(weapon->WarheadPtr->Can_Force_Fire(Class->Armor) && infantry->In_Range(const_cast<BuildingClass *>(this), 1));
+		bool const arrives = weapon->WarheadPtr->Can_Force_Fire(Class->Armor) && infantry->In_Range(const_cast<BuildingClass *>(this), 1);
+		return(arrives ? weapon->WarheadPtr->ElectricAssaultLevel : 0);
 	};
 
 	// Only infantry overpower, and Infantry holds the same soldiers as Technos.
-	auto Count_Of_All = [&Overpowers](void) {
-		return((int)std::count_if(Infantry.begin(), Infantry.end(), Overpowers));
+	auto Level_Of_All = [&Charge_Of](void) {
+		int level = 0;
+		for (InfantryClass const * infantry : Infantry) {
+			level += Charge_Of(infantry);
+		}
+		return(level);
 	};
 	if (!Referrers_Drive_Removals()) {
-		return(Count_Of_All());
+		return(Level_Of_All());
 	}
 
 	// A soldier that targets this structure is on its referrer list, so the list is asked when it is whole.
 	// OPENYR_OVERPOWER_CHECK=1 counts over every soldier as well and logs "OVERPOWER CHECK DIFFERENCE".
-	int count = 0;
+	int level = 0;
 	std::vector<ReferrerEntry> const * const holders = Referrers_Of(this);
 	if (holders != NULL) {
 		for (ReferrerEntry const & entry : *holders) {
-			if (entry.Holder->Fetch_RTTI() == RTTI_INFANTRY && Overpowers(static_cast<InfantryClass const *>(entry.Holder))) {
-				count++;
+			if (entry.Holder->Fetch_RTTI() == RTTI_INFANTRY) {
+				level += Charge_Of(static_cast<InfantryClass const *>(entry.Holder));
 			}
 		}
 	}
 	static bool const checked = Environment_Is_Set("OPENYR_OVERPOWER_CHECK");
-	if (checked && count != Count_Of_All()) {
+	if (checked && level != Level_Of_All()) {
 		DebugString("OVERPOWER CHECK DIFFERENCE at %s frame %d\n", Class->Name(), Frame);
 	}
-	return(count);
+	return(level);
 }
 
 

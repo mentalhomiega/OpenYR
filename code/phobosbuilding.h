@@ -96,6 +96,11 @@ struct PhobosBuildingKeys
 	std::optional<double> UnitsRepairPercent;
 	std::optional<bool> UnitsUseRepairCost;
 	VocType BuildingRepairedSound = VOC_NONE;
+
+	// Overpower: the charge that keeps the structure running without power, and the charge that lets it fire its second
+	// weapon with power. Without power that takes both. Below zero the charge never does so.
+	int OverpowerKeepOnline = 2;
+	int OverpowerChargeWeapon = 1;
 };
 
 

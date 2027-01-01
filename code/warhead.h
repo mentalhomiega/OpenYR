@@ -280,6 +280,9 @@ class WarheadTypeClass : public AbstractTypeClass
 		// An ElectricAssault warhead charges an allied Overpowerable structure instead of hurting it.
 		bool IsElectricAssault;
 
+		// ElectricAssaultLevel (Phobos): how much one soldier with this warhead counts as it charges a structure.
+		int ElectricAssaultLevel = 1;
+
 		// The weapon calls its firer's airstrike planes onto the target instead of hitting it.
 		bool IsAirstrike;
 
