@@ -2,8 +2,8 @@
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/mo-bottle-win.txt -Mods MentalOmega -Map ABOTTLE.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
 ; The force holds the shore until the Paradox Engine leaves and the shield stands.
-; The Chrono Legionnaires warp to the islands beside the route of the Paradox Engine, erase the two SAM bunkers that reach it and
-; uncover Gehenna Platforms, then go home. Left alone, the bunkers and the interceptors of the Gehenna Platforms shoot it down, which loses the mission.
+; The Chrono Legionnaires warp to the islands beside the route of the Paradox Engine, erase the SAM bunkers that reach it and
+; uncover the Gehenna Platforms on both sides, then go home. Left alone, the bunkers and the interceptors of the Gehenna Platforms shoot it down, which loses the mission.
 ; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
 ; Expected: "Game end: Europeans House win" near frame 32000 by trigger 01000168.
 1 triggerlog 1
@@ -458,11 +458,11 @@
 13710 killhouse PsiCorps_House 3
 13710 killhouse USSR_House 3
 13710 killhouse Guild3_House 3
-13800 move CLEG 121 160
+13800 move CLEG 134 146
 13810 killhouse PsiCorps_House 3
 13810 killhouse USSR_House 3
 13810 killhouse Guild3_House 3
-13860 move CLEG 120 161
+13860 move CLEG 133 147
 13910 killhouse PsiCorps_House 3
 13910 killhouse USSR_House 3
 13910 killhouse Guild3_House 3
@@ -487,9 +487,11 @@
 14610 killhouse PsiCorps_House 3
 14610 killhouse USSR_House 3
 14610 killhouse Guild3_House 3
+14700 move CLEG 154 118
 14710 killhouse PsiCorps_House 3
 14710 killhouse USSR_House 3
 14710 killhouse Guild3_House 3
+14760 move CLEG 153 119
 14810 killhouse PsiCorps_House 3
 14810 killhouse USSR_House 3
 14810 killhouse Guild3_House 3
@@ -514,9 +516,11 @@
 15510 killhouse PsiCorps_House 3
 15510 killhouse USSR_House 3
 15510 killhouse Guild3_House 3
+15600 move CLEG 152 108
 15610 killhouse PsiCorps_House 3
 15610 killhouse USSR_House 3
 15610 killhouse Guild3_House 3
+15660 move CLEG 153 109
 15710 killhouse PsiCorps_House 3
 15710 killhouse USSR_House 3
 15710 killhouse Guild3_House 3
@@ -541,9 +545,11 @@
 16410 killhouse PsiCorps_House 3
 16410 killhouse USSR_House 3
 16410 killhouse Guild3_House 3
+16500 move CLEG 146 86
 16510 killhouse PsiCorps_House 3
 16510 killhouse USSR_House 3
 16510 killhouse Guild3_House 3
+16560 move CLEG 147 87
 16610 killhouse PsiCorps_House 3
 16610 killhouse USSR_House 3
 16610 killhouse Guild3_House 3
@@ -568,9 +574,11 @@
 17310 killhouse PsiCorps_House 3
 17310 killhouse USSR_House 3
 17310 killhouse Guild3_House 3
+17400 move CLEG 154 67
 17410 killhouse PsiCorps_House 3
 17410 killhouse USSR_House 3
 17410 killhouse Guild3_House 3
+17460 move CLEG 153 68
 17510 killhouse PsiCorps_House 3
 17510 killhouse USSR_House 3
 17510 killhouse Guild3_House 3
@@ -595,9 +603,11 @@
 18210 killhouse PsiCorps_House 3
 18210 killhouse USSR_House 3
 18210 killhouse Guild3_House 3
+18300 move CLEG 141 68
 18310 killhouse PsiCorps_House 3
 18310 killhouse USSR_House 3
 18310 killhouse Guild3_House 3
+18360 move CLEG 140 69
 18410 killhouse PsiCorps_House 3
 18410 killhouse USSR_House 3
 18410 killhouse Guild3_House 3
@@ -622,9 +632,11 @@
 19110 killhouse PsiCorps_House 3
 19110 killhouse USSR_House 3
 19110 killhouse Guild3_House 3
+19200 move CLEG 78 110
 19210 killhouse PsiCorps_House 3
 19210 killhouse USSR_House 3
 19210 killhouse Guild3_House 3
+19260 move CLEG 77 109
 19310 killhouse PsiCorps_House 3
 19310 killhouse USSR_House 3
 19310 killhouse Guild3_House 3
@@ -649,9 +661,11 @@
 20010 killhouse PsiCorps_House 3
 20010 killhouse USSR_House 3
 20010 killhouse Guild3_House 3
+20100 move CLEG 121 160
 20110 killhouse PsiCorps_House 3
 20110 killhouse USSR_House 3
 20110 killhouse Guild3_House 3
+20160 move CLEG 120 161
 20210 killhouse PsiCorps_House 3
 20210 killhouse USSR_House 3
 20210 killhouse Guild3_House 3
