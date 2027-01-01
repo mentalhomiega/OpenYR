@@ -71,3 +71,8 @@ Additional sync logging	code/syncrec.cpp	"Destination"
 Blowfish dependency removed	code/blowfish.cpp	BlowfishEngine::
 Bolt.Arcs (LaserTrailType (new))	unfinished	-
 Saved games filtering	code/saveload.cpp	if (!info.Is_Readable_Revision()) {
+<BASEKEY>.Keyframe<n>.Value	code/keyframes.h	"%s.Keyframe%d.Value"
+<BASEKEY>.Keyframe<n>.Percentage	code/keyframes.h	"%s.Keyframe%d.Percentage"
+<BASEKEY>.Keyframe<n>.Absolute	code/keyframes.h	"%s.Keyframe%d.Absolute"
+<BASEKEY>.Keyframe.ResetValues	code/keyframes.h	"%s.Keyframe.ResetValues"
+<BASEKEY>.Interpolation	code/keyframes.h	.Interpolation"

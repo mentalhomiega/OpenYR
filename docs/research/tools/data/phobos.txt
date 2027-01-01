@@ -6,6 +6,7 @@
 <Sequence>Normalized
 <Sequence>Rate
 <x>FLH.Burst<n>
+AAOnly
 Abductor.ChangeOwner.IgnoreDriverKilled
 Abductor.ChangeOwner.ResetDriverKilled
 AbsorbOverDamage
@@ -16,10 +17,6 @@ Adjacent.Disallowed.Prohibit
 Adjacent.Disallowed.ProhibitDistance
 AdjacentWallDamage
 AdjustTargetCoordsOnRotation
-AE_Attach
-AE_Detach
-AE_DetachByGroups
-AE_TransferEffects
 AffectsAbovePercent
 AffectsAir
 AffectsBelowPercent
@@ -32,6 +29,7 @@ AffectsTarget
 AffectsUnderground
 AffectsVeterancy
 AffectTypes
+AIAirTargetingFix
 AIAllToHunt
 AIAttackMoveTargetingDelay
 AIAutoDeployMCV
@@ -138,9 +136,11 @@ AnimList.ScatterMin
 AnimRemapDefaultColorScheme
 AnimZAdjust
 ApplyArmorMult
+ApplyModifiersOnNegativeDamage
 ApplyPerTargetEffectsOnDetonate
 ApproachTarget.PursuitTarget
 ApproachTarget.StopWhenInRange
+Arcing.AllowElevationInaccuracy
 AreaFire.Target
 AreaGuardRange
 Armor
@@ -229,6 +229,7 @@ AutoTargetOwnPosition
 AutoTargetOwnPosition.Self
 BallisticScatter.Max
 BallisticScatter.Min
+BalloonHoverPathingFix
 BannerTypes
 BarracksExitCell
 BarrelCompressFrames
@@ -280,7 +281,6 @@ BuildLimitGroup.Factor
 BuildLimitGroup.NotBuildableIfQueueMatch
 BuildLimitGroup.Nums
 BuildLimitGroup.Types
-Bullet_SetFirerOwner
 BunkerableAnyway
 BunkerDamageMultiplier
 BunkerROFMultMultiplier
@@ -294,6 +294,7 @@ BurstPerTurret
 CameoPriority
 CampaignDefaultGameSpeed
 CanBeBuiltOn
+CanC4.AllowZeroDamage
 CanKill
 CanTarget
 CanTarget.DriverKilled
@@ -368,9 +369,7 @@ Convert.Undeploy
 ConvertN.AffectsHouse
 ConvertN.From
 ConvertN.To
-ConvertToType_Phobos
 CostLabel
-Crash
 CrashSpin.Multiplier
 CrateGoodie.RerollChance
 CrateOnlyOnLand
@@ -601,6 +600,7 @@ EmptyAmmoPipFrame
 EmptySpawnsPipFrame
 EMPulse.SuspendOthers
 EMPulse.WeaponIndex
+EnablePowerSurplus
 EnableSelectBox
 EnemyInsignia
 EngineerRepairAmount
@@ -609,7 +609,6 @@ EVA.Activated.Enemies
 EVA.Activated.Owner
 EVA.LinkedSWAcquired
 EVA.Sold
-EventExt_AddEvent
 ExcludeFromMultipleFactoryBonus
 ExitThroughRoof
 ExpireWeapon
@@ -657,6 +656,7 @@ FadeDuration
 FallingDownDamage
 FallingDownDamage.AllowEMP
 FallingDownDamage.Water
+FallingDownTargetingFix
 FeedbackWeapon
 FireAnimDisallowedLandTypes
 FireOnce.ResetSequence
@@ -707,11 +707,8 @@ FreeMCV.CreditsThreshold
 GainSelfHealAllowMultiplayPassive
 GainSelfHealFromAllies
 GainSelfHealFromPlayerControl
-gamemd.edb
-gamemd.pdb
 Gas.MaxDriftSpeed
 GatherWhenMCVDeploy
-GetInteropAPIVersion
 Gravity
 Grinding.AllowAllies
 Grinding.AllowOwner
@@ -992,6 +989,7 @@ Missile.Cruise
 Missile.TakeOffSeparation
 MissileKeepTargetCoord
 MissileSafetyAltitude
+MissileSpawnAttackCell
 MissingCameo
 MultiMindControl.ReleaseVictim
 MultiWeapon
@@ -1152,6 +1150,7 @@ PowerPlantEnhancer.PowerPlants
 PowerPlantEnhancer.Range
 PowersUp.Buildings
 PowersUp.Owner
+PowerSurplus.ScaleToDrainAmount
 PreventCrewEscape
 PreventOccupantEscape
 PreventPassengerEscape
@@ -1159,6 +1158,7 @@ PriorityDeployFiltering
 PrioritySelectionFiltering
 ProducingProgress.Show
 ProjectileInterceptable
+ProjectileRange.ApplyModifiers
 Promote.EliteAnimation
 Promote.IncludeSpawns
 Promote.VeteranAnimation
@@ -1205,6 +1205,7 @@ RateDown.Cover.AmmoBelow
 RateDown.Cover.Value
 RateDown.Delay
 RateDown.Reset
+ReadyToNextMission.MovingCheck
 RealTimeTimers
 RealTimeTimers.Adaptive
 ReceivedDamage.Maximum
@@ -1220,7 +1221,7 @@ ReflectDamage.Override
 ReflectDamage.UseInvokerAsOwner
 ReflectDamage.Warhead
 ReflectDamage.Warhead.Detonate
-RegisterCalculateExtraThreatCallback
+ReloadInTransport
 RemoveDisguise
 RemoveMindControl
 RemoveMindControl.Silent
@@ -1538,6 +1539,7 @@ Tiled.Interval
 TiltsWhenCrushes.Overlays
 TiltsWhenCrushes.Vehicles
 TimeLabel
+TimerBlinkColorScheme
 Tint.Color
 Tint.Cumulative
 Tint.Intensity
@@ -1647,6 +1649,7 @@ TurretTravel
 TypeCyclePriority
 TypeSelectUseIFVMode
 UIDescription
+UndeploysInto.Sellable
 UnitCrateVehicleCap
 UnitPowerDrain
 Units.RepairPercent
@@ -1669,10 +1672,6 @@ UseWeeds.StorageTimer
 ValueAsTimer
 ValueScaleDivisor
 VariableNames
-Variables_GetGlobal_Phobos
-Variables_GetLocal_Phobos
-Variables_SetGlobal_Phobos
-Variables_SetLocal_Phobos
 Vehicles.DefaultDigitalDisplayTypes
 VeinAttack
 VeinDamage
@@ -1682,6 +1681,7 @@ VeinholeShrinkRate
 VeinholeTypeClass
 VeinholeWarhead
 Vertical
+Vertical.AircraftFix
 VerticalInitialFacing
 VeteranBuildings
 VeteranCritChance
