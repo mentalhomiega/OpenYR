@@ -1,0 +1,26 @@
+; Sinkable.SquidGrab and Sinkable (Phobos): a ship killed by a Giant Squid, without the keys and with phobos-squid-grab.ini.
+; Expected: the squid's first ship sinks (its height falls below 208) and the second is gone at once. The squid is alive at 84,66 at 1800.
+;   With Parasite.AllowWaterExit=no from phobos-squid-grab-stay.ini it dies with its ship: no squid is listed at 2700.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-squid-grab.txt -Map XMP08T2.MAP -Seconds 90 -Uncapped -Filter "AUTOTEST *(frame|sample|where)|Exception"
+10 reveal
+30 command CenterBase
+40 own SQD 86 70
+41 neutral DEST 85 65
+42 hit DEST:AP 400
+43 sample DEST 2
+45 strike SQD 85 65
+900 rules phobos-squid-grab.ini
+910 kill SQD 1
+915 own SQD 86 70
+916 neutral DEST 85 65
+917 hit DEST:AP 400
+920 strike SQD 85 65
+1800 where SQD
+1810 rules phobos-squid-grab-stay.ini
+1815 kill SQD 1
+1820 own SQD 86 70
+1821 neutral DEST 85 65
+1822 hit DEST:AP 400
+1825 strike SQD 85 65
+2700 where SQD
+2710 quit

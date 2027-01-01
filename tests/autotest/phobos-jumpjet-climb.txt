@@ -1,0 +1,17 @@
+; JumpjetClimbPredictHeight, JumpjetClimbIgnoreBuilding and JumpjetRotateOnCrash (Phobos), with the rules of phobos-jumpjet-climb.ini.
+; Expected: the Nighthawk is at height 1083 before the war factory and comes down after it. The Kirov crosses the other one at its usual 958.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-jumpjet-climb.txt -Seconds 60 -Uncapped -Filter "AUTOTEST sample|Exception"
+5 rules phobos-jumpjet-climb.ini
+30 command CenterBase
+35 reveal
+40 own GAWEAP 60 44
+41 own GAWEAP 60 54
+45 own SHAD 50 45
+46 own ZEP 50 55
+60 sample SHAD 5
+61 sample ZEP 5
+100 move SHAD 72 45
+101 move ZEP 72 55
+600 hurtany SHAD 1
+601 kill SHAD 1
+700 quit

@@ -1,0 +1,29 @@
+; The Phobos keys of sinking and of hover vehicles over water.
+; Expected: the Destroyer killed at 60 sinks 5 leptons a frame and the one killed at 220 sinks 20. The Typhoon is gone at once at 61 and sinks 12 a frame at 221.
+;   The Aegis Cruiser is gone at once at 222. The hovercraft under the EM pulse of 70 drowns, and the one of 230 rises again and moves at 405.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-sinking.txt -Map XMP08T2.MAP -Seconds 90 -Uncapped -Filter "AUTOTEST *(frame|sample|where|hit)|Exception"
+10 reveal
+30 command CenterBase
+40 own DEST 86 70
+41 own SUB 82 66
+42 own LCRF 81 68
+50 sample DEST 4
+51 sample SUB 4
+52 sample LCRF 4
+60 kill DEST 1
+61 kill SUB 1
+70 emp 100 81 68
+200 rules phobos-sinking.ini
+210 own DEST 86 70
+211 own SUB 82 66
+212 own LCRF 81 68
+213 own AEGIS 83 71
+214 sample AEGIS 4
+220 kill DEST 1
+221 kill SUB 1
+222 kill AEGIS 1
+230 emp 100 81 68
+400 where LCRF
+405 move LCRF 81 65
+500 where LCRF
+510 quit

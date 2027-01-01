@@ -1,0 +1,40 @@
+; SubterraneanSpeed, SubterraneanHeight, DamagedSpeed and ProneSpeed (Phobos), without the keys and with phobos-unit-speeds.ini.
+; Expected: the digging IFV goes 19 leptons a frame at height -256 and, from 300 on, 38 a frame at -400. The damaged Rhino goes from 17 a frame to 9.
+;   The conscript, which crawls twice as fast as it walks, leaves the GI behind, which crawls at 0.3 of its speed.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-unit-speeds.txt -Seconds 90 -Uncapped -Filter "AUTOTEST *(frame|sample|where|hit|infstate)|Exception"
+5 rules phobos-unit-speeds-base.ini
+30 command CenterBase
+35 reveal
+40 own FV 56 36
+41 own HTNK 56 44
+42 own E1 56 50
+43 own E2 56 54
+45 hit HTNK:AP 250
+48 hit E1:SA 2
+49 hit E2:SA 2
+74 infstate E1
+74 infstate E2
+100 infstate E1
+100 infstate E2
+50 sample FV 5
+51 sample HTNK 5
+52 sample E1 5
+53 sample E2 5
+60 move FV 80 36
+61 move HTNK 80 44
+75 move E1 80 50
+76 move E2 80 54
+130 stop E1
+131 stop E2
+300 rules phobos-unit-speeds.ini
+302 hit E1:SA 2
+303 hit E2:SA 2
+311 move HTNK 56 44
+324 infstate E1
+324 infstate E2
+325 move E1 50 50
+326 move E2 50 54
+345 infstate E1
+345 infstate E2
+460 move FV 56 36
+700 quit

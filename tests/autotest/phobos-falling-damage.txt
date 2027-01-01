@@ -1,0 +1,32 @@
+; FallingDownDamage (Phobos): vehicles and a soldier on a bridge that is destroyed, without the key and with phobos-falling-damage.ini.
+; Expected: the Grizzly has 150 of 300 and the SEAL 63 of 125, half of what they had. The Rhino falls into water and has 300 of 400.
+;   Without the keys all three die.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-falling-damage.txt -Map Potomac.mmx -Seconds 120 -Uncapped -Filter "AUTOTEST *(frame|sample|where|bridgeobj|bridgehit|wait)|Exception"
+10 reveal
+20 rules phobos-falling-damage.ini
+31 view 84 49
+40 grantunit MTNK 76 49
+41 grantunit HTNK 76 50
+42 grantunit GHOST 76 48
+50 move MTNK 84 49
+51 move HTNK 84 50
+52 move GHOST 84 48
+100 waitcell MTNK 84 49 0 1000
+101 waitcell HTNK 84 50 1 1000
+102 waitcell GHOST 84 48 0 1000
+199 sample MTNK 4
+200 bridgeobj MTNK
+201 bridgeobj HTNK
+202 bridgeobj GHOST
+203 sample HTNK 4
+204 sample GHOST 4
+300 bridgehit 84 49
+302 bridgehit 84 49
+304 bridgehit 84 48
+306 bridgehit 84 48
+308 bridgehit 84 50
+310 bridgehit 84 50
+400 bridgeobj MTNK
+401 bridgeobj HTNK
+402 bridgeobj GHOST
+403 quit

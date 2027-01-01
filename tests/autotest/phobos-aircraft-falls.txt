@@ -1,0 +1,152 @@
+; CrashSpin.Multiplier, LandingAnim, DefaultLandingAnim and FlyNoWobbles (Phobos), without the keys and with phobos-aircraft-falls.ini.
+; Expected: CARYLAND plays where the Osprey lands before the keys and TWLT070 after them. The Harrier falls without a roll (sideways per frame 0) and the
+;   Black Eagle rolls three times as fast as the game rolls it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-aircraft-falls.txt -Seconds 90 -Uncapped -Filter "AUTOTEST *(frame [56]|rock|liveanim|where)|Exception"
+5 rules phobos-aircraft-falls-base.ini
+30 command CenterBase
+35 reveal
+50 grantunit ORCA 64 44
+51 grantunit BEAG 66 48
+52 grantunit ASW 60 54
+60 move ORCA 76 44
+61 move BEAG 76 48
+62 move ASW 70 54
+70 liveanims CARYLAND
+70 liveanims TWLT070
+76 liveanims CARYLAND
+76 liveanims TWLT070
+82 liveanims CARYLAND
+82 liveanims TWLT070
+88 liveanims CARYLAND
+88 liveanims TWLT070
+94 liveanims CARYLAND
+94 liveanims TWLT070
+100 liveanims CARYLAND
+100 liveanims TWLT070
+106 liveanims CARYLAND
+106 liveanims TWLT070
+112 liveanims CARYLAND
+112 liveanims TWLT070
+118 liveanims CARYLAND
+118 liveanims TWLT070
+124 liveanims CARYLAND
+124 liveanims TWLT070
+130 liveanims CARYLAND
+130 liveanims TWLT070
+136 liveanims CARYLAND
+136 liveanims TWLT070
+142 liveanims CARYLAND
+142 liveanims TWLT070
+148 liveanims CARYLAND
+148 liveanims TWLT070
+154 liveanims CARYLAND
+154 liveanims TWLT070
+160 liveanims CARYLAND
+160 liveanims TWLT070
+166 liveanims CARYLAND
+166 liveanims TWLT070
+172 liveanims CARYLAND
+172 liveanims TWLT070
+178 liveanims CARYLAND
+178 liveanims TWLT070
+184 liveanims CARYLAND
+184 liveanims TWLT070
+190 liveanims CARYLAND
+190 liveanims TWLT070
+196 liveanims CARYLAND
+196 liveanims TWLT070
+202 liveanims CARYLAND
+202 liveanims TWLT070
+208 liveanims CARYLAND
+208 liveanims TWLT070
+214 liveanims CARYLAND
+214 liveanims TWLT070
+220 liveanims CARYLAND
+220 liveanims TWLT070
+226 liveanims CARYLAND
+226 liveanims TWLT070
+232 liveanims CARYLAND
+232 liveanims TWLT070
+238 liveanims CARYLAND
+238 liveanims TWLT070
+244 liveanims CARYLAND
+244 liveanims TWLT070
+250 liveanims CARYLAND
+250 liveanims TWLT070
+300 rules phobos-aircraft-falls.ini
+305 move ASW 60 54
+310 liveanims CARYLAND
+310 liveanims TWLT070
+316 liveanims CARYLAND
+316 liveanims TWLT070
+322 liveanims CARYLAND
+322 liveanims TWLT070
+328 liveanims CARYLAND
+328 liveanims TWLT070
+334 liveanims CARYLAND
+334 liveanims TWLT070
+340 liveanims CARYLAND
+340 liveanims TWLT070
+346 liveanims CARYLAND
+346 liveanims TWLT070
+352 liveanims CARYLAND
+352 liveanims TWLT070
+358 liveanims CARYLAND
+358 liveanims TWLT070
+364 liveanims CARYLAND
+364 liveanims TWLT070
+370 liveanims CARYLAND
+370 liveanims TWLT070
+376 liveanims CARYLAND
+376 liveanims TWLT070
+382 liveanims CARYLAND
+382 liveanims TWLT070
+388 liveanims CARYLAND
+388 liveanims TWLT070
+394 liveanims CARYLAND
+394 liveanims TWLT070
+400 liveanims CARYLAND
+400 liveanims TWLT070
+406 liveanims CARYLAND
+406 liveanims TWLT070
+412 liveanims CARYLAND
+412 liveanims TWLT070
+418 liveanims CARYLAND
+418 liveanims TWLT070
+424 liveanims CARYLAND
+424 liveanims TWLT070
+430 liveanims CARYLAND
+430 liveanims TWLT070
+436 liveanims CARYLAND
+436 liveanims TWLT070
+442 liveanims CARYLAND
+442 liveanims TWLT070
+448 liveanims CARYLAND
+448 liveanims TWLT070
+454 liveanims CARYLAND
+454 liveanims TWLT070
+460 liveanims CARYLAND
+460 liveanims TWLT070
+466 liveanims CARYLAND
+466 liveanims TWLT070
+472 liveanims CARYLAND
+472 liveanims TWLT070
+478 liveanims CARYLAND
+478 liveanims TWLT070
+484 liveanims CARYLAND
+484 liveanims TWLT070
+490 liveanims CARYLAND
+490 liveanims TWLT070
+500 grantunit ORCA 64 44
+501 grantunit BEAG 66 48
+503 move ORCA 76 44
+504 move BEAG 76 48
+545 hit ORCA:AP 9000
+546 hit BEAG:AP 9000
+547 rock ORCA
+548 rock BEAG
+549 rock ORCA
+550 rock BEAG
+551 rock ORCA
+552 rock BEAG
+650 quit

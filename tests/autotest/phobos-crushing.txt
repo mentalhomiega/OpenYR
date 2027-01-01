@@ -1,0 +1,80 @@
+; The Phobos keys of crushing: a Battle Fortress drives over fences and over a tank, without the keys and with phobos-crushing.ini.
+; Expected: the fence tips the Battle Fortress back to -0.25 at 156. From 400 on the fence tips it forwards to 0.78 at 553, the Rhino does not tip it, and it
+;   keeps 0.3 of its speed while it crushes the fence (23 leptons in 5 frames, not 78). From 800 on it does not slow down.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-crushing.txt -Seconds 90 -Uncapped -Filter "AUTOTEST *(frame|sample|rock|where)|Exception"
+5 rules phobos-crushing-base.ini
+30 command CenterBase
+35 reveal
+40 own BFRT 56 44
+41 enemy HTNK 66 44
+45 ewall GASAND 61 43
+46 ewall GASAND 61 44
+47 ewall GASAND 61 45
+50 sample BFRT 5
+60 move BFRT 72 44
+147 rock BFRT
+150 rock BFRT
+153 rock BFRT
+156 rock BFRT
+159 rock BFRT
+162 rock BFRT
+165 rock BFRT
+168 rock BFRT
+240 rock BFRT
+243 rock BFRT
+246 rock BFRT
+249 rock BFRT
+252 rock BFRT
+255 rock BFRT
+258 rock BFRT
+400 rules phobos-crushing.ini
+410 own BFRT 56 52
+411 enemy HTNK 66 52
+415 ewall GASAND 61 51
+416 ewall GASAND 61 52
+417 ewall GASAND 61 53
+430 move BFRT 72 52
+511 rock BFRT
+514 rock BFRT
+517 rock BFRT
+520 rock BFRT
+523 rock BFRT
+526 rock BFRT
+529 rock BFRT
+532 rock BFRT
+535 rock BFRT
+538 rock BFRT
+541 rock BFRT
+544 rock BFRT
+547 rock BFRT
+550 rock BFRT
+553 rock BFRT
+556 rock BFRT
+559 rock BFRT
+640 rock BFRT
+643 rock BFRT
+646 rock BFRT
+649 rock BFRT
+652 rock BFRT
+655 rock BFRT
+658 rock BFRT
+661 rock BFRT
+664 rock BFRT
+667 rock BFRT
+670 rock BFRT
+673 rock BFRT
+676 rock BFRT
+679 rock BFRT
+682 rock BFRT
+685 rock BFRT
+688 rock BFRT
+691 rock BFRT
+694 rock BFRT
+697 rock BFRT
+700 rock BFRT
+800 rules phobos-crushing-skip.ini
+801 kill BFRT
+810 own BFRT 56 44
+811 enemy HTNK 66 44
+830 move BFRT 72 44
+1100 quit
