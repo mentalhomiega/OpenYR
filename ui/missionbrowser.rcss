@@ -149,7 +149,7 @@ body.missionbrowser #content
 }
 
 /* A long name ends before the arrow. */
-#packs #pack selectvalue { padding-right: 32dp; }
+#packs #pack selectvalue { margin-right: 34dp; }
 
 #packline
 {
