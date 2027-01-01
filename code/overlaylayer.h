@@ -21,3 +21,12 @@ constexpr int Overlay_Index_From_Byte(unsigned char value, int type_count)
 {
 	return(value != 0xFF && value < type_count ? value : -1);
 }
+
+
+/// <summary>
+/// The same for the layer of a map with NewINIFormat=5 (Phobos), which has two bytes for each cell. 65535 marks a cell without an overlay.
+/// </summary>
+constexpr int Overlay_Index_From_Word(unsigned short value, int type_count)
+{
+	return(value != 0xFFFF && value < type_count ? value : -1);
+}
