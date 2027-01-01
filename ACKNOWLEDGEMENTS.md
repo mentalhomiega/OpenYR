@@ -65,7 +65,20 @@ thomassneddon, the Ares developers and the Phobos testers named in that file.
 
 ## World-Altering Editor contributors
 
-<!-- The project lead writes this section by hand. Do not fill it in. -->
+The OpenYR map editor is based on the
+[World-Altering Editor](https://github.com/CnCNet/WorldAlteringEditor), a map
+editor for Tiberian Sun, Red Alert 2 and Dawn of the Tiberium Age, licensed
+under the GNU General Public License, version 3 or later.
+[Rampastring](https://github.com/Rampastring) created it and wrote most of it.
+ZivDero, JoyfulShush, MortonPL, KuroNoSeiHai, Starkku, Crimsonum, SadPencil,
+CyberCABAL, LeDucPhong, Bittah, EliasMasche, Mailaender and Maxdemyd0 also
+contributed code.
+
+The World-Altering Editor in turn uses code from
+[OpenRA](https://github.com/OpenRA/OpenRA), Frank Razenberg's
+[CnC Maps Renderer](https://github.com/zzattack/ccmaps-net) and C# port of
+MiniLZO, and the
+[Model Context Protocol C# SDK](https://github.com/modelcontextprotocol/csharp-sdk).
 
 ## FFmpeg contributors
 
