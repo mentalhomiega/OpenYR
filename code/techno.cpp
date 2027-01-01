@@ -245,6 +245,7 @@
 #include "warhead.h"
 #include "warheadeffects.h"
 #include "warheadhit.h"
+#include "warheadkill.h"
 #include "warheadrules.h"
 #include "wave.h"
 #include "weapon.h"
@@ -8839,8 +8840,12 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 		Base_Is_Attacked(source);
 	}
 
-	// A destroyed object sets off its RevengeWeapon keys on the object that destroyed it (Phobos).
+	// A destroyed object first sets off the KillWeapon keys of the warhead, then its own RevengeWeapon keys on the object that
+	// destroyed it (Phobos).
 	if (result == RESULT_DESTROYED) {
+		if (warhead != NULL && warhead->Kills.Is_Set()) {
+			Apply_Kill_Effects(warhead, this, source, sourcehouse);
+		}
 		AttachedEffects.Phobos.Revenge(this, source, warhead);
 	}
 

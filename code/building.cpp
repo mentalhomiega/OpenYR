@@ -3009,7 +3009,12 @@ ResultType BuildingClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 						LightSource->Disable(false);
 					}
 
-					Eject_Occupants();
+					IsCrewTrapped = warhead != NULL && warhead->Kills.IsCrewTrapped;
+					if (warhead != NULL && warhead->Kills.IsOccupantsTrapped) {
+						Kill_Occupants(source);
+					} else {
+						Eject_Occupants();
+					}
 
 					Do_Destruction(tech, source, forced, offset);
 
@@ -10021,7 +10026,7 @@ void BuildingClass::Animation_AI(void)
  *=============================================================================================*/
 int BuildingClass::How_Many_Survivors(void) const
 {
-	if (IsSurvivorless || !Class->IsCrew) return(0);
+	if (IsSurvivorless || IsCrewTrapped || !Class->IsCrew) return(0);
 
 	/*
 	**	The divisor follows the house's place in [Sides], as BuildingClass::GetCrewCount (0x451330)
@@ -11720,10 +11725,8 @@ void BuildingClass::Grind(FootClass * object)
 	Note_Income(refund);
 
 	// A reverse engineering grinder teaches its owner the type of what it grinds, or the type it names as ReversedAs (Ares).
-	if (Class->IsReverseEngineersVictims && object->TClass->IsCanBeReversed) {
-		if (House->Reverse_Engineer(object->TClass)) {
-			Spring_Reverse_Engineered_Events(*this, object->TClass);
-		}
+	if (Class->IsReverseEngineersVictims && House->Reverse_Engineer(object->TClass)) {
+		Spring_Reverse_Engineered_Events(*this, object->TClass);
 	}
 
 	if (!After_Grinding(*this, *object, refund)) {
@@ -12940,6 +12943,7 @@ void BuildingClass::Serialize(SaveStreamClass & stream)
 		stream.Serialize(IsLimboDelivered);
 		stream.Serialize(LimboID);
 		stream.Serialize(PhobosState);
+		stream.Serialize(IsCrewTrapped);
 	}
 	if (stream.Is_Loading()) {
 		IsShieldTinted = false;

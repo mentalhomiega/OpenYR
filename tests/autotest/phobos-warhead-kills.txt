@@ -1,0 +1,42 @@
+; The Phobos keys for what a warhead does to the objects it destroys, with the rules of phobos-warhead-kills.ini.
+; Expected, by frame:
+;   90: the enemy E1 sets off TestKillGun on itself and TestFirerGun on the MTNK, which has 20 points less at 91.
+;   95: the enemy HTNK sets off only TestFirerGun, and the E2 at 97 sets off neither.
+;   99: the E1 of the player sets off only TestFirerGun.
+;   110: TestTrapWH kills the E1 inside the FV. 115: no survivor comes out of the GAPOWR on 58,48, but survivors come out of the GAPOWR on 62,48 that TestPlainWH destroys at 120.
+;   130: the E1 in the CATEXS04 on 46,46 dies with it, so the second list of garrisons has neither.
+;   140: the DOG dies with sequence 3, and TestPlainWH writes no such line at 142.
+;   Without the keys there is no "kill weapon" line, and passengers, crews and occupants come out.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-warhead-kills.txt -Seconds 60 -Uncapped -Filter "AUTOTEST *(frame [0-9]+: (hit|listhouse|deto)|kill weapon|passenger|death of|where [A-Z]+ of|occup|garrison [A-Z0-9]+ cell 46,46|[A-Z0-9]+ .*(limbo|transporter))|survivor|Exception"
+10 rules phobos-warhead-kills.ini
+30 command CenterBase
+35 reveal
+40 own MTNK 54 40
+41 enemy E1 62 30
+42 enemy HTNK 62 34
+43 enemy E2 66 34
+46 own FV 50 44
+47 own GAPOWR 58 48
+48 own GAPOWR 62 48
+49 enemy DOG 70 30
+60 embark FV E1
+90 detonate TestKillWH:5000@MTNK 62 30
+91 where MTNK
+95 detonate TestKillWH:5000@MTNK 62 34
+96 where MTNK
+97 detonate TestKillWH:5000@MTNK 66 34
+98 own E1 52 42
+99 detonate TestKillWH:5000@MTNK 52 42
+100 where MTNK
+110 detonate TestTrapWH:5000@MTNK 50 44
+115 detonate TestTrapWH:5000@MTNK 58 48
+120 detonate TestPlainWH:5000@MTNK 62 48
+123 own E1 52 42
+125 occupy E1 46 48
+126 garrisons
+130 detonate TestTrapWH:5000@MTNK 46 48
+135 garrisons
+140 detonate TestThirdWH:5000@MTNK 70 30
+141 enemy DOG 70 32
+142 detonate TestPlainWH:5000@MTNK 70 32
+150 quit

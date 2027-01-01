@@ -1954,6 +1954,7 @@ ResultType UnitClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 	**	with a crew or a sandworm.
 	*/
 	res = BASECLASS::Take_Damage(damage, distance, warhead, source, forced, no_crew, sourcehouse);
+	no_crew = no_crew || (warhead != NULL && warhead->Kills.IsCrewTrapped);
 
 	if (res == RESULT_ALREADY_DESTROYED) {
 		return(res);

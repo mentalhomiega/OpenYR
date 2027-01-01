@@ -18,6 +18,7 @@
 class AnimTypeClass;
 class TechnoTypeClass;
 class WarheadTypeClass;
+class WeaponTypeClass;
 
 
 inline constexpr PhobosRules::FlagName RANK_NAMES[] = {
@@ -279,6 +280,45 @@ struct WarheadEffectKeys
 };
 
 
+// What a Phobos warhead does to the objects it destroys.
+struct WarheadKillKeys
+{
+	template<class SELF, class VISIT>
+	static void Each(SELF && self, VISIT && visit)
+	{
+		visit("KillWeapon", self.Weapon);
+		visit("KillWeapon.AffectsHouse", self.Houses);
+		visit("KillWeapon.AffectsTarget", self.Targets);
+		visit("KillWeapon.OnFirer", self.FirerWeapon);
+		visit("KillWeapon.OnFirer.AffectsHouse", self.FirerHouses);
+		visit("KillWeapon.OnFirer.AffectsTarget", self.FirerTargets);
+		visit("PreventCrewEscape", self.IsCrewTrapped);
+		visit("PreventPassengerEscape", self.IsPassengersTrapped);
+		visit("PreventOccupantEscape", self.IsOccupantsTrapped);
+		visit("NotHuman.DeathSequence", self.NotHumanSequence);
+	}
+
+	// Reads the table and the former names of its keys, which a present name of today overrides.
+	void Read(CCINIClass const & ini, char const * section);
+
+	bool Is_Set(void) const {return(Weapon != nullptr || FirerWeapon != nullptr || IsPassengersTrapped);}
+
+	WeaponTypeClass const * Weapon = nullptr;
+	KeyTable::HouseFlags Houses;
+	KeyTable::TargetFlags Targets;
+	WeaponTypeClass const * FirerWeapon = nullptr;
+	KeyTable::HouseFlags FirerHouses;
+	KeyTable::TargetFlags FirerTargets;
+
+	bool IsCrewTrapped = false;
+	bool IsPassengersTrapped = false;
+	bool IsOccupantsTrapped = false;
+
+	// The death sequence from 1 to 5 of a NotHuman soldier, or -1 for the usual one.
+	int NotHumanSequence = -1;
+};
+
+
 // How an object type stands up to Phobos warheads.
 struct WarheadVictimKeys
 {
@@ -289,10 +329,21 @@ struct WarheadVictimKeys
 		visit("PenetratesTransport.PassThroughMultiplier", self.TransportPassThroughMultiplier);
 		visit("PenetratesTransport.FatalRateMultiplier", self.TransportFatalRateMultiplier);
 		visit("PenetratesTransport.DamageMultiplier", self.TransportDamageMultiplier);
+		visit("SuppressKillWeapons", self.IsKillWeaponsSuppressed);
+		visit("SuppressKillWeapons.Types", self.SuppressedKillWeapons);
+	}
+
+	// Whether the type sets off no KillWeapon: none at all, or none of those listed.
+	bool Suppresses_Kill_Weapon(WeaponTypeClass const * weapon) const
+	{
+		return(IsKillWeaponsSuppressed && (SuppressedKillWeapons.Count() == 0 || SuppressedKillWeapons.Is_In_List(weapon)));
 	}
 
 	std::optional<int> TransportLevel;
 	double TransportPassThroughMultiplier = 1.0;
 	double TransportFatalRateMultiplier = 1.0;
 	double TransportDamageMultiplier = 1.0;
+
+	bool IsKillWeaponsSuppressed = false;
+	TypeList<WeaponTypeClass const *> SuppressedKillWeapons;
 };
