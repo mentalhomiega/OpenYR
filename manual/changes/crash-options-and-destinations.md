@@ -3,11 +3,8 @@ title: Add the crash options of Phobos and list destinations in out-of-sync repo
 category: feature
 release: 0.2.0
 targets:
-- type: using
-  id: crash-reports
-  effect: changed
-- type: using
-  id: out-of-sync-reports
+- type: system
+  id: out-of-sync-recovery
   effect: changed
 credit: [MentalHomiega]
 ---

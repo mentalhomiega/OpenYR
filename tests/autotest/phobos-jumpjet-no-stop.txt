@@ -1,0 +1,15 @@
+; JumpjetClimbWithoutCutOut (Phobos), with the rules of phobos-jumpjet-no-stop.ini.
+; Expected: the samples of the Nighthawk and the Kirov move on at every frame while they climb over the war factories. Without the key the Nighthawk stands still before its one until it is high enough.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-jumpjet-no-stop.txt -Seconds 60 -Uncapped -Filter "AUTOTEST sample|Exception"
+5 rules phobos-jumpjet-no-stop.ini
+30 command CenterBase
+35 reveal
+40 own GAWEAP 60 44
+41 own GAWEAP 60 54
+45 own SHAD 50 45
+46 own ZEP 50 55
+60 sample SHAD 5
+61 sample ZEP 5
+100 move SHAD 72 45
+101 move ZEP 72 55
+600 quit

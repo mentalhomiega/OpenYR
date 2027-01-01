@@ -3705,7 +3705,7 @@ static void Airborne_Step(StepType const & step)
 		for (ObjectClass const * link = Map[cell].Cell_Occupier(false); link != NULL && !ground_chain; link = link->Next) ground_chain = link == techno;
 		bool bridge_chain = false;
 		for (ObjectClass const * link = Map[cell].Cell_Occupier(true); link != NULL && !bridge_chain; link = link->Next) bridge_chain = link == techno;
-		// phase is the flight phase of a rocket locomotor (0 none, 1 pause, 2 tilt, 3 climb, 4 cruise, 5 dive), or -1 for another locomotor.
+		// phase is the flight phase of a rocket locomotor (0 none, 1 pause, 2 tilt, 3 climb, 4 cruise, 5 dive, 6 rise), or -1 for another locomotor.
 		FootClass const * foot = techno->Is_Foot() ? static_cast<FootClass const *>(techno) : NULL;
 		RocketLocomotionClass const * rocket = foot != NULL ? dynamic_cast<RocketLocomotionClass const *>(foot->Locomotion.get()) : NULL;
 		int const phase = rocket != NULL ? rocket->Flight_Phase() : -1;
@@ -5641,6 +5641,13 @@ static void Planstate_Step(StepType const & step)
 			std::string const loop = foot->PlannedLoopLead >= 0 ? " loop " + std::to_string(foot->PlannedLoopLead) : std::string();
 			DebugString("AUTOTEST   planstate %s at %d,%d orders %d running %d mission %d leg %d target %d%s\n", foot->TClass->Name(), foot->Get_Cell().X, foot->Get_Cell().Y,
 				foot->PlannedOrders.Count(), foot->IsPlanRunning ? 1 : 0, (int)foot->CurrentMission, foot->HasPlannedRunningOrder ? (int)foot->PlannedRunningOrder.Mission : -1, (int)foot->PlannedRunningOrder.Target.Is_Valid(), loop.c_str());
+		}
+	}
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass const * building = Buildings[index];
+		if (building->House == PlayerPtr && stricmp(building->TClass->Name(), step.Argument.c_str()) == 0) {
+			DebugString("AUTOTEST   planstate %s orders %d running %d target %s\n", building->TClass->Name(), building->Plan.Orders.Count(), (int)building->Plan.IsRunning,
+				building->TarCom != NULL && building->TarCom->Is_Techno() ? static_cast<TechnoClass const *>(building->TarCom)->TClass->Name() : "none");
 		}
 	}
 }
@@ -10677,6 +10684,19 @@ static void Effects_Step(StepType const & step)
 }
 
 
+// effectheld <TypeID> <AttachEffectType>: for every live object of that type, whether it holds an active effect of that type (Phobos).
+static void Effect_Held_Step(StepType const & step)
+{
+	std::string const effect = Word(step.Words, 3);
+	For_Technos(
+		[&](TechnoClass * techno) {return(techno->Strength > 0 && Is_Techno_Named(techno, step.Argument));},
+		[&](TechnoClass * techno) {
+			DebugString("AUTOTEST   effectheld %s of %s %s %d limbo %d\n", techno->TClass->Name(), techno->House->Class->Name(), effect.c_str(),
+				(int)techno->AttachedEffects.Phobos.Has_Active(effect.c_str()), (int)techno->IsInLimbo);
+		});
+}
+
+
 // lobbycolors: the colors the lobbies offer, each with its name, swatch and the color scheme a player who picks it is drawn in.
 static void Lobby_Colors_Step(StepType const &)
 {
@@ -14872,6 +14892,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"radlevel", Radlevel_Step},
 		{"quantity", Quantity_Step},
 		{"effects", Effects_Step},
+		{"effectheld", Effect_Held_Step},
 		{"schemes", Schemes_Step},
 		{"textcolor", Text_Color_Step},
 		{"lobbycolors", Lobby_Colors_Step},

@@ -5,7 +5,7 @@ release: 0.2.0
 targets:
 - type: system
   id: weapon-firing
-  effect: added
+  effect: changed
 - type: key
   id: TurretRecoil.Suppress
   effect: added

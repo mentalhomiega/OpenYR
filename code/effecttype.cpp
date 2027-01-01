@@ -145,6 +145,7 @@ void EffectTypeClass::Read_INI(CCINIClass const & ini)
 	DiscardOnReceivedDamageHouses = Get_Affected_Houses(ini, section, "DiscardOn.ReceivedDamage.AffectsHouse", DiscardOnReceivedDamageHouses);
 	IsDiscardOnOwnerChangeHumanToComputer = ini.Get_Bool(section, "DiscardOn.OwnerChange.HumanToComputer", IsDiscardOnOwnerChangeHumanToComputer);
 	IsDiscardOnOwnerChangeComputerToHuman = ini.Get_Bool(section, "DiscardOn.OwnerChange.ComputerToHuman", IsDiscardOnOwnerChangeComputerToHuman);
+	IsDiscardOnOwnerChangeRevertIgnored = ini.Get_Bool(section, "DiscardOn.OwnerChange.IgnoreRevertOnExit", IsDiscardOnOwnerChangeRevertIgnored);
 	DiscardOnMissions = Get_Mission_List(ini, section, "DiscardOn.Missions", DiscardOnMissions);
 	std::vector<int> const ai_missions = Get_Mission_List(ini, section, "DiscardOn.AIMissions", {});
 	if (!ai_missions.empty()) {
@@ -277,6 +278,7 @@ void EffectTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DiscardOnReceivedDamageHouses);
 	stream.Serialize(IsDiscardOnOwnerChangeHumanToComputer);
 	stream.Serialize(IsDiscardOnOwnerChangeComputerToHuman);
+	stream.Serialize(IsDiscardOnOwnerChangeRevertIgnored);
 	stream.Serialize(DiscardOnMissions);
 	stream.Serialize(DiscardOnAIMissions);
 	stream.Serialize(IsDiscardOnAIMissionsSet);

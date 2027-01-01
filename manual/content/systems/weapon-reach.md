@@ -2,6 +2,30 @@
 title: Weapon reach and strafing runs
 summary: "Phobos keys that change a weapon's range while objects move or fire, keep a firer at a distance, and set how aircraft strafe."
 category: weapons-projectiles
+keys:
+  - ExtraRange.TargetMoving
+  - ExtraRange.TargetMoving.CloseRangeOnly
+  - CloseRange
+  - ExtraRange.FirerMoving
+  - ExtraRange.Prefiring
+  - ExtraRange.Prefiring.IncludeBurst
+  - CylinderRangefinding
+  - KeepRange
+  - KeepRange.AllowPlayer
+  - KeepRange.AllowAI
+  - KeepRange.EarlyStopFrame
+  - OmniFire.TurnToTarget
+  - OmniFire
+  - Strafing.Shots
+  - Strafing
+  - Trajectory
+  - Strafing.SimulateBurst
+  - Burst
+  - Strafing.UseAmmoPerShot
+  - Strafing.TargetCell
+  - Strafing.EndDelay
+  - KickOutPassengers
+  - AircraftWeapon.KickOutPassengers
 related:
   - type: system
     id: weapon-firing

@@ -3,6 +3,9 @@ title: Warhead conditions and effects
 summary: "The Phobos keys that decide which objects a warhead acts on, how much it hurts them, and what else it does to them."
 category: combat-targeting
 keys:
+  - Shrapnel.ObeyWarheadTriggerConditions
+  - CanC4.AllowZeroDamage
+  - ApplyModifiersOnNegativeDamage
   - AffectsAir
   - AffectsGround
   - AffectsUnderground
@@ -195,3 +198,7 @@ The damage picks the animation from `AnimList`, or from `SplashList` for a `Conv
 With [`DetonateOnAllMapObjects`](/keys/detonateonallmapobjects/) the shot bursts on every object that its lists of kinds, owners and types name, and not at its target.
 
 The firer of a weapon with `LimboLaunch=yes` leaves the map with its shot. [`UnlimboDetonate`](/keys/unlimbodetonate/) puts it down where the shot bursts. If there is no place for it, it is destroyed.
+
+## Healing, weak hits and shrapnel
+
+`ApplyModifiersOnNegativeDamage=yes` makes `Verses` and `PercentAtMax` count for a warhead that heals. A structure with `CanC4=no` loses at least one point to every hit, unless it has `CanC4.AllowZeroDamage=yes`. With `Shrapnel.ObeyWarheadTriggerConditions=yes` a projectile throws shrapnel only when its warhead may act on the target.

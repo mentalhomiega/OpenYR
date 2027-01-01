@@ -551,6 +551,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `bulletrange` | writes each live projectile that has a weapon with its position, the horizontal distance it has flown from where it was fired and its weapon's `ProjectileRange`, in leptons |
 | `radbeams` | writes how many radiation beams of each kind are live and how many eruption beams are visible |
 | `radlevel x y` | writes the radiation level of a cell on a line of its own |
+| `effectheld <TypeID> <AttachEffectType>` | writes whether each live object of that type holds an active effect of that type |
 | `effects <TypeID>` | writes the AttachEffect count and multipliers, speed, strength and reload countdown of every live object of that type |
 | `price <TypeID>` | writes what the player pays for the type |
 | `types <prefix>` | writes every structure type whose ID starts with the prefix |

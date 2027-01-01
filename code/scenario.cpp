@@ -3236,7 +3236,7 @@ void Assign_Houses(void)
 	//------------------------------------------------------------------------
 	// Initialize
 	//------------------------------------------------------------------------
-	bool color_used[64];
+	bool color_used[LAUNCH_COLOR_MAX];
 	for (i = 0; i < ARRAY_SIZE(color_used); i++) {
 		color_used[i] = false;
 	}

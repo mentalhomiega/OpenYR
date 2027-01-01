@@ -58,6 +58,11 @@ struct PhobosBuildingKeys
 	WeaponTypeClass const * GrindingWeapon = nullptr;
 	int GrindingWeaponCredits = 0;
 
+	// CanC4.AllowZeroDamage: a CanC4=no structure takes no damage from a hit its armor reduces to nothing, where it takes one point.
+	bool IsZeroDamageAllowed = false;
+	// UndeploysInto.Sellable: the structure is sold as any other, and packs up only when it is sent somewhere.
+	bool IsSoldUndeployed = false;
+
 	// PowerPlantEnhancer: adds to what its owner's listed power plants make, within the range in cells, or anywhere for 0.
 	TypeList<BuildingTypeClass const *> EnhancedPlants;
 	double EnhancerRange = 0.0;

@@ -140,6 +140,10 @@ bool TechnoClass::Can_Strike_With(WeaponTypeClass const * weapon, AbstractClass 
 		if (!weapon->Bullet->IsAntiAircraft) {
 			return(false);
 		}
+	} else if (Is_Tunneling(techno) && !weapon->Bullet->Keys.IsAntiUnderground) {
+		return(false);
+	} else if (weapon->Bullet->Keys.IsAntiAirOnly && !Is_Tunneling(techno)) {
+		return(false);
 	} else if (warhead.IsElectricAssault) {
 		if (building == NULL || !is_ally || !building->Class->IsOverpowerable) {
 			return(false);

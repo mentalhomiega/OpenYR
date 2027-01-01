@@ -506,7 +506,7 @@ static bool Spawner_Resume(bool & gameloaded)
 	if (type == GAME_INTERNET) {
 		Lobby_Colors_Widen(SpawnConfig.Humans_Need_Wide_Colors());
 		std::string fault;
-		if (!SpawnConfig.Is_Playable(HouseTypes.Count(), Lobby_Color_Count(), fault)) {
+		if (!SpawnConfig.Is_Playable(HouseTypes.Count(), Launch_Color_Count(), fault)) {
 			return(Spawner_Refuse("%s", fault.c_str()));
 		}
 
@@ -1132,7 +1132,7 @@ bool Spawner_Prepare(bool & gameloaded)
 
 		Lobby_Colors_Widen(SpawnConfig.Humans_Need_Wide_Colors());
 		std::string fault;
-		if (!SpawnConfig.Is_Playable(HouseTypes.Count(), Lobby_Color_Count(), fault, !Replay_Is_Playing())) {
+		if (!SpawnConfig.Is_Playable(HouseTypes.Count(), Launch_Color_Count(), fault, !Replay_Is_Playing())) {
 			return(Spawner_Refuse("%s", fault.c_str()));
 		}
 

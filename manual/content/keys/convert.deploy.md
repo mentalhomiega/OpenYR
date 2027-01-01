@@ -2,9 +2,6 @@
 key: Convert.Deploy
 summary: The vehicle type a simple deployer of this type becomes when it finishes deploying.
 see_also: [IsSimpleDeployer, DeployingAnim, DeployToLand]
-when_omitted:
-  kind: value
-  value: "none"
 ---
 
 `Convert.Deploy` names a vehicle type. When an [`IsSimpleDeployer=yes`](/keys/issimpledeployer/#scope-unittype) vehicle of this type finishes deploying, after its [`DeployingAnim`](/keys/deployinganim/) has played, it becomes that type where it stands and is undeployed again, so another deploy order changes it once more. A new vehicle type that names the first one back makes a pair that a deploy order switches between.

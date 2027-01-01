@@ -2,6 +2,27 @@
 title: Passengers of a transport
 summary: "Phobos keys for the owner of passengers, when they fire from an open transport, and what becomes of them when the driver is killed."
 category: units-movement
+keys:
+  - ReloadInTransport
+  - NoQueueUpToUnload.Buildings
+  - NoQueueUpToEnter.Buildings
+  - Passengers.SyncOwner
+  - Passengers.SyncOwner.RevertOnExit
+  - AutoDeath.OnOwnerChange.IgnoreRevertOnExit
+  - AutoDeath.OnOwnerChange
+  - OpenTopped
+  - OpenTopped.AllowFiringIfDeactivated
+  - OpenTopped.AllowFiringIfAttackedByLocomotor
+  - OpenTopped.ShareTransportTarget
+  - OpenTopped.DecloakToFire
+  - OpenTopped.FireWhileMoving
+  - OpenTopped.FireWhileMoving.BasedOnDestination
+  - OpenTransport.FireWhileMoving
+  - FireWhileMoving
+  - KillDriver
+  - Operator
+  - DriverKilled.KeptPassengers
+  - DriverKilled.KillPassengers
 related:
   - type: system
     id: capture
@@ -43,3 +64,7 @@ A vehicle whose driver is killed by a warhead with `KillDriver=yes` lets its pas
 |---|---|---|
 | `DriverKilled.KeptPassengers` | `no` | The passengers stay inside. This counts when the vehicle goes to a house that takes no part in the battle. |
 | `DriverKilled.KillPassengers` | `no` | They die with the driver. |
+
+## Structures and reloading
+
+`NoQueueUpToEnter.Buildings` and `NoQueueUpToUnload.Buildings` in `[General]` are the values for structures that do not set `NoQueueUpToEnter` or `NoQueueUpToUnload`. An object with `ReloadInTransport=yes` also reloads inside a transport.

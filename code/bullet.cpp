@@ -89,6 +89,7 @@
 #include "revent.h"
 #include "overtype.h"
 #include "partsys.h"
+#include "phobosgeneral.h"
 #include "phobosobject.h"
 #include "phobosrules.h"
 #include "phobostechno.h"
@@ -113,6 +114,7 @@
 #include "warhead.h"
 #include "warheadblast.h"
 #include "warheadeffects.h"
+#include "warheadhit.h"
 #include "dbgprint.h"
 #include "ebolt.h"
 #include "laser.h"
@@ -1001,7 +1003,7 @@ void BulletClass::Resolve_Impact(Coord & coord, bool forced, bool collided, Impa
 
 			// A Ranged=yes projectile that has flown its weapon's ProjectileRange from where it was fired runs out of fuel (Ares).
 			if (fuse == FUSE_WAIT && Class->IsFueled && Weapon != NULL && SourceCoord != COORD_NONE &&
-				SourceCoord.Gamemd_Distance_To(TPoint2D<int>(coord.X, coord.Y)) >= Weapon->ProjectileRange) {
+				SourceCoord.Gamemd_Distance_To(TPoint2D<int>(coord.X, coord.Y)) >= Flight_Range()) {
 				fuse = FUSE_EXPLODE_FAR;
 			}
 			if (!forced && (Class->IsDropping || fuse == FUSE_WAIT)) {
@@ -1435,6 +1437,17 @@ LayerType BulletClass::In_Which_Layer(void) const
 }
 
 
+// How far a Ranged projectile flies: its weapon's ProjectileRange, with what changes the range of the firer's weapon when
+// ProjectileRange.ApplyModifiers (Phobos) says so.
+int BulletClass::Flight_Range(void) const
+{
+	int const range = Weapon->ProjectileRange;
+	std::optional<bool> const & own = Weapon->Keys.ProjectileRangeModified;
+	bool const is_modified = own.value_or(Rule->WeaponDefault.ProjectileRangeModified.value_or(Are_Phobos_Rules()));
+	return(is_modified && range > 0 && Payback != NULL ? Payback->Modified_Range(range, Weapon) : range);
+}
+
+
 // Is the bullet's target an aircraft or another techno in the air?
 bool BulletClass::Target_Is_Airborne(void) const
 {
@@ -1684,6 +1697,19 @@ void BulletClass::Detonate_Placed(Coord const & coord)
 
 
 /// <summary>
+/// Whether the target refuses the warhead by its strength, rank or owner, so that the shot bursts without shrapnel,
+/// screen shake, radiation or damage. Shrapnel.ObeyWarheadTriggerConditions=no turns this off.
+/// Adapted from Phobos (GPL-3.0), its hook at 0x4690D4.
+/// </summary>
+bool BulletClass::Is_Target_Refused(WarheadTypeClass const & warhead) const
+{
+	TechnoClass const * const target = TarCom != NULL ? TarCom->As_TechnoClass() : NULL;
+	return(target != NULL && Class->Keys.ShrapnelObeyWarheadConditions.value_or(Rule->ProjectileDefault.IsShrapnelObeyWarheadConditions)
+		&& !Warhead_Accepts_Target(&warhead, target, Payback));
+}
+
+
+/// <summary>
 /// Performs the projectile's damage effect at the location specified.
 /// This routine applies whatever the warhead calls for -- an electromagnetic pulse, a
 /// tiberium web, or ordinary blast damage -- and then spawns the impact animation and any
@@ -1727,12 +1753,13 @@ void BulletClass::Detonate(Coord const & coord)
 	bool const throws_shrapnel = !warhead->IsNukeMaker && !warhead->IsMindControl && !warhead->IsMakesDisguise
 		&& !warhead->IsIvanBomb && !warhead->IsElectricAssault && !warhead->IsLocomotor && !warhead->IsBombDisarm
 		&& !warhead->IsParasite && !warhead->IsTemporal && !warhead->IsAirstrike && !direct_rocks;
-	if (Class->ShrapnelWeapon != NULL && throws_shrapnel) {
+	bool const is_refused = Is_Target_Refused(*warhead);
+	if (Class->ShrapnelWeapon != NULL && throws_shrapnel && !is_refused) {
 		Shrapnel();
 	}
 
 	// The detonation starts a screen shake drawn from the warhead's Shake ranges (BulletClass::Detonate, 0x469210).
-	bool const shakes = Shakes_Screen(warhead, coord);
+	bool const shakes = !is_refused && Shakes_Screen(warhead, coord);
 	if (shakes && (warhead->ShakeXlo != 0 || warhead->ShakeXhi != 0)) {
 		Map.ScreenX = NonCriticalRandomNumber(warhead->ShakeXlo, warhead->ShakeXhi);
 	}
@@ -1741,7 +1768,7 @@ void BulletClass::Detonate(Coord const & coord)
 	}
 
 	// A weapon with RadLevel leaves radiation reaching its warhead's CellSpread (BulletClass::Detonate, 0x469210).
-	if (Weapon != NULL && Weapon->RadLevel > 0) {
+	if (Weapon != NULL && Weapon->RadLevel > 0 && !is_refused) {
 		RadSiteClass::Irradiate(coord, (int)warhead->CellSpread, Weapon->RadLevel, Weapon->RadType, Payback != NULL ? Payback->House : CreditedHouse, Payback);
 	}
 
@@ -1763,7 +1790,7 @@ void BulletClass::Detonate(Coord const & coord)
 
 	// The warhead effect that applies takes the shot; the blast damage below runs only when none does.
 	// Nullified is set only by that blast damage.
-	if (!Apply_Warhead_Effect(coord, warhead, direct_rocks)) {
+	if (!is_refused && !Apply_Warhead_Effect(coord, warhead, direct_rocks)) {
 		/*
 		**	Non-aircraft targets apply damage to the ground.
 		*/
@@ -2257,7 +2284,7 @@ bool Split_Target_Allowed(WeaponTypeClass const * weapon, TechnoClass const * fi
 	if (!Can_Be_Harmed(weapon, techno)) {
 		return(false);
 	}
-	if (weapon->Bullet != NULL && !weapon->Bullet->IsAntiAircraft && techno->In_Air()) {
+	if (weapon->Bullet != NULL && (techno->In_Air() ? !weapon->Bullet->IsAntiAircraft : weapon->Bullet->IsAntiAircraft && weapon->Bullet->Keys.IsAntiAirOnly)) {
 		return(false);
 	}
 	return(firer == NULL || weapon->Allows_Target(firer, techno));

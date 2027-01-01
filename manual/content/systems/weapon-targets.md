@@ -2,6 +2,31 @@
 title: What a weapon may be fired at
 summary: "Phobos keys that limit a weapon to targets with a certain health, rank or state, and keys that change which targets objects pick."
 category: weapons-projectiles
+keys:
+  - AIAirTargetingFix
+  - FallingDownTargetingFix
+  - AAOnly
+  - AU
+  - CanTarget
+  - CanTargetHouses
+  - CanTarget.MaxHealth
+  - CanTarget.MinHealth
+  - CanTargetVeterancy
+  - CanTarget.DriverKilled
+  - CanTarget.IronCurtained
+  - CanTargetAI.IronCurtained
+  - KillDriver
+  - AutoTarget.IronCurtained
+  - AttackNoThreatBuildings
+  - AttackFriendlies
+  - AttackCursorOnFriendlies
+  - Abductor.ChangeOwner.ResetDriverKilled
+  - Abductor.ChangeOwner
+  - MultiplayPassive
+  - Abductor.ChangeOwner.IgnoreDriverKilled
+  - IvanBomb.Visibility
+  - BombSight
+  - IvanIconVisibility
 related:
   - type: system
     id: target-selection
@@ -44,3 +69,9 @@ A vehicle counts as driverless from the time a `KillDriver` warhead or a trigger
 ## Ivan bombs
 
 `IvanBomb.Visibility` lists the houses that see the icon of the bomb, as seen from the house that planted it: `owner`, `allies`, `enemies`, `all`, `none` and the other names of [`CanTargetHouses`](/keys/cantargethouses--weapontype/). An object with `BombSight` shows bombs in its sight to the houses listed, as seen from its own house. `IvanIconVisibility` in `[AudioVisual]` is the default for all weapons, and is `owner` when it is not set.
+
+## Targets under the ground and in the air
+
+A projectile with `AU=yes` may hit an object that is under the ground, if its warhead has `AffectsUnderground`. A projectile with `AA=yes` and `AAOnly=yes` takes only targets in the air, and a forced shot at the ground is refused.
+
+`FallingDownTargetingFix=yes` in `[General]` lets a weapon that reaches only the air pick falling objects such as paratroopers. `AIAirTargetingFix=yes` lets a computer player find soldiers and vehicles in the air when it looks over the whole map for a target.

@@ -2,9 +2,6 @@
 key: OccupyROFMultiplier
 summary: The factor a garrisoned structure divides the delay between its shots by.
 see_also: [OccupyDamageMultiplier, OccupyWeaponRange, CanOccupyFire, "system:garrisons"]
-when_omitted:
-  kind: value
-  value: "1.0"
 ---
 
 A [`CanOccupyFire=yes`](/keys/canoccupyfire/) structure takes the delay of the weapon it fires, divides it by the number of soldiers inside, and then divides the result by this value. A value above `1.0` makes every garrison fire faster.

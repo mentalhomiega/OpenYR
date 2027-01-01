@@ -15,6 +15,7 @@
 #include <vector>
 
 class AbstractClass;
+class BulletTypeClass;
 class CCINIClass;
 class CellClass;
 class HouseClass;
@@ -48,6 +49,12 @@ std::vector<int> Get_Switch_List(CCINIClass const & ini, char const * section, c
 // Reads the weight lists of a family of keys such as SW.Next.RandomWeights and SW.Next.RandomWeights%d, one list for each
 // roll.
 std::vector<std::vector<int>> Get_Random_Weights(CCINIClass const & ini, char const * section, char const * entry, char const * format, std::vector<std::vector<int>> const & fallback);
+
+// Whether the object moves below the ground, where only a projectile with AU reaches it.
+bool Is_Tunneling(AbstractClass const * target);
+
+// Whether the object is in the air and the projectile has AA, or below the ground and the projectile has AU.
+bool Is_Shot_At_Layer(BulletTypeClass const & projectile, TechnoClass const & target);
 
 // Whether an affected-target list allows a cell, judged by its land type and whether an object stands on it. A bridge
 // over water counts as land unless bridge_is_land is cleared.

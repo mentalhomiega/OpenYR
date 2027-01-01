@@ -160,3 +160,18 @@ void AnimClass::Create_Unit(void)
 	unit->Assign_Mission(mission);
 	AUTOTEST_LOG("createunit %s owner %s at %d,%d facing %d mission %d\n", rules.Type->Name(), owner->Class->Name(), cell.X, cell.Y, (int)unit->PrimaryFacing.Current().As_Dir256(), (int)mission);
 }
+
+
+/// <summary>
+/// The house that colors an animation with CreateUnit.RemapAnim (Phobos), or null when it keeps its own palette. A house
+/// that has lost colors none.
+/// </summary>
+HouseClass const * AnimClass::Remap_Owner(void) const
+{
+	// A random owner is picked as the object is made, so its color is not known before.
+	if (Class->CreateUnit.Type == NULL || !Class->CreateUnit.IsRemapAnim || Class->CreateUnit.Owner == AnimTypeClass::MAKE_OWNER_RANDOM) {
+		return(NULL);
+	}
+	HouseClass const * const owner = Pick_Owner(*this, Class->CreateUnit);
+	return(owner != NULL && !owner->IsDefeated ? owner : NULL);
+}

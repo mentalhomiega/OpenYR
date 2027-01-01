@@ -1,6 +1,6 @@
 ---
 title: Name missing samples in the debug log
-category: enhancement
+category: feature
 release: 0.2.0
 targets:
 - type: format

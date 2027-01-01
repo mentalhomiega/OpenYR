@@ -2,6 +2,39 @@
 title: Weapon choice, ammunition and overload
 summary: "Phobos keys for the choice between two weapons, bursts, gattling weapons, reload times and overloaded mind controllers."
 category: weapons-projectiles
+keys:
+  - AllowWeaponSelectAgainstWalls
+  - Wall
+  - NoSecondaryWeaponFallback
+  - NoSecondaryWeaponFallback.AllowAA
+  - RecountBurst
+  - BerzerkTargeting
+  - RateDown.Delay
+  - RateDown.Reset
+  - RateDown.Cover.Value
+  - RateDown
+  - RateDown.Cover.AmmoBelow
+  - NoRearm.UnderEMP
+  - NoRearm.Temporal
+  - NoReload.UnderEMP
+  - NoReload.Temporal
+  - VeteranReload
+  - VeteranAbilities
+  - EliteAbilities
+  - VeteranEmptyReload
+  - EmptyReload
+  - VeteranRange
+  - Ammo.Shared
+  - Ammo.Shared.Group
+  - InfiniteMindControl
+  - Overload.Count
+  - Overload.Damage
+  - Overload.Frames
+  - Overload.DeathSound
+  - MasterMindOverloadDeathSound
+  - Overload.ParticleSys
+  - DefaultSparkSystem
+  - Overload.ParticleSysCount
 related:
   - type: system
     id: weapon-firing

@@ -1,0 +1,40 @@
+; Deploy.NoPassenger, Deploy.NoTiberium, KeepTargetOnMove.Weapon, KeepTargetOnMove.NoMorePursuit,
+; and VoiceEliteWeapon<n>Attack (Phobos), with the rules of phobos-unit-keys-proof.ini.
+; Expected: the HTK, with a soldier aboard, puts it out at its
+;   first deploy order and deploys at its second. The HARV with ore does not deploy. The LTNK, driven out of the 3 cells of its
+;   second weapon, has no target at 420, and the TNKD, whose pursuit is not over, goes back to shoot. The elite APOC answers with GIAttackCommand and not with the voice of its rookie.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-unit-keys-proof.txt -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST   (where|scatter|load|attackvoice)|Deploy: |Exception"
+0 rules phobos-unit-keys-proof.ini
+30 reveal
+50 own HTK 64 40
+52 embark HTK E1
+60 select HTK
+60 own HARV 70 40
+61 command DeployObject
+62 load HARV
+65 select HARV
+66 command DeployObject
+110 where HARV
+116 scatter HARV -1 -1 1
+120 where E1
+130 select HTK
+131 command DeployObject
+210 own LTNK 60 44
+211 own TNKD 60 50
+212 enemy GAPOWR 64 44
+213 enemy GAPOWR 64 50
+230 strike LTNK 64 44
+231 strike TNKD 64 50
+300 move LTNK 56 44
+301 move TNKD 61 52
+320 where LTNK
+320 where TNKD
+420 where LTNK
+420 where TNKD
+520 where LTNK
+520 where TNKD
+601 own APOC 76 56
+602 elite APOC
+602 enemy HTNK 82 56
+603 attackvoice APOC 82 56
+640 quit

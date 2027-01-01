@@ -82,6 +82,10 @@ PATTERN_SCOPES = [
     ("Image", "art.ini", "@image", ["AircraftType", "InfantryType", "UnitType"], "string"),
     # PhobosBuildingKeys::Read: a facing for each dock, up to NumberOfDocks.
     ("AircraftDockingDir{0-}", "rules.ini", "*", ["BuildingType"], "integer"),
+    # Keys of Phobos that change nothing here for any value: docs/research/phobos-not-needed.md says why.
+    ("AutoDeath.PlayerMoneyLessThan", "rules.ini", "*", TECHNO_KINDS, "integer"),
+    ("AutoDeath.PlayerMoneyMoreThan", "rules.ini", "*", TECHNO_KINDS, "integer"),
+    ("CenterPauseMenuBackground", "ui.ini", "Sidebar", ["UI controls"], "boolean"),
     # TechnoTypeClass::Read_Insignia_INI: a key for each rank.
     ("Insignia.Rookie", "rules.ini", "*", TECHNO_KINDS, "string"),
     ("Insignia.Veteran", "rules.ini", "*", TECHNO_KINDS, "string"),
@@ -176,6 +180,14 @@ def section_field(section):
     return "@" + str(section.get("source") or kind)
 
 
+def kinds_of(place):
+    """The object kinds of a scope, with TechnoType as the four kinds that the checker finds in the rules lists."""
+    kinds = []
+    for kind in place.get("applies_to") or []:
+        kinds.extend(TECHNO_KINDS if kind == "TechnoType" else [kind])
+    return kinds
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--keys", type=Path, default=ROOT / "manual/data/ini-keys.yaml")
@@ -197,7 +209,7 @@ def main():
                         catalog[name]["key"],
                         place["file"],
                         section,
-                        ",".join(place.get("applies_to") or []),
+                        ",".join(kinds_of(place)),
                         place.get("value_type") or "",
                     ]
                     if any("\t" in field or "\n" in field for field in fields):

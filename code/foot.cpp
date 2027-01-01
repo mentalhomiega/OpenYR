@@ -2118,6 +2118,9 @@ void FootClass::Approach_Target(void)
 
 			// A CloseRange object lifts itself off the map while its destination zone is tested, so that it does not block its own spot.
 			auto clear_to_move = [&](Cell const & cell) -> bool {
+				if (Flies_Over_Cells()) {
+					return(true);
+				}
 				if (TClass->IsCloseRange) {
 					Mark(MARK_UP);
 				}
@@ -3114,6 +3117,11 @@ int Planned_Unit_Count(HouseClass const * house)
 			count++;
 		}
 	}
+	for (int index = 0; index < Buildings.Count(); index++) {
+		if (Buildings[index]->House == house && Buildings[index]->Plan.Orders.Count() > 0) {
+			count++;
+		}
+	}
 	return(count);
 }
 
@@ -3148,25 +3156,25 @@ namespace {
 	{
 		return(foot.IsActive && !foot.IsInLimbo && foot.Strength > 0);
 	}
+}
 
 
-	/// <summary>
-	/// Checks that the object target and the object destination of a planned order are still alive,
-	/// as EventClass::Execute requires for a mega mission. A cell is always valid.
-	/// </summary>
-	bool Planned_Order_Objects_Live(PlannedOrderClass const & order)
-	{
-		xTargetClass const * targets[] = {&order.Target, &order.Destination};
-		for (xTargetClass const * target : targets) {
-			if (target->Is_Valid()) {
-				ObjectClass * object = target->As_Object();
-				if (object != NULL && (!object->IsActive || object->Strength == 0 || object->IsInLimbo)) {
-					return(false);
-				}
+/// <summary>
+/// Checks that the object target and the object destination of a planned order are still alive,
+/// as EventClass::Execute requires for a mega mission. A cell is always valid.
+/// </summary>
+bool Planned_Order_Objects_Live(PlannedOrderClass const & order)
+{
+	xTargetClass const * targets[] = {&order.Target, &order.Destination};
+	for (xTargetClass const * target : targets) {
+		if (target->Is_Valid()) {
+			ObjectClass * object = target->As_Object();
+			if (object != NULL && (!object->IsActive || object->Strength == 0 || object->IsInLimbo)) {
+				return(false);
 			}
 		}
-		return(true);
 	}
+	return(true);
 }
 
 
@@ -3456,6 +3464,12 @@ void Planned_Orders_Commit(HouseClass const * house)
 		FootClass * foot = Feet[index];
 		if (foot->House == house) {
 			foot->Start_Planned_Orders();
+		}
+	}
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass * building = Buildings[index];
+		if (building->House == house && building->Plan.Orders.Count() > 0) {
+			building->Plan.IsRunning = true;
 		}
 	}
 }
@@ -6783,4 +6797,30 @@ void Read_Placed_Foot_Fields(FootClass * foot, int & strength, Coord & coord, Di
 	if (token != NULL) {
 		foot->Group = atoi(token);
 	}
+}
+
+
+/// <summary>
+/// Whether a move that is not over keeps the next order waiting. With ReadyToNextMission.MovingCheck=no it holds up only
+/// an unload order, and a computer player's unit that is entering, capturing or sabotaging something.
+/// Adapted from Phobos (GPL-3.0).
+/// </summary>
+bool FootClass::Is_Order_Held_By_Move(void) const
+{
+	if (!Rule->PhobosKeys.Is_Ready_Moving_Checked() && MissionQueue != MISSION_UNLOAD) {
+		bool const is_going_in = CurrentMission == MISSION_ENTER || CurrentMission == MISSION_CAPTURE || CurrentMission == MISSION_EATEN || CurrentMission == MISSION_SABOTAGE;
+		if (House->Is_Human_Player() || !is_going_in) {
+			return(false);
+		}
+	}
+	return(Locomotion->Is_Moving_Now());
+}
+
+
+/// <summary>
+/// Whether BalloonHoverPathingFix (Phobos) lets the unit pass over any cell, whatever stands there.
+/// </summary>
+bool FootClass::Flies_Over_Cells(void) const
+{
+	return(Rule->PhobosKeys.IsBalloonHoverPathingFixed && TClass->IsBalloonHover && In_Air());
 }

@@ -5,7 +5,7 @@ summary: "Whether the mod is written for Phobos, so that what Phobos changes wit
 see_also: ["system:phobos-general-keys"]
 when_omitted:
   kind: computed
-  value: "yes when the rules declare any type in a Phobos list such as [ShieldTypes] or [DigitalDisplayTypes], otherwise no"
+  note: "Yes when the rules declare any type in a Phobos list such as [ShieldTypes] or [DigitalDisplayTypes], otherwise no."
 ---
 
 Phobos changes some behavior without a key of its own. With `PhobosRules=no`, or without a Phobos list of types, the game keeps the behavior of Yuri's Revenge and Ares there. Keys that a mod sets work either way.

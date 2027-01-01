@@ -32,6 +32,7 @@
 
 #pragma once
 
+#include "buildingplan.h"
 #include "builtype.h"
 #include "engineerrules.h"
 #include "rect.h"
@@ -167,6 +168,9 @@ class BuildingClass : public TechnoClass
 
 		// What the Phobos keys of its type have to remember for this structure.
 		PhobosBuildingState PhobosState;
+
+		// The attack orders given in planning mode (BuildingWaypoints, Phobos).
+		BuildingPlan Plan;
 
 		// Is the structure being placed by the map's own list? Not saved, as it holds only while the map is read.
 		bool IsReadFromMap = false;
@@ -820,6 +824,7 @@ class BuildingClass : public TechnoClass
 
 		virtual bool Ready_To_Commence(void) override;
 		virtual int Do_MISSION_UNLOAD(void) override;
+		bool Takes_Entrants_At_Once(void) const;
 		virtual int Do_MISSION_REPAIR(void) override;
 		virtual int Do_MISSION_ATTACK(void) override;
 		virtual int Do_MISSION_HARVEST(void) override;

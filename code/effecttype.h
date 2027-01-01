@@ -80,6 +80,7 @@ class EffectTypeClass
 		unsigned DiscardOnReceivedDamageHouses = PhobosRules::HOUSE_ALL;
 		bool IsDiscardOnOwnerChangeHumanToComputer = true;
 		bool IsDiscardOnOwnerChangeComputerToHuman = true;
+		bool IsDiscardOnOwnerChangeRevertIgnored = false;
 		// MissionType values; DiscardOnAIMissions serves objects of a house no player controls, when set.
 		std::vector<int> DiscardOnMissions;
 		std::vector<int> DiscardOnAIMissions;

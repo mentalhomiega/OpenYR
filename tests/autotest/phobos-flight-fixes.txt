@@ -1,0 +1,75 @@
+; Vertical.AircraftFix, Arcing.AllowElevationInaccuracy, ProjectileRange.ApplyModifiers and MissileSpawnAttackCell (Phobos), with the rules of
+; phobos-flight-fixes.ini.
+; Expected: the bomb of the ORCA falls with its x and y unchanged and bursts below the place it was dropped. The HTNK fires up at a plateau and its shell
+;   bursts within half a cell of the E2 at 64,36. The shot of the LTNK, with a ProjectileRange of 3 cells and an effect that doubles its range, bursts 6
+;   cells away. "missile sent to" names the centre of the cell of the E1, not the spot the soldier stands on.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-flight-fixes.txt -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST   (bulletrange|where)|SHOTTRACE|AUTOTEST fire frame|missile sent to|Exception"
+0 rules phobos-flight-fixes.ini
+30 reveal
+31 shotlog 1
+35 raise 63 35 4 4 2
+40 own HTNK 56 36
+41 neutral E2 64 36
+50 strike HTNK 64 36
+140 stop HTNK
+150 own LTNK 60 56
+151 neutral GAPILL 68 56
+155 strike LTNK 68 56
+160 bulletrange
+164 bulletrange
+168 bulletrange
+172 bulletrange
+176 bulletrange
+180 bulletrange
+184 bulletrange
+188 bulletrange
+192 bulletrange
+196 bulletrange
+240 own ORCA 60 70
+250 neutral GAPILL 72 70
+255 strike ORCA 72 70
+300 bulletrange
+303 bulletrange
+306 bulletrange
+309 bulletrange
+312 bulletrange
+315 bulletrange
+318 bulletrange
+321 bulletrange
+324 bulletrange
+327 bulletrange
+330 bulletrange
+333 bulletrange
+336 bulletrange
+339 bulletrange
+342 bulletrange
+345 bulletrange
+348 bulletrange
+351 bulletrange
+354 bulletrange
+357 bulletrange
+360 bulletrange
+363 bulletrange
+366 bulletrange
+369 bulletrange
+372 bulletrange
+375 bulletrange
+378 bulletrange
+381 bulletrange
+384 bulletrange
+387 bulletrange
+390 bulletrange
+393 bulletrange
+396 bulletrange
+399 bulletrange
+402 bulletrange
+405 bulletrange
+408 bulletrange
+411 bulletrange
+414 bulletrange
+417 bulletrange
+430 own V3 60 30
+431 face 64 60 30
+432 neutral E1 70 30
+440 strike V3 70 30
+600 quit

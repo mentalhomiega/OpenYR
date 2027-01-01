@@ -61,7 +61,7 @@ class PhobosEffectsClass
 		void Note_Fired(void);
 		// The object took damage from that house, for DiscardOn=receiveddamage.
 		void Note_Damaged(TechnoClass const * owner, HouseClass const * source_house);
-		void Note_Owner_Change(bool was_human, bool is_human);
+		void Note_Owner_Change(TechnoClass const * owner, bool was_human, bool is_human);
 		// The object has a new owner: attaches its country's effects with AttachEffect.AttachOnOwnerChange.
 		void Owner_Changed(TechnoClass * owner);
 

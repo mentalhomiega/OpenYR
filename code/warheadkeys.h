@@ -82,10 +82,12 @@ struct WarheadGeneralDefaults
 		visit("Debris.Conventional", self.IsDebrisConventional);
 		visit("ShakeIsLocal", self.IsShakeLocal);
 		visit("MindControl.ThreatDelay", self.ThreatDelay);
+		visit("ApplyModifiersOnNegativeDamage", self.IsHealingModified);
 	}
 
 	bool IsFirerHurt = false;
 	int ThreatDelay = 0;
+	bool IsHealingModified = false;
 	bool IsAnimWithoutDamage = false;
 	// Without the key a hit on a ship shows an explosion, as in gamemd.
 	bool IsShipsIgnored = false;
@@ -174,7 +176,11 @@ struct WarheadKeys
 		visit("Rocker.AmplitudeOverride", self.RockerAmplitudeOverride);
 		visit("Nonprovocative", self.IsNonprovocative);
 		visit("AirstrikeTargets", self.AirstrikeTargets);
+		visit("ApplyModifiersOnNegativeDamage", self.IsHealingModified);
 	}
+
+	// Do Verses and the falloff with distance count for negative damage?
+	std::optional<bool> IsHealingModified;
 
 	// Which objects a blast reaches.
 	bool IsAffectsAir = true;

@@ -2,6 +2,28 @@
 title: Search for targets
 summary: "Phobos keys for which targets an object prefers, how far it looks and how often."
 category: combat-targeting
+keys:
+  - ExtraThreat.IsThreat
+  - ExtraThreat.InRange
+  - ExtraThreatCoefficient.InRangeDistance
+  - ExtraThreatCoefficient.Facing
+  - ExtraThreatCoefficient.DistanceToLastTarget
+  - AlwaysConsideredThreat
+  - AreaGuardRange
+  - GuardRange
+  - MaxGuardRange
+  - TargetZoneScanType
+  - DisableOveroptimizationInTargeting
+  - PlayerNormalTargetingDelay
+  - AINormalTargetingDelay
+  - NormalTargetingDelay
+  - PlayerGuardAreaTargetingDelay
+  - AIGuardAreaTargetingDelay
+  - GuardAreaTargetingDelay
+  - DistributeTargetingFrame
+  - DistributeTargetingFrame.AIOnly
+  - AutoTargetOwnPosition
+  - AutoTargetOwnPosition.Self
 related:
   - type: system
     id: target-selection

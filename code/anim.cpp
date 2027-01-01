@@ -1514,6 +1514,9 @@ ConvertClass * AnimClass::Draw_Converter(void) const
 	if (AlternativeDrawer != NULL) {
 		return(AlternativeDrawer);
 	}
+	if (HouseClass const * const owner = Remap_Owner()) {
+		return(ColorSchemes[House_Display_Scheme(owner)]->Converter);
+	}
 	ConvertClass * drawer = Custom_Palette_Drawer(Class->CustomPalette);
 	if (drawer == NULL) {
 		// With AltPalette.ApplyLighting the colours are those of the owner (Phobos).

@@ -13,6 +13,7 @@
 
 #include "builtype.h"
 #include "building.h"
+#include "bullettype.h"
 #include "ccini.h"
 #include "cell.h"
 #include "dbgprint.h"
@@ -209,6 +210,19 @@ bool Phobos_Target_Allowed(AbstractClass const * target, HouseClass const * fire
 		}
 	}
 	return(true);
+}
+
+
+bool Is_Tunneling(AbstractClass const * target)
+{
+	TechnoClass const * const techno = target != NULL ? target->As_TechnoClass() : NULL;
+	return(techno != NULL && techno->In_Which_Layer() == LAYER_UNDERGROUND);
+}
+
+
+bool Is_Shot_At_Layer(BulletTypeClass const & projectile, TechnoClass const & target)
+{
+	return(target.In_Air() ? projectile.IsAntiAircraft : projectile.Keys.IsAntiUnderground && Is_Tunneling(&target));
 }
 
 

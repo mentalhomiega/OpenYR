@@ -1,6 +1,6 @@
 ; The Phobos keys of a drop pod: pods without them, then pods with phobos-drop-pods.ini.
 ; Expected: Without the keys no V3TRAIL plays at 75 and the soldiers stand on the ground at 300. With them four TWLT070 play at 442 where the pods come in,
-;   16 V3TRAIL at 450, and the picture at 460 shows TWLT070 in place of the pods. The landing weapon hits the Rhino.
+;   16 V3TRAIL at 450 that follow their pods ("objectattached 1", DropPod.Trailer.Attached), and the picture at 460 shows TWLT070 in place of the pods. The landing weapon hits the Rhino.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-drop-pods.txt -Mods src-agent150/tests/autotest/ares-droppod-general -Seconds 60 -Uncapped -ShotDir <dir> -Width 1024 -Height 768 -Filter "AUTOTEST *(frame|sample|liveanim|where)|Exception"
 30 command CenterBase
 35 reveal

@@ -5,7 +5,7 @@ release: 0.2.0
 targets:
 - type: system
   id: phobos-general-keys
-  effect: added
+  effect: changed
 credit: [MentalHomiega]
 ---
 

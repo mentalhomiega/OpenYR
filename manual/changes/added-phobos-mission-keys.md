@@ -24,10 +24,6 @@ targets:
 - type: key
   id: SkipMapSelect
   effect: changed
-- type: key
-  id: MCVRedeploys
-  scope: scenario
-  effect: added
 credit: [MentalHomiega]
 ---
 

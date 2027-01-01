@@ -11362,6 +11362,13 @@ void HouseClass::Recalc_Power_Drain(void)
 	Power += std::max(AuxiliaryPower, 0);
 	Drain -= std::min(AuxiliaryPower, 0);
 
+	// EnablePowerSurplus (Phobos). Without it the house keeps no surplus, as in gamemd.
+	if (Rule->PhobosKeys.IsPowerSurplusEnabled) {
+		int const scale = Rule->PhobosKeys.PowerSurplusScale;
+		PowerSurplus = scale > 0 ? (int)(Rule->PowerSurplus * (Drain / (double)scale)) : Rule->PowerSurplus;
+		AUTOTEST_LOG("power surplus %s drain %d surplus %d\n", Class->Name(), Drain, PowerSurplus);
+	}
+
 	Adjust_House_Power(this);
 	Recalc_House_Factories(this);
 

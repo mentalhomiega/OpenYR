@@ -2,6 +2,20 @@
 title: Trees and ore
 summary: "Phobos keys for what trees do when hurt, destroyed, driven over or built on, for the ore they drop, and for ore on slopes."
 category: maps-scenarios
+keys:
+  - SpawnsTiberium
+  - TiberiumToSpawn
+  - ConditionYellow
+  - DestroyAnim
+  - IsPassable
+  - Terrain.IsPassable
+  - Terrain.CanBeBuiltOn
+  - Tibtree.IsPassable
+  - Tibtree.CanBeBuiltOn
+  - NewINIFormat
+  - ZAdjust
+  - Palette
+  - Tiberium
 related:
   - type: system
     id: tiberium

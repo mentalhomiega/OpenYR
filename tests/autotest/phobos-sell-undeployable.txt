@@ -1,0 +1,17 @@
+; UndeploysInto.Sellable (Phobos), with the rules of phobos-sell-undeployable.ini. Both structures undeploy into a tank. The GAPILL has the key.
+; Expected: the sale of the GAPILL leaves no tank and pays its price, and the sale of the NALASR leaves an HTNK.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-sell-undeployable.txt -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST   where|AUTOTEST   house.*Americans|AUTOTEST credits|Exception"
+0 rules phobos-sell-undeployable.ini
+30 reveal
+40 own GAPILL 60 44
+41 own NALASR 68 44
+50 credits 1000
+60 sell 60 44
+160 houses
+160 where GAPILL
+160 where HTNK
+170 sell 68 44
+270 houses
+270 where NALASR
+270 where HTNK
+280 quit

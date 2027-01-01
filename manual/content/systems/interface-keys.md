@@ -2,6 +2,10 @@
 title: Interface keys from Phobos
 summary: "Phobos keys for tooltips, sidebar counters, timers, structure placement, selection, commands and mission texts."
 category: interface-controls
+keys:
+  - WarheadParticleAlphaImageIsLightFlash
+  - LightFlashAlphaImageDetailLevel
+  - Particle.AlphaImageIsLightFlash
 related:
   - type: system
     id: sidebar

@@ -3,6 +3,9 @@ title: Projectile flight and impact
 summary: "Steps every projectile along one of two flight models each frame and settles where, and how many times, it detonates."
 category: weapons-projectiles
 keys:
+  - ProjectileRange.ApplyModifiers
+  - Vertical.AircraftFix
+  - Arcing.AllowElevationInaccuracy
   - AA
   - Acceleration
   - Airburst
@@ -344,3 +347,9 @@ These seven settings keep their defaults, or the values an earlier file gave the
 :::danger[Give every voxel projectile an `Image=` in every rules file]
 The voxel model is loaded after the image name has been cleared, so the load fails, and a failed voxel load discards any model the projectile already had. The projectile stays [`Voxel=yes`](/keys/voxel/) with no model behind it. The game crashes the first time it draws such a projectile, which happens once the projectile is on screen, not under fog, and not [`Inviso=yes`](/keys/inviso/).
 :::
+
+## Phobos keys
+
+An arcing shot at higher or lower ground misses by a little, as in Yuri's Revenge. `Arcing.AllowElevationInaccuracy=no` on the projectile, or in `[CombatDamage]` for all, corrects the throw.
+
+A `Vertical` projectile of an aircraft takes the speed of the aircraft. With `Vertical.AircraftFix=yes` it drops straight down. `ProjectileRange.ApplyModifiers=yes` makes range bonuses of the firer count for `ProjectileRange`. Both are on for rules written for Phobos.

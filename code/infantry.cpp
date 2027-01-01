@@ -2213,6 +2213,10 @@ MoveType InfantryClass::Can_Enter_Cell(CellClass const * cellptr, FacingType dir
 	*/
 	//if ((unsigned)cell >= MAP_CELL_TOTAL) return(MOVE_NO);
 
+	if (Flies_Over_Cells()) {
+		return(MOVE_OK);
+	}
+
 	bool isbridge = cellptr->IsUnderBridge && (cell_height == -1 || abs(cell_height - cellptr->Height) > 1);
 	TubeClass *tube = cellptr->Get_Tunnel();
 
@@ -3532,7 +3536,7 @@ BulletClass * InfantryClass::Fire_At(AbstractClass * target, int which)
 	IsFiring = false;
 
 	BulletClass * bullet = BASECLASS::Fire_At(target, which);
-	if (bullet != NULL && TClass->MaxAmmo > 0 && Ammo < TClass->MaxAmmo && !TClass->IsManualReload && Rounds_Per_Shot(Get_Class_Weapon_Data(which)->Weapon) != 0) {
+	if (bullet != NULL && TClass->MaxAmmo > 0 && Ammo < TClass->MaxAmmo && (!TClass->IsManualReload || (Transporter != NULL && Reloads_In_Transport(*TClass))) && Rounds_Per_Shot(Get_Class_Weapon_Data(which)->Weapon) != 0) {
 		Start_Reloading();
 	}
 	if (bullet != NULL && !IsInLimbo) {
@@ -5494,7 +5498,7 @@ bool InfantryClass::Ready_To_Commence(void)
 {
 	if (CurrentMission != MISSION_STICKY && CurrentMission != MISSION_RESCUE) {
 		if (!IsFiring && !IsFalling) {
-			if (Locomotion->Is_Moving_Now() && Mission != MISSION_GUARD && Mission != MISSION_HUNT && (Mission != MISSION_ATTACK || TarCom)) {
+			if (Is_Order_Held_By_Move() && Mission != MISSION_GUARD && Mission != MISSION_HUNT && (Mission != MISSION_ATTACK || TarCom)) {
 				return(false);
 			}
 			if (Doing == DO_NOTHING || InfantryClass::MasterDoControls[Doing].Interrupt) {

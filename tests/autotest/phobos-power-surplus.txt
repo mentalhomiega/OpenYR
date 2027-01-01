@@ -1,0 +1,10 @@
+; EnablePowerSurplus and PowerSurplus.ScaleToDrainAmount of [AI] (Phobos), with the rules of phobos-power-surplus.ini.
+; Expected: "power surplus" lines of the computer's house whose number is 60 times the drain of the house divided by 50.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-power-surplus.txt -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST power surplus|AUTOTEST   powerreadout|Exception"
+0 rules phobos-power-surplus.ini
+30 spawn GAPOWR 60 44
+40 spawn TESLA 66 44
+50 powerreadout TESLA
+60 spawn TESLA 70 44
+90 powerreadout TESLA
+100 quit

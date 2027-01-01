@@ -34,6 +34,7 @@
 
 #include "ftimer.h"
 #include "iloco.h"
+#include "plannedorder.h"
 #include "team.h"
 #include "techno.h"
 
@@ -44,45 +45,6 @@ class UnitClass;
 class BuildingClass;
 class WaypointClass;
 struct PathStruct;
-
-
-/*
- * One planned order: the mission a unit carries out when its turn in the plan comes.
- */
-struct PlannedOrderClass
-{
-	MissionType Mission;
-	xTargetClass Target;
-	xTargetClass Destination;
-
-	template<typename S>
-	void Serialize(S & stream)
-	{
-		stream.Serialize(Mission);
-		stream.Serialize(Target);
-		stream.Serialize(Destination);
-	}
-
-	// The place the order sends the unit to, where the overlay draws its node: the destination, or else the target.
-	xTargetClass const & Place(void) const { return(Destination.Is_Valid() ? Destination : Target); }
-};
-
-// The most orders a unit's plan holds. gamemd's planning node refuses the order after the sixteenth (PlanningNodeClass::ProcessCommand, 0x638120).
-inline constexpr int PLANNED_ORDER_LIMIT = 16;
-
-// The most units of one house that may hold a plan (PlanningNodeClass::CanCreatePlanningNode, 0x639130).
-inline constexpr int PLANNED_UNIT_LIMIT = 128;
-
-// Why a unit cannot take another planned order. PLANNED_ORDER_OPEN means it can.
-enum PlannedOrderBlock
-{
-	PLANNED_ORDER_OPEN,
-	PLANNED_ORDER_AFTER_TERMINAL,	// The last order ends the path: enter, capture or eaten.
-	PLANNED_ORDER_AFTER_CONTINUAL,	// The last order never completes: attack or guard area at a cell, or guard area with no target.
-	PLANNED_ORDER_NODE_FULL,		// The unit already holds PLANNED_ORDER_LIMIT orders.
-	PLANNED_ORDER_HOUSE_FULL,		// The house already holds PLANNED_UNIT_LIMIT units with plans.
-	PLANNED_ORDER_AFTER_LOOP,		// The plan is a closed loop, which no order may follow.
-};
 
 
 /****************************************************************************
@@ -763,6 +725,8 @@ class FootClass : public TechnoClass
 		int Speed_With(int top_speed, double throttle) const;
 		void Start_Crash_Spin(void);
 		virtual void Approach_Target(void);
+		bool Is_Order_Held_By_Move(void) const;
+		bool Flies_Over_Cells(void) const;
 		// The walking locomotor calls this when a walk ends with no destination left (vt_entry_54C).
 		virtual void Walk_Ended(void) {}
 		virtual void Fixup_Path(PathStruct *) {};
@@ -825,6 +789,9 @@ void Planned_Orders_Commit(HouseClass const * house);
 
 // Tells whether a mission ends its waypoint path, so no order may follow it (PlanningNodeClass::ProcessCommand, 0x638380).
 bool Planned_Order_Is_Terminal(MissionType mission);
+
+// Whether the objects an order names are still alive.
+bool Planned_Order_Objects_Live(PlannedOrderClass const & order);
 
 // Tells whether a mission never completes at its target, so no order may follow it (FUN_00638C40, 0x638C40).
 bool Planned_Order_Is_Continual(MissionType mission, xTargetClass const & target);

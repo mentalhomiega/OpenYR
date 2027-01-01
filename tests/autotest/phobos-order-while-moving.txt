@@ -1,0 +1,19 @@
+; ReadyToNextMission.MovingCheck and BalloonHoverPathingFix (Phobos), with the rules of phobos-order-while-moving.ini.
+; Expected: the HTNK, in the middle of a drive, has the mission Area Guard at 71, one frame after the order. An engine that waits for the move would show it
+;   with Move until it stops. Every cell of the box around the ZEP is '+', with the water, the cliffs and the structures on it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-order-while-moving.txt -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST   (where|givemission|entergrid|airborne)|AUTOTEST    *[+.#]|Exception"
+0 rules phobos-order-while-moving.ini
+30 reveal
+40 own HTNK 60 44
+41 own ZEP 70 60
+42 own GAPOWR 74 60
+50 move HTNK 90 44
+70 where HTNK
+70 givemission HTNK Area_Guard
+71 where HTNK
+72 where HTNK
+80 where HTNK
+100 move ZEP 72 62
+200 airborne ZEP
+200 entergrid ZEP 64 52 84 72
+210 quit

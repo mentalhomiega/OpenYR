@@ -165,6 +165,7 @@
 #include "overtype.h"
 #include "partsys.h"
 #include "phobosobject.h"
+#include "phobosrules.h"
 #include "phobostarget.h"
 #include "phobostechno.h"
 #include "phobosupkeep.h"
@@ -1960,6 +1961,8 @@ void BuildingClass::AI(void)
 	if (PrismStage != PRISM_IDLE) {
 		Prism_AI();
 	}
+
+	Plan.Process(*this);
 
 	Update_Service_State();
 
@@ -6414,9 +6417,13 @@ int BuildingClass::Do_MISSION_CONSTRUCTION(void)
 /// </summary>
 bool BuildingClass::Packs_Up_On_Sale(void) const
 {
-	return(Class->UndeploysInto != NULL &&
-		(!Class->IsConstructionYard ||
-		(ArchiveTarget != NULL && Can_Redeploy_Yard(*this))));
+	if (Class->UndeploysInto == NULL) {
+		return(false);
+	}
+	if (Class->IsConstructionYard) {
+		return(ArchiveTarget != NULL && Can_Redeploy_Yard(*this));
+	}
+	return(!Class->PhobosKeys.IsSoldUndeployed || ArchiveTarget != NULL);
 }
 
 
@@ -6729,7 +6736,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 				Assign_Target(NULL);
 				if (IsOwnedByPlayer && !Class->TechnoKeys->EvaSold.empty()) {
 					if (Class->UndeploysInto == NULL || ArchiveTarget == NULL) Speak_Eva(Class->TechnoKeys->EvaSold.c_str());
-				} else if (IsOwnedByPlayer && Class->UndeploysInto == NULL) {
+				} else if (IsOwnedByPlayer && (Class->UndeploysInto == NULL || (Class->PhobosKeys.IsSoldUndeployed && !undeploys))) {
 					Speak(VOX_STRUCTURE_SOLD);
 				}
 
@@ -7878,6 +7885,7 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 						}
 
 						velocity.Set_Pitch(pitch);
+						Straighten_Arc(*bullet->Class, weap->IsLobber, disp, velocity);
 
 						if (valid && bullet->Unlimbo(ucoord, velocity)) {
 							// The launched shell takes no AI tick here, as gamemd's BuildingClass::Mission_Missile (0x44C980) does not update it.
@@ -8162,6 +8170,16 @@ DirType BuildingClass::Fire_Direction(void) const
  * HISTORY:                                                                                    *
  *   07/29/1995 JLB : Created.                                                                 *
  *=============================================================================================*/
+/// <summary>
+/// Whether what enters the structure goes straight in, without waiting beside it first.
+/// Adapted from Phobos (GPL-3.0), its NoQueueUpToEnter.Buildings key.
+/// </summary>
+bool BuildingClass::Takes_Entrants_At_Once(void) const
+{
+	return(PhobosRules::Set_Or(Class->NoQueueUpToEnter, Rule->PhobosKeys.NoQueueUpToEnterBuildings.value_or(Rule->IsNoQueueUpToEnter)));
+}
+
+
 int BuildingClass::Do_MISSION_UNLOAD(void)
 {
 	// The soldiers go out first and the rest of the mission carries on, as in gamemd (BuildingClass::Mission_Unload, 0x44D880).
@@ -8171,7 +8189,8 @@ int BuildingClass::Do_MISSION_UNLOAD(void)
 
 	if (Holds_Absorbed()) {
 		if (Release_Passenger()) {
-			return(Current_Mission_Control().Normal_Delay());
+			bool const fallback = Rule->PhobosKeys.NoQueueUpToUnloadBuildings.value_or(Rule->IsNoQueueUpToUnload);
+			return(PhobosRules::Set_Or(Class->NoQueueUpToUnload, fallback) ? 1 : Current_Mission_Control().Normal_Delay());
 		}
 		Enter_Idle_Mode();
 		return(1);
@@ -13009,6 +13028,7 @@ void BuildingClass::Serialize(SaveStreamClass & stream)
 		stream.Serialize(IsLimboDelivered);
 		stream.Serialize(LimboID);
 		stream.Serialize(PhobosState);
+		Plan.Serialize(stream);
 		stream.Serialize(IsCrewTrapped);
 		stream.Serialize(IsTemporalPowerCut);
 	}

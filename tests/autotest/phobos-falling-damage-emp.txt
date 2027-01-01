@@ -1,0 +1,33 @@
+; FallingDownDamage.AllowEMP (Phobos), with the rules of phobos-falling-damage-emp.ini: a bridge falls under vehicles that an EM pulse has stunned.
+; Expected: the MTNK dies, as [CombatDamage] has AllowEMP=no, though FallingDownDamage would leave it half its strength. The HTNK, whose own key is yes, lives.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-falling-damage-emp.txt -Map Potomac.mmx -Seconds 120 -Uncapped -Filter "AUTOTEST *(frame|sample|where|bridgeobj|bridgehit|wait)|Exception"
+10 reveal
+20 rules phobos-falling-damage-emp.ini
+31 view 84 49
+40 grantunit MTNK 76 49
+41 grantunit HTNK 76 50
+42 grantunit GHOST 76 48
+50 move MTNK 84 49
+51 move HTNK 84 50
+52 move GHOST 84 48
+100 waitcell MTNK 84 49 0 1000
+101 waitcell HTNK 84 50 1 1000
+102 waitcell GHOST 84 48 0 1000
+199 sample MTNK 4
+200 bridgeobj MTNK
+201 bridgeobj HTNK
+202 bridgeobj GHOST
+203 sample HTNK 4
+204 sample GHOST 4
+295 hit MTNK:TestStunWH 1
+296 hit HTNK:TestStunWH 1
+300 bridgehit 84 49
+302 bridgehit 84 49
+304 bridgehit 84 48
+306 bridgehit 84 48
+308 bridgehit 84 50
+310 bridgehit 84 50
+460 bridgeobj MTNK
+461 bridgeobj HTNK
+462 bridgeobj GHOST
+463 quit

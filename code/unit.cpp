@@ -5095,6 +5095,10 @@ int UnitClass::Do_MISSION_HUNT(void)
  *=============================================================================================*/
 MoveType UnitClass::Can_Enter_Cell(CellClass const * cellptr, FacingType dir, int cell_height, CellClass const *cellptr2, bool use_locomotor_enter_check) const
 {
+	if (Flies_Over_Cells()) {
+		return(MOVE_OK);
+	}
+
 	bool bridge = cellptr->IsUnderBridge && (cell_height == -1 || abs(cell_height - cellptr->Height) > 1);
 	TubeClass *tunnel = cellptr->Get_Tunnel();
 
@@ -6926,7 +6930,10 @@ bool UnitClass::Negotiate_Entry_Contact(AbstractClass *& target, BuildingClass *
 				**	toward the transport and try to establish contact at a later time.
 				*/
 				// An UnitAbsorb structure is queued up to even when free (QueueUpToEnter, gamemd UnitClass::SetDestination, 0x741970).
-				if (b->Class->IsUnitAbsorb) {
+				// NoQueueUpToEnter.Buildings (Phobos) sends the vehicle straight in.
+				if (b->Class->IsUnitAbsorb && b->Takes_Entrants_At_Once()) {
+					ArchiveTarget = NULL;
+				} else if (b->Class->IsUnitAbsorb) {
 					Set_Ref(this, NearbyObject, b);
 					ArchiveTarget = NULL;
 					target = NULL;
@@ -7771,7 +7778,7 @@ bool UnitClass::Ready_To_Commence(void)
 	}
 
 	if (MissionQueue != MISSION_ENTER) {
-		if (Locomotion->Is_Moving_Now() && HeightAGL >= 0 &&
+		if (Is_Order_Held_By_Move() && HeightAGL >= 0 &&
 			Mission != MISSION_GUARD && (Mission != MISSION_ATTACK || TarCom != NULL) && !IsMissionUnloadStandby) {
 
 			return(false);
@@ -8651,6 +8658,9 @@ int UnitClass::Simple_Deploy_AI(void)
 				// undeploy after End-2 (UnitClass::Deploy 0x739AC0, Undeploy 0x739CD0).
 				int const steps = deploying->Stages - (is_reversed ? 2 : 1);
 				SimpleDeployFrame = Frame + std::max(steps, 0) * std::max(deploying->Delay, 1);
+			} else if (Class->Unit.Deploy.IsDeployingEmpty) {
+				// Without an animation the deploying is marked all the same, so Mission_Unload does not take it for an unloading that goes on.
+				SimpleDeployFrame = Frame;
 			}
 			// As UnitClass::Deploy (0x739AC0) and Undeploy (0x739CD0).
 			Sound_Effect(IsSimpleDeployed ? Class->AuxSound2 : Class->AuxSound1, Center_Coord());

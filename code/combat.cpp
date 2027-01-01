@@ -136,7 +136,9 @@ int Modify_Damage(int damage, WarheadTypeClass const * warhead, ArmorType armor,
 	**	Negative damage (i.e., heal) is always applied full strength, but only if the heal
 	**	effect is close enough.
 	*/
-	if (damage < 0) {
+	// With ApplyModifiersOnNegativeDamage (Phobos) it is worked out as any other damage.
+	bool const is_healing = damage < 0;
+	if (is_healing && !warhead->Keys.IsHealingModified.value_or(Rule->WarheadDefault.General.IsHealingModified)) {
 		if (distance < 0x008) return(damage);
 		return(0);
 	}
@@ -154,7 +156,9 @@ int Modify_Damage(int damage, WarheadTypeClass const * warhead, ArmorType armor,
 		// Double precision matches gamemd's x87 steps; in float a distance-0 hit can lose a point.
 		damage = (int)(((double)full - (double)edge) * (spread - distance) / spread + (double)edge);
 	}
-	damage = std::max(damage, 0);
+	if (!is_healing) {
+		damage = std::max(damage, 0);
+	}
 	damage = (int)(damage * warhead->Versus(armor));
 
 	damage = std::min(damage, Rule->MaxDamage);

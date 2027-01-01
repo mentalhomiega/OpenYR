@@ -15,6 +15,12 @@ reader_exclusions:
     reason: The overlay pack fields are compressed scenario payloads, not authored scalar settings.
 
 site_exclusions:
+  - path: code/init.cpp
+    function: Prepare_Side_Roster
+    keys: [SkirmishUnlimitedColors]
+    classification: duplicate
+    canonical_key: SkirmishUnlimitedColors
+    reason: Read early so that a launch file check sees it; PhobosGlobalKeys::Read owns the key.
   - path: code/rules.cpp
     function: RulesClass::Read_Left_Out_Of_Saves
     keys: [TiberiumSpreadFix]

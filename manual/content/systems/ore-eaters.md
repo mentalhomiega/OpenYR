@@ -2,6 +2,17 @@
 title: Ore eaters
 summary: "Phobos keys for soldiers, vehicles and aircraft that turn the ore under them into credits."
 category: buildings-economy
+keys:
+  - TiberiumEater.TransDelay
+  - TiberiumEater.CashMultiplier
+  - TiberiumEater.AmountPerCell
+  - TiberiumEater.Display
+  - TiberiumEater.Display.Houses
+  - TiberiumEater.DisplayToHouse
+  - TiberiumEater.DisplayOffset
+  - TiberiumEater.Anims
+  - TiberiumEater.AnimMove
+  - TiberiumEater.UnderEMP
 related:
   - type: system
     id: tiberium

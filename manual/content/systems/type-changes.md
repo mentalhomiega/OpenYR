@@ -2,6 +2,21 @@
 title: Objects that change their type
 summary: "Phobos keys that turn a unit into another type by its ammunition, health or owner, or as it deploys, and what it keeps."
 category: units-movement
+keys:
+  - Ammo.AutoConvertType
+  - Ammo.AutoConvertMinimumAmount
+  - Ammo.AutoConvertMaximumAmount
+  - Convert.Health
+  - Convert.Health.AbovePercent
+  - Convert.Health.BelowPercent
+  - Convert.HumanToComputer
+  - Convert.ComputerToHuman
+  - Convert.Deploy
+  - Convert.Undeploy
+  - IronCurtain.KeptOnDeploy
+  - ForceShield.KeptOnDeploy
+  - Convert.ResetMindControl
+  - InitialStrength.Cloning
 related:
   - type: system
     id: capture

@@ -3,6 +3,7 @@ title: Waypoint paths
 summary: "Lets a player plot up to twelve numbered paths on the map, loop them, edit them, and send objects along them."
 category: interface-controls
 keys:
+  - BuildingWaypoints
   - MaxWaypointPathLength
   - WaypointAnimationSpeed
 related:
@@ -107,3 +108,7 @@ When another object stands on a waypoint, the follower reacts to it:
 A group sent along a path with a move or patrol order keeps its spread. Each member is sent to a separate cell around the clicked waypoint. At each later waypoint, it aims for the cell in the same position relative to that waypoint. If it cannot enter or reach that cell, or a click there would give a different order, it aims for the waypoint itself.
 
 A follower that stepped aside from an occupied waypoint keeps that step at later waypoints in the same way.
+
+## Structures
+
+With `BuildingWaypoints=yes` in `[General]` an armed structure takes attack orders in planning mode and carries them out in turn when the plan begins. A click on the ground adds no order, and its plan has no loop.

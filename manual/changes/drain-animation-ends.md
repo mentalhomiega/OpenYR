@@ -4,7 +4,7 @@ category: fix
 release: 0.2.0
 targets:
 - type: key
-  id: drainanimationtype
+  id: DrainAnimationType
   effect: changed
 credit: [MentalHomiega]
 ---

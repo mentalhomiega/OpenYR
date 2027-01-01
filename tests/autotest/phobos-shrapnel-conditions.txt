@@ -1,0 +1,19 @@
+; Shrapnel.ObeyWarheadTriggerConditions (Phobos), with the rules of phobos-shrapnel-conditions.ini. Both shots have a warhead that acts only on an
+; elite target, damage 50 and shrapnel. The HTNK fires TestObeyShot at a rookie and the APOC fires TestFreeShot, which has the key set to no.
+; Expected: the shot of the HTNK throws no shrapnel and hurts nothing: the MTNK keeps 300 of its strength. The shot of the APOC throws shrapnel, so TestShard hurts
+;   what stands around the LTNK. From 200 on the MTNK is elite, and the HTNK's shot hurts it and throws shrapnel too.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-shrapnel-conditions.txt -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST fire frame|DAMAGETRACE|AUTOTEST detonate|Exception"
+10 rules phobos-shrapnel-conditions.ini
+30 command CenterBase
+35 reveal
+40 own HTNK 54 40
+41 enemy MTNK 60 40
+42 enemy E1 61 41
+43 own APOC 54 52
+44 enemy LTNK 60 52
+45 enemy E2 61 53
+50 damagetrace *
+60 strike HTNK 60 40
+60 strike APOC 60 52
+200 rank MTNK 2
+300 quit

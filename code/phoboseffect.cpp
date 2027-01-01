@@ -30,6 +30,7 @@
 #include "phobosevent.h"
 #include "phobosobject.h"
 #include "phobostarget.h"
+#include "phobostechno.h"
 #include "rules.h"
 #include "savestream.h"
 #include "techno.h"
@@ -970,16 +971,27 @@ void PhobosEffectsClass::Owner_Changed(TechnoClass * owner)
 }
 
 
-void PhobosEffectsClass::Note_Owner_Change(bool was_human, bool is_human)
+void PhobosEffectsClass::Note_Owner_Change(TechnoClass const * owner, bool was_human, bool is_human)
 {
 	if (!Any_Active_Discard(PhobosRules::DISCARD_OWNERCHANGE)) {
 		return;
 	}
+	bool const is_revert = owner->TechnoState->IsRevertingOwner;
+	bool const is_passenger = owner->Transporter != NULL;
 	for (EffectStruct & effect : Effects) {
 		EffectTypeClass const & type = effect.Kind();
-		if ((type.DiscardOn & PhobosRules::DISCARD_OWNERCHANGE) != 0
-			&& PhobosRules::Owner_Change_Kills(type.IsDiscardOnOwnerChangeHumanToComputer, type.IsDiscardOnOwnerChangeComputerToHuman, was_human, is_human)) {
+		if ((type.DiscardOn & PhobosRules::DISCARD_OWNERCHANGE) == 0) {
+			continue;
+		}
+		if (is_revert && type.IsDiscardOnOwnerChangeRevertIgnored) {
+			effect.IsDiscardPending = false;
+			continue;
+		}
+		if (PhobosRules::Owner_Change_Kills(type.IsDiscardOnOwnerChangeHumanToComputer, type.IsDiscardOnOwnerChangeComputerToHuman, was_human, is_human)) {
 			effect.IsDiscardPending = true;
+		}
+		if (is_passenger && !is_revert) {
+			effect.IsDiscardPending = false;
 		}
 	}
 }

@@ -101,6 +101,7 @@ void WeaponKeys::Read_INI(CCINIClass const & ini, char const * section)
 	Read_Range(ini, section, "DelayedFire.Duration", DelayDuration);
 	IsDelaySkippedInTransport = ini.Get_Bool(section, "DelayedFire.SkipInTransport", IsDelaySkippedInTransport);
 	IsRecoilSuppressed = ini.Get_Bool(section, "TurretRecoil.Suppress", IsRecoilSuppressed);
+	OptionalKeys::Read(ini, section, "ProjectileRange.ApplyModifiers", ProjectileRangeModified);
 	DelayAnim = TGet_Class(ini, section, "DelayedFire.Animation", DelayAnim);
 	DelayOpenToppedAnim = TGet_Class(ini, section, "DelayedFire.OpenToppedAnimation", DelayOpenToppedAnim);
 	IsDelayAnimAttached = ini.Get_Bool(section, "DelayedFire.AnimIsAttached", IsDelayAnimAttached);
@@ -180,6 +181,7 @@ void WeaponKeys::Compute_CRC(CRCEngine & crc) const
 	Add_Range(crc, DelayDuration);
 	if (IsDelaySkippedInTransport) crc(IsDelaySkippedInTransport);
 	if (IsRecoilSuppressed) crc(IsRecoilSuppressed);
+	OptionalKeys::Add(crc, ProjectileRangeModified);
 	if (IsDelayPausingSequence) crc(IsDelayPausingSequence);
 	if (IsDelayOnFirstShotOnly) crc(IsDelayOnFirstShotOnly);
 	if (IsBurstInSequence) crc(IsBurstInSequence);
@@ -251,6 +253,7 @@ void WeaponKeys::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DelayAnimOffset);
 	stream.Serialize(IsDelaySkippedInTransport);
 	stream.Serialize(IsRecoilSuppressed);
+	stream.Serialize(ProjectileRangeModified);
 	stream.Serialize(IsDelayAnimAttached);
 	stream.Serialize(IsDelayAnimOnTurret);
 	stream.Serialize(IsDelayAnimCentered);
@@ -340,6 +343,7 @@ void WeaponDefaults::Read_Combat(CCINIClass const & ini, char const * section)
 	IsTargetingCurtainedForPlayer = ini.Get_Bool(section, "CanTarget.IronCurtained", IsTargetingCurtainedForPlayer);
 	IsTargetingCurtainedForAI = ini.Get_Bool(section, "CanTargetAI.IronCurtained", IsTargetingCurtainedForAI);
 	IsAcquiringCurtained = ini.Get_Bool(section, "AutoTarget.IronCurtained", IsAcquiringCurtained);
+	OptionalKeys::Read(ini, section, "ProjectileRange.ApplyModifiers", ProjectileRangeModified);
 }
 
 
@@ -359,6 +363,7 @@ void WeaponDefaults::Read_Audio_Visual(CCINIClass const & ini, char const * sect
 void WeaponDefaults::Serialize(SaveStreamClass & stream)
 {
 	stream.Serialize(RearmExtra);
+	stream.Serialize(ProjectileRangeModified);
 	stream.Serialize(TargetMovingRange);
 	stream.Serialize(IsTargetMovingRangeForCloseOnly);
 	stream.Serialize(FirerMovingRange);

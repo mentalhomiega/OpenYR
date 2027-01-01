@@ -2,6 +2,21 @@
 title: Launch and return of spawned aircraft
 summary: "Phobos keys for what a carrier launches, when its aircraft attack, how far they follow a target, and where they return to it."
 category: weapons-projectiles
+keys:
+  - Spawns
+  - Spawns.Queue
+  - InitialSpawnsNumber
+  - SpawnsNumber
+  - Spawner.DelayFrames
+  - Spawner.AttackImmediately
+  - Spawner.UseTurretFacing
+  - Spawner.LimitRange
+  - Spawner
+  - Spawner.ExtraLimitRange
+  - Spawner.RecycleRange
+  - Spawner.RecycleCoord
+  - Spawner.RecycleOnTurret
+  - Spawner.RecycleAnim
 related:
   - type: system
     id: spawned-aircraft
