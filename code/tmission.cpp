@@ -15,12 +15,16 @@
 
 #include "tmission.h"
 
+#include "builtype.h"
+#include "dbgprint.h"
 #include "globals.h"
 #include "houstype.h"
 #include "mission.h"
+#include "nametable.h"
 #include "_rules.h"
 #include "quarry.h"
 #include "rules.h"
+#include "strutil.h"
 #include "teamtype.h"
 
 #include "need.hh"
@@ -29,6 +33,8 @@
 #include "unload.hh"
 
 #include <cstdio>
+#include <string>
+#include <vector>
 
 #ifdef _DEBUG
 /*
@@ -209,6 +215,31 @@ static bool Move_Cell_Text_Is_Wide()
 
 
 /// <summary>
+/// The argument of a line for a kind of structure that names the structure, as Phobos lets it: 46,NAPOWR,far. The word after the name
+/// says which one of them is meant, the nearest when it is left out.
+/// </summary>
+/// <param name="tmission">The line's number. Only the lines that take a kind of structure can name it.</param>
+/// <param name="entry">The whole line.</param>
+/// <returns>The argument as a number, or 0 when the line names no structure type.</returns>
+static int Named_Building_Value(TeamMissionType tmission, char const * entry)
+{
+	static NameEntry const _modes[] = {{"low", TPROPERTY_LEAST_THREAT}, {"high", TPROPERTY_GREATEST_THREAT}, {"near", TPROPERTY_NEAREST}, {"far", TPROPERTY_FARTHEST}};
+	if (tmission != TMISSION_ATTACK_BUILDING_WITH_PROPERTY && tmission != TMISSION_MOVETO_BUILDING_WITH_PROPERTY
+		&& tmission != TMISSION_CHRONO_PREP_ABWP && tmission != TMISSION_MOVE_TO_OWN_BUILDING) {
+		return(0);
+	}
+	std::vector<std::string> const parts = Split_List(entry, ',', " \t", false);
+	StructType const type = parts.size() > 1 ? BuildingTypeClass::From_Name(parts[1].c_str()) : STRUCT_NONE;
+	if (type == STRUCT_NONE) {
+		DebugString("Script: the line %s names no structure type\n", entry);
+		return(0);
+	}
+	int const mode = Enum_From_Name(_modes, parts.size() > 2 ? parts[2].c_str() : "near", TPROPERTY_NEAREST);
+	return((int)type + (mode << 16));
+}
+
+
+/// <summary>
 /// Fills in this team mission from its INI text form.
 /// This routine is used while a team type is being read from the scenario file. The
 /// entry carries the mission and its associated data value as a comma separated pair.
@@ -225,7 +256,9 @@ void TeamMissionClass::Fill_In(char const * entry)
 		TeamMissionType tmission = TMISSION_NONE;
 		int value = 0;
 
-		sscanf(entry, "%d,%d", &tmission, &value);
+		if (sscanf(entry, "%d,%d", &tmission, &value) == 1) {
+			value = Named_Building_Value(tmission, entry);
+		}
 
 		if (tmission == TMISSION_MOVECELL && !Move_Cell_Text_Is_Wide()) {
 			value = (value % 128) + ((value / 128) * 1000);

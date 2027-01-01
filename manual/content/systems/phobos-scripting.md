@@ -154,6 +154,8 @@ The target types are: `1` anything, `2` structures, `3` ore miners, `4` infantry
 | `16004` | list | Changes to a random script of a list in `[AIScriptsList]`, which is written like `[AITargetTypes]`. |
 | `16005` | `0` | Returns to the line after the `16004` that led here. |
 
+The lines `46`, `47`, `56` and `58` of the original game, which take a structure type's number, can name the type: `47,NAPOWR,far`. The word after the name is `low` or `high` for the least or most threat, or `near` or `far`. Without it the nearest structure is meant.
+
 Lines `18000` to `18071` change variables. The argument is the variable's number plus `65536` times the operand, so the argument `196613` works on variable `5` with `3`. The last two digits count the operations of the table [above](#variables) twice, first for local and then for global variables.
 
 | Lines | Changes | By |
