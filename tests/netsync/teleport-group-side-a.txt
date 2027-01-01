@@ -1,0 +1,28 @@
+; A group of Chrono Legionnaires per player, sent to the same cell in the same frame of a network match, side A (house 0). Side B runs
+; teleport-group-side-b.txt and orders the soldiers of house 1. The landing spots are reserved as the orders come in, in the same order on both copies.
+; Expected: RESULT: IN SYNC, every "spots" line reads overlapping 0, and the "spot" lines are the same in both kept logs.
+; Run: scripts/run_netsync.ps1 -Build agent148 -Map XMP29U2.MAP -AI 0 -ScriptA src-agent148/tests/netsync/teleport-group-side-a.txt -ScriptB src-agent148/tests/netsync/teleport-group-side-b.txt -Seconds 120 -KeepDir <dir>
+40 houseunit CLEG@#0 66 40
+40 houseunit CLEG@#0 67 40
+40 houseunit CLEG@#0 68 40
+40 houseunit CLEG@#0 66 41
+40 houseunit CLEG@#0 67 41
+40 houseunit CLEG@#0 68 41
+40 houseunit CLEG@#0 66 42
+40 houseunit CLEG@#0 67 42
+40 houseunit CLEG@#0 68 42
+40 houseunit CLEG@#1 66 50
+40 houseunit CLEG@#1 67 50
+40 houseunit CLEG@#1 68 50
+40 houseunit CLEG@#1 66 51
+40 houseunit CLEG@#1 67 51
+40 houseunit CLEG@#1 68 51
+40 houseunit CLEG@#1 66 52
+40 houseunit CLEG@#1 67 52
+40 houseunit CLEG@#1 68 52
+100 groupmove CLEG 67 41 3 60 46
+112 spots CLEG
+130 spots CLEG
+200 groupmove CLEG 60 46 9 72 46
+230 spots CLEG
+600 spots CLEG

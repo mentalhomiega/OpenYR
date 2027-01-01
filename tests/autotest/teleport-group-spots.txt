@@ -1,0 +1,74 @@
+; A selected group of Chrono Legionnaires (CLEG) sent to one cell with one click. gamemd's TeleportLocomotionClass reserves the landing spot with the
+; soldier's occupation bit when the order is given (0x718B70). Before the fix nothing was reserved, a landed soldier never marked its spot either, and
+; soldiers sent to one cell shared spots.
+; The clicks go through the game window: open ground far off, the same cell twice more, a near cell and a cell beside a refinery. Then the group goes to a
+; cell with a tank on it and to a bridge deck. The computer's Legionnaires and the player's go to one cell in the same frame. The player's are destroyed,
+; and three new ones go to the same cell. Last, Chrono Miners (CMIN) are sent to one refinery and Chrono Commandos (CCOMAND) to one cell.
+; Expected: every "spots" line reads overlapping 0, and the counts are 12 CLEG up to frame 1800, 16 at 1870, 3 at 2400, 3 CMIN and 4 CCOMAND. At 2400 the
+; three new soldiers are all on 72,56: the destroyed ones hold no spot any more. Before the fix the lines from frame 500 on read overlapping 19 to 55.
+; Run: scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/teleport-group-spots.txt -Map Potomac.mmx -Seconds 300 -Uncapped -Filter "AUTOTEST (spots|  spot |  warp refused)|Exception"
+30 reveal
+35 own GAREFN 66 48
+40 grantunit CLEG 74 49
+40 grantunit CLEG 75 49
+40 grantunit CLEG 76 49
+40 grantunit CLEG 77 49
+40 grantunit CLEG 74 50
+40 grantunit CLEG 75 50
+40 grantunit CLEG 76 50
+40 grantunit CLEG 77 50
+40 grantunit CLEG 74 51
+40 grantunit CLEG 75 51
+40 grantunit CLEG 76 51
+40 grantunit CLEG 77 51
+60 spots CLEG
+70 view 70 62
+80 select CLEG
+90 windowcell click 70 62
+300 spots CLEG
+305 command ScreenCapture
+310 windowcell click 70 62
+500 spots CLEG
+510 windowcell click 70 62
+700 spots CLEG
+705 view 73 64
+710 windowcell click 73 64
+900 spots CLEG
+905 view 70 50
+910 windowcell click 70 49
+1200 spots CLEG
+1205 grantunit MTNK 76 50
+1220 move CLEG 76 50
+1500 spots CLEG
+1500 spots MTNK
+1505 grantunit E1 84 49
+1505 grantunit E1 84 49
+1520 move CLEG 84 49
+1800 spots CLEG
+1800 spots E1
+1800 bridgeobj CLEG
+1805 houseunit CLEG@#1 74 60
+1805 houseunit CLEG@#1 75 60
+1805 houseunit CLEG@#1 76 60
+1805 houseunit CLEG@#1 77 60
+1860 cmove CLEG 72 56
+1860 groupmove CLEG 84 49 6 72 56
+1870 spots CLEG
+2110 kill CLEG 1
+2200 grantunit CLEG 74 51
+2200 grantunit CLEG 75 51
+2200 grantunit CLEG 76 51
+2210 move CLEG 72 56
+2400 spots CLEG
+2410 grantunit CMIN 74 46
+2410 grantunit CMIN 74 47
+2410 grantunit CMIN 74 48
+2410 grantunit CCOMAND 74 49
+2410 grantunit CCOMAND 75 49
+2410 grantunit CCOMAND 76 49
+2410 grantunit CCOMAND 77 49
+2430 enter CMIN 66 48
+2430 move CCOMAND 67 62
+2700 spots CMIN
+2700 spots CCOMAND
+2710 quit
