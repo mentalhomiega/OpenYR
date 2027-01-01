@@ -1,0 +1,11 @@
+; AnimRemapDefaultColorScheme (Phobos) names the colour scheme of an AltPalette animation that has no owner.
+; Expected: the animcolors line of 52 has another remap number than that of 32, which is 0.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-anim-scheme.txt -Country 0 -Width 800 -Height 600 -Seconds 60 -Uncapped -StopAfterSteps -Filter "AUTOTEST   animcolors|Exception"
+5 art phobos-anim-scheme-art.ini
+10 command CenterBase
+30 playanim TWLT070 60 40
+32 animcolors TWLT070
+40 rules phobos-anim-scheme.ini
+50 playanim TWLT070 60 42
+52 animcolors TWLT070
+60 quit

@@ -12,10 +12,12 @@
 // Needs no game data.
 
 #include "objectdisplayrules.h"
+#include "phobosbanner.h"
 #include "phobosrules.h"
 
 #include <climits>
 #include <cstdio>
+#include <string>
 #include <vector>
 
 namespace {
@@ -77,6 +79,46 @@ void Test_Burst_Delay(void)
 
 	int const zero[] = {0};
 	Check(PhobosRules::Burst_Delay(zero, 1, 1) == 0, "a delay of 0 is kept");
+}
+
+
+// The frames in which a banner of that Duration and Delay is on the screen, one letter a frame.
+std::string Banner_Frames(int duration, int delay, int frames, PhobosBanner & banner)
+{
+	PhobosBannerType type;
+	type.Duration = duration;
+	type.Delay = delay;
+	type.IsShapeRestarted = banner.ID != 0;
+	banner.Duration = duration;
+	banner.Delay = delay;
+	std::string shown;
+	for (int frame = 0; frame < frames; frame++) {
+		banner.Advance(type);
+		shown += banner.IsShown ? '#' : '.';
+	}
+	return(shown);
+}
+
+
+void Test_Banners(void)
+{
+	PhobosBanner banner;
+	Check(Banner_Frames(-1, -1, 6, banner) == "######" && banner.ShapeFrame == 5, "a banner without a duration stays");
+	banner = PhobosBanner();
+	Check(Banner_Frames(3, -1, 6, banner) == "###...", "a banner without a delay goes for good");
+	banner = PhobosBanner();
+	Check(Banner_Frames(2, 3, 10, banner) == "##...###..", "a banner comes back after its delay");
+	Check(banner.ShapeFrame == 5, "the shape goes on where it stopped");
+	banner = PhobosBanner();
+	banner.ID = 1;
+	Banner_Frames(2, 3, 6, banner);
+	Check(banner.ShapeFrame == 0, "SHP.RefreshAfterDelay starts the shape again");
+
+	Check(PhobosBannerType::Start_Of(50, 800, 100, PhobosBannerType::ANCHOR_CENTER, true) == 350, "a banner stands on its middle");
+	Check(PhobosBannerType::Start_Of(50, 800, 100, PhobosBannerType::ANCHOR_END, true) == 300, "a banner stands on its right side");
+	Check(PhobosBannerType::Start_Of(100, 800, 100, PhobosBannerType::ANCHOR_START, true) == 700, "ClampToScreen keeps a banner in view");
+	Check(PhobosBannerType::Start_Of(100, 800, 100, PhobosBannerType::ANCHOR_START, false) == 800, "without ClampToScreen a banner may stand outside");
+	Check(PhobosBannerType::Start_Of(0, 80, 100, PhobosBannerType::ANCHOR_START, true) == 0, "a banner wider than the view starts at its edge");
 }
 
 
@@ -710,6 +752,7 @@ int main(void)
 	Test_Eaten_Ore();
 	Test_Turn_Between();
 	Test_Burst_Delay();
+	Test_Banners();
 	Test_Affected_Lists();
 	Test_Target_Filters();
 	Test_Set_Or();

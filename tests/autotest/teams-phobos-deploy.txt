@@ -1,0 +1,22 @@
+; With Ares rules the script line Deploy (9) sends a vehicle that has no room for its structure to a place where there is some, as Phobos
+; does, and ParaDropAircraft names the plane that brings a Droppod team.
+; Expected: the Grizzly, which the rules make deploy into a power plant, stands between two pillboxes at 62,48 and has no room there. It drives off,
+; and "where GAPOWR" lists a plant at 62,47. The
+; reinforcement comes with a BEAG, which "where BEAG" lists, and no PDPLANE.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/teams-phobos-deploy.txt -AICountries 1 -Uncapped -StopAfterSteps -Seconds 120 -Filter "AUTOTEST   where|TEAMTRACE|reinforce|Exception"
+5 rules teams-phobos-deploy.ini
+30 command CenterBase
+35 reveal
+50 teamtrace 1
+298 spawn GAPILL 61 48
+299 spawn GAPILL 63 49
+300 spawn MTNK 62 48
+310 teamini teams-phobos-deploy.ini
+320 team TPDPT
+321 where MTNK
+330 reinforce TPPDT 60 30
+360 where BEAG
+361 where PDPLANE
+900 where MTNK
+901 where GAPOWR
+910 quit

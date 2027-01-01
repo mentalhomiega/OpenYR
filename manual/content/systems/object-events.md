@@ -52,7 +52,7 @@ The weapons go off at an object that teleports by itself, such as a Chrono Legio
 | `EVA.Sold` | | Announcement for the sale of the object. |
 | `SellSound` | | Sound of its sale, in place of the one in `[AudioVisual]`. |
 | `DropCrate` | | Crate that the object leaves behind when it is destroyed, by the name of its effect. The Phobos trigger action for a dropped crate overrides it. |
-| `IgnoreForBaseCenter` | `no` | The structure does not count for the centre of its owner's base. |
+| `IgnoreForBaseCenter` | `no` | The structure does not count for the center of its owner's base. |
 
 ## Deploy order
 

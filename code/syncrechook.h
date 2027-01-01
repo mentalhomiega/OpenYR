@@ -25,6 +25,7 @@ class EventClass;
 void Sync_Record_Random_Impl(Random2Class const & gen, int value, int minval, int maxval, bool ranged, uintptr_t caller);
 void Sync_Record_Facing_Impl(DirType const & facing, uintptr_t caller);
 void Sync_Record_Target_Impl(AbstractClass const & subject, AbstractClass const * target, uintptr_t caller);
+void Sync_Record_Destination_Impl(AbstractClass const & subject, AbstractClass const * target, uintptr_t caller);
 void Sync_Record_Mission_Impl(ObjectClass const & subject, int before, int after, int kind, uintptr_t caller);
 void Sync_Record_Anim_Impl(AnimClass const & anim, Coord const & coord, uintptr_t caller);
 void Sync_Record_Event_Impl(EventClass const & event, int source);
@@ -45,6 +46,12 @@ inline void Sync_Record_Target(AbstractClass const & subject, AbstractClass cons
 {
 	if (!SyncRecorder.Is_Recording()) return;
 	Sync_Record_Target_Impl(subject, target, caller);
+}
+
+inline void Sync_Record_Destination(AbstractClass const & subject, AbstractClass const * target, uintptr_t caller)
+{
+	if (!SyncRecorder.Is_Recording()) return;
+	Sync_Record_Destination_Impl(subject, target, caller);
 }
 
 inline void Sync_Record_Mission(ObjectClass const & subject, int before, int after, int kind, uintptr_t caller)

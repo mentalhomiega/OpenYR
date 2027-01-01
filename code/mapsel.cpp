@@ -37,6 +37,7 @@
 
 #include "mapsel.h"
 
+#include "ccfile.h"
 #include "dbgprint.h"
 #include "globals.h"
 #include "houstype.h"
@@ -118,6 +119,14 @@ static char const * Progression_Side_Name(HouseTypeClass const * htype)
 const char * Map_Select_Advance(ScenarioClass * scenario, const char * map_name)
 {
 	if (MapSelect().Advance_Progression(scenario, map_name) == false) {
+		// As with Phobos, a mission that no stage of the player's side offers is loaded all the same, which leads into another campaign.
+		if (map_name != NULL && map_name[0] != '\0' && CCFileClass(map_name).Is_Available()) {
+			DebugString("MapSelect: %s is not among the choices and is loaded by its name\n", map_name);
+			scenario->Set_Scenario_Name(map_name);
+			scenario->Stage = 0;
+			return(map_name);
+		}
+		DebugString("MapSelect: no mission \"%s\"\n", map_name != NULL ? map_name : "");
 		WWMessageBox().Process("Unable to initiate Map Selection!\n", TXT_OK);
 		return(NULL);
 	}

@@ -1,0 +1,12 @@
+; TeamDelays.Count<n> of Phobos sets the frames between two teams of a computer house by the number of players, which TeamDelays.DynamicType
+; counts.
+; Expected: "team every 111", "team every 222" or "team every 333" by the computer's difficulty at 20, where two players are counted, "team
+; every 555" at 40, where one enemy is, and the number of TeamDelays at 60.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-team-delays.txt -AICountries 1 -Uncapped -StopAfterSteps -Seconds 60 -Filter "team every|Exception"
+10 rules phobos-team-delays-1.ini
+20 anger
+30 rules phobos-team-delays-2.ini
+40 anger
+50 rules phobos-team-delays-3.ini
+60 anger
+70 quit

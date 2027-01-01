@@ -44,6 +44,7 @@
 
 #include "always.h"
 #include "autotest.h"
+#include "phobosbanner.h"
 #include "perfstat.h"
 #include "phobosplayer.h"
 
@@ -947,6 +948,8 @@ void GScreenClass::Render(void)
 			}
 		}
 #endif
+		Draw_Banners(*LogicalSurface);
+
 		/*
 		**	Draw the multiplayer message system to the Hidpage at this point.
 		**	This way, they'll Blit along with the rest of the map.

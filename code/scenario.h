@@ -35,6 +35,7 @@
 #include "addon.h"
 #include "coord.h"
 #include "ftimer.h"
+#include "phobosscenario.h"
 #include "random.h"
 #include "scenfile.h"
 #include "special.h"
@@ -54,7 +55,9 @@
 #include "vq.hh"
 #include "waypoint.hh"
 
+#include <algorithm>
 #include <cstdlib>
+#include <iterator>
 #include <optional>
 #include <string>
 #include <utility>
@@ -95,6 +98,25 @@ class ScenarioClass {
 		bool Fetch_Variable(bool is_global, int index, int & value) const;
 		bool Set_Variable(bool is_global, int index, int value);
 
+		// Calls the function with the name and the value of every variable that [VariableNames] declares.
+		template<typename F>
+		void For_Each_Variable(bool is_global, F && function) const
+		{
+			auto const visit = [&](ScenarioFlagType const & variable) {
+				if (variable.VariableName[0] != '\0') {
+					function(variable.VariableName, variable.Value);
+				}
+			};
+			if (is_global) {
+				std::for_each(std::begin(GlobalFlags), std::end(GlobalFlags), visit);
+			} else {
+				std::for_each(std::begin(LocalFlags), std::end(LocalFlags), visit);
+			}
+			for (auto const & [number, variable] : ExtraVariables[is_global]) {
+				visit(variable);
+			}
+		}
+
 		bool Fetch_Global_Value(int global, bool & value);
 		bool Fetch_Global_Value(char const * variable_name, bool & value);
 		bool Set_Global_To(int global, bool value);
@@ -113,6 +135,7 @@ class ScenarioClass {
 		bool Write_Local_INI(CCINIClass & ini) const;
 
 		bool Read_INI(CCINIClass const & ini);
+		void Read_Ranking(CCINIClass const & ini, char const * section, char const * prefix);
 		bool Write_INI(CCINIClass & ini, bool mplayer=false) const;
 
 		void Save(SaveStreamClass & stream) const;
@@ -258,9 +281,13 @@ class ScenarioClass {
 		};
 		MissionTimerLookType MissionTimerLook;
 
-		// Whether a construction yard may move in this match: as a trigger action set it (Phobos), or else as the options do.
+		// Whether a construction yard may move in this game: as a trigger action or the [Basic] section of a mission set it
+		// (Phobos), or else as the match options do.
 		std::optional<bool> MCVRedeployOverride;
 		bool Is_MCV_Redeploy_Allowed(void) const;
+		bool Is_Alternate_Next(void) const;
+
+		PhobosScenarioState Phobos;
 
 		/*
 		**	The shroud regrowth (if enabled) is regulated by this timer. When the
@@ -744,6 +771,9 @@ std::string Mission_Label_Text(char const * label, bool log_missing);
 
 // The label MISSIONMD.INI gives a map's briefing, empty when it names none. has_database is whether MISSIONMD.INI exists.
 std::string Mission_Database_Briefing_Label(char const * map, bool & has_database);
+
+// The section that MISSIONMD.INI gives a map, whose name may differ from the map's in case and in the kind of slash (Phobos).
+std::string Mission_Database_Section(CCINIClass const & missions, char const * map);
 
 // The text of the string table label that MISSION.INI gives a map's briefing, as Red Alert 2's maps do. Empty when the file,
 // the entry or the label is missing.

@@ -199,6 +199,10 @@ class UIControlsClass
 		// The rows the campaign list shows without scrolling, or 0 to keep the screen's own height (Ares CampaignListSize).
 		int CampaignListSize = 0;
 
+		// The string table labels of the button, and of its tip, on the page with which a mission of ShowBriefing=yes starts (Phobos).
+		std::string BriefingResumeLabel = "GUI:Resume";
+		std::string BriefingResumeStatusLabel = "STT:BriefingButtonReturn";
+
 		// The ButtonList names of [AdvancedCommandBar] and [MultiplayerAdvancedCommandBar], in order.
 		std::vector<std::string> CommandBarButtons;
 		std::vector<std::string> MultiplayerCommandBarButtons;

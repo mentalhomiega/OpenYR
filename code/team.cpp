@@ -1290,6 +1290,12 @@ bool TeamClass::Remove(FootClass * obj, int typeindex, bool enter_idle)
 		obj->Team = NULL;
 	}
 
+	// SetRecruitableOnLiberate (Phobos): the team may say whether another one can take the object.
+	int const recruitable = Class == NULL ? -1 : Class->RecruitableOnLiberate.value_or(Rule->PhobosGeneral.RecruitableOnLiberate);
+	if (recruitable >= 0) {
+		obj->IsAutocreateRecruitable = recruitable > 0;
+	}
+
 	/*
 	**	A unit that breaks off of a team enters idle mode unless it is falling or ScenarioInit is set
 	**	(TeamClass::LiberateMember, 0x6EA870).
@@ -2873,6 +2879,41 @@ static BuildingClass * Script_Line_Building(TeamClass & team, TeamMissionClass c
 
 
 /// <summary>
+/// Finds the two superweapons with which a house's teams chronoshift: those of AIChronoSphereSW and AIChronoWarpSW (Phobos),
+/// where the follow-up of the first stands in for a missing second. With Ares rules the last weapon of each type does for one
+/// that is not named, as in Phobos, and without them the first.
+/// </summary>
+static void Find_Chrono_Supers(HouseClass const & house, SuperClass * & sphere, SuperClass * & warp)
+{
+	auto const named = [&house](std::string const & name) -> SuperClass * {
+		SuperWeaponType const id = name.empty() ? SUPER_NONE : SuperWeaponTypeClass::From_Name(name.c_str());
+		return(id != SUPER_NONE && id < house.SuperWeapon.Count() ? house.SuperWeapon[id] : NULL);
+	};
+	sphere = named(Rule->PhobosGeneral.AIChronoSphere);
+	warp = named(Rule->PhobosGeneral.AIChronoWarp);
+	if (sphere != NULL && warp == NULL) {
+		warp = named(sphere->Class->Keys.PostDependent);
+	}
+
+	auto const of_type = [&house](SuperWeaponType type) {
+		SuperClass * found = house.Find_Super(type);
+		for (int index = house.SuperWeapon.Count() - 1; Are_Phobos_Rules() && index >= 0; index--) {
+			if (house.SuperWeapon[index] != NULL && house.SuperWeapon[index]->Class->Type == type) {
+				return(house.SuperWeapon[index]);
+			}
+		}
+		return(found);
+	};
+	if (sphere == NULL) {
+		sphere = of_type(SUPER_CHRONOSPHERE);
+	}
+	if (warp == NULL) {
+		warp = of_type(SUPER_CHRONO_WARP);
+	}
+}
+
+
+/// <summary>
 /// Chronoshifts the team toward a target (script lines 56 and 57, 0x6EFE60 and 0x6F0130). When
 /// the house's Chronosphere is charged and its power is full, the Chronosphere is fired at the
 /// team and the Chrono Warp at the target, the step ends and the target becomes the team's
@@ -2884,8 +2925,9 @@ template<class F>
 void TeamClass::Chronoshift(FootClass & leader, F pick_target)
 {
 	HouseClass * house = leader.House;
-	SuperClass * sphere = house->Find_Super(SUPER_CHRONOSPHERE);
-	SuperClass * warp = house->Find_Super(SUPER_CHRONO_WARP);
+	SuperClass * sphere;
+	SuperClass * warp;
+	Find_Chrono_Supers(*house, sphere, warp);
 	if (sphere == NULL || warp == NULL) {
 		IsNextMission = true;
 		return;
@@ -3403,6 +3445,10 @@ void TeamClass::TMission_DEPLOY(TeamMissionClass * mission, bool)
 						if (!unit->Class->DeploysInto->Legal_Placement(unit->PositionCell, NULL)) {
 							unit->Class->DeploysInto->Flush_For_Placement(unit->PositionCell, unit->House);
 							unit->Mark(MARK_DOWN);
+							// With Phobos rules the vehicle looks for a place with room.
+							if (Are_Phobos_Rules()) {
+								unit->Find_Deploy_Spot();
+							}
 						} else {
 							unit->Mark(MARK_DOWN);
 							unit->Assign_Destination(NULL);

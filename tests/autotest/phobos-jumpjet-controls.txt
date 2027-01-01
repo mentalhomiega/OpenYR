@@ -1,0 +1,23 @@
+; NoWobbles and Crash of [JumpjetControls] (Phobos) are the defaults of JumpjetNoWobbles and JumpjetCrash for every type. The mod sets yes
+; and 60. The jumpjet TSTJJ has no such keys of its own; TSTJK sets no and 10.
+; Expected: TSTJJ has one height at 200 to 216 and TSTJK several. After the kills TSTJJ loses 60 leptons a frame and TSTJK 10.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-jumpjet-controls.txt -Mods src-agent148/tests/autotest/phobos-map-keys -Campaign -Map LEVEL5.MAP -Width 800 -Height 600 -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST   levellight|Exception"
+ui briefing
+20 command CenterBase
+30 grantunit TSTJJ 30 38
+31 grantunit TSTJK 36 38
+40 move TSTJJ 30 41
+41 move TSTJK 36 41
+200 levellight TSTJJ
+200 levellight TSTJK
+208 levellight TSTJJ
+208 levellight TSTJK
+216 levellight TSTJJ
+216 levellight TSTJK
+220 kill TSTJJ 1
+221 kill TSTJK 1
+223 levellight TSTJJ
+223 levellight TSTJK
+225 levellight TSTJJ
+225 levellight TSTJK
+240 quit

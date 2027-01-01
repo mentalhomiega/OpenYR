@@ -147,6 +147,7 @@ class SuperClass : public AbstractClass
 		SuperWeaponTypeClass *Class;
 
 		bool Recharge(bool player=false);
+		void Charge_From_Weeds(void);
 		void Reset(void);
 
 		/*

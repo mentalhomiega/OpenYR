@@ -1,0 +1,12 @@
+; Phobos takes the name of a locomotor in place of its class identifier, here Jumpjet for a tank and a made-up one for another.
+; Expected: MTNK is in the air at 200; HTNK, whose name nobody knows, keeps its own and stays on the ground.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-locomotor-names.txt -Country 0 -Width 800 -Height 600 -Seconds 60 -Uncapped -StopAfterSteps -Filter "AUTOTEST   levellight|Exception"
+5 rules phobos-locomotor-names.ini
+10 command CenterBase
+20 grantunit MTNK 60 40
+21 grantunit HTNK 64 40
+30 move MTNK 62 48
+31 move HTNK 66 48
+200 levellight MTNK
+201 levellight HTNK
+210 quit

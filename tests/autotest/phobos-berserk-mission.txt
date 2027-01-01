@@ -1,0 +1,15 @@
+; BerzerkMission and AllowBerzerkOnAllies (Phobos). A computer tank driven berserk takes the mission that BerzerkMission names instead of
+; Hunt, and with AllowBerzerkOnAllies the gas works on a tank of the same house as the firer too.
+; Expected: "hit HTNK" and "hit MTNK" show berzerk 1, and both tanks have the mission Area_Guard at frame 90.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-berserk-mission.txt -AIPlayers 1 -Country 0 -Seconds 60 -Uncapped -StopAfterSteps -Filter "AUTOTEST   (hit|where)|AUTOTEST where|Exception"
+5 rules phobos-berserk-mission.ini
+30 command CenterBase
+35 reveal
+40 enemy HTNK 62 42
+41 grantunit MTNK 70 50
+42 grantunit FV 72 50
+60 hit HTNK:PsychGas 3000
+61 hit MTNK:PsychGas@FV 3000
+90 where HTNK
+91 where MTNK
+100 quit

@@ -1490,7 +1490,17 @@ Point2D LoadScreenClass::Campaign_Picture_Size(bool small)
 }
 
 
-bool LoadScreenClass::Begin_Campaign(char const * scenario, CCINIClass const * mission)
+// The section of MISSIONMD.INI whose keys count for every mission that does not set them itself (Phobos).
+static char const * const DEFAULTS = "Defaults";
+
+// The name, or the other one when no file has the name.
+static std::string Named_File_Or(std::string const & name, std::string const & other)
+{
+	return(other.empty() || (!name.empty() && CCFileClass(name.c_str()).Is_Available()) ? name : other);
+}
+
+
+bool LoadScreenClass::Begin_Campaign(char const * map, CCINIClass const * mission)
 {
 	CCFileClass database(DeploymentConfig.MissionFile.c_str());
 	if (!database.Is_Available()) {
@@ -1498,6 +1508,8 @@ bool LoadScreenClass::Begin_Campaign(char const * scenario, CCINIClass const * m
 	}
 	CCINIClass ini;
 	ini.Load(database, false);
+	std::string const section = Mission_Database_Section(ini, map);
+	char const * const scenario = section.c_str();
 
 	bool const small = (Width == 640);
 
@@ -1519,8 +1531,10 @@ bool LoadScreenClass::Begin_Campaign(char const * scenario, CCINIClass const * m
 	}
 
 	// A mission with no picture returns false here, and Begin then leaves the game's own loading backdrop in place.
-	PictureName = ini.Get_String(scenario, small ? "LS640BkgdName" : "LS800BkgdName");
-	if (!Draw_Campaign_Picture(PictureName, ini.Get_String(scenario, "LS800BkgdPal"), small, mission, *Backdrop, art.Top_Left())) {
+	// The [Defaults] section gives a picture and a palette for one that is not named or missing (Phobos).
+	PictureName = Named_File_Or(ini.Get_String(scenario, small ? "LS640BkgdName" : "LS800BkgdName"), ini.Get_String(DEFAULTS, small ? "DefaultLS640BkgdName" : "DefaultLS800BkgdName"));
+	std::string const palette = Named_File_Or(ini.Get_String(scenario, "LS800BkgdPal"), ini.Get_String(DEFAULTS, "DefaultLS800BkgdPal"));
+	if (!Draw_Campaign_Picture(PictureName, palette, small, mission, *Backdrop, art.Top_Left())) {
 		return(false);
 	}
 	Prepare_Sides(art, ini.Get_String(scenario, "LSWideBkgdName"), ini.Get_String(scenario, "LSWideBkgdPal"));
@@ -1539,7 +1553,7 @@ bool LoadScreenClass::Begin_Campaign(char const * scenario, CCINIClass const * m
 	bool const allied = Scen->Campaign == CAMPAIGN_NONE || Campaigns[Scen->Campaign]->CDNumber == 0;
 	std::string scheme = allied ? "AlliedLoad" : "SovietLoad";
 	if (Are_Ares_Rules()) {
-		scheme = LoadScreenRules::Ares_Campaign_Scheme(scenario);
+		scheme = LoadScreenRules::Ares_Campaign_Scheme(map);
 		if (scheme == "YuriLoad") {
 			scheme = LoadScreenRules::Yuri_Load_Scheme(Fetch_Scheme_Index_By_Name("YuriLoad") >= 0);
 		}
@@ -1563,7 +1577,9 @@ bool LoadScreenClass::Begin_Campaign(char const * scenario, CCINIClass const * m
 
 	std::string const briefing = ini.Get_String(scenario, "LSLoadBriefing");
 	if (!briefing.empty()) {
-		Point2D const at = art.Top_Left() + Point2D(ini.Get_Int(scenario, small ? "LS640BriefLocX" : "LS800BriefLocX"), ini.Get_Int(scenario, small ? "LS640BriefLocY" : "LS800BriefLocY"));
+		auto const place = [&](std::string const & key) {return(ini.Get_Int(scenario, key.c_str(), ini.Get_Int(DEFAULTS, ("Default" + key).c_str())));};
+		std::string const size = small ? "LS640" : "LS800";
+		Point2D const at = art.Top_Left() + Point2D(place(size + "BriefLocX"), place(size + "BriefLocY"));
 		std::vector<std::string> const lines = Wrap_Text(Fetch_String_UTF8(briefing.c_str()), BRIEFING_WIDTH);
 		Shade_Picture(Rect(at.X, at.Y, Widest_Line(lines), Text_Font().Get_Height() * (int)lines.size()));
 		Print_Lines(lines, *Backdrop, at, color);

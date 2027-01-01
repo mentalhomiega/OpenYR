@@ -1,0 +1,18 @@
+; Script lines for a kind of structure may name the structure and the one that is meant (Phobos): 47,GAPOWR,near and 47,GAPOWR,far.
+; Expected: the tank of TPNAT goes beside the plant at 60,40 and that of TPNBT beside the plant at 80,40.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/teams-phobos-named-building.txt -AIPlayers 1 -AICountries 1 -Country 0 -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST   where HTNK|TEAMTRACE|Script:|Exception"
+5 rules teams-phobos-named-building.ini
+10 command CenterBase
+20 reveal
+30 own GAPOWR 60 40
+31 own GAPOWR 80 40
+40 enemy HTNK 64 50
+50 teamtrace 1
+55 teamini teams-phobos-named-building.ini
+60 team TPNAT
+400 where HTNK
+410 kill HTNK
+420 enemy HTNK 64 50
+430 team TPNBT
+900 where HTNK
+910 quit

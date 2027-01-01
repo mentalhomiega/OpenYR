@@ -335,6 +335,7 @@ void SideClass::Read_Presentation_INI(CCINIClass const & ini)
 		HudColor[2] = color.Get_Blue();
 	}
 	LoadingTheme = ini.Get_String(Name(), "LoadingTheme", LoadingTheme.c_str());
+	BriefingTheme = ini.Get_String(Name(), "BriefingTheme", BriefingTheme.c_str());
 	SuperBarOnPCX = ini.Get_String(Name(), "SuperWeaponSidebar.OnPCX", SuperBarOnPCX.c_str());
 	SuperBarOffPCX = ini.Get_String(Name(), "SuperWeaponSidebar.OffPCX", SuperBarOffPCX.c_str());
 	SuperBarTopPCX = ini.Get_String(Name(), "SuperWeaponSidebar.TopPCX", SuperBarTopPCX.c_str());

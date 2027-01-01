@@ -1,0 +1,7 @@
+; ArtImageSwap (Phobos): the picture of an infantry or vehicle type may be named by Image in its art section, which otherwise gives the keys.
+; Expected: "typeart changed" for E1, whose art section GI names the picture of the engineer.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-art-image.txt -Country 0 -Width 800 -Height 600 -Seconds 60 -Uncapped -StopAfterSteps -Filter "AUTOTEST   typeart|typeart|Exception"
+10 typeart
+20 art phobos-art-image-art.ini
+30 typeart
+40 quit

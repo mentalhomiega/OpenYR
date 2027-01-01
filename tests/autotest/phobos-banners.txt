@@ -1,0 +1,18 @@
+; The banners of Phobos: trigger actions 800 and 801 show a type of [BannerTypes] at a place in percent of the map's view, with the value of a
+; local or a global variable, and 802 takes one away. TESTTEXT is a text with the variable after it, TESTBLINK is shown 20 frames and stays
+; away 30, and TESTSHP is a shape.
+; Expected: the picture "banners-all" has the text with 7 over the road, in red on black, the second text at the left and the
+; shape at the lower right corner; "banners-blink" and "banners-loaded", after a quick load, have no second text, and "banners-none" has only that.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-banners.txt -Uncapped -StopAfterSteps -Seconds 90 -Filter "AUTOTEST banner|trigactionline|Exception"
+10 rules phobos-banners.ini
+30 command CenterBase
+40 trigactionline 1,501,0,3,0,7,0,0,A
+50 trigactionline 3,800,4,TESTTEXT,1,50,40,3,A,800,4,TESTBLINK,2,0,50,0,A,800,4,TESTSHP,3,100,100,0,A
+60 windowshot banners-all
+85 windowshot banners-blink
+90 command QuickSave
+100 trigactionline 2,802,0,1,0,0,0,0,A,802,0,3,0,0,0,0,A
+110 windowshot banners-none
+120 command QuickLoad
+130 windowshot banners-loaded
+140 quit

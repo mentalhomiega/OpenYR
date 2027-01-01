@@ -12,6 +12,8 @@
 #include "audio/audiodecode.h"
 #include "fnv.h"
 
+#include <algorithm>
+#include <iterator>
 #include <cctype>
 #include <cstring>
 #include <string>
@@ -185,6 +187,14 @@ AudioSampleClass * AudioSampleCacheClass::Acquire_Blob(void const * blob, size_t
 		return(nullptr);
 	}
 	return(Insert(key, std::move(decoded)));
+}
+
+
+bool AudioSampleCacheClass::Is_Available(char const * basename, AudioAssetReaderClass & reader)
+{
+	return(std::any_of(std::begin(FORMAT_EXTENSIONS), std::end(FORMAT_EXTENSIONS), [&](char const * extension) {
+		return(reader.Has((std::string(basename) + extension).c_str()));
+	}));
 }
 
 

@@ -14,6 +14,7 @@
 #include "always.h"
 
 #include "_keyboar.h"
+#include "_uicontrol.h"
 #include "addon.h"
 #include "ccfile.h"
 #include "ccini.h"
@@ -26,6 +27,7 @@
 #include "restate.h"
 #include "scenario.h"
 #include "theme.h"
+#include "uicontrol.h"
 #include "ui/screens/briefing/uibriefing.h"
 #include "ui/screens/restate/uirestate.h"
 
@@ -107,18 +109,21 @@ static std::string Page_Text(std::string const & briefing)
 
 // Shows the text in the page of the menu style in force. The modern page stands over the mission in progress; the original
 // one replaces it, so the mission does not count as running meanwhile.
-static bool Show_Text(ScenarioClass const & scen, std::string const & text, bool video)
+static bool Show_Text(ScenarioClass const & scen, std::string const & text, bool video, UIBriefingButton const & button = {})
 {
 	if (!Options.IsClassicMenus) {
-		return(UI_Briefing_Dialog(scen.Description, text, video, !ScenarioActive));
+		return(UI_Briefing_Dialog(scen.Description, text, video, !ScenarioActive, button));
 	}
 
 	bool const was_active = ScenarioActive;
 	ScenarioActive = false;
-	bool const chose_video = UI_Restate_Mission(text.c_str(), video);
+	bool const chose_video = UI_Restate_Mission(text.c_str(), video, button);
 	ScenarioActive = was_active;
 	return(chose_video);
 }
+
+
+static void Show_Page(ScenarioClass * scen, std::string const & text, UIBriefingButton const & button);
 
 
 /***********************************************************************************************
@@ -151,9 +156,21 @@ void Restate_Mission(ScenarioClass * scen, bool skip_blank)
 	if (skip_blank && Is_Blank(briefing)) {
 		return;
 	}
-	std::string const text = Page_Text(briefing);
+	Show_Page(scen, Page_Text(briefing), {});
+}
 
-	if (Show_Text(*scen, text, scen->BriefMovie != VQ_NONE)) {
+
+void Show_Starting_Briefing(ScenarioClass * scen)
+{
+	auto const text = [](std::string const & label) {return(Mission_UI_Text(label).value_or(std::string()));};
+	Show_Page(scen, Page_Text(Briefing_Text(scen)), {text(UIControls.BriefingResumeLabel), text(UIControls.BriefingResumeStatusLabel)});
+}
+
+
+// Shows the page, and the briefing movie when the player asks for it.
+static void Show_Page(ScenarioClass * scen, std::string const & text, UIBriefingButton const & button)
+{
+	if (Show_Text(*scen, text, scen->BriefMovie != VQ_NONE, button)) {
 		bool const was_active = ScenarioActive;
 		ScenarioActive = false;
 		Theme.Pause();

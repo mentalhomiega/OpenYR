@@ -92,6 +92,7 @@ class ParticleSystemClass;
 class WaveClass;
 class WeaponTypeClass;
 class ShapeSet;
+struct InsigniaPicture;
 struct WeaponDataStruct;
 
 /*
@@ -823,7 +824,10 @@ class TechnoClass :	public RadioClass,
 		 */
 		int StunDuration;
 
-		// What a trigger action has this object leave behind when it is destroyed (Phobos): a crate of this kind, or -1 for none.
+		// What a trigger action has this object leave behind when it is destroyed (Phobos): a crate of this kind, DEATH_CRATE_OF_TYPE for
+		// what its type says, or DEATH_CRATE_NONE.
+		static constexpr int DEATH_CRATE_OF_TYPE = -1;
+		static constexpr int DEATH_CRATE_NONE = -2;
 		int DeathCrate;
 
 		// The frames left before this object may fire again after a DisableWeapons.Duration hit (Ares). It reloads, picks
@@ -1204,6 +1208,8 @@ class TechnoClass :	public RadioClass,
 		virtual void Draw_Health_Bar_Old(Point2D const & point, Rect const & rect) const;
 		virtual void Draw_Health_Bar(Point2D const & point, Rect const & rect) const;
 		virtual void Draw_Pips(Point2D const & bottomleft, Point2D const & bottomright, Rect const & rect) const;
+		// The picture of its insignia at a rank from 0 for a rookie to 2 for an elite, as its passengers and its weapon have it.
+		InsigniaPicture Insignia_Shown(int rank) const;
 		virtual void Draw_Insignia(Point2D const & bottomleft, Point2D const & center, Rect const & rect) const;
 		virtual void Draw_Radial_Indicator(void) const override;
 		virtual void Draw_Text_Overlay(Point2D const & point1, Point2D const & point2, Rect const & rect) const;
@@ -1231,6 +1237,7 @@ class TechnoClass :	public RadioClass,
 		virtual int Apparent_Brightness(int brightness = 1000) const;
 		int Iron_Curtain_Brightness(int brightness) const;
 		int Airstrike_Tint_Brightness(int brightness) const;
+		int Level_Brightness(double multiplier, bool over_bridge) const;
 		bool Is_Airstrike_Tinted(void) const;
 		ConvertClass * Effect_Converter(ColorScheme * scheme) const;
 		void Iron_Tint_AI(void);

@@ -1,0 +1,18 @@
+; Warhead.PreventScatter (Phobos), and VeteranDefenses of a country. A parked car stays where it is when a tank hits it with HE, which
+; scatters it as soon as the key is off; a pillbox of the Americans stands as a veteran.
+; Expected: the "where CAR" lines of 50 and 120 have the same cell, that of 220 another; "rank GAPILL 1".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-scatter-veterans.txt -Country 0 -Width 800 -Height 600 -Seconds 60 -Uncapped -StopAfterSteps -Filter "AUTOTEST   (where CAR of Neutral cell (60,40|59,41|61,39|[56][0-9],(39|4[0-2]))|rank GAPILL)|Exception"
+5 rules phobos-scatter-veterans.ini
+10 command CenterBase
+40 neutral CAR 60 40
+41 neutral TRUCKA 64 42
+22 own GAPILL 90 30
+42 grantunit HTNK 80 60
+50 where CAR
+60 hit CAR:HE@HTNK 5
+120 where CAR
+121 where GAPILL
+130 rules phobos-scatter-veterans-off.ini
+140 hit CAR:HE@HTNK 5
+220 where CAR
+230 quit

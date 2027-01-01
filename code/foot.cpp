@@ -101,6 +101,7 @@
 #include "actionline.h"
 #include "aircraft.h"
 #include "anim.h"
+#include "armortypes.h"
 #include "astar.h"
 #include "bench.h"
 #include "building.h"
@@ -3946,6 +3947,8 @@ int FootClass::Do_MISSION_ENTER(void)
  *=============================================================================================*/
 void FootClass::Assign_Destination(AbstractClass * target, bool)
 {
+	Sync_Record_Destination(*this, target, (uintptr_t)_ReturnAddress());
+
 	// As FootClass::SetDestination (0x4D94B0): a passenger of an open-topped transport takes no destination.
 	if (IsInOpenToppedTransport && target != NULL) {
 		return;
@@ -4711,6 +4714,13 @@ bool FootClass::Is_Recruitable(HouseClass const * house) const
 	}
 
 	if (!IsTeamRecruitable) {
+		return(false);
+	}
+
+	// With Phobos rules an object that TeamClass::Can_Add would refuse does not count, so the computer
+	// player builds another one instead of leaving the team short.
+	if (Are_Phobos_Rules() && (!IsActive || Strength <= 0 || !IsAutocreateRecruitable || IsToEnterBioReactor || IsToEnterBattleBunker || IsToGarrisonStructure
+		|| DrainTarget != NULL || BunkerLinkedItem != NULL || LocomotorSource != NULL)) {
 		return(false);
 	}
 

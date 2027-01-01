@@ -1,0 +1,9 @@
+; The frame by frame mode of Phobos: the game stands still until a step key lets some frames run. A script counts frames, so the mode lets
+; one frame run by itself after a second of waiting here, and says so.
+; Expected: "waited in frame" 21 to 24 and then, after the step of 10 frames at 25, 35 and 36; none after 37, where the mode ends.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-frame-step.txt -Country 0 -Width 800 -Height 600 -Seconds 60 -Uncapped -StopAfterSteps -Filter "frame step waited|Stepping|AUTOTEST steps done|Exception"
+5 detaillog 1
+20 command FrameByFrame
+25 command Step10Frames
+37 command FrameByFrame
+50 quit

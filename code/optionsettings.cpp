@@ -324,6 +324,16 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Flag = &OptionsClass::AutoSaveObjectives, .Default = true,
 	},
 	{
+		.Section = "Phobos", .Key = "ShowBriefing",
+		.Flag = &OptionsClass::ShowBriefing, .Default = true,
+		.Page = DEBUG, .Group = "Missions", .Label = "Mission briefing",
+		.Tip = "Shows the briefing page when a mission that asks for it starts. Off goes straight into the mission. The briefing stays on the pause menu.",
+	},
+	{
+		.Section = "Phobos", .Key = "CampaignDefaultGameSpeed",
+		.Number = &OptionsClass::CampaignDefaultGameSpeed, .Default = -1,
+	},
+	{
 		.Section = "Options", .Key = "KeepMoviesPlaying",
 		.Flag = &OptionsClass::KeepMoviesPlaying, .Default = false,
 		.Page = DEBUG, .Group = "Movies", .Label = "Background playback",

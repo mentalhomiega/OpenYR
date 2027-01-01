@@ -1,0 +1,18 @@
+; SetRecruitableOnLiberate of Phobos says whether another team may take a unit that its team lets go. The team type has the last word, and
+; [General] sets it for the others.
+; Expected: TPRAT takes the Grizzly and ends. TPRBT, which looks for another Grizzly, then has 0 members. TPRCT, which
+; sets it to 1, takes the Rhino and lets it go, and TPRDT has it at 620.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/teams-phobos-recruit.txt -AICountries 1 -Uncapped -StopAfterSteps -Seconds 90 -Filter "AUTOTEST +team|TEAMTRACE|Exception"
+5 rules teams-phobos-recruit.ini
+30 command CenterBase
+50 teamtrace 1
+300 spawn MTNK 52 92
+310 teamini teams-phobos-recruit.ini
+320 team TPRAT
+400 team TPRBT
+420 teams
+500 spawn HTNK 54 92
+520 team TPRCT
+600 team TPRDT
+620 teams
+630 quit

@@ -1,0 +1,7 @@
+; GatherWhenMCVDeploy (Phobos): =no lets the units of a computer player stay where they are when its base unit unpacks.
+; computer-units-gather-at-base.txt is the same test without the key.
+; Expected: no unit of the computer player is on mission Move at frame 60.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-gather-deploy.txt -AIPlayers 1 -AICountries 8 -Settings "[Settings]`nUnitCount=10" -Seconds 60 -Uncapped -StopAfterSteps -Filter "AUTOTEST change frame (2|60) |AUTOTEST change .*CNST|Exception"
+1 rules phobos-gather-deploy.ini
+1 samplechanges 1
+61 quit

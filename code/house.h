@@ -894,6 +894,8 @@ class HouseClass : public AbstractClass
 		// Runs until the computer next looks for a superweapon to fire, under AISuperWeaponDelay (Phobos).
 		CDTimerClass<FrameTimerClass> SuperWeaponTimer;
 
+		// The frame in which a finished computer player may sell its base (Phobos AIFireSaleDelay), or -1 before it is finished.
+		int FireSaleFrame = -1;
 		// Do the structures of a person repair themselves, under ExtendedPlayerRepair (Phobos)? The repair button changes it.
 		bool IsAutoRepair = true;
 		CDTimerClass<FrameTimerClass> PickEnemyTimer;
@@ -1052,6 +1054,7 @@ class HouseClass : public AbstractClass
 		void Pick_Enemy_By_Anger(void);
 		void Force_Enemy(int enemy);
 		int Frames_Between_Teams(void) const;
+		int Dynamic_Team_Delay(void) const;
 		bool Is_Repairing_Base_Nodes(void) const;
 		void Set_Frames_Between_Teams(int frames);
 		void Mark_Scouted(HouseClass const * house);

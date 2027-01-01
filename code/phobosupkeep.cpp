@@ -211,7 +211,7 @@ bool Cloak_Keeps_Parasite(TechnoClass const & victim)
 
 void Leave_Crate(TechnoClass const & object)
 {
-	int const crate = object.DeathCrate != -1 ? object.DeathCrate : object.TClass->TechnoKeys->DropCrate;
+	int const crate = object.DeathCrate != TechnoClass::DEATH_CRATE_OF_TYPE ? object.DeathCrate : object.TClass->TechnoKeys->DropCrate;
 	if (crate >= 0) {
 		Map.Place_Crate(object.PositionCell, crate);
 	}

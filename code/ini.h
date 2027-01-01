@@ -81,6 +81,11 @@ class INIClass {
 		using IncludeReader = std::function<bool (char const * name, std::string & text)>;
 		static void Set_Include_Reader(IncludeReader reader);
 
+		// The -Include and -Inheritance options of Phobos. With the first, an [$Include] section names files to merge in place of
+		// [#include]. With the second, a section whose $Inherits names other sections has their entries where it has none of its own.
+		static void Set_Dollar_Includes(bool on);
+		static void Set_Inheritance(bool on);
+
 		/*
 		**	Erase all data within this INI file manager.
 		*/
@@ -224,6 +229,7 @@ class INIClass {
 		static bool Is_A_Section(char * buffer);
 		INISection * Find_Section(char const * section) const;
 		INIEntry * Find_Entry(char const * section, char const * entry) const;
+		std::vector<INISection const *> Section_And_Parents(INISection const * section) const;
 		static void Strip_Comments(char * buffer);
 		static char * Scan_Line_For_Columns(char * buffer, int & assign_pos, int & value_pos, int & comment_pos);
 

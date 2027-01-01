@@ -24,3 +24,26 @@ InsigniaFrame.Rookie=0 ; shows frame 0 of MYRANKS.SHP on a rookie
 ```
 
 In the example, a veteran shows frame 0 of `MYRANKS.SHP` and an elite object shows frame 0 of `MYELITE.SHP`. A rookie shows frame 0 of `MYRANKS.SHP`, because `InsigniaFrame.Rookie` is set to 0, and would show it without the frame key too.
+
+## By weapon and passengers
+
+As in Phobos, a type can show other insignia while its gunner has a certain weapon or while it carries a certain number of passengers.
+
+- `Insignia.Weapon1`, `Insignia.Weapon2` and so on count for a type with `Gunner=yes`, by the number of its weapon.
+- `Insignia.Passengers0`, `Insignia.Passengers1` and so on count for a type that takes passengers, by their total size, or by how many they are with `Passengers.BySize=no`.
+
+`InsigniaFrame` and `InsigniaFrames` take the same endings, and a rank's own key puts the rank last, as in `InsigniaFrame.Weapon2.Elite`. What such a key leaves out comes from the type's own insignia. A weapon's insignia go before those of the passengers.
+
+`InsigniaType` takes a whole set, with its files and frames, from a section that `[InsigniaTypes]` lists, in place of the other keys. It takes the endings too.
+
+```ini title="rulesmd.ini"
+[InsigniaTypes]
+0=LoadedInsignia
+
+[LoadedInsignia]
+Insignia=MYLOAD ; reads MYLOAD.SHP
+InsigniaFrame.Elite=2
+
+[HTK] ; example VehicleType
+InsigniaType.Passengers5=LoadedInsignia ; while five soldiers are inside
+```

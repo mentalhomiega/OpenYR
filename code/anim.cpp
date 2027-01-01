@@ -1475,6 +1475,19 @@ void AnimClass::AI(void)
 
 
 /// <summary>
+/// The color scheme of an animation with AltPalette. With Phobos rules it is the owner's. Without an
+/// owner it is the one that AnimRemapDefaultColorScheme names, or the first.
+/// </summary>
+int AnimClass::Remap_Scheme(void) const
+{
+	if (Are_Phobos_Rules() && OwnerHouse >= 0 && OwnerHouse < Houses.Count()) {
+		return(PhobosGeneralKeys::Scheme_Index(ColorSchemes[House_Display_Scheme(Houses[OwnerHouse])]->Name, false, 0));
+	}
+	return(PhobosGeneralKeys::Scheme_Index(Rule->PhobosGeneral.AnimRemapScheme.c_str(), false, 0));
+}
+
+
+/// <summary>
 /// The converter this animation's picture draws through. A palette file named by the type's CustomPalette key
 /// replaces the converter of every animation except a vein, one held by a cell and one that carries a house or Tiberium tint.
 /// The animation of a structure takes the colours the structure is drawn with, on whichever palette it uses.
@@ -1498,7 +1511,7 @@ ConvertClass * AnimClass::Draw_Converter(void) const
 	if (drawer == NULL) {
 		// With AltPalette.ApplyLighting the colours are those of the owner (Phobos).
 		HouseClass const * const painter = Class->IsAltPalette && Class->Place.IsAltPaletteLit.has_value() ? Owner_House() : NULL;
-		drawer = Class->IsAltPalette ? ColorSchemes[painter != NULL ? House_Display_Scheme(painter) : 0]->Converter : AnimDrawer;
+		drawer = Class->IsAltPalette ? ColorSchemes[painter != NULL ? House_Display_Scheme(painter) : Remap_Scheme()]->Converter : AnimDrawer;
 	}
 	if (IsBuildingAnim) {
 		BuildingClass const * building = Map[Render_Coord().As_Cell()].Cell_Building();
@@ -1506,8 +1519,8 @@ ConvertClass * AnimClass::Draw_Converter(void) const
 		int green;
 		int blue;
 		if (building != NULL && building->Effect_Tint(red, green, blue)) {
-			if (drawer == ColorSchemes[0]->Converter) {
-				ConvertClass * tinted = ColorSchemes[0]->Designated_Converter(red, green, blue);
+			if (Class->IsAltPalette && drawer == ColorSchemes[Remap_Scheme()]->Converter) {
+				ConvertClass * tinted = ColorSchemes[Remap_Scheme()]->Designated_Converter(red, green, blue);
 				return(tinted != NULL ? tinted : drawer);
 			}
 			return(Tinted_Drawer(drawer, red, green, blue));

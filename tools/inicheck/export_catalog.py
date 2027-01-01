@@ -78,6 +78,8 @@ PATTERN_SCOPES = [
     ("Translucency.Cloaked.Keyframe{0-}.Absolute", "art.ini", "*", ["AnimType"], "integer"),
     ("Translucency.Cloaked.Keyframe.ResetValues", "art.ini", "*", ["AnimType"], "boolean"),
     ("Translucency.Cloaked.Interpolation", "art.ini", "*", ["AnimType"], "string"),
+    # ObjectTypeClass::Picture_Name, with ArtImageSwap.
+    ("Image", "art.ini", "@image", ["AircraftType", "InfantryType", "UnitType"], "string"),
     # PhobosBuildingKeys::Read: a facing for each dock, up to NumberOfDocks.
     ("AircraftDockingDir{0-}", "rules.ini", "*", ["BuildingType"], "integer"),
     # TechnoTypeClass::Read_Insignia_INI: a key for each rank.

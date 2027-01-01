@@ -291,7 +291,7 @@ ProgressChange Draw_Producing_Progress(Surface & sidebar)
 		if (factory == NULL) {
 			continue;
 		}
-		int const frame = std::clamp((int)((double)factory->Completion() / FactoryClass::STEP_COUNT * (shape->Get_Count() - 1)), 0, shape->Get_Count() - 1);
+		int const frame = std::clamp((int)(factory->Completion() / (double)FactoryClass::STEP_COUNT * (shape->Get_Count() - 1)), 0, shape->Get_Count() - 1);
 		Point2D const at(offset.X + (first ? 26 + tab * 29 : 20 + tab * 32), SidebarRect.Y + 39 + offset.Y);
 		Draw_Shape(sidebar, *SidebarDrawer, shape, frame, at, sidebar.Get_Rect(), SHAPE_WIN_REL);
 		ProgressFrames[tab] = frame;

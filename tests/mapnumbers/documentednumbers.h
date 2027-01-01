@@ -35,7 +35,7 @@ inline constexpr DocumentedType DocumentedActions[] = {
 	{510, 513, RUNS},
 	{600, 600, RUNS},
 	{606, 611, RUNS},
-	{800, 802, MISSING},
+	{800, 802, RUNS},
 };
 
 // Yuri's Revenge 1 to 61, Ares to 88 (New / Trigger Events), then Phobos (AI Scripting and Mapping / Trigger Events).

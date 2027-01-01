@@ -17,6 +17,7 @@ version: 1
 records:
   # Our own keys.
   added-usecameosortorder: OpenYR
+  phobos-rules-switch: OpenYR
   added-stockartfixes: OpenYR
   effects-over-buildings: OpenYR
   computer-ai-option: OpenYR
@@ -125,6 +126,13 @@ records:
   added-phobos-structure-look: Phobos
   added-phobos-structure-exits: Phobos
   added-phobos-structure-behaviour: Phobos
+  added-phobos-team-keys: Phobos
+  added-phobos-mission-keys: Phobos
+  added-phobos-banners: Phobos
+  added-phobos-general-keys: Phobos
+  added-weed-charged-superweapons: Phobos
+  added-insignia-types: Phobos
+  added-variables-and-speeds-of-phobos: Phobos
   rank-insignia-keys: Ares, Phobos
   tiberium-spread-queue-original: Phobos
   phobos-opentopped-values: Phobos
@@ -492,7 +500,6 @@ records:
   added-phobos-anim-impacts: Phobos
   added-phobos-anim-places: Phobos
   added-phobos-anim-systems: Phobos
-  added-wide-overlay-layer: Phobos
   added-phobos-laser-trail-kinds: Phobos
   added-phobos-interface-keys: Phobos
   added-phobos-object-displays: Phobos

@@ -1,0 +1,23 @@
+; The mission keys of Phobos. MISSIONMD.INI asks for the briefing page at the start (ShowBriefing) and holds par times and score texts that go
+; before those of the map (Ranking.*); the rules name the page's theme (BriefingTheme of a side) and UIMD.INI its button; MCVRedeploys in the
+; map's [Basic] lets the construction yard move in a mission; and the map variable <Alternate Next Scenario> leads to AltNextScenario, which no
+; stage of MAPSELMD.INI offers.
+; Expected: "Briefing: playing the theme INTRO" and the picture "mission-briefing" with an OK button; "ranking par" with the 180 of
+; MISSIONMD.INI, the 60 of the map and the 240 of MISSIONMD.INI, under TXT_MAP and over TXT_MISSION; the yard packs up as "where AMCV" shows;
+; then "Reading scenario: ALL01UMD.MAP" and never NOFILE.MAP. SaveVariablesOnScenarioEnd writes the variable to locals.ini at the win, and
+; the settings start every mission at speed 5 of the slider (CampaignDefaultGameSpeed): "pace speed 1".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-mission-keys.txt -Mods src-agent148/tests/autotest/phobos-mission-keys -Campaign -Map KEYS.MAP -Width 800 -Height 600 -Seconds 40 -Uncapped -Settings "[Options]`nDebugMode=yes`n`n[Phobos]`nCampaignDefaultGameSpeed=5" -Filter "AUTOTEST game over|AUTOTEST pace|Variables: |ranking|variables|AUTOTEST   where AMCV|Briefing: |NOFILE|Reading scenario|UISCRIPT|MapSelect|Exception"
+0 continuewin
+ui waitfor resume 30
+ui wait 1500
+ui shot mission-briefing
+ui click resume
+55 pace
+60 ranking
+70 wpset 5 20 30
+80 trigactionline 1,511,-10,<All>,0,0,0,0,F
+300 where AMCV
+310 trigactionline 1,501,0,0,0,1,0,0,A
+315 variables
+320 command DebugWinMission
+900 quit

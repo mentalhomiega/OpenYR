@@ -3090,7 +3090,7 @@ int CellClass::Reduce_Wall(int damage)
 					for (FacingType dir = FACING_FIRST; dir < FACING_COUNT; dir = FacingType(dir + FACING_90)) {
 						CellClass * adjacent = (CellClass *)&Adjacent_Cell(dir);
 						if (adjacent->Overlay != OVERLAY_NONE && OverlayTypes[adjacent->Overlay]->IsWall && adjacent->Overlay == Overlay && adjacent->OverlayData < OVERLAYDATA_WALL_DAMAGE_STAGE) {
-							adjacent->Reduce_Wall(200);
+							adjacent->Reduce_Wall(Rule->PhobosGeneral.AdjacentWallDamage);
 						}
 					}
 				}
@@ -3676,8 +3676,8 @@ bool CellClass::Goodie_Check(FootClass * object)
 				**	Possibly force it to be an MCV if there is
 				**	sufficient money and no buildings left.
 				*/
-				if (object->House->CurBuildings == 0 &&
-						object->House->Available_Money() > 1500 &&
+				if ((Rule->IsFreeMCV || !Are_Phobos_Rules()) && object->House->CurBuildings == 0 &&
+						object->House->Available_Money() > Rule->PhobosGeneral.FreeMCVCredits &&
 						object->House->Count_Owned(object->House->UQuantity, Rule->BaseUnit) == 0 &&
 						Session.Options.Bases) {
 					powerup = CRATE_UNIT;
@@ -3691,7 +3691,7 @@ bool CellClass::Goodie_Check(FootClass * object)
 				switch (powerup) {
 					case CRATE_UNIT:
 						// A unit has no room on water or on a beach (CellClass::CollectCrate, 0x481C4A).
-						if (object->House->CurUnits > 50 || Land_Type() == LAND_WATER || Land_Type() == LAND_BEACH) powerup = CRATE_MONEY;
+						if ((Rule->PhobosGeneral.UnitCrateVehicleCap >= 0 && object->House->CurUnits > Rule->PhobosGeneral.UnitCrateVehicleCap) || Land_Type() == LAND_WATER || Land_Type() == LAND_BEACH) powerup = CRATE_MONEY;
 						break;
 
 					case CRATE_SQUAD:

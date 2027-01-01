@@ -717,7 +717,7 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 			Assign_Mission(MISSION_HUNT);
 		}
 
-		if (source != NULL && !(warhead != NULL && warhead->IsPreventScatter)) {
+		if (source != NULL && !(warhead != NULL && warhead->Is_Scatter_Prevented())) {
 			Scatter(source_coord);
 		}
 
@@ -925,6 +925,9 @@ int InfantryClass::Draw_Brightness(void) const
 {
 	Cell const tcell = Get_Target_Cell();
 	int brightness;
+	if (Jumpjet_Brightness(brightness)) {
+		return(brightness + Rule->ExtraInfantryLight);
+	}
 	if (IsOnBridge || (Map[(Coord const &)PositionCoord].IsOvershadowed && PositionCoord.Z > Map.Get_Height_GL(PositionCoord) + (BRIDGE_LEPTON_HEIGHT / 2))) {
 		int light = IonStormClass::Level_Light() * (HeightAGL / (2 * LEVEL_LEPTON_H));
 		brightness = Map[tcell].Brightness + light;

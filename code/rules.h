@@ -41,6 +41,7 @@
 #include "flyingtext.h"
 #include "mission.hh"
 #include "objectdisplay.h"
+#include "phobosgeneral.h"
 #include "phobosglobals.h"
 #include "interfacekeys.h"
 #include "terrainkeys.h"
@@ -3480,6 +3481,7 @@ class RulesClass
 
 		// The same for the keys of animations.
 		AnimDefaults AnimDefault;
+		PhobosGeneralKeys PhobosGeneral;
 };
 
 

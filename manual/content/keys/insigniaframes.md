@@ -10,7 +10,7 @@ when_omitted:
 
 `InsigniaFrames` lists the frames for the rookie, veteran and elite ranks, in that order. Each is read as a whole number and written like [`InsigniaFrame`](/keys/insigniaframe/), where a value below `0` selects the stock frame. A list shorter than three values sets only the ranks it reaches. A list that does not start with a number sets none.
 
-The list replaces `InsigniaFrame` for the ranks it sets. `InsigniaFrame.Rookie`, `InsigniaFrame.Veteran` and `InsigniaFrame.Elite` then override it for their own rank.
+A rank for which `InsigniaFrame` or its own `InsigniaFrame.Rookie`, `InsigniaFrame.Veteran` or `InsigniaFrame.Elite` gives a frame keeps that one, and the list counts for the others.
 
 ```ini title="rulesmd.ini"
 [E1] ; example InfantryType

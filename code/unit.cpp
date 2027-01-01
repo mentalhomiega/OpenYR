@@ -2627,6 +2627,7 @@ bool UnitClass::Try_To_Deploy(void)
 					building->Group = Group;
 					building->Veterancy = Veterancy;
 					building->Shield.Take_Over(building, Shield, false);
+					Hand_Over_Mind_Control(*this, *building);
 					building->AttachedEffects.Phobos.Take_Over(building, this);
 					Hand_Over_Protection(*this, *building);
 					if (Are_Ares_Rules()) {
@@ -3993,7 +3994,9 @@ void UnitClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 		CellClass * cptr = &Map[Get_Coord()];
 
 		int brightness = 0;
-			if (((!IsOnBridge && height >= BRIDGE_LEPTON_HEIGHT) || (IsOnBridge && height >= 0)) &&
+		if (Jumpjet_Brightness(brightness)) {
+			// It has the light of its height.
+		} else if (((!IsOnBridge && height >= BRIDGE_LEPTON_HEIGHT) || (IsOnBridge && height >= 0)) &&
 				(cptr->IsUnderBridge &&
 					(cptr->IsBridgeEastWest && cptr->Adjacent_Cell(FACING_N).IsUnderBridge ||
 					!cptr->IsBridgeEastWest && cptr->Adjacent_Cell(FACING_W).IsUnderBridge))) {
@@ -4506,7 +4509,14 @@ int UnitClass::Dump_Harvester_Load(void)
 				} else {
 					// The purifier bonus is paid to the bank even when the ore itself is stored (Ares Refinery.UseStorage).
 					if (building->Class->IsRefineryUseStorage) {
-						payee->Store_Harvested(amount, (TiberiumType)slot);
+						int const stored_slot = Rule->PhobosGeneral.StorageTiberium;
+						if (stored_slot >= 0 && stored_slot < Tiberiums.Count() && Tiberiums[stored_slot]->CreditValue > 0) {
+							int const stored = amount * Tiberiums[slot]->CreditValue / Tiberiums[stored_slot]->CreditValue;
+							payee->Store_Harvested(stored, (TiberiumType)stored_slot);
+							DebugString("Harvester: frame %d %s stores %d of ore type %d\n", Frame, Class->Name(), stored, stored_slot);
+						} else {
+							payee->Store_Harvested(amount, (TiberiumType)slot);
+						}
 					} else {
 						payee->Harvested(amount, (TiberiumType)slot);
 					}
@@ -4892,6 +4902,21 @@ int UnitClass::Do_MISSION_HARVEST(void)
 }
 
 
+// The state of the hunt that a Deploy script line starts.
+static constexpr int HUNT_FROM_SCRIPT = 2;
+
+
+/// <summary>
+/// Sends this vehicle to a place where the structure it deploys into fits, and has it deploy there (Phobos). The hunt does the
+/// search, as it does for a computer player's construction vehicle.
+/// </summary>
+void UnitClass::Find_Deploy_Spot(void)
+{
+	Force_Mission(MISSION_HUNT);
+	Status = HUNT_FROM_SCRIPT;
+}
+
+
 /***********************************************************************************************
  * UnitClass::Mission_Hunt -- This is the AI process for aggressive enemy units.               *
  *                                                                                             *
@@ -4910,11 +4935,15 @@ int UnitClass::Do_MISSION_HARVEST(void)
  *=============================================================================================*/
 int UnitClass::Do_MISSION_HUNT(void)
 {
-	if (Class->DeploysInto != NULL && (Rule->BuildConst.Is_In_List(Class->DeploysInto) || TarCom != NULL || House->Is_Human_Player())) {
+	if (Class->DeploysInto != NULL && (Status == HUNT_FROM_SCRIPT || Rule->BuildConst.Is_In_List(Class->DeploysInto) || TarCom != NULL || House->Is_Human_Player())) {
 		enum {
 			FIND_SPOT,
 			WAITING
 		};
+
+		if (Status == HUNT_FROM_SCRIPT) {
+			Status = FIND_SPOT;
+		}
 
 		switch (Status) {
 

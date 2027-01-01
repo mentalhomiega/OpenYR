@@ -67,6 +67,7 @@ class ShieldClass
 		void Limbo(void);
 
 		ShieldTypeClass const * Type(void) const {return(Shield_Type(TypeIndex));}
+		int Current_Strength(void) const {return(Strength);}
 
 		int Strength_Left(void) const {return(Strength);}
 

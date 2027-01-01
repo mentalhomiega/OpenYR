@@ -2349,7 +2349,7 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 
 		// A click in beacon placement mode places a beacon on the clicked cell and ends the mode.
 		if (IsPlaceBeaconMode) {
-			if (!PlayerPtr->Is_Watching() && Beacons.Has_Free_Slot(PlayerPtr->HeapID)) {
+			if (!PlayerPtr->Is_Watching() && Beacons.May_Place(PlayerPtr->HeapID)) {
 				xCoord where;
 				where = cell.As_Coord();
 				OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::BEACON_PLACE, where));
@@ -3072,8 +3072,8 @@ bool DisplayClass::Planning_Node_Hover(Point2D const & point)
 /// <summary>
 /// Turns beacon placement mode on or off.
 /// Turning it on cancels the repair, sell, power and waypoint modes and clears the selection.
-/// It does nothing in a single-player or skirmish game, while a placement is pending, when no
-/// slot is free, or for a watching house (see HouseClass::Is_Watching).
+/// It does nothing where beacons are not available, while a placement is pending, when no
+/// slot is free or can be made free, or for a watching house (see HouseClass::Is_Watching).
 /// </summary>
 /// <param name="control">The mode to set. Zero turns the mode off, one turns it on, and -1 toggles it.</param>
 void DisplayClass::Place_Beacon_Mode_Control(int control)
@@ -3089,8 +3089,11 @@ void DisplayClass::Place_Beacon_Mode_Control(int control)
 		return;
 	}
 
-	if (PendingObject || !Beacons.Is_Available() || PlayerPtr->Is_Watching() || !Beacons.Has_Free_Slot(PlayerPtr->HeapID)) {
+	if (PendingObject || !Beacons.Is_Available() || PlayerPtr->Is_Watching() || !Beacons.May_Place(PlayerPtr->HeapID)) {
 		return;
+	}
+	if (!Beacons.Has_Free_Slot(PlayerPtr->HeapID)) {
+		OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::BEACON_DELETE, int(Beacons.Earliest(PlayerPtr->HeapID)->Slot)));
 	}
 	Cancel_Other_Modes();
 	Unselect_All();

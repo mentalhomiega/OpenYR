@@ -21,6 +21,7 @@
 #include "map.h"
 #include "overtype.h"
 #include "partsys.h"
+#include "phobosgeneral.h"
 #include "ptype.h"
 #include "phobosobject.h"
 #include "rules.h"
@@ -96,8 +97,7 @@ void Remove_Terrain(TerrainClass * terrain)
 
 bool Terrain_Animation_Repeats(TerrainTypeClass const & type)
 {
-	// PHOBOS-GATE: Phobos does this for every type, so add "|| Are_Phobos_Rules()" here.
-	return(type.PhobosKeys.AnimationLength || type.PhobosKeys.HasDamagedFrames || type.PhobosKeys.HasCrumblingFrames);
+	return(Are_Phobos_Rules() || type.PhobosKeys.AnimationLength || type.PhobosKeys.HasDamagedFrames || type.PhobosKeys.HasCrumblingFrames);
 }
 
 

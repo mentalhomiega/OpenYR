@@ -401,7 +401,8 @@ void SaveManagerClass::Post_Pending_Notice(void)
 		return;
 	}
 
-	int text = saved ? TXT_GAME_AUTO_SAVED : TXT_AUTOSAVE_FAILED;
+	int text = notice == NoticeType::Trigger ? (saved ? TXT_GAME_WAS_SAVED : TXT_ERROR_SAVING_GAME)
+		: saved ? TXT_GAME_AUTO_SAVED : TXT_AUTOSAVE_FAILED;
 	if (Session.Messages.Replace_Message(SAVE_ANNOUNCEMENT_ID, 0, Fetch_String(text), Save_Message_Timeout())) {
 		Map.Flag_To_Redraw();
 		return;
@@ -475,10 +476,16 @@ void SaveManagerClass::Autosave_Service(void)
 			int slot = Autosave.Advance(kind);
 
 			char buffer[512];
-			std::snprintf(buffer, sizeof(buffer), Fetch_String(TXT_AUTOSAVE_DESCRIPTION), slot + 1, Save_Title().c_str());
+			std::string const text = std::exchange(TriggerSaveText, std::string());
+			if (text.empty()) {
+				std::snprintf(buffer, sizeof(buffer), Fetch_String(TXT_AUTOSAVE_DESCRIPTION), slot + 1, Save_Title().c_str());
+			} else {
+				std::snprintf(buffer, sizeof(buffer), "%s - %s", Save_Title().c_str(), text.c_str());
+			}
 
-			Write_Automatic_Save(AutosaveClass::File_Name(kind, slot, Save_Game_Owner()), buffer, NoticeType::Automatic);
+			Write_Automatic_Save(AutosaveClass::File_Name(kind, slot, Save_Game_Owner()), buffer, text.empty() ? NoticeType::Automatic : NoticeType::Trigger);
 		} else {
+			TriggerSaveText.clear();
 			Request_Multiplayer_Save(true, NoticeType::Automatic);
 		}
 		return;
@@ -488,6 +495,16 @@ void SaveManagerClass::Autosave_Service(void)
 	if (single ? Autosave.Is_Due(Frame) : Autosave.Is_Due_On_Frame(Frame)) {
 		Autosave.Arm();
 		Add_Save_Message(SAVE_ANNOUNCEMENT_ID, TXT_AUTOSAVING);
+	}
+}
+
+
+void SaveManagerClass::Request_Trigger_Save(std::string const & text)
+{
+	TriggerSaveText = text;
+	Autosave.Arm();
+	if (!text.empty()) {
+		Add_Save_Message(SAVE_ANNOUNCEMENT_ID, TXT_SAVING_GAME);
 	}
 }
 

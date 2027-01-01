@@ -1,0 +1,17 @@
+; AllowBeaconHotKeyInSinglePlayer and AutoRemoveEarliestBeacon (Phobos). The beacon command works in a skirmish against the computer, and a
+; fourth beacon takes the place of the first.
+; Expected: "modes" shows beacon 1; the list at 120 has the cells 62,40, 64,40 and 66,40 and no 60,40.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-beacons.txt -AIPlayers 1 -Seconds 60 -Uncapped -StopAfterSteps -Filter "AUTOTEST   (beacon|modes)|AUTOTEST modes|Exception"
+5 rules phobos-beacons.ini
+20 command CenterBase
+21 reveal
+30 command PlaceBeacon
+31 modes
+32 command PlaceBeacon
+40 beacon place 60 40
+50 beacon place 62 40
+60 beacon place 64 40
+70 beacon list
+80 beacon place 66 40
+120 beacon list
+130 quit
