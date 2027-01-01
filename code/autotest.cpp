@@ -2368,6 +2368,7 @@ static void Trigger_Action_Step(StepType const & step)
 // just before it, or none; the log gets an AUTOTEST sprung line each time it springs.
 std::string Word(std::vector<std::string> const & words, std::size_t index);
 void Run(StepType const & step);
+static bool Step_From_Line(char const * line, StepType & step);
 static bool Write_Sync_Recording(char const * path);
 
 static void Tag_Event_Step(StepType const & step)
@@ -4529,6 +4530,42 @@ static void Seat_Step(StepType const & step)
 {
 	SeatHouse = stricmp(step.Argument.c_str(), "player") == 0 ? -1 : Houses.ID(Named_House(step.Argument));
 	DebugString("AUTOTEST   seat %s: house %d\n", step.Argument.c_str(), SeatHouse);
+}
+
+
+// A step an "every" line repeats, and the frame of its first run.
+struct RepeatedStepType {
+	int Interval = 0;
+	int Start = 0;
+	StepType Step;
+};
+
+static std::vector<RepeatedStepType> RepeatedSteps;
+
+
+// every <interval> <step>: runs the step now and again after every interval frames, also while the script waits. "every off" ends them all.
+static void Every_Step(StepType const & step)
+{
+	std::string text;
+	Split_Argument(step.Line, 3, text);
+	RepeatedStepType repeated{step.Argument_Int(), Frame, {}};
+	if (step.Argument == "off") {
+		RepeatedSteps.clear();
+	} else if (repeated.Interval <= 0 || !Step_From_Line((std::to_string(Frame) + " " + text).c_str(), repeated.Step) || Is_Wait_Command(repeated.Step.Command) || repeated.Step.Command == "every") {
+		DebugString("AUTOTEST every: no interval, or a step that cannot be repeated: %s\n", step.Line.c_str());
+	} else {
+		RepeatedSteps.push_back(repeated);
+	}
+}
+
+
+static void Run_Repeated_Steps(void)
+{
+	for (RepeatedStepType const & repeated : RepeatedSteps) {
+		if ((Frame - repeated.Start) % repeated.Interval == 0) {
+			Run(repeated.Step);
+		}
+	}
 }
 
 
@@ -14078,6 +14115,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"stop", Stop_Step},
 		{"seat", Seat_Step},
 		{"strikeobj", Strikeobj_Step},
+		{"every", Every_Step},
 		{"groupmove", Groupmove_Step},
 		{"groupstrike", Groupstrike_Step},
 		{"scatter", Scatter_Step},
@@ -15309,6 +15347,9 @@ static bool Apply_Load_Time_Command(char const * command, std::string const & te
 }
 
 
+// In the unnamed namespace, where the steps that run another step call it.
+namespace {
+
 /// <summary>
 /// Reads one script line, a frame number and a command with its arguments, into a step.
 /// </summary>
@@ -15334,6 +15375,8 @@ static bool Step_From_Line(char const * line, StepType & step)
 	source.resize(Trim_End_Chars(source, TRIM_SPACE_TAB_EOL).size());
 	step = StepType{frame, command, text, x, y, source, Line_Words(source)};
 	return(true);
+}
+
 }
 
 
@@ -15548,6 +15591,7 @@ void AutoTest_Frame(void)
 			break;
 		}
 	}
+	Run_Repeated_Steps();
 	Save_Trip_After_Steps();
 
 	C4_Watch_Frame();
