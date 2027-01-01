@@ -664,6 +664,43 @@ int main(void)
 		INIClass::Set_Include_Reader(nullptr);
 	}
 
+	// The -Inheritance and -Include options of Phobos.
+	{
+		char const text[] = "[Child]\n$Inherits=First, Second\nOwn=1\nVersus.b=3\n[First]\n$Inherits=Deep\nA=first\nOwn=2\nVersus.a=1\nVersus.b=1\n"
+			"[Deep]\n$Inherits=Child\nB=deep\nA=deep\n[Second]\nB=second\nC=second\n";
+		INIClass off;
+		Read(off, text);
+		Check(!off.Is_Present("Child", "A"), "$Inherits is an ordinary entry without the option");
+
+		INIClass::Set_Inheritance(true);
+		Check(Value_Is(off, "Child", "Own", "1"), "a section's own entry comes before those of its parents");
+		Check(Value_Is(off, "Child", "A", "first"), "a missing entry comes from the first parent that has it");
+		Check(Value_Is(off, "Child", "B", "deep"), "a parent's parents come before the next parent");
+		Check(Value_Is(off, "Child", "C", "second") && !off.Is_Present("Child", "D"), "the last parent is asked too, and sections that name each other end the search");
+		Check(off.Entry_Names_With_Prefix("Child", "Versus.").size() == 2, "the entries with a prefix are those of the parents too, each once");
+		INIClass::Set_Inheritance(false);
+
+		std::map<std::string, std::string> files;
+		files["a.ini"] = "[General]\nFromA=yes\nCrate=2\n[$Include]\n1=b.ini\n";
+		files["b.ini"] = "[General]\nFromB=yes\nCrate=3\n";
+		int reads = 0;
+		INIClass::Set_Include_Reader([&files, &reads](char const * name, std::string & text) {
+			reads++;
+			auto const found = files.find(name);
+			if (found == files.end()) return(false);
+			text = found->second;
+			return(true);
+		});
+		INIClass::Set_Dollar_Includes(true);
+		INIClass including;
+		Read(including, "[$Include]\n0=a.ini\n2=b.ini\n[General]\nCrate=1\n[#include]\n1=c.ini\n");
+		Check(Value_Is(including, "General", "FromA", "yes") && Value_Is(including, "General", "FromB", "yes") && Value_Is(including, "General", "Crate", "3"),
+			"[$Include] merges files in order, each over what is there");
+		Check(reads == 2 && including.Section_Present("#include"), "each file is read once, and [#include] is an ordinary section");
+		INIClass::Set_Dollar_Includes(false);
+		INIClass::Set_Include_Reader(nullptr);
+	}
+
 	std::printf("\n%s\n", Failures == 0 ? "PASSED" : "FAILED");
 	return(Failures == 0 ? 0 : 1);
 }
