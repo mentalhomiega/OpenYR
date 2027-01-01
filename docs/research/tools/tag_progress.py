@@ -134,14 +134,14 @@ class Reader:
         """A family name such as Versus.<x> counts with a sample member."""
         if name.lower() in self.not_needed:
             return True
-        number = NUMBER_ROW.match(name)
-        if number:
-            value = int(number.group(2))
-            return any(first <= value <= last for first, last in self.numbers.get(NUMBER_LISTS[number.group(1)], ()))
         if name in self.places:
             file, text = self.places[name]
             path = self.code_dir.parent / file
             return file != UNFINISHED and path.exists() and text in path.read_text(encoding="latin-1")
+        number = NUMBER_ROW.match(name)
+        if number:
+            value = int(number.group(2))
+            return any(first <= value <= last for first, last in self.numbers.get(NUMBER_LISTS[number.group(1)], ()))
         return self.reads(re.sub(r"<[^>]*>", "sample", name))
 
 
@@ -195,7 +195,7 @@ def tick_table(table, names, reader):
         if not match:
             continue
         name = match.group(2)
-        if name.lower() not in known and name not in reader.places and not NUMBER_ROW.match(name):
+        if name.lower() not in known and name not in reader.places and name.lower() not in reader.not_needed and not NUMBER_ROW.match(name):
             continue
         read = reader.reads_name(name)
         if read and not match.group(1):

@@ -1,0 +1,71 @@
+# Where the engine does what a row of phobos-tags.md describes that has no key of its own, or whose key the source builds from parts.
+# Each line: row name, tab, file, tab, a text that must stand in that file. The file "unfinished" marks a row that is not complete.
+# A row comes in only after its behaviour was compared with Phobos and a test showed it. tag_progress.py reads this.
+<Player @ X>	code/spawnhouse.cpp	"<Player @ A>"
+Move to cell value format	code/tmission.cpp	static bool Move_Cell_Text_Is_Wide()
+Waypoint range	code/scenario.cpp	ExtraWaypoints.begin()
+Trigger action 41 (Play Animation At) non-inert	code/taction.cpp	anim->IsInert = TriggerRect.X == 0;
+Trigger action 125 (Build At) buildup and repair	code/taction.cpp	TAction_CREATE_BUILDING
+Script action Deploy free-space search	code/team.cpp	unit->Find_Deploy_Spot();
+Trigger actions 7, 80, 107 teams	code/reinf.cpp	transport->Receive_Gunner(last);
+NaturalParticleSystem on pre-placed buildings	code/building.cpp	IsReadFromMap && Are_Ares_Rules()
+AI team recruitment fix	code/foot.cpp	an object that TeamClass::Can_Add would refuse does not count
+Script action 24 (Play speech)	code/team.cpp	void TeamClass::TMission_PLAY_SPEECH(
+Tiberium type overrides	code/rules.cpp	static bool Tiberium_Is_Changed(
+TeamDelays.Count<n>	code/phobosgeneral.cpp	"TeamDelays.Count%d"
+NewINIFormat=5	code/overlay.cpp	if (NewINIFormat >= 5) {
+DefaultLS640BriefLocX	code/loadscreen.cpp	"Default" + key
+DefaultLS640BriefLocY	code/loadscreen.cpp	"Default" + key
+DefaultLS800BriefLocX	code/loadscreen.cpp	"Default" + key
+DefaultLS800BriefLocY	code/loadscreen.cpp	"Default" + key
+<Alternate Next Scenario>	code/scenario.cpp	NAME = "<Alternate Next Scenario>"
+Script action 46/47/56/58 named argument	code/tmission.cpp	{"far", TPROPERTY_FARTHEST}
+Attack actions Target Type# 1-37	code/phobosteamtarget.cpp	// 37 bridge repair huts
+Display Damage Numbers hotkey	code/init.cpp	"Display Damage Numbers"
+Dump Object Info hotkey	code/init.cpp	"Dump ObjectInfo"
+Frame step hotkeys	code/init.cpp	"Step60Frames"
+Save Variables hotkey	code/init.cpp	"Save Variables to File"
+Missing audio logging	code/voc.cpp	of sound %s is missing
+Locomotor aliases	code/phobosgeneral.cpp	Locomotor_By_Name(
+CustomGS<n>.ChangeInterval	code/phobosgeneral.cpp	".ChangeInterval"
+CustomGS<n>.ChangeDelay	code/phobosgeneral.cpp	".ChangeDelay"
+CustomGS<n>.DefaultDelay	code/phobosgeneral.cpp	".DefaultDelay"
+InsigniaType	code/phobosinsignia.cpp	"InsigniaType" + ending
+Insignia.WeaponN	code/phobosinsignia.cpp	".Weapon" + std::to_string(index + 1)
+Insignia.WeaponN.Rookie	code/phobosinsignia.cpp	".Weapon" + std::to_string(index + 1)
+Insignia.WeaponN.Veteran	code/phobosinsignia.cpp	".Weapon" + std::to_string(index + 1)
+Insignia.WeaponN.Elite	code/phobosinsignia.cpp	".Weapon" + std::to_string(index + 1)
+InsigniaFrame.WeaponN	code/phobosinsignia.cpp	".Weapon" + std::to_string(index + 1)
+InsigniaFrame.WeaponN.Rookie	code/phobosinsignia.cpp	".Weapon" + std::to_string(index + 1)
+InsigniaFrame.WeaponN.Veteran	code/phobosinsignia.cpp	".Weapon" + std::to_string(index + 1)
+InsigniaFrame.WeaponN.Elite	code/phobosinsignia.cpp	".Weapon" + std::to_string(index + 1)
+InsigniaFrames.WeaponN	code/phobosinsignia.cpp	".Weapon" + std::to_string(index + 1)
+Insignia.PassengersN	code/phobosinsignia.cpp	".Passengers" + std::to_string(index)
+Insignia.PassengersN.Rookie	code/phobosinsignia.cpp	".Passengers" + std::to_string(index)
+Insignia.PassengersN.Veteran	code/phobosinsignia.cpp	".Passengers" + std::to_string(index)
+Insignia.PassengersN.Elite	code/phobosinsignia.cpp	".Passengers" + std::to_string(index)
+InsigniaFrame.PassengersN	code/phobosinsignia.cpp	".Passengers" + std::to_string(index)
+InsigniaFrame.PassengersN.Rookie	code/phobosinsignia.cpp	".Passengers" + std::to_string(index)
+InsigniaFrame.PassengersN.Veteran	code/phobosinsignia.cpp	".Passengers" + std::to_string(index)
+InsigniaFrame.PassengersN.Elite	code/phobosinsignia.cpp	".Passengers" + std::to_string(index)
+InsigniaFrames.PassengersN	code/phobosinsignia.cpp	".Passengers" + std::to_string(index)
+Insignia	code/phobosinsignia.cpp	"Insignia" + ending
+InsigniaFrame	code/phobosinsignia.cpp	"InsigniaFrame" + ending
+Insignia.Rookie	code/phobosinsignia.cpp	"Insignia" + ending
+InsigniaFrame.Rookie	code/phobosinsignia.cpp	"InsigniaFrame" + ending
+Insignia.Veteran	code/phobosinsignia.cpp	"Insignia" + ending
+InsigniaFrame.Veteran	code/phobosinsignia.cpp	"InsigniaFrame" + ending
+Insignia.Elite	code/phobosinsignia.cpp	"Insignia" + ending
+InsigniaFrame.Elite	code/phobosinsignia.cpp	"InsigniaFrame" + ending
+InsigniaFrames	code/phobosinsignia.cpp	"InsigniaFrames" + ending
+InsigniaType.Weapon<n>	code/phobosinsignia.cpp	".Weapon" + std::to_string(index + 1)
+InsigniaType.Passengers<n>	code/phobosinsignia.cpp	".Passengers" + std::to_string(index)
+-Include	code/init.cpp	"-INCLUDE"
+-Inheritance	code/init.cpp	"-INHERITANCE"
+$Include	code/ini.cpp	"$Include"
+$Inherits	code/ini.cpp	"$Inherits"
+-ExceptionHandler	code/except.cpp	"-ExceptionHandler"
+-FullCrashDump	code/except.cpp	"-FullCrashDump"
+Additional sync logging	code/syncrec.cpp	"Destination"
+Blowfish dependency removed	code/blowfish.cpp	BlowfishEngine::
+Saved games filtering	code/saveload.cpp	if (!info.Is_Readable_Revision()) {
