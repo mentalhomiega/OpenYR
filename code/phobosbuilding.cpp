@@ -106,11 +106,34 @@ void PhobosBuildingKeys::Read(CCINIClass const & ini, char const * section)
 	IsNoBuildAreaOnBuildup = ini.Get_Bool(section, "NoBuildAreaOnBuildup", IsNoBuildAreaOnBuildup);
 	SuperKeyParse::Building_List(ini.Get_String(section, "PowersUp.Buildings"), UpgradedBuildings);
 	UpgradedOwner = Get_Affected_Houses(ini, section, "PowersUp.Owner", UpgradedOwner);
+	TurretFrames.Idle = ini.Get_Int(section, "TurretAnim.IdleFrames", TurretFrames.Idle);
+	TurretFrames.LowPowerIdle = ini.Get_Int(section, "TurretAnim.LowPowerIdleFrames", TurretFrames.LowPowerIdle);
+	TurretFrames.Firing = ini.Get_Int(section, "TurretAnim.FiringFrames", TurretFrames.Firing);
+	TurretFrames.LowPowerFiring = ini.Get_Int(section, "TurretAnim.LowPowerFiringFrames", TurretFrames.LowPowerFiring);
+	TurretFrames.IdleRate = ini.Get_Int(section, "TurretAnim.IdleRate", TurretFrames.IdleRate);
+	TurretFrames.FiringRate = ini.Get_Int(section, "TurretAnim.FiringRate", TurretFrames.FiringRate);
+	SellBuildupLength = ini.Get_Int(section, "SellBuildupLength", SellBuildupLength);
+	NoAlphaImageOnBuildup = Get_Switch(ini, section, "NoAlphaImageOnBuildup", NoAlphaImageOnBuildup);
+	IsDamageSoundDisabled = ini.Get_Bool(section, "DisableDamageSound", IsDamageSoundDisabled);
 }
 
 
 void PhobosBuildingKeys::Read_Art(CCINIClass const & art, char const * section)
 {
+	RoofAnim = SuperKeyParse::Anim_Named(art.Get_String(section, "RoofProductionAnim"), RoofAnim);
+	RoofAnimDamaged = SuperKeyParse::Anim_Named(art.Get_String(section, "RoofProductionAnimDamaged"), RoofAnimDamaged);
+	RoofAnimGarrisoned = SuperKeyParse::Anim_Named(art.Get_String(section, "RoofProductionAnimGarrisoned"), RoofAnimGarrisoned);
+	RoofAnimX = Get_Number(art, section, "RoofProductionAnimX", RoofAnimX);
+	RoofAnimY = Get_Number(art, section, "RoofProductionAnimY", RoofAnimY);
+	RoofAnimYSort = Get_Number(art, section, "RoofProductionAnimYSort", RoofAnimYSort);
+	RoofAnimZAdjust = Get_Number(art, section, "RoofProductionAnimZAdjust", RoofAnimZAdjust);
+	RoofAnimPowered = Get_Switch(art, section, "RoofProductionAnimPowered", RoofAnimPowered);
+	RoofAnimPoweredLight = Get_Switch(art, section, "RoofProductionAnimPoweredLight", RoofAnimPoweredLight);
+	RoofAnimPoweredEffect = Get_Switch(art, section, "RoofProductionAnimPoweredEffect", RoofAnimPoweredEffect);
+	RoofAnimPoweredSpecial = Get_Switch(art, section, "RoofProductionAnimPoweredSpecial", RoofAnimPoweredSpecial);
+	IsRefineryNormalActiveAnim = art.Get_Bool(section, "Refinery.UseNormalActiveAnim", IsRefineryNormalActiveAnim);
+	IsZShapeMovedOnBuildup = art.Get_Bool(section, "ZShapePointMove.OnBuildup", IsZShapeMovedOnBuildup);
+	IsAnimDelayedBurst = art.Get_Bool(section, "IsAnimDelayedBurst", IsAnimDelayedBurst);
 }
 
 
@@ -160,6 +183,24 @@ void PhobosBuildingKeys::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsNoBuildAreaOnBuildup);
 	stream.Serialize(UpgradedBuildings);
 	stream.Serialize(UpgradedOwner);
+	stream.Serialize(RoofAnim);
+	stream.Serialize(RoofAnimDamaged);
+	stream.Serialize(RoofAnimGarrisoned);
+	stream.Serialize(RoofAnimX);
+	stream.Serialize(RoofAnimY);
+	stream.Serialize(RoofAnimYSort);
+	stream.Serialize(RoofAnimZAdjust);
+	stream.Serialize(RoofAnimPowered);
+	stream.Serialize(RoofAnimPoweredLight);
+	stream.Serialize(RoofAnimPoweredEffect);
+	stream.Serialize(RoofAnimPoweredSpecial);
+	stream.Serialize(TurretFrames);
+	stream.Serialize(IsRefineryNormalActiveAnim);
+	stream.Serialize(IsZShapeMovedOnBuildup);
+	stream.Serialize(IsAnimDelayedBurst);
+	stream.Serialize(SellBuildupLength);
+	stream.Serialize(NoAlphaImageOnBuildup);
+	stream.Serialize(IsDamageSoundDisabled);
 }
 
 
@@ -180,6 +221,8 @@ void PhobosBuildingKeys::Compute_CRC(CRCEngine & crc) const
 	crc(OverpowerChargeWeapon);
 	crc(UpgradedBuildings.Count());
 	crc((int)UpgradedOwner);
+	crc(SellBuildupLength);
+	crc(IsAnimDelayedBurst);
 }
 
 
@@ -188,6 +231,7 @@ void PhobosBuildingState::Serialize(SaveStreamClass & stream)
 	stream.Serialize(GrindingCredits);
 	stream.Serialize(GrindingShotFrame);
 	stream.Serialize(PadRepairFrame);
+	stream.Serialize(TurretAnim);
 }
 
 
@@ -210,6 +254,13 @@ double Bunker_Multiplier(TechnoClass const & bunkered, std::optional<double> Pho
 {
 	BuildingClass const * const bunker = bunkered.BunkerLinkedItem != NULL ? bunkered.BunkerLinkedItem->As_BuildingClass() : NULL;
 	return(bunker != NULL ? (bunker->Class->PhobosKeys.*key).value_or(fallback) : fallback);
+}
+
+
+bool PhobosBuildingKeys::Has_Roof_Anim(void) const
+{
+	return(RoofAnim != NULL || RoofAnimDamaged != NULL || RoofAnimGarrisoned != NULL || RoofAnimX || RoofAnimY || RoofAnimYSort || RoofAnimZAdjust
+		|| RoofAnimPowered || RoofAnimPoweredLight || RoofAnimPoweredEffect || RoofAnimPoweredSpecial);
 }
 
 

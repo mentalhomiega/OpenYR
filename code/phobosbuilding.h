@@ -113,6 +113,31 @@ struct PhobosBuildingKeys
 	// PowersUp: the structures this upgrade fits besides the one of PowersUpBuilding, and whose they may be.
 	TypeList<BuildingTypeClass const *> UpgradedBuildings;
 	unsigned UpgradedOwner = PhobosRules::HOUSE_OWNER;
+
+	// RoofProductionAnim (art): replaces ProductionAnim while a flying unit leaves through the roof. Unset values follow the
+	// ProductionAnim keys.
+	AnimTypeClass const * RoofAnim = nullptr;
+	AnimTypeClass const * RoofAnimDamaged = nullptr;
+	AnimTypeClass const * RoofAnimGarrisoned = nullptr;
+	std::optional<int> RoofAnimX;
+	std::optional<int> RoofAnimY;
+	std::optional<int> RoofAnimYSort;
+	std::optional<int> RoofAnimZAdjust;
+	std::optional<bool> RoofAnimPowered;
+	std::optional<bool> RoofAnimPoweredLight;
+	std::optional<bool> RoofAnimPoweredEffect;
+	std::optional<bool> RoofAnimPoweredSpecial;
+	bool Has_Roof_Anim(void) const;
+
+	// TurretAnim: how many frames the turret animation has for each facing, and the game frames each one shows.
+	PhobosRules::TurretFramesType TurretFrames;
+
+	bool IsRefineryNormalActiveAnim = false;	// Refinery.UseNormalActiveAnim (art)
+	bool IsZShapeMovedOnBuildup = false;		// ZShapePointMove.OnBuildup (art)
+	bool IsAnimDelayedBurst = true;			// Does every shot of a burst wait for the animation of IsAnimDelayedFire? (art)
+	int SellBuildupLength = 23;					// The buildup frames a structure that can undeploy plays as it is sold.
+	std::optional<bool> NoAlphaImageOnBuildup;
+	bool IsDamageSoundDisabled = false;
 };
 
 
@@ -169,4 +194,7 @@ struct PhobosBuildingState
 
 	// Units.RepairRate: the frame on which a reloading pad next repairs what stands on it.
 	int PadRepairFrame = 0;
+
+	// TurretAnim: how far the turret's idle or firing frames have run.
+	PhobosRules::TurretAnimType TurretAnim;
 };

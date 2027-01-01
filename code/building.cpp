@@ -1118,8 +1118,9 @@ Point2D BuildingClass::Body_Depth_Point(void) const
 	// The reference point is Yuri's Revenge's (BuildingClass::DrawIt, 0x43D290).
 	Point2D point(198, 446);
 
-	// Buildup and builddown read the depth shape from the base point, without ZShapePointMove (0x43D6E5).
-	if (Mission != MISSION_CONSTRUCTION && Mission != MISSION_DECONSTRUCTION) {
+	// Buildup and builddown read the depth shape from the base point, without ZShapePointMove (0x43D6E5), unless
+	// ZShapePointMove.OnBuildup (Phobos) says otherwise.
+	if (Class->PhobosKeys.IsZShapeMovedOnBuildup || (Mission != MISSION_CONSTRUCTION && Mission != MISSION_DECONSTRUCTION)) {
 		point += Class->ZShapePointMove;
 	}
 	Point2D const size_offset(Class->Width() * CELL_LEPTON - CELL_LEPTON, Class->Height() * CELL_LEPTON - CELL_LEPTON);
@@ -1583,9 +1584,10 @@ DirType BuildingClass::Aim_Direction(AbstractClass * target) const
 /// A charging weapon drives its turret from the charge sequence; anything else shows the
 /// frame appropriate to where the turret is currently pointed.
 /// </summary>
+/// <param name="advance">Do the frames that TurretAnim.* (Phobos) gives each facing move on by one game frame?</param>
 /// <returns>Returns with the animation stage selected, or zero if there was no turret to
 /// update.</returns>
-int BuildingClass::Set_Turret_Frame(void)
+int BuildingClass::Set_Turret_Frame(bool advance)
 {
 	int stage = 0;
 	int reset_step = false;
@@ -1597,6 +1599,9 @@ int BuildingClass::Set_Turret_Frame(void)
 			} else {
 				DirType dir = PrimaryFacing.Current();
 				stage = BASECLASS::BodyShape[dir.As_Dir32()];
+				if (!Class->PhobosKeys.TurretFrames.Is_Default()) {
+					stage = PhobosState.TurretAnim.Frame(Class->PhobosKeys.TurretFrames, stage, !Is_Powered_On(), advance);
+				}
 				reset_step = true;
 			}
 
@@ -3011,7 +3016,7 @@ ResultType BuildingClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 
 				case RESULT_MAJOR:
 					// A structure without its own DamageSound plays BuildingDamageSound (BuildingClass::ReceiveDamage, 0x442230).
-					if (Class->DamageSound == VOC_NONE) {
+					if (Class->DamageSound == VOC_NONE && !Class->PhobosKeys.IsDamageSoundDisabled) {
 						Sound_Effect(Rule->BuildingDamageSound, PositionCoord);
 					}
 					while (*offset != REFRESH_EOL) {
@@ -3945,7 +3950,11 @@ int BuildingClass::Exit_Infantry(TechnoClass * base)
 		// A hospital or armory also exits its infantry here without having produced them.
 		// The door must pass the building's damage state: false on a damaged building flips every running anim to its healthy art.
 		if (Class->ToBuild == RTTI_INFANTRYTYPE) {
-			Begin_Anim(BANIM_PRODUCTION, Is_Damaged_Art());
+			bool const through_roof = base->TClass->IsJumpJet || base->TClass->IsBalloonHover;
+			if (through_roof && Class->PhobosKeys.Has_Roof_Anim()) {
+				End_Anim(BANIM_IDLE);
+			}
+			Begin_Production_Anim(through_roof);
 		}
 
 		// A soldier that warps already has the rally point as its destination and goes straight to it (0x444CCB). An order to
@@ -7002,9 +7011,10 @@ int BuildingClass::Do_MISSION_ATTACK(void)
 			} else if (Uses_Ares_Prism() && PrismRules::Fires(Prism_Role())) {
 				// A firing tower fires its Primary, or its Secondary while overpowered (Ares Overpowerable).
 				Ares_Prism_Charge(IsOverpowered && SecondaryWeapon != NULL ? 1 : 0);
-			} else if (Class->IsAnimDelayedFire || (Class == Rule->PrismType && Rule->PrismType != NULL)) {
+			} else if ((Class->IsAnimDelayedFire && (BurstIndex == 0 || Class->PhobosKeys.IsAnimDelayedBurst)) || (Class == Rule->PrismType && Rule->PrismType != NULL)) {
 				Prism_Charge(Class == Rule->PrismType ? 0 : primary);
 			} else {
+				PhobosState.TurretAnim.Start_Firing(Class->PhobosKeys.TurretFrames, !Is_Powered_On());
 				Fire_At(TarCom, primary);
 			}
 			animate_turret();
@@ -8120,7 +8130,7 @@ int BuildingClass::Do_MISSION_UNLOAD(void)
 				Status = CLEAR_BIB;
 				IsToDisplay = true;
 				End_Anim(BANIM_IDLE);
-				Begin_Anim(BANIM_PRODUCTION, Is_Damaged_Art());
+				Begin_Production_Anim(Is_Roof_Exit());
 				break;
 
 			/*
@@ -9797,7 +9807,7 @@ void BuildingClass::Animation_AI(void)
 		End_Anim(BANIM_SPECIAL_TWO);
 	}
 
-	if (Class->IsRefinery) {
+	if (Class->IsRefinery && !Class->PhobosKeys.IsRefineryNormalActiveAnim) {
 		Update_Storage_Anims();
 	}
 
@@ -9844,7 +9854,7 @@ void BuildingClass::Animation_AI(void)
 			**	the building graphic before the last frame is replaced by the first frame of
 			**	the loop.
 			*/
-			if (Fetch_Stage() == ctrl->Start+ctrl->Count-1  || (ArchiveTarget == NULL && Class->UndeploysInto != NULL && Mission == MISSION_DECONSTRUCTION && Fetch_Stage() == (42-19))) {
+			if (Fetch_Stage() == ctrl->Start+ctrl->Count-1  || (ArchiveTarget == NULL && Class->UndeploysInto != NULL && Mission == MISSION_DECONSTRUCTION && Fetch_Stage() == Class->PhobosKeys.SellBuildupLength)) {
 				IsReadyToCommence = true;
 			}
 
@@ -9864,7 +9874,7 @@ void BuildingClass::Animation_AI(void)
 	}
 
 	if (Is_Turret_Equipped() || Class->IsHasChargeAnim) {
-		Set_Turret_Frame();
+		Set_Turret_Frame(true);
 	}
 
 	/*
@@ -10060,6 +10070,49 @@ void BuildingClass::Begin_Anim(BAnimType anim, bool damaged, int delay, bool gar
 }
 
 
+/// <summary>
+/// Starts the animation a factory shows as a unit leaves. The RoofProductionAnim keys (Phobos) replace ProductionAnim for
+/// one that leaves through the roof.
+/// </summary>
+/// <param name="through_roof">Does the unit leave through the roof?</param>
+void BuildingClass::Begin_Production_Anim(bool through_roof)
+{
+	bool const damaged = Is_Damaged_Art();
+	PhobosBuildingKeys const & keys = Class->PhobosKeys;
+	if (!through_roof || !keys.Has_Roof_Anim()) {
+		Begin_Anim(BANIM_PRODUCTION, damaged);
+		return;
+	}
+
+	AnimTypeClass const * type = keys.RoofAnim;
+	if (damaged && keys.RoofAnimDamaged != NULL) {
+		type = keys.RoofAnimDamaged;
+	}
+	if (Occupants.Count() > 0 && keys.RoofAnimGarrisoned != NULL) {
+		type = keys.RoofAnimGarrisoned;
+	}
+
+	// The animation is placed by the roof values, which the slot holds while it is created.
+	BuildingTypeClass::AnimDataType & slot = Class->AnimData[BANIM_PRODUCTION];
+	BuildingTypeClass::AnimDataType const plain = slot;
+	slot.Location.X = keys.RoofAnimX.value_or(slot.Location.X);
+	slot.Location.Y = keys.RoofAnimY.value_or(slot.Location.Y);
+	slot.YSort = keys.RoofAnimYSort.value_or(slot.YSort);
+	slot.ZAdjust = keys.RoofAnimZAdjust.value_or(slot.ZAdjust);
+	slot.Powered = keys.RoofAnimPowered.value_or(slot.Powered);
+	slot.PoweredLight = keys.RoofAnimPoweredLight.value_or(slot.PoweredLight);
+	slot.PoweredEffect = keys.RoofAnimPoweredEffect.value_or(slot.PoweredEffect);
+	slot.PoweredSpecial = keys.RoofAnimPoweredSpecial.value_or(slot.PoweredSpecial);
+	bool const needs_power = (Class->IsPowered && Class->Drain > 0 && (slot.Powered || slot.PoweredLight || slot.PoweredEffect)) || (Class->IsPoweredSpecial && slot.PoweredSpecial);
+	char const * const name = type != NULL ? type->Name() : plain.Anim;
+	if (name[0] != '\0' && (!needs_power || Is_Powered_On())) {
+		AUTOTEST_LOG("roof animation %s of %s at %d,%d frame %d\n", name, Class->Name(), slot.Location.X, slot.Location.Y, Frame);
+		Create_Anim(name, BANIM_PRODUCTION, damaged, 0);
+	}
+	slot = plain;
+}
+
+
 // Reference runs of Mental Omega's spawner structures (Strength 10, an ActiveAnim that damages them) show the building outliving
 // its delivery superweapon's 9-frame charge, so the active animation's first damage waits this many frames.
 static int const OPENING_DAMAGE_DELAY = 5;
@@ -10088,7 +10141,7 @@ int BuildingClass::Opening_Damage_Delay(void) const
 /// <param name="placed">True when placing the building (Grand_Opening). Placement garrisons only the idle and ACTIVE_ONE slots.</param>
 void BuildingClass::Begin_Opening_Anims(bool damaged, int delay, bool placed)
 {
-	if (Class->IsRefinery) {
+	if (Class->IsRefinery && !Class->PhobosKeys.IsRefineryNormalActiveAnim) {
 		Begin_Anim((BAnimType)(BANIM_ACTIVE_ONE + Storage_Anim_Level()), damaged, delay, !placed);
 		return;
 	}

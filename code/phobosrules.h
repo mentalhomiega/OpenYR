@@ -76,6 +76,66 @@ namespace PhobosRules
 		return(sum);
 	}
 
+	// How many frames a structure's turret animation has for each of the 32 facings in each state, one block after the
+	// other in this order, and the game frames each one shows.
+	struct TurretFramesType
+	{
+		int Idle = 1;
+		int LowPowerIdle = 0;
+		int Firing = 0;
+		int LowPowerFiring = 0;
+		int IdleRate = 1;
+		int FiringRate = 1;
+
+		bool Is_Default(void) const {return(Idle == 1 && LowPowerIdle == 0 && Firing == 0 && LowPowerFiring == 0);}
+	};
+
+	// Where such an animation stands. The firing frames run once from Start_Firing.
+	struct TurretAnimType
+	{
+		int IdleFrame = 0;
+		int FiringFrame = -1;
+		int Tick = 0;
+
+		void Start_Firing(TurretFramesType const & frames, bool low_power)
+		{
+			if (FiringFrame == -1 && (low_power ? frames.LowPowerFiring : frames.Firing) > 0) {
+				FiringFrame = 0;
+				Tick = 0;
+			}
+		}
+
+		// The frame to show for the facing's place in the artwork. With advance the animation then moves on by one game frame.
+		int Frame(TurretFramesType const & frames, int facing, bool low_power, bool advance)
+		{
+			int const firing = low_power ? frames.LowPowerFiring : frames.Firing;
+			bool const fires = FiringFrame != -1 && firing > 0;
+			int per_facing = frames.Idle;
+			int base = 0;
+			if (fires) {
+				per_facing = firing;
+				base = 32 * (frames.Idle + frames.LowPowerIdle + (low_power ? frames.Firing : 0));
+			} else if (low_power && frames.LowPowerIdle > 0) {
+				per_facing = frames.LowPowerIdle;
+				base = 32 * frames.Idle;
+			}
+
+			int & running = fires ? FiringFrame : IdleFrame;
+			if (!fires && running >= per_facing) {
+				running = 0;
+			}
+			int const shown = base + facing * per_facing + (fires || per_facing > 1 ? running : 0);
+			if (advance && (fires || per_facing > 1) && ++Tick >= (fires ? frames.FiringRate : frames.IdleRate)) {
+				Tick = 0;
+				if (++running >= per_facing) {
+					running = fires ? -1 : 0;
+					IdleFrame = fires ? 0 : IdleFrame;
+				}
+			}
+			return(shown);
+		}
+	};
+
 	// The strength an engineer leaves a structure with: the lesser of what the structure's and the engineer's
 	// EngineerRepairAmount allow. 0 repairs it whole, above zero adds points and below zero adds a percentage.
 	inline int Engineer_Repaired(int strength, int full, int by_structure, int by_engineer)

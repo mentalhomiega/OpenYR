@@ -27,6 +27,7 @@ void PhobosGlobalKeys::Read(CCINIClass const & ini)
 	IsAIForbidConYard = ini.Get_Bool("AI", "AIForbidConYard", IsAIForbidConYard);
 	IsAINodeWallsOnly = ini.Get_Bool("AI", "AINodeWallsOnly", IsAINodeWallsOnly);
 	IsAICleanWallNode = ini.Get_Bool("AI", "AICleanWallNode", IsAICleanWallNode);
+	IsNoAlphaImageOnBuildup = ini.Get_Bool("AudioVisual", "NoAlphaImageOnBuildup", IsNoAlphaImageOnBuildup);
 }
 
 
@@ -40,4 +41,5 @@ void PhobosGlobalKeys::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsAIForbidConYard);
 	stream.Serialize(IsAINodeWallsOnly);
 	stream.Serialize(IsAICleanWallNode);
+	stream.Serialize(IsNoAlphaImageOnBuildup);
 }

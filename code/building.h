@@ -589,7 +589,8 @@ class BuildingClass : public TechnoClass
 		virtual bool Considered_Vehicle(void) const override;
 		bool Extends_Base_Area(void) const;
 		virtual bool Is_Radar_Visible(DetectedType & detected) const override;
-		int Set_Turret_Frame(void);
+		int Set_Turret_Frame(bool advance = false);
+		void Begin_Production_Anim(bool through_roof);
 		void Set_Turret_Index(int index);
 		int Shape_Number(void) const;
 		int Body_Frame(int frames) const;

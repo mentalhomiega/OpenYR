@@ -12,12 +12,16 @@
 #include "alphashp.h"
 
 #include "_alpha.h"
+#include "_rules.h"
 #include "_tactica.h"
+#include "building.h"
+#include "builtype.h"
 #include "crc.h"
 #include "globals.h"
 #include "isotype.h"
 #include "object.h"
 #include "objtype.h"
+#include "rules.h"
 #include "savestream.h"
 #include "shapeset.h"
 #include "sun.h"
@@ -255,6 +259,17 @@ void AlphaShapeClass::Draw_In_Area(Point2D const & point, Rect const & cliprect)
 			}
 		}
 	}
+}
+
+
+// NoAlphaImageOnBuildup (Phobos) leaves out the light of a structure that is still being built.
+static bool Is_Hidden_By_Buildup(ObjectClass const * owner)
+{
+	if (owner == NULL || owner->RTTI != RTTI_BUILDING) {
+		return(false);
+	}
+	BuildingClass const * const building = static_cast<BuildingClass const *>(owner);
+	return(building->CurrentMission == MISSION_CONSTRUCTION && building->Class->PhobosKeys.NoAlphaImageOnBuildup.value_or(Rule->PhobosKeys.IsNoAlphaImageOnBuildup));
 }
 
 

@@ -38,4 +38,7 @@ struct PhobosGlobalKeys
 	bool IsAIForbidConYard = false;
 	bool IsAINodeWallsOnly = false;
 	bool IsAICleanWallNode = false;
+
+	// [AudioVisual] NoAlphaImageOnBuildup: a structure shows its AlphaImage only once it is built.
+	bool IsNoAlphaImageOnBuildup = false;
 };

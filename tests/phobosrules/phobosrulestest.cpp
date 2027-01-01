@@ -140,6 +140,27 @@ void Test_Engineer_Repaired(void)
 }
 
 
+void Test_Turret_Frames(void)
+{
+	using namespace PhobosRules;
+	TurretFramesType frames;
+	TurretAnimType anim;
+	Check(frames.Is_Default() && anim.Frame(frames, 7, false, true) == 7, "a turret shows one frame for each facing by default");
+	anim.Start_Firing(frames, false);
+	Check(anim.FiringFrame == -1, "a turret without firing frames starts none");
+
+	frames.Idle = 2;
+	frames.LowPowerIdle = 1;
+	frames.Firing = 3;
+	frames.IdleRate = 2;
+	Check(anim.Frame(frames, 5, false, true) == 10 && anim.Frame(frames, 5, false, true) == 10 && anim.Frame(frames, 5, false, true) == 11, "idle frames change at IdleRate");
+	Check(anim.Frame(frames, 5, true, false) == 64 + 5, "the low power block follows the idle one");
+	anim.Start_Firing(frames, false);
+	Check(anim.Frame(frames, 5, false, true) == 96 + 15 && anim.Frame(frames, 5, false, true) == 96 + 16 && anim.Frame(frames, 5, false, true) == 96 + 17, "the firing block runs once");
+	Check(anim.FiringFrame == -1 && anim.Frame(frames, 5, false, true) == 10, "the idle frames start anew after the shot");
+}
+
+
 void Test_Damaged_Output(void)
 {
 	using namespace PhobosRules;
@@ -551,6 +572,7 @@ int main(void)
 	Test_Set_Or();
 	Test_Area_Fire_Target();
 	Test_Engineer_Repaired();
+	Test_Turret_Frames();
 	Test_Damaged_Output();
 	Test_Superweapon_Rolls();
 	Test_Capture_Allowed();

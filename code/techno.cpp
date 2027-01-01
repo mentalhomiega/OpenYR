@@ -8674,7 +8674,8 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 	}
 
 	// A hit that does not change the object's condition plays its DamageSound (TechnoClass::ReceiveDamage, 0x701900).
-	if (result == RESULT_LIGHT && TClass->DamageSound != VOC_NONE) {
+	bool const is_silent = RTTI == RTTI_BUILDING && static_cast<BuildingClass const *>(this)->Class->PhobosKeys.IsDamageSoundDisabled;
+	if (result == RESULT_LIGHT && TClass->DamageSound != VOC_NONE && !is_silent) {
 		Sound_Effect(TClass->DamageSound, PositionCoord);
 	}
 
