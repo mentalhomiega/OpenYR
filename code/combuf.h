@@ -83,6 +83,7 @@ struct ReceiveQueueType {
 	char *Buffer;                   // the data packet
 	int ExtraLen;                   // size of extra data
 	char *ExtraBuffer;              // extra data buffer
+	unsigned int ArrivalMilliseconds = 0; // when a private connection took it from the socket
 };
 
 /*

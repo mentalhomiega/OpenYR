@@ -33,7 +33,7 @@ An order created before the network step of frame F can go out in frame F. The 1
 A machine moves past a send frame when both of these hold (`Can_Advance`):
 
 - Its frame is below the oldest peer frame plus MA. A peer's frame is its `FRAMEINFO` frame minus its `Delay` field, which is the peer's frame at its last send.
-- It has received every order that each peer reports as sent. The count in the packet has 16 bits and starts again at zero after 65,535 orders, so the receiver extends it to a 32-bit total (`NetSemantic::Total_Orders_Sent`).
+- It has every order that could run on its next frame. Orders missing from a peer hold it only from the frame they could run on, see [Missing orders](#missing-orders). The order count in the packet has 16 bits and starts again at zero after 65,535 orders, so the receiver extends it to a 32-bit total (`NetSemantic::Total_Orders_Sent`).
 
 Each connection's send queue holds 32 packets that wait for an acknowledgement. While one is full, no peer gets a packet, so `Send_Packets` leaves the orders in `OutList` and they go out on the next send frame with room for them.
 
@@ -110,7 +110,7 @@ Every game starts on rung 2 (FSR 2, MA 6). MA never exceeds 250.
 ### Choice
 
 The master computes the desired frame rate F (see [Frame rate](#frame-rate-and-game-speed)) and R,
-the worst smoothed round trip among seated players, in milliseconds. The one-way delay is
+the worst reported round trip among seated players, in milliseconds. The one-way delay is
 ceil(R × F / 2000) frames. A rung must hold that one-way delay plus one send period, and MA must be
 at least three send periods. The limits follow:
 
@@ -126,7 +126,8 @@ past a limit before the rung drops. At 45 fps, rung 1 replaces rung 2 once R is 
 
 Each machine sends a network report every 128 frames, or every 32 frames for the first two. A report
 holds the machine's average process time, its worst smoothed round trip over its connections, and
-its longest wait. The master takes the worst value of each across seated players, in all 16 seats of a match.
+its longest wait. Under this policy and under the [measured look-ahead](#measured-look-ahead), each round
+trip is first raised by the link's [lateness](#lateness). The master takes the worst value of each across seated players, in all 16 seats of a match.
 
 - A player with no round-trip sample makes the census incomplete.
 - A player that has been seated for 512 frames without a round-trip sample forces the conservative
@@ -224,7 +225,7 @@ A match from the built-in CnCNet lobby whose host chose a send period and no loo
 
 ### Rule
 
-MA is the smallest whole number of send periods that holds the one-way trip, a 50 ms jitter margin (`MEASURED_JITTER_MARGIN`) and one send period. R is the worst smoothed round trip among seated players, in milliseconds, and F is the desired frame rate:
+MA is the smallest whole number of send periods that holds the one-way trip, a 50 ms jitter margin (`MEASURED_JITTER_MARGIN`) and one send period. R is the worst reported round trip among seated players, in milliseconds, raised by the [lateness](#lateness) that the margin does not hold. F is the desired frame rate:
 
 - Needed frames: ceil((R / 2 + 50) × F / 1000) + FSR.
 - MA is that rounded up to whole send periods, at least the TIMING event's floor of 3 × FSR (4 at FSR 1), and at most 250 (`Host_Max_Ahead_For`).
@@ -254,7 +255,23 @@ The cover is the adaptive table's: a rung must hold the one-way trip plus one se
 
 A machine may run until its frame reaches the oldest peer's last send frame plus MA (`Can_Advance`). That send frame is up to FSR − 1 frames old when it leaves the peer and a one-way trip old when it arrives. With both machines at one rate, MA must therefore exceed the one-way trip plus FSR − 1 frames, which the one send period covers. The 50 ms margin covers what the smoothed round trip does not show: single datagrams later than the average, and the wait loop, which checks again only after a tick and a map draw. In the real match the reported round trip moved between 75 and 99 ms, about 12 ms each way, and the relay runs below add up to 20 or 30 ms each way. A first version used a quarter of the round trip instead, which is 19 ms at 76 ms and shrinks on a short link although jitter does not; on the 100 ms relay link it chose 12 frames, and that run waited often. Rounding up to a whole send period adds up to FSR − 1 frames more. At FSR 3 and 60 fps, the floor of 9 frames (150 ms) holds every round trip up to 100 ms, which covers the real match.
 
-We did not size the margin to cover a lost datagram. A lost order arrives with its first [early copy](#lost-packets), 50 ms after the send, and covering that would cost every order the same time. The measured runs below were made before the early copies, when a loss waited at least 100 ms (`MINIMUM_RTO`) for the retransmission.
+The margin stays at 50 ms on every link whose [lateness](#lateness) is 50 ms or less, and grows with the lateness above that.
+
+We did not size the margin to cover a single lost datagram. A lost order arrives with its first [early copy](#lost-packets), 50 ms after the send, and covering that would cost every order the same time. On a link that loses more than about one packet in twenty, the losses count as lateness and raise the margin.
+
+### Lateness
+
+Each machine measures how late the packets of every other player come (`NetTiming::LatenessMeter`), because the smoothed round trip shows only their average.
+
+- A send frame counts as arrived when every order before it is here, so a lost packet and a missing order count as well as a slow packet.
+- A packet arrives when it comes off the socket. Outside a wait the game reads its packets only on send frames, so the time of that read would round a small delay up to a whole send period.
+- A send frame's lateness is its arrival against the median arrival of the next five send frames, after the time those frames should take. A delay that stays, such as after a long frame of the peer, is therefore no lateness.
+- The link's lateness is the 95th percentile of the last 128 send frames, 6 seconds at FSR 3 and 60 fps, and 0 until ten are known. Values above 150 ms count as 150 ms (`MAXIMUM_LATENESS_COVER`), because no useful look-ahead covers a dropout.
+- The report raises the round trip by twice the lateness beyond what the policy covers by itself: 50 ms under the measured look-ahead, and 16 ms under the adaptive table (`ADAPTIVE_JITTER_COVER`). It is twice, because both policies halve the round trip.
+
+A rise acts at the next evaluation. A fall comes slowly: the lateness of the last 128 send frames has to pass first, and then the policy's own rule for a fall has to hold.
+
+The `NETWORK_REPORT` format is unchanged. Only the master works out the timing, and its TIMING event carries the result, so machines cannot come to different values. A report from a build without the lateness carries the plain round trip. gamemd's timing uses the plain round trip as well.
 
 ### Start
 
@@ -309,7 +326,7 @@ In the slower runs both settings played the same number of frames, within 0.2%, 
 
 ## Lost packets
 
-A packet with orders asks for an acknowledgement and is sent again until one arrives. Once a later packet shows a machine that an order is missing, it stops at its next send frame until a copy arrives.
+A packet with orders asks for an acknowledgement and is sent again until one arrives. A machine that lacks an order stops at the first frame the order could run on, until a copy arrives. See [Missing orders](#missing-orders).
 
 - Early copies: on a link with a round-trip estimate, the packet is sent again 50, 100 and 150 ms after the first send, until it is acknowledged or its first retry is due (`EARLY_REPEAT_INTERVAL`, `EARLY_REPEATS`). A link that answers within 50 ms sends none.
 - Retries: the first retry comes one RTO after the first send. The wait then doubles up to 200 ms, or stays at the first RTO when that is longer (`MAXIMUM_BACKOFF_DELAY`).
@@ -339,7 +356,7 @@ The table was measured before the copies during a wait were added, with two copi
 
 Every run stayed in sync. Trial builds on the 125 ms link, one run each, waited as long as before with no early copies, up to 1408 ms with one and up to 783 ms with two. The shorter backoff and the faster reminder made no clear difference there; they shorten the pause after a dropout. We have not measured a match between two PCs.
 
-The copies during a wait shorten the rare long waits. Measured with the same map and settings, 65 s a run. In the forced row the relay dropped the first six copies of every tenth order and nothing else; the other rows add up runs with the same relay seeds. Three matches ran at a time.
+The copies during a wait shorten the rare long waits. Measured with the same map and settings, 65 s a run. In the forced row the relay dropped the first six copies of every tenth order and nothing else; the other rows add up runs with the same relay seeds. Two matches ran at a time.
 
 | Relay, each way | Build | Runs | Waits of 50 ms or more | Of 400 ms or more | Longest | Sum | Traffic |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -358,7 +375,13 @@ The copies during a wait shorten the rare long waits. Measured with the same map
 
 In the forced row, the average wait for a lost order went from 1123 to 428 ms, counting waits of 200 ms or more. An interval of 200 ms gave 617 ms. The five runs at 15% loss had no wait long enough to show a gain. Every run stayed in sync.
 
-We also tried letting a machine go on while a missing order is not due yet, which `Can_Advance` could work out from the last frame at which no order was missing. With early copies it made no consistent difference: at 10% loss the sum of the waits was 0.7 s with it and 2.1 s without it in one pair of runs, and 1.2 s and 0.8 s in another. It is not built.
+### Missing orders
+
+A packet that arrives before an older packet with orders shows that an order is missing. The game goes on until the first frame that order could run on (`Can_Advance`). An order sent on frame F runs on frame F + MA, so each machine keeps, for every other player, the last frame before which no order is missing (`NetSemantic::Complete_Frame`), and runs the frames below that frame plus MA. Before, a machine stopped at its next send frame after it learned that an order was missing, however long the look-ahead was. On a 100 ± 80 ms link under the measured look-ahead, that caused three quarters of the time spent waiting, see [Jitter and loss runs](#jitter-and-loss-runs).
+
+The rule treats newer packets as if they had not arrived yet, so it changes when a frame runs and never what runs on it. It changes no packet. Players with and without it can meet as far as the timing goes, although two builds refuse each other for other reasons.
+
+A packet's `CommandCount` holds the orders of earlier frames, without those the packet carries. Once that many orders are here, no order from before the packet's frame is missing, even when a later one is.
 
 ## Causes of long waits
 
@@ -582,9 +605,66 @@ These runs used `scripts/run_netsync.ps1 -Tunnel -RelayBuffer 2048 -GameSpeed 0 
 | 100 ± 30 ms, 2% loss | Before | 60 to frame 318, then 21 | 21 to 23, 60 at the start | 7372 | 200 ms | 6 of 118 | 8.0 ms |
 | 100 ± 30 ms, 2% loss | After | 9, then 15 from frame 75 | 9 to 17 | 7230 | 566 ms | 16 of 116 | 35.9 ms |
 
-Every run printed `IN SYNC`, and no order arrived too late. On the real match's link the order delay falls from 15 frames (250 ms) to 9 (150 ms) with no added waits. With 20 ms of jitter and 1% loss the waits of the two look-aheads overlap from run to run, and the loss waits reach 100 to 200 ms at either. On the 200 ms link with 30 ms of jitter and 2% loss the lower look-ahead waited about four times as long on average, for orders 6 frames sooner. Two more runs of the 40 ± 20 ms link with the measured look-ahead ran at 26 to 34 fps for their first 2000 frames on both copies, with the round trip reading 150 to 160 ms instead of about 110; other games were starting on the computer then, and a repeat ran at 62.5 fps throughout. We count those two as the computer's load, not the policy.
+These runs predate the [early copies](#lost-packets), the [missing-order rule](#missing-orders) and the [lateness](#lateness); [Jitter and loss runs](#jitter-and-loss-runs) has newer ones. Every run printed `IN SYNC`, and no order arrived too late. On the real match's link the order delay falls from 15 frames (250 ms) to 9 (150 ms) with no added waits. With 20 ms of jitter and 1% loss the waits of the two look-aheads overlap from run to run, and the loss waits reach 100 to 200 ms at either. On the 200 ms link with 30 ms of jitter and 2% loss the lower look-ahead waited about four times as long on average, for orders 6 frames sooner. Two more runs of the 40 ± 20 ms link with the measured look-ahead ran at 26 to 34 fps for their first 2000 frames on both copies, with the round trip reading 150 to 160 ms instead of about 110; other games were starting on the computer then, and a repeat ran at 62.5 fps throughout. We count those two as the computer's load, not the policy.
 
 A run with `-MeasuredMaxAhead` and no `-StartRoundTripMs` started at 60, as gamemd does. The reports sent at frame 32 arrived after frame 64, so the evaluation at frame 64 waited, and the one at frame 128 sent 3/9, which applied at frame 189. The `lookahead` order scripts (`tests/netsync/lookahead-side-a.txt` and `-b.txt`) with the estimate stayed at 9 frames, with delays of 9 to 11 frames and no wait.
+
+### Jitter and loss runs
+
+With the [missing-order rule](#missing-orders) and the [lateness](#lateness), both policies that measure the round trip wait far less on links with much jitter or loss, and about as long as before on the others. On the two worst links the measured look-ahead waits no longer than gamemd's timing, within the spread of the runs, with a look-ahead that is usually 3 to 6 frames shorter.
+
+Two copies ran on one PC through the relay of `scripts/run_netsync.ps1`, with the map `XMP29U2`, speed 0, 65 s a run, and an order every 10 to 40 frames from each side. Two matches ran at a time. Waits are those of 16 ms or more from frame 400, of both players, as the average of one run; the longest is over all runs. Single runs differ widely: the three "after" runs of the 125 ± 50 ms link under the measured look-ahead waited 0.4, 0.7 and 1.5 s. "Before" has the [early copies](#lost-packets) and neither of the two changes. gamemd's timing ran without them too. Every run stayed in sync. What each player sent grew by less than 0.1 kB/s, or fell.
+
+Under the measured look-ahead, with FSR 3:
+
+| Relay, each way | Timing | Runs | Look-ahead | Waits | Of 50 ms or more | Longest | Sum |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 40 ± 5 ms | before | 3 | 9 or 12 | 3.3 | 0 | 34 ms | 0.1 s |
+| | after | 3 | 9 or 12 | 4.0 | 0 | 22 ms | 0.1 s |
+| 40 ± 5 ms, 2% loss | before | 1 | 9 | 9 | 2 | 59 ms | 0.3 s |
+| | after | 1 | 9 | 17 | 0 | 48 ms | 0.4 s |
+| 30 ± 5 ms, 10% loss | before | 1 | 9 | 64 | 20 | 190 ms | 2.8 s |
+| | after | 1 | 9 to 12 | 31 | 8 | 83 ms | 1.1 s |
+| 60 ± 60 ms, 1% loss | before | 2 | 12 | 15.5 | 2 | 62 ms | 0.5 s |
+| | after | 2 | 12 | 3.5 | 0 | 29 ms | 0.1 s |
+| 100 ± 80 ms, 2% loss | before | 3 | 12 to 15 | 52 | 9.7 | 134 ms | 1.9 s |
+| | after | 3 | 15 | 7.3 | 0 | 49 ms | 0.2 s |
+| | gamemd | 2 | 18 to 21 | 35 | 9.5 | 87 ms | 1.3 s |
+| 125 ± 50 ms, 15% loss | before | 3 | 15 to 18 | 74 | 22 | 160 ms | 3.1 s |
+| | after | 3 | 18 to 21 | 17 | 5 | 256 ms | 0.8 s |
+| | gamemd | 3 | 21 to 27 | 17 | 5 | 167 ms | 0.7 s |
+| 40 ± 5 ms, 0.4 s dropouts | before | 3 | 9 or 12 | 29 | 20 | 508 ms | 7.0 s |
+| | after | 2 | 9 or 12 | 36 | 21.5 | 507 ms | 7.7 s |
+| | gamemd | 1 | 15 | 20 | 20 | 418 ms | 5.6 s |
+
+Under the adaptive policy. gamemd's row is its default timing, FSR 10 and MA 30:
+
+| Relay, each way | Timing | Runs | Look-ahead | Waits | Of 50 ms or more | Longest | Sum |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 40 ± 5 ms | before | 1 | 6 | 0 | 0 | 0 ms | 0 s |
+| | after | 1 | 9, then 6 | 3 | 0 | 39 ms | 0.1 s |
+| 40 ± 5 ms, 2% loss | before | 1 | 9, then 6 | 45 | 4 | 66 ms | 1.3 s |
+| | after | 1 | 9, then 6 | 34 | 2 | 73 ms | 0.9 s |
+| 40 ± 20 ms, 1% loss | before | 1 | 6 | 50 | 0 | 39 ms | 1.0 s |
+| | after | 1 | 9 | 3 | 0 | 22 ms | 0.1 s |
+| | gamemd | 1 | 30 | 0 | 0 | 0 ms | 0 s |
+| 100 ± 80 ms, 2% loss | before | 2 | 12 to 15 | 122 | 27.5 | 135 ms | 4.5 s |
+| | after | 2 | 15 to 18 | 28.5 | 7 | 140 ms | 1.1 s |
+| | gamemd | 2 | 30 | 1 | 1 | 71 ms | 0.1 s |
+| 125 ± 50 ms, 15% loss | before | 2 | 15 to 18 | 151.5 | 74 | 371 ms | 9.4 s |
+| | after | 2 | 24 to 30 | 21.5 | 9.5 | 214 ms | 1.5 s |
+| | gamemd | 2 | 30 | 15.5 | 10 | 182 ms | 1.1 s |
+| 40 ± 5 ms, 0.4 s dropouts | before | 1 | 6 | 50 | 23 | 495 ms | 9.3 s |
+| | after | 1 | 6 | 44 | 24 | 487 ms | 9.2 s |
+| | gamemd | 1 | 30 | 16 | 14 | 415 ms | 2.1 s |
+
+The adaptive policy still waits longer than gamemd's default timing on the worst links, with a look-ahead up to 15 frames shorter. Neither change helps against the dropouts, which are longer than any of these look-aheads except gamemd's 30 frames.
+
+The missing-order rule alone, with the lateness off, brought the 100 ± 80 ms link from 1.9 s to 0.5 s a run under the measured look-ahead (three runs each). Under the adaptive policy it gained nothing there alone, 5.4 s against 4.5 s (two runs each), because the look-ahead itself was too short.
+
+One Mental Omega match with both changes, `XMP22S8` with six computer players and 75 s, ran under the measured look-ahead on the 125 ± 50 ms link with 15% loss. It stayed in sync, with 12 waits, the longest 56 ms, and 0.4 s in all.
+
+On the steady 40 ± 5 ms link, one run in three settled on 12 frames, before and after. Its first round trip read a little over 100 ms, the most that 9 frames hold, and a fall needs the look-ahead for 1.25 times the round trip to be lower.
 
 ### Latency runs
 
@@ -813,7 +893,7 @@ for about one send period when it has no slack. A lost packet with orders holds 
 
 ## Proposal: adaptive policy, order delay that follows measured ping
 
-This is a plan for the adaptive policy, and none of it is built. [Measured look-ahead](#measured-look-ahead) takes
+This is a plan for the adaptive policy. Item 2 is built, the rest is not. [Measured look-ahead](#measured-look-ahead) takes
 the look-ahead from the measured round trip under gamemd timing only.
 
 The aim is an order delay close to one-way time plus one send period plus a margin for jitter,
@@ -825,11 +905,9 @@ with the same frame model and values that every machine agrees on.
    minimum. At 45 fps, every round trip from 0 to 133 ms gets 4 frames. Test a floor of two send
    periods plus a jitter margin. Keep the current floor as the default until tests show the stall
    cost.
-2. Account for jitter. `RttEstimator` keeps `RttVariation`, but the census carries only the
-   smoothed round trip. Report the smoothed value plus k × variation, with k chosen by tests. The
-   retransmit timeout uses k = 4, which lets a 30 ms jitter add 120 ms to the value, so test smaller
-   values first. A new meaning for the reported value needs a version gate, because older builds
-   read the same field.
+2. Built: account for jitter, see [Lateness](#lateness). It raises the rung, and with it the send
+   period, so a packet lost without an early copy is replaced later. Raising only the look-ahead
+   would avoid that. It needs a report that carries the lateness apart from the round trip.
 3. Raise faster. Evaluate rises on each report, every 128 frames, and keep the drop cadence. Check
    for flapping, because hysteresis now covers drops only.
 4. Consider gamemd's growth limit. MA could rise at most one FSR per evaluation. It would slow the
@@ -886,4 +964,4 @@ with the same frame model and values that every machine agrees on.
 - Fall of the look-ahead. gamemd applies a fall on execution. We stage it, and the staged horizon is shorter than gamemd's during the drain. Whether an immediate fall is safe on a real link is untested.
 - The lobby's policy on each machine. The built-in lobby writes `TimingPolicy` from each machine's own `[CnCNet]` setting when the host chose nothing. Two machines with different settings start with different look-aheads (2/6 against 10/60), so a guest could pass the host's orders before they arrive. The default setting is the same on every machine, so this needs an edited `RA2MD.INI`. Sending the host's policy in the start message would close it.
 - Start estimate. `StartRoundTrip` takes each guest's leg to the tunnel to equal the host's. A guest's own tunnel ping would need a new room message.
-- Real links. Every run here used loopback with a fixed 50 ms delay each way. We have not run jitter, loss or a real internet route under the new policy.
+- Real links. Every run here used two copies on one PC and a relay that adds the delay, jitter and loss. We have not run a real internet route under the new policy.

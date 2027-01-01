@@ -244,6 +244,8 @@ class IPXManagerClass : public ConnManClass
 		virtual std::optional<NetTiming::Milliseconds> Worst_Local_Round_Trip_MS(void) const override;
 		unsigned int Global_Response_Time(void);
 		virtual void Reset_Response_Time(bool zero) override;
+		virtual std::optional<NetTiming::Milliseconds> Link_Round_Trip_MS(int index) const override;
+		virtual NetTiming::Milliseconds Link_Arrival_MS(int index) const override;
 		virtual void Set_Match_Waiting(bool waiting) override;
 
 		virtual unsigned int Avg_Response_Time(int index);

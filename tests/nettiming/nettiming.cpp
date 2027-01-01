@@ -17,6 +17,7 @@
 #include <iostream>
 #include <limits>
 #include <optional>
+#include <random>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -458,6 +459,76 @@ namespace
 		Expect_Equal("clean sample lowers the RTO", recovered.Retransmit_Timeout(), 752u);
 		recovered.Note_Retransmit(1800);
 		Expect_Equal("stale capture doubles the RTO once", recovered.Retransmit_Timeout(), 1504u);
+	}
+
+
+	// Feeds a meter 128 send frames of 3 frames each, frame n arriving extra(n) milliseconds after an even schedule.
+	template <typename Extra>
+	NetTiming::Milliseconds Usual_Worst_Of(Extra extra, NetTiming::Milliseconds origin = 1000)
+	{
+		NetTiming::LatenessMeter meter;
+		for (int n = 0; n < 128; n++) {
+			meter.Note_Frame(n * 3, origin + n * 48 + extra(n), 3, 16000);
+		}
+		return(meter.Usual_Worst());
+	}
+
+
+	void Test_Lateness_Meter(void)
+	{
+		using namespace NetTiming;
+
+		auto const steady = [](int) {return(0u);};
+		Expect_Equal("a steady link has no lateness", Usual_Worst_Of(steady), 0u);
+		Expect_Equal("a steady link has none when the clock wraps", Usual_Worst_Of(steady, 0xfffffc00u), 0u);
+		Expect_Equal("one late packet in ten counts", Usual_Worst_Of([](int n) {return(n % 10 == 5 ? 40u : 0u);}), 40u);
+		Expect_Equal("one late packet in forty does not", Usual_Worst_Of([](int n) {return(n % 40 == 5 ? 40u : 0u);}), 0u);
+		Expect_Equal("a long frame of the peer is not lateness", Usual_Worst_Of([](int n) {return(n >= 60 ? 300u : 0u);}), 0u);
+
+		// Jitter of 30 ms either way: the latest twentieth comes 30 ms or a little more after the usual arrival.
+		std::minstd_rand random(1);
+		Milliseconds const jitter = Usual_Worst_Of([&](int) {return(static_cast<unsigned int>(random() % 61));});
+		Expect("jitter counts from the usual arrival", jitter >= 25 && jitter <= 50);
+
+		// Every tenth packet is lost, and the next one tells of its frame 48 ms later.
+		LatenessMeter lossy;
+		for (int n = 0; n < 128; n++) {
+			if (n % 10 != 5) {
+				lossy.Note_Frame(n * 3, 1000 + n * 48, 3, 16000);
+			}
+		}
+		Expect_Equal("a lost packet is one send period late", lossy.Usual_Worst(), 48u);
+
+		// The match slows from 60 to 45 frames a second after 10000 frames, with one packet in forty 40 ms late.
+		LatenessMeter slowed;
+		Milliseconds now = 1000;
+		for (int n = 0; n < 3400; n++) {
+			unsigned int const frame_time = n * 3 < 10000 ? 16 : 22;
+			now += 3 * frame_time;
+			slowed.Note_Frame(n * 3, now + (n % 40 == 5 ? 40 : 0), 3, frame_time * 1000);
+		}
+		Expect_Equal("a change of the frame rate is not lateness", slowed.Usual_Worst(), 0u);
+
+		// One packet in 25 is 90 ms late and holds back the packet after it, which came on time.
+		LatenessMeter held;
+		for (int n = 0; n < 128; n++) {
+			held.Note_Frame(n * 3, 1000 + n * 48 + (n % 25 == 5 ? 90 : 0), 3, 16000);
+		}
+		Expect_Equal("a packet held back counts from the late one", held.Usual_Worst(), 42u);
+
+		LatenessMeter meter;
+		for (int n = 0; n < 15; n++) {
+			meter.Note_Frame(n * 3, 1000 + n * 48 + (n % 2) * 40, 3, 16000);
+		}
+		Expect_Equal("too few frames give no lateness", meter.Usual_Worst(), 0u);
+		meter.Note_Frame(5000, 500000, 3, 16000);
+		Expect_Equal("a jump in the frames is not lateness", meter.Usual_Worst(), 0u);
+
+		Expect_Equal("covered lateness leaves the round trip", Round_Trip_With_Lateness(200, 50, 50), 200u);
+		Expect_Equal("lateness beyond the cover counts for both ways", Round_Trip_With_Lateness(200, 80, 50), 260u);
+		Expect_Equal("a dropout raises the round trip no further than the limit", Round_Trip_With_Lateness(200, 5000, 50), 400u);
+		Expect_Equal("80 ms of lateness raises the measured look-ahead by 30 ms", Measured_Max_Ahead(Round_Trip_With_Lateness(200, 80, 50), 60, 1, 0),
+			Measured_Max_Ahead(200, 60, 1, 0) + 2);
 	}
 
 
@@ -1695,6 +1766,7 @@ int main(void)
 	Test_Backoff_Persistence();
 	Test_Provisional_Seed();
 	Test_Note_Retransmit_Guards();
+	Test_Lateness_Meter();
 	Test_Game_Speed_Frame_Rate();
 	Test_Solo_Game_Speed_Frame_Period();
 	Test_Solo_Frame_Period();

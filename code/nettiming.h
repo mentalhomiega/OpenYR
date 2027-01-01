@@ -96,6 +96,44 @@ namespace NetTiming
 			bool Provisional = false;
 	};
 
+	// How late a peer's frames come. Each send frame counts from when it could be used, so a lost packet and a missing
+	// order count as well as a slow one. The usual time is that of the send frames right after it, so a delay that stays,
+	// such as a peer's long frame, is not lateness.
+	class LatenessMeter
+	{
+		public:
+			void Reset(void);
+			// Every order before the peer's frame is here, after a packet that arrived at this time. Call it for every
+			// packet, because an order that came late can hold up a packet that came before it.
+			void Note_Frame(int frame, Milliseconds arrival, unsigned int frame_send_rate, unsigned int frame_microseconds);
+			// The lateness that all but one in twenty of the latest send frames kept to, 0 until enough are known.
+			Milliseconds Usual_Worst(void) const;
+
+		private:
+			static constexpr unsigned int FOLLOWERS = 5;
+			static constexpr unsigned int SAMPLES = 128;
+			static constexpr unsigned int LEAST_SAMPLES = 10;
+
+			void Add_Arrival(std::int64_t offset);
+
+			bool Started = false;
+			int LastFrame = 0;
+			Milliseconds LastArrival = 0;
+			// Both count from the first frame noted. The schedule keeps the frame time each frame had.
+			std::int64_t ElapsedMicroseconds = 0;
+			std::int64_t ScheduledMicroseconds = 0;
+			// The latest arrivals against an even schedule, oldest first, in microseconds.
+			std::array<std::int64_t, FOLLOWERS + 1> Offsets = {};
+			unsigned int OffsetCount = 0;
+			std::array<std::uint16_t, SAMPLES> Late = {};
+			unsigned int LateCount = 0;
+			unsigned int LateNext = 0;
+	};
+
+	// The round trip that makes a timing policy leave room for a link's lateness. The policies halve a round trip, so the
+	// lateness beyond what the policy covers by itself counts twice.
+	Milliseconds Round_Trip_With_Lateness(Milliseconds round_trip, Milliseconds lateness, Milliseconds covered);
+
 	Milliseconds Connection_Timeout(Milliseconds smoothed_rtt, Milliseconds retransmit_timeout);
 	Milliseconds Initial_Retry_Timeout(Milliseconds retransmit_timeout, Milliseconds connection_timeout);
 	Milliseconds Retransmit_Delay(Milliseconds base_rto, unsigned int prior_retransmissions, Milliseconds maximum_delay = MAXIMUM_RTO);
@@ -336,6 +374,10 @@ namespace NetTiming
 	// drop headroom.
 	constexpr Milliseconds MEASURED_JITTER_MARGIN = 50;
 	constexpr unsigned int MEASURED_FALL_HEADROOM_QUARTERS = 1;
+	// The lateness an adaptive rung absorbs by itself, about one frame at 60 fps.
+	constexpr Milliseconds ADAPTIVE_JITTER_COVER = 16;
+	// More lateness than this is a dropout, which no useful look-ahead covers.
+	constexpr Milliseconds MAXIMUM_LATENESS_COVER = 150;
 	// The largest start round trip a launch file or lobby start message carries, in milliseconds.
 	constexpr Milliseconds MAXIMUM_START_ROUND_TRIP = 5000;
 	// The lowest look-ahead under the send period that covers the round trip as above, at least the smallest the

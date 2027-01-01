@@ -481,6 +481,18 @@ void IPXManagerClass::Set_Timing (unsigned int retrydelta,
 }	/* end of Set_Timing */
 
 
+std::optional<NetTiming::Milliseconds> IPXManagerClass::Link_Round_Trip_MS(int index) const
+{
+	return(index >= 0 && index < NumConnections ? Connection[index]->Smoothed_Round_Trip_MS() : std::nullopt);
+}
+
+
+NetTiming::Milliseconds IPXManagerClass::Link_Arrival_MS(int index) const
+{
+	return(index >= 0 && index < NumConnections ? Connection[index]->Last_Read_Arrival_MS() : 0);
+}
+
+
 void IPXManagerClass::Set_Match_Waiting(bool waiting)
 {
 	for (int i = 0; i < NumConnections; i++) {

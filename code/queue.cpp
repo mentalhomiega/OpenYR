@@ -268,7 +268,9 @@ struct FrameSyncStruct {
 	int frame;				/// other players' frame #
 	unsigned int sent;		// # cmds other player claims to have sent
 	unsigned int recv;		// # cmds actually received from others
+	int complete;			// the last frame before which they sent no order that is still missing
 	unsigned int timing;
+	NetTiming::LatenessMeter lateness;
 
 	FrameSyncStruct(void);
 };
@@ -284,6 +286,7 @@ FrameSyncStruct::FrameSyncStruct(void)
 	frame = -1;
 	sent = 0;
 	recv = 0;
+	complete = -1;
 	timing = 0;
 }
 
@@ -953,6 +956,7 @@ static void Queue_AI_Multiplayer(void)
 			TheirFrameSync[i].frame = -1;
 			TheirFrameSync[i].sent = StartingOrderCount;
 			TheirFrameSync[i].recv = StartingOrderCount;
+			TheirFrameSync[i].complete = -1;
 		}
 		// The checksums of the frames before a load are gone, so the comparison waits until the list is filled again.
 		skip_crc = Session.LoadGame ? ARRAY_SIZE(CRC) : 1;
@@ -1033,6 +1037,8 @@ static void Queue_AI_Multiplayer(void)
 		for (i = 0; i < MAX_NETWORK_PLAYERS - 1; i++) {
 			Session.PlayerLatency[i] = 0;
 			TheirFrameSync[i].frame = 0;
+			TheirFrameSync[i].complete = 0;
+			TheirFrameSync[i].lateness.Reset();
 		}
 
 		//.....................................................................
@@ -1845,6 +1851,32 @@ static void Generate_Real_Timing_Event(void)
 }
 
 
+static unsigned int Network_Frame_Microseconds(void)
+{
+	unsigned int const rate = static_cast<unsigned int>(std::clamp(Session.DesiredFrameRate, 1, 60));
+	return(Session.NetworkTimingAdaptive ? 1000000 / rate : NetTiming::Gamemd_Frame_Wait(rate) * 1000);
+}
+
+
+// The worst round trip of this machine's links, each raised by the lateness that the timing policy leaves no room for.
+// Nothing while a link is unmeasured. gamemd's timing takes the round trip as it is.
+static std::optional<NetTiming::Milliseconds> Round_Trip_To_Cover(ConnManClass *net)
+{
+	bool const measured = Session.NetworkTimingAdaptive || Session.NetworkMeasuredMaxAhead;
+	NetTiming::Milliseconds const covered = Session.NetworkTimingAdaptive ? NetTiming::ADAPTIVE_JITTER_COVER : NetTiming::MEASURED_JITTER_MARGIN;
+	NetTiming::Milliseconds worst = 0;
+	for (int i = 0; i < net->Num_Connections(); i++) {
+		std::optional<NetTiming::Milliseconds> const round_trip = net->Link_Round_Trip_MS(i);
+		if (!round_trip) {
+			return(std::nullopt);
+		}
+		NetTiming::Milliseconds const late = measured ? TheirFrameSync[i].lateness.Usual_Worst() : 0;
+		worst = std::max(worst, NetTiming::Round_Trip_With_Lateness(*round_trip, late, covered));
+	}
+	return(worst);
+}
+
+
 /// <summary>Queues the local process-time, waiting-time and worst-RTT report.</summary>
 static void Generate_Network_Report_Event(ConnManClass *net)
 {
@@ -1854,7 +1886,7 @@ static void Generate_Network_Report_Event(ConnManClass *net)
 
 	int const average_process_milliseconds = std::clamp(Session.ProcessTicks / Session.ProcessFrames, 0,
 		static_cast<int>(NetTiming::MAXIMUM_PROCESS_MILLISECONDS));
-	std::optional<NetTiming::Milliseconds> const worst_round_trip = net->Worst_Local_Round_Trip_MS();
+	std::optional<NetTiming::Milliseconds> const worst_round_trip = Round_Trip_To_Cover(net);
 
 	EventClass event;
 	memset(&event, 0, sizeof(event));
@@ -2173,8 +2205,8 @@ static RetcodeType Process_Receive_Packet(ConnManClass *net,
 	}
 
 	//------------------------------------------------------------------------
-	// Extract the other player's CommandCount.  This count will include
-	// the commands in this packet, if there are any.
+	// Extract the other player's CommandCount.  This count holds the commands
+	// of earlier frames, without those in this packet.
 	//------------------------------------------------------------------------
 	unsigned int const orders_sent = NetSemantic::Total_Orders_Sent(their[index].sent, event.Data.FrameInfo.CommandCount);
 	if (orders_sent != their[index].sent) {
@@ -2239,6 +2271,13 @@ static RetcodeType Process_Receive_Packet(ConnManClass *net,
 		their[index].timing = *timer;
 	}
 
+	int const complete = NetSemantic::Complete_Frame({their[index].frame, their[index].complete, their[index].sent, their[index].recv},
+		frame, static_cast<std::uint16_t>(event.Data.FrameInfo.CommandCount));
+	their[index].complete = complete;
+	if (Frame > 0) {
+		their[index].lateness.Note_Frame(complete, net->Link_Arrival_MS(index), Session.FrameSendRate, Network_Frame_Microseconds());
+	}
+
 	return(retcode);
 
 }	// end of Process_Receive_Packet
@@ -2281,11 +2320,10 @@ static RetcodeType Process_Receive_Packet(ConnManClass *net,
  *=========================================================================*/
 static int Can_Advance(ConnManClass *net, int max_ahead, FrameSyncStruct *their, int *frame_stall, int *count_stall)
 {
-	int their_oldest_frame;    // other players' oldest frame #
-	int count_ok;               // true = my cmd count matches theirs
-	int i;
+	int their_oldest_frame = Frame + 1000;    // other players' oldest frame #
 
 	*frame_stall = -1;
+	*count_stall = -1;
 
 	//------------------------------------------------------------------------
 	// Special case for modem: if the other player has left, go ahead and
@@ -2298,8 +2336,7 @@ static int Can_Advance(ConnManClass *net, int max_ahead, FrameSyncStruct *their,
 	//------------------------------------------------------------------------
 	//	Find the oldest frame # in 'their_frame'
 	//------------------------------------------------------------------------
-	their_oldest_frame = Frame + 1000;
-	for (i = 0; i < net->Num_Connections(); i++) {
+	for (int i = 0; i < net->Num_Connections(); i++) {
 		if (their[i].frame < their_oldest_frame) {
 			their_oldest_frame = their[i].frame;
 			*frame_stall = i;
@@ -2310,36 +2347,19 @@ static int Can_Advance(ConnManClass *net, int max_ahead, FrameSyncStruct *their,
 	Session.NetworkPeerLag = *frame_stall >= 0 && their_oldest_frame < Frame
 		? static_cast<unsigned int>(Frame - their_oldest_frame) : 0u;
 
-	//------------------------------------------------------------------------
-	// I can advance to the next frame IF:
-	// 1) I'm less than a one-way propagation delay ahead of the other
-	//    players' frame numbers, AND
-	//	2) their_recv[i] >= their_sent[i] (ie I've received all the commands
-	//    the other players have sent so far).
-	//------------------------------------------------------------------------
-	count_ok = 1;
-	for (i = 0; i < net->Num_Connections(); i++) {
-		if (their[i].recv < their[i].sent) {
-			count_ok = 0;
-			break;
-		}
-	}
-	if (count_ok) {
-		if (Frame < (their_oldest_frame + max_ahead)) {
-			return(1);
-		}
-		i = -1;
-	}
-
-	//------------------------------------------------------------------------
 	/// If the frame # isn't the bottleneck, don't blame anyone for it.
-	//------------------------------------------------------------------------
-	if (Frame < (their_oldest_frame + max_ahead)) {
+	if (NetSemantic::Frame_Can_Run(Frame, their_oldest_frame, max_ahead)) {
 		*frame_stall = -1;
 	}
-	*count_stall = i;
 
-	return(0);
+	// A missing order holds the game only once a frame it could run on is next.
+	for (int i = 0; i < net->Num_Connections() && *count_stall < 0; i++) {
+		if (their[i].recv < their[i].sent && !NetSemantic::Frame_Can_Run(Frame, their[i].complete, max_ahead)) {
+			*count_stall = i;
+		}
+	}
+
+	return(*frame_stall < 0 && *count_stall < 0);
 
 }	// end of Can_Advance
 

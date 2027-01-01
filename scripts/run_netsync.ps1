@@ -121,6 +121,9 @@ param(
     # host chose a send period and no look-ahead. -StartRoundTripMs writes StartRoundTrip, the lobby's round-trip
     # estimate for the start look-ahead; 0 writes no key.
     [switch]$MeasuredMaxAhead,
+    # Writes TimingPolicy=Adaptive into both launch files (Runner style), as the built-in CnCNet lobby does when the host
+    # chose nothing.
+    [switch]$AdaptiveTiming,
     [ValidateRange(0, 5000)][int]$StartRoundTripMs = 0,
     # Writes AutoSaveInterval into both launch files (Runner style): the match saves itself every so many frames.
     [ValidateRange(0, 99999)][int]$AutoSaveInterval = 0,
@@ -295,6 +298,7 @@ if ($FrameSendRate -gt 0 -or $MaxAhead -gt 0 -or $Protocol -ge 0) { $timingLines
 if ($FrameSendRate -gt 0) { $timingLines += "FrameSendRate=$FrameSendRate`r`n" }
 if ($MaxAhead -gt 0) { $timingLines += "MaxAhead=$MaxAhead`r`n" }
 if ($Protocol -ge 0) { $timingLines += "Protocol=$Protocol`r`n" }
+if ($AdaptiveTiming) { $timingLines += "TimingPolicy=Adaptive`r`n" }
 if ($MeasuredMaxAhead) { $timingLines += "MeasuredMaxAhead=yes`r`n" }
 if ($StartRoundTripMs -gt 0) { $timingLines += "StartRoundTrip=$StartRoundTripMs`r`n" }
 if ($AutoSaveInterval -gt 0) { $timingLines += "AutoSaveInterval=$AutoSaveInterval`r`n" }

@@ -32,6 +32,39 @@ namespace NetSemantic
 		return(ahead > 0 ? known + static_cast<std::uint32_t>(ahead) : known);
 	}
 
+	/*
+	 * What is known of a peer: its latest frame, the last frame before which it sent no order that is still missing, and
+	 * its orders in all.
+	 */
+	struct PeerProgress
+	{
+		int LatestFrame = -1;
+		int CompleteFrame = -1;
+		std::uint32_t OrdersSent = 0;
+		std::uint32_t OrdersReceived = 0;
+	};
+
+	/*
+	 * The complete frame after a packet sent on packet_frame. A packet's count holds the orders of earlier frames, without
+	 * those it carries. The progress already includes the packet.
+	 */
+	constexpr int Complete_Frame(PeerProgress const & peer, int packet_frame, std::uint16_t packet_count) noexcept
+	{
+		if (peer.OrdersReceived >= peer.OrdersSent) {
+			return(peer.LatestFrame > peer.CompleteFrame ? peer.LatestFrame : peer.CompleteFrame);
+		}
+		bool const has_its_orders = static_cast<std::int16_t>(static_cast<std::uint16_t>(
+			static_cast<std::uint16_t>(peer.OrdersReceived) - packet_count)) >= 0;
+		return(has_its_orders && packet_frame > peer.CompleteFrame ? packet_frame : peer.CompleteFrame);
+	}
+
+	// An order sent on a peer's frame F runs on frame F plus the look-ahead, so the frames before that need only the orders
+	// sent before F.
+	constexpr bool Frame_Can_Run(int frame, int complete_frame, int max_ahead) noexcept
+	{
+		return(frame < complete_frame + max_ahead);
+	}
+
 	bool Index_Is_Valid(int index, std::size_t count) noexcept;
 	bool Subject_Owner_Is_Valid(int sender, int owner) noexcept;
 	bool Is_Voted_Out(int votes, int players) noexcept;

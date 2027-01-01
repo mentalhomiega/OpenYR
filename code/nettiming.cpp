@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <functional>
 #include <limits>
 #include <numeric>
 
@@ -143,6 +144,80 @@ namespace NetTiming
 		if (captured_rto >= RetransmitTimeout) {
 			RetransmitTimeout = Clamp_Rto(2ull * RetransmitTimeout);
 		}
+	}
+
+
+	void LatenessMeter::Reset(void)
+	{
+		*this = LatenessMeter();
+	}
+
+
+	void LatenessMeter::Note_Frame(int frame, Milliseconds arrival, unsigned int frame_send_rate, unsigned int frame_microseconds)
+	{
+		frame_send_rate = std::max(frame_send_rate, 1u);
+		// A jump of this many send frames is a restart, not a late packet.
+		constexpr int LONGEST_GAP = 100;
+		if (!Started || frame - LastFrame > LONGEST_GAP * static_cast<int>(frame_send_rate)) {
+			Started = true;
+			LastFrame = frame;
+			LastArrival = arrival;
+			OffsetCount = 0;
+			return;
+		}
+
+		// A packet held back for a missing one arrived earlier than the packet read before it.
+		std::int32_t const later = static_cast<std::int32_t>(arrival - LastArrival);
+		if (later > 0) {
+			LastArrival = arrival;
+			ElapsedMicroseconds += std::int64_t{later} * 1000;
+		}
+		while (LastFrame < frame) {
+			int const step = std::min(frame - LastFrame, static_cast<int>(frame_send_rate));
+			LastFrame += step;
+			ScheduledMicroseconds += std::int64_t{step} * frame_microseconds;
+			Add_Arrival(ElapsedMicroseconds - ScheduledMicroseconds);
+		}
+	}
+
+
+	void LatenessMeter::Add_Arrival(std::int64_t offset)
+	{
+		if (OffsetCount == Offsets.size()) {
+			std::move(Offsets.begin() + 1, Offsets.end(), Offsets.begin());
+			OffsetCount--;
+		}
+		Offsets[OffsetCount++] = offset;
+		if (OffsetCount < Offsets.size()) {
+			return;
+		}
+
+		std::array<std::int64_t, FOLLOWERS> followers;
+		std::copy(Offsets.begin() + 1, Offsets.end(), followers.begin());
+		std::nth_element(followers.begin(), followers.begin() + FOLLOWERS / 2, followers.end());
+		std::int64_t const late = (Offsets[0] - followers[FOLLOWERS / 2]) / 1000;
+		Late[LateNext] = static_cast<std::uint16_t>(std::clamp<std::int64_t>(late, 0, UINT16_MAX));
+		LateNext = (LateNext + 1) % SAMPLES;
+		LateCount = std::min(LateCount + 1, SAMPLES);
+	}
+
+
+	Milliseconds LatenessMeter::Usual_Worst(void) const
+	{
+		if (LateCount < LEAST_SAMPLES) {
+			return(0);
+		}
+		std::array<std::uint16_t, SAMPLES> sorted = Late;
+		unsigned int const later = LateCount / 20;
+		std::nth_element(sorted.begin(), sorted.begin() + later, sorted.begin() + LateCount, std::greater<>());
+		return(sorted[later]);
+	}
+
+
+	Milliseconds Round_Trip_With_Lateness(Milliseconds round_trip, Milliseconds lateness, Milliseconds covered)
+	{
+		lateness = std::min(lateness, MAXIMUM_LATENESS_COVER);
+		return(lateness > covered ? round_trip + 2 * (lateness - covered) : round_trip);
 	}
 
 

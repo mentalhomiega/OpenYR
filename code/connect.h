@@ -189,6 +189,7 @@ class ConnectionClass
 		void Set_Match_Waiting(bool waiting) {MatchIsWaiting = waiting;}
 		void Reset_Round_Trip_Time(void) {RoundTripEstimator.Reset();}
 		std::optional<NetTiming::Milliseconds> Smoothed_Round_Trip_MS(void) const;
+		NetTiming::Milliseconds Last_Read_Arrival_MS(void) const {return(LastReadArrival);}
 		static const char * Command_Name(int command);
 
 		int Num_Resends(void) const { return(NumResends); }
@@ -220,6 +221,8 @@ class ConnectionClass
 	-------------------------- Protected Interface ---------------------------
 	*/
 	protected:
+		bool Queue_Arrival(void * buf, int buflen);
+
 		/*.....................................................................
 		Routines to service the Send & Receive queues.
 		.....................................................................*/
@@ -302,6 +305,7 @@ class ConnectionClass
 		NetTiming::MillisecondClock const *MillisecondTime;
 		NetTiming::RttEstimator RoundTripEstimator;
 		bool IsBad = false;
+		NetTiming::Milliseconds LastReadArrival = 0; // when the packet that Get_Packet last read came off the socket
 		bool MatchIsWaiting = false; // unacknowledged packets are repeated at WAIT_REPEAT_INTERVAL
 
 		/*.....................................................................

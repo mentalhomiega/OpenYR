@@ -402,7 +402,7 @@ int ConnectionClass::Receive_Packet (void * buf, int buflen)
 		/*.....................................................................
 		Error if we can't queue the packet
 		.....................................................................*/
-		if (!Queue->Queue_Receive (buf, buflen, NULL, 0)) {
+		if (!Queue_Arrival(buf, buflen)) {
 			DebugString("Error - unable to queue incoming packet. %s %d\n", __FILE__, __LINE__);
 			MissedOverall++;
 			return(0);
@@ -476,7 +476,7 @@ int ConnectionClass::Receive_Packet (void * buf, int buflen)
 			/*..................................................................
 			If we can't queue the packet, return; don't send an ACK.
 			..................................................................*/
-			if (!Queue->Queue_Receive (buf, buflen, NULL, 0)) {
+			if (!Queue_Arrival(buf, buflen)) {
 				return(0);
 			}
 
@@ -533,6 +533,16 @@ int ConnectionClass::Receive_Packet (void * buf, int buflen)
 	return(0);
 
 }	/* end of Receive_Packet */
+
+
+bool ConnectionClass::Queue_Arrival(void * buf, int buflen)
+{
+	if (!Queue->Queue_Receive(buf, buflen, NULL, 0)) {
+		return(false);
+	}
+	Queue->Get_Receive(Queue->Num_Receive() - 1)->ArrivalMilliseconds = MillisecondTime->Now();
+	return(true);
+}
 
 
 /***************************************************************************
@@ -610,6 +620,7 @@ int ConnectionClass::Get_Packet (void * buf, int capacity, int *buflen)
 
 				LastReadID = admission.PacketID;
 				rec_entry->IsRead = 1;
+				LastReadArrival = rec_entry->ArrivalMilliseconds;
 
 				if (Deliver_Payload(admission)) {
 					return(1);
@@ -621,6 +632,7 @@ int ConnectionClass::Get_Packet (void * buf, int capacity, int *buflen)
 			..................................................................*/
 			else if (admission.Code == PACKET_DATA_NOACK) {
 				rec_entry->IsRead = 1;
+				LastReadArrival = rec_entry->ArrivalMilliseconds;
 
 				if (Deliver_Payload(admission)) {
 					return(1);

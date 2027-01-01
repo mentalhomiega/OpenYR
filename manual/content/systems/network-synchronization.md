@@ -9,6 +9,10 @@ A network game tags every command with the frame on which every machine executes
 
 [Network packet validation](/systems/network-packet-validation/) covers what a packet must satisfy. [Network transport timing](/systems/network-transport-timing/) covers how each link measures its round trip and retries lost packets.
 
+## Waiting for the other players
+
+A game runs a frame only when every command for it has arrived. It waits when the next frame lies a full look-ahead or more past the last frame that another player reported. It also waits when a player's command is missing and could run on the next frame. While a missing command could only run later, the game goes on.
+
 ## Timing policy
 
 By default, online and LAN games use gamemd's timing. The game speed sets the frame rate and the starting look-ahead. The master then sets the look-ahead again every 256 frames, from the worst round trip and the frame rate, and sends each change as a timing event.
@@ -39,7 +43,7 @@ A match without a choice is unchanged.
 
 ### Measured look-ahead
 
-When the host of a built-in CnCNet room chose a send period and no look-ahead, under protocol 2, the look-ahead is the smallest whole number of send periods that holds half the worst round trip, 50 ms more for jitter, and one send period. It is never below three send periods (4 frames at a send period of 1) and never above 250 frames. A rise applies in full at the next evaluation. A fall happens only when the look-ahead for 1.25 times the round trip is lower too. The master evaluates at frames 64 and 128 as well as every 256 frames, and waits until every player has reported a round trip.
+When the host of a built-in CnCNet room chose a send period and no look-ahead, under protocol 2, the look-ahead is the smallest whole number of send periods that holds half the worst round trip, 50 ms more for jitter, and one send period. On a link whose [lateness](#reports) is above 50 ms, the lateness takes the place of the 50 ms, up to 150 ms. The look-ahead is never below three send periods (4 frames at a send period of 1) and never above 250 frames. A rise applies in full at the next evaluation. A fall happens only when the look-ahead for 1.25 times the round trip is lower too. The master evaluates at frames 64 and 128 as well as every 256 frames, and waits until every player has reported a round trip.
 
 At 60 frames per second and a send period of 3, every round trip up to 100 ms gives 9 frames, 150 ms. gamemd's formula gives 15 frames for a 76 ms round trip.
 
@@ -69,7 +73,9 @@ Each player sends a report 32 and 64 frames after the game starts, then every 12
 
 - the player's average processing time per frame;
 - the longest time it waited for the other players during its last two report intervals;
-- its worst round trip to any other player.
+- its worst round trip to any other player, raised by the lateness of that link.
+
+The lateness is the delay past the usual arrival time that 95% of that player's last 128 packets stayed within. A lost packet counts as late. Lateness of up to 16 ms adds nothing. Each further millisecond adds two to the round trip, because the timing uses half of it, and lateness above 150 ms counts as 150 ms.
 
 A player leaves the round trip out while any of its links lacks a [clean measurement](/systems/network-transport-timing/). A link that is retransmitting keeps reporting its last measured round trip.
 

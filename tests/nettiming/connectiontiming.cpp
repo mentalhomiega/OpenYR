@@ -288,6 +288,20 @@ namespace
 	}
 
 
+	void Test_Arrival_Time(void)
+	{
+		ConnectionFixture fixture(4);
+		int payload = 1;
+		fixture.First.Send_Packet(&payload, sizeof(payload), true);
+		fixture.First.Service();
+		fixture.Clock.Current = 5;
+		fixture.Transport.Deliver();
+		fixture.Clock.Current = 40;
+		fixture.Second.Read();
+		Expect("a packet read late keeps the time it arrived", fixture.Second.Received.size() == 1 && fixture.Second.Last_Read_Arrival_MS() == 5);
+	}
+
+
 	void Test_Latency_Increase(void)
 	{
 		ConnectionFixture fixture(2);
@@ -314,6 +328,7 @@ int main(void)
 	Test_Latency_Increase();
 	Test_Early_Copies();
 	Test_Wait_Copies();
+	Test_Arrival_Time();
 
 	if (Failures != 0) {
 		std::cerr << Failures << " connection timing checks failed\n";

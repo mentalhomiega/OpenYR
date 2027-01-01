@@ -131,6 +131,10 @@ class ConnManClass
 			unsigned int maxretries, unsigned int timeout, bool set_external = true) = 0;
 		virtual void Set_External_Timing (unsigned int retrydelta,
 			unsigned int maxretries, unsigned int timeout) = 0;
+		// The smoothed round trip of one private connection, or nothing until it is measured.
+		virtual std::optional<NetTiming::Milliseconds> Link_Round_Trip_MS(int index) const = 0;
+		// When the last message read from one private connection came off the socket.
+		virtual NetTiming::Milliseconds Link_Arrival_MS(int index) const = 0;
 		// While set, private connections repeat unacknowledged packets more often.
 		virtual void Set_Match_Waiting(bool waiting) = 0;
 

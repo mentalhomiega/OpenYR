@@ -25,6 +25,7 @@
 #include <cstdio>
 #include <cstring>
 #include <limits>
+#include <random>
 #include <span>
 #include <string>
 #include <utility>
@@ -290,6 +291,107 @@ void Test_Frame_Arithmetic(void)
 }
 
 
+// A peer sends every send_period frames, some packets with orders, over a link that delays, reorders and loses packets.
+// Orders arrive in order, and a packet's count leaves out the orders of its own frame. No frame may run before every
+// order for it is here.
+struct MissingOrderRun
+{
+	bool Safe = true;
+	int Waits = 0;        // ticks in which the next frame could not run
+	int OldWaits = 0;     // the same for a game that stops for every missing order
+};
+
+
+MissingOrderRun Run_Missing_Orders(unsigned int seed, int max_ahead, int send_period, int delay, int jitter, unsigned int loss_percent)
+{
+	struct Packet {int Arrives; int Frame; std::uint16_t Count; int Orders;};
+	constexpr int TICKS = 1200;
+
+	std::minstd_rand random(seed);
+	auto const chance = [&](unsigned int percent) {return(random() % 100 < percent);};
+	auto const trip = [&] {return(delay + static_cast<int>(random() % static_cast<unsigned int>(2 * jitter + 1)) - jitter);};
+	std::vector<Packet> packets;
+	std::vector<int> order_frames;
+	int in_order = 0;
+	for (int frame = 0; frame < TICKS + max_ahead; frame += send_period) {
+		// A full packet is followed by a second one for the same frame.
+		int const parts = chance(20) ? 2 : 1;
+		std::uint16_t const count = static_cast<std::uint16_t>(order_frames.size());
+		for (int part = 0; part < parts; part++) {
+			int const orders = chance(40) ? 1 + static_cast<int>(random() % 3) : 0;
+			int arrives = frame + trip();
+			bool lost = chance(loss_percent);
+			order_frames.insert(order_frames.end(), static_cast<std::size_t>(orders), frame);
+			if (orders > 0) {
+				for (int copy = 1; lost; copy++) {
+					arrives = frame + copy * 3 + trip();
+					lost = chance(loss_percent);
+				}
+				in_order = arrives = std::max(arrives, in_order);
+			} else if (lost) {
+				continue;
+			}
+			packets.push_back(Packet{arrives, frame, count, orders});
+		}
+	}
+	std::stable_sort(packets.begin(), packets.end(), [](Packet const & a, Packet const & b) {return(a.Arrives < b.Arrives);});
+
+	MissingOrderRun result;
+	for (bool old_rule : {false, true}) {
+		NetSemantic::PeerProgress peer{0, 0, 0, 0};
+		int game_frame = 0;
+		int waits = 0;
+		std::size_t next = 0;
+		for (int tick = 0; tick < TICKS; tick++) {
+			for (; next < packets.size() && packets[next].Arrives <= tick; next++) {
+				Packet const & packet = packets[next];
+				peer.LatestFrame = std::max(peer.LatestFrame, packet.Frame);
+				peer.OrdersSent = NetSemantic::Total_Orders_Sent(peer.OrdersSent, packet.Count);
+				peer.OrdersReceived += static_cast<std::uint32_t>(packet.Orders);
+				peer.CompleteFrame = NetSemantic::Complete_Frame(peer, packet.Frame, packet.Count);
+			}
+			bool const runs = NetSemantic::Frame_Can_Run(game_frame, old_rule ? peer.LatestFrame : peer.CompleteFrame, max_ahead)
+				&& (!old_rule || peer.OrdersReceived >= peer.OrdersSent);
+			if (!runs) {
+				waits++;
+				continue;
+			}
+			// An order sent on frame F runs on frame F plus the look-ahead.
+			if (peer.OrdersReceived < order_frames.size() && order_frames[peer.OrdersReceived] + max_ahead <= game_frame) {
+				result.Safe = false;
+			}
+			game_frame++;
+		}
+		(old_rule ? result.OldWaits : result.Waits) = waits;
+	}
+	return(result);
+}
+
+
+void Test_Missing_Orders(void)
+{
+	bool safe = true;
+	bool never_longer = true;
+	int waits = 0;
+	int old_waits = 0;
+	for (unsigned int seed = 1; seed <= 2000; seed++) {
+		int const send_period = 1 + static_cast<int>(seed % 10);
+		int const max_ahead = send_period * (3 + static_cast<int>(seed / 10 % 4));
+		MissingOrderRun const run = Run_Missing_Orders(seed, max_ahead, send_period, 6 + static_cast<int>(seed % 5), static_cast<int>(seed % 7), seed % 31);
+		safe = safe && run.Safe;
+		never_longer = never_longer && run.Waits <= run.OldWaits;
+		waits += run.Waits;
+		old_waits += run.OldWaits;
+	}
+	Check(safe, "missing orders: no frame runs before its orders are here, on 2000 links");
+	Check(never_longer && waits < old_waits, "missing orders: the game never waits longer than when it stops at once");
+
+	// The look-ahead of 15 frames covers a trip of 6 frames plus 5 of jitter, so nothing is due before it arrives.
+	MissingOrderRun const jittery = Run_Missing_Orders(1, 15, 3, 6, 5, 0);
+	Check(jittery.Waits == 0 && jittery.OldWaits > 0, "missing orders: reordered packets inside the look-ahead cost no wait");
+}
+
+
 void Test_Event_Semantics(void)
 {
 	Check(NetSemantic::Total_Orders_Sent(10, 12) == 12 && NetSemantic::Total_Orders_Sent(12, 12) == 12, "order count: a newer packet raises the total");
@@ -297,6 +399,12 @@ void Test_Event_Semantics(void)
 	Check(NetSemantic::Total_Orders_Sent(65534, 3) == 65539, "order count: the total goes on when the 16-bit count starts again");
 	Check(NetSemantic::Total_Orders_Sent(65539, 65534) == 65539, "order count: a late packet from before the wrap does not count again");
 	Check(NetSemantic::Total_Orders_Sent(131070, 1) == 131073, "order count: the second wrap counts like the first");
+	Check(NetSemantic::Complete_Frame({33, 27, 5, 5}, 30, 5) == 33, "missing orders: with every order here the latest frame is complete");
+	Check(NetSemantic::Complete_Frame({33, 27, 6, 5}, 33, 6) == 27, "missing orders: a missing order keeps the last complete frame");
+	Check(NetSemantic::Complete_Frame({33, 27, 6, 5}, 30, 5) == 30, "missing orders: a packet whose count is here completes its frame");
+	Check(NetSemantic::Complete_Frame({33, 27, 65538, 65537}, 30, 65535) == 30, "missing orders: the 16-bit count can start again in between");
+	Check(NetSemantic::Frame_Can_Run(41, 27, 15) && !NetSemantic::Frame_Can_Run(42, 27, 15), "missing orders: the game stops before the frame an order can run on");
+	Test_Missing_Orders();
 	Check(NetSemantic::Index_Is_Valid(0, 1), "index validation accepts the first collection entry");
 	Check(!NetSemantic::Index_Is_Valid(-1, 1), "index validation rejects a negative entry");
 	Check(!NetSemantic::Index_Is_Valid(1, 1), "index validation rejects the one-past entry");
