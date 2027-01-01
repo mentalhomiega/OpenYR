@@ -1,0 +1,34 @@
+; The Grinding keys of Phobos. In the mod of tests/autotest/phobos-grinder/ the Yuri grinder (YAGRND) takes E1 and MTNK alone, plays one sound
+; for both in place of their own, and fires a weapon at itself once it has earned 300 credits. PsGrinder takes nothing of its owner.
+; Expected:
+;   The pointer reads Enter for E1 and MTNK, NoEnter for E2, Select for HTNK, and NoEnter for the SHK over PsGrinder. At frame 400 the last
+;   three still live.
+;   E1 and MTNK each have a "Sound: MIGMissionAborted" line and no death sound.
+;   The refund of E1 is not enough, so one "grinding weapon PsGrindGun of YAGRND after 800 credits" line comes with MTNK.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-grinder.txt -Mods src-agent150/tests/autotest/phobos-grinder -Seconds 120 -Uncapped -Filter "grinding weapon|Sound: |where|action|Exception"
+20 reveal
+30 own YAGRND 70 58
+31 own PsGrinder 60 58
+40 own E1 68 56
+41 own E2 66 56
+42 own MTNK 70 55
+43 own HTNK 74 56
+44 own SHK 60 55
+50 damagetrace YAGRND
+60 sounds 1
+99 select E2
+100 clickon E2 70 58
+109 select HTNK
+110 clickon HTNK 70 58
+119 select SHK
+120 clickon SHK 60 58
+129 select E1
+130 clickon E1 70 58
+169 select MTNK
+170 clickon MTNK 70 58
+400 where E1
+400 where E2
+400 where MTNK
+400 where HTNK
+400 where SHK
+410 quit

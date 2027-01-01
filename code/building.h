@@ -165,6 +165,9 @@ class BuildingClass : public TechnoClass
 		bool IsLimboDelivered = false;
 		int LimboID = -1;
 
+		// What the Phobos keys of its type have to remember for this structure.
+		PhobosBuildingState PhobosState;
+
 		// Does the structure serve its owner: on the map, or delivered off it?
 		bool Is_In_Service(void) const {return(!IsInLimbo || IsLimboDelivered);}
 

@@ -1269,6 +1269,9 @@ class BuildingTypeClass : public TechnoTypeClass
 		// unset keys follow [AudioVisual]. DisplayIncomeDelay is the frames over which income is added up into one text, or 0 for
 		// the rules value.
 		FlyingMoneyKeys DisplayIncome;
+
+		// The structure keys Phobos adds (Grinding.*, PowerPlantEnhancer.*, Units.*, TurretAnim.* and others).
+		PhobosBuildingKeys PhobosKeys;
 		int DisplayIncomeDelay = 0;
 
 		// A SecretLab=yes structure offers one item, named by the first type below that is set or else drawn at game start.

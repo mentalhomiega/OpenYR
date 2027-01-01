@@ -2002,6 +2002,9 @@ bool BuildingTypeClass::Read_INI(CCINIClass const & ini)
 
 		Read_Building_Art_INI();
 
+		PhobosKeys.Read(ini, Name());
+		PhobosKeys.Read_Art(ArtINI, Graphic_Name());
+
 		/*
 		 * Graphics.
 		 */
@@ -2193,6 +2196,7 @@ void BuildingTypeClass::Compute_CRC(CRCEngine & crc) const
 		crc(RubbleDestroyedOwner);
 		crc(RubbleDestroyedStrength);
 	}
+	PhobosKeys.Compute_CRC(crc);
 }
 
 
@@ -2526,6 +2530,9 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	// A load names the art file of every type; a new game leaves out a type whose art it has not looked for.
 	if (!stream.Is_Steady()) {
 		stream.Serialize(TheaterImageFile);
+	}
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(PhobosKeys);
 	}
 }
 

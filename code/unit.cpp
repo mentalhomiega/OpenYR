@@ -2790,7 +2790,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 		// A vehicle on the eaten mission is ground up by the structure it reaches, ally or not (UnitClass::UpdatePosition, 0x73A0E0).
 		if (Mission == MISSION_EATEN && NavCom != NULL && NavCom->RTTI == RTTI_BUILDING) {
 			BuildingClass * grinder = (BuildingClass *)NavCom;
-			if (grinder->Class->IsGrinding && Get_Cell_Ptr()->Cell_Building() == grinder) {
+			if (grinder->Class->IsGrinding && Get_Cell_Ptr()->Cell_Building() == grinder && Grinder_Takes(*grinder, *this)) {
 				grinder->Grind(this);
 				return;
 			}
@@ -2798,7 +2798,7 @@ void UnitClass::Per_Cell_Process(PCPType why)
 
 		if (Mission == MISSION_ENTER && NavCom != NULL && NavCom->RTTI == RTTI_BUILDING) {
 			BuildingClass * grinder = (BuildingClass *)NavCom;
-			if (grinder->Class->IsGrinding && House->Is_Ally(grinder) && Get_Cell_Ptr()->Cell_Building() == grinder) {
+			if (grinder->Class->IsGrinding && House->Is_Ally(grinder) && Get_Cell_Ptr()->Cell_Building() == grinder && Grinder_Takes(*grinder, *this)) {
 				grinder->Grind(this);
 				return;
 			}

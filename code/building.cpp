@@ -518,7 +518,8 @@ RadioMessageType BuildingClass::Receive_Message(RadioClass * from, RadioMessageT
 				}
 			}
 			if (Class->IsGrinding) {
-				return(RADIO_ROGER);
+				FootClass const * victim = dynamic_cast<FootClass const *>(from);
+				return(victim == NULL || Grinder_Takes(*this, *victim) ? RADIO_ROGER : RADIO_NEGATIVE);
 			}
 			// A Tank Bunker takes a vehicle that can be bunkered and is not already on it.
 			if (Class->IsBunker) {
@@ -11450,10 +11451,11 @@ static T * First_Type_Named(DynamicVectorClass<T *> const & types, char const * 
 void BuildingClass::Grind(FootClass * object)
 {
 	// The ground object's death voice (heard only by its owner) and death sound play first, as gamemd's UnitClass and InfantryClass grinder entry does.
-	if (object->TClass->VoiceDie.Count() > 0 && object->House->Is_Player_Control()) {
+	bool const die_sound = Class->PhobosKeys.IsGrindingPlayDieSound;
+	if (die_sound && object->TClass->VoiceDie.Count() > 0 && object->House->Is_Player_Control()) {
 		Unit_Voice_Effect((VocType)object->TClass->VoiceDie.Pick(NonCriticalRandomNumber()), object->Get_Coord());
 	}
-	if (object->TClass->DieSound.Count() > 0) {
+	if (die_sound && object->TClass->DieSound.Count() > 0) {
 		Sound_Effect((VocType)object->TClass->DieSound.Pick(NonCriticalRandomNumber()), object->Get_Coord());
 	}
 
@@ -11516,7 +11518,9 @@ void BuildingClass::Grind(FootClass * object)
 		}
 	}
 
-	Sound_Effect(Rule->EnterGrinderSound, object->Center_Coord());
+	if (!After_Grinding(*this, *object, refund)) {
+		Sound_Effect(Rule->EnterGrinderSound, object->Center_Coord());
+	}
 	if (Anims[BANIM_ACTIVE_ONE] != NULL) {
 		End_Anim(BANIM_ACTIVE_ONE);
 		Begin_Anim(BANIM_SPECIAL_ONE, Is_Damaged_Art());
@@ -12727,6 +12731,7 @@ void BuildingClass::Serialize(SaveStreamClass & stream)
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		stream.Serialize(IsLimboDelivered);
 		stream.Serialize(LimboID);
+		stream.Serialize(PhobosState);
 	}
 	if (stream.Is_Loading()) {
 		IsShieldTinted = false;
