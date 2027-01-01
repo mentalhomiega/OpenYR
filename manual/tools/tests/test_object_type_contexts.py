@@ -149,7 +149,8 @@ class CurrentObjectTypeContractTests(unittest.TestCase):
         scanned = [
             site.key
             for site in ini_inventory.scan_source(code / 'objtype.cpp', code)
-            if (site.function or '').startswith('ObjectTypeClass::')
+            # Picture_Name reads the swapped Image of a picture as it is needed, and no catalog entry comes from there.
+            if (site.function or '').startswith('ObjectTypeClass::') and site.function != 'ObjectTypeClass::Picture_Name'
         ]
         keys = [record['key'] for record in records]
         self.assertTrue(keys)

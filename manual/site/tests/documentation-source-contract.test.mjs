@@ -41,7 +41,7 @@ test('Drop pod approach selection keeps its ordered candidates and unconditional
 
 	assert.match(
 		moveTo,
-		/double\s+dropradius\s*=\s*\(double\)Rule->DropPodHeight\s*\/\s*Sim_Tan\(Rule->DropPodAngle\)/,
+		/double\s+dropradius\s*=\s*\(double\)drop_height\s*\/\s*Sim_Tan\(Angle\(\)\)/,
 	);
 	assert.equal(
 		(moveTo.match(/Map\.In_Local_Radar\(dropcoord\)/g) ?? []).length,
@@ -86,16 +86,16 @@ test('Drop pod directions retain their hard-coded airborne and landing-art mappi
 		droppod,
 		'bool DropPodLocomotionClass::Process(void)',
 	);
-	assert.match(process, /Rule->DropPod\[Direction\s*%\s*Rule->DropPod\.Count\(\)\]/);
+	assert.match(process, /wrecks\[Direction\s*%\s*wrecks\.Count\(\)\]/);
 
 	const moveTo = functionBody(
 		droppod,
 		'void DropPodLocomotionClass::Move_To(Coord to)',
 	);
 	assertOrdered(moveTo, [
-		'dropcoord.Z += Rule->DropPodHeight;',
+		'dropcoord.Z += drop_height;',
 		'LinkedTo->Unlimbo(dropcoord, DIR_S)',
-		'new AnimClass(Rule->AtmosphereEntry, dropcoord);',
+		'new AnimClass(entry, dropcoord);',
 	], 'Drop pod elevated entry effect');
 });
 
@@ -494,7 +494,7 @@ test('A resume is judged before it is loaded, and the save answers for the rest'
 		'Get_Savefile_Info(SpawnConfig.SaveGameName.c_str(), &info)',
 		'!info.Is_Expected_Version(ExpectedGameVersion)',
 		'type == GAME_IPX',
-		'SpawnConfig.Is_Playable(HouseTypes.Count(), Lobby_Color_Count(), fault)',
+		'SpawnConfig.Is_Playable(HouseTypes.Count(), Launch_Color_Count(), fault)',
 		'Spawner_Seat_Humans();',
 		'Spawner_Wire_Network()',
 		'Session.LoadGame = true;',
@@ -649,7 +649,7 @@ test('A match against other machines is assembled whole and wired to its network
 	const spawner = source('code/spawner.cpp');
 
 	assertOrdered(functionBody(spawner, 'bool Spawner_Prepare(bool & gameloaded)'), [
-		'SpawnConfig.Is_Playable(HouseTypes.Count(), Lobby_Color_Count(), fault, !Replay_Is_Playing())',
+		'SpawnConfig.Is_Playable(HouseTypes.Count(), Launch_Color_Count(), fault, !Replay_Is_Playing())',
 		'Spawner_Setup_Session();',
 		'SpawnConfig.Session_Identity_CRC()',
 		'Session.Type == GAME_INTERNET && Session.Has_Peers() && !Spawner_Wire_Network()',
@@ -1640,7 +1640,7 @@ test('A Tiberium overlay is chosen inside the type that owns it', () => {
 
 	assert.match(
 		functionBody(cell, 'RGBClass CellClass::Cell_Color(void) const'),
-		/Which_Tiberium_Type\(overlay\) != TIBERIUM_NONE\) \{\s*return\(RGBClass\(170, 170, 130\)\);/,
+		/kind != TIBERIUM_NONE\) \{\s*return\(RGBClass\(170, 170, 130\)\);/,
 		'while the radar draws ore and gems without a cell animation in one fixed color',
 	);
 
