@@ -167,7 +167,7 @@ Missions:
 
 - Maps can use the trigger actions, events and script lines of Phobos, except its banners, and the
   remaining trigger events of Ares. The mission pack Foehn Rising needs them.
-- **Mission packs.** Add pack on the Custom tab of the mission list takes a pack's zip and does the rest.
+- Mission packs: Add pack on the Custom tab of the mission list takes a pack's zip and does the rest.
   Dropping the zip on the game window works too. Several packs can be installed for one game, with a list
   to choose between them, and each pack changes only its own missions.
 - A mission briefing opens in a window over the mission, with the objectives set apart.
