@@ -68,7 +68,10 @@ static const char *AbilityName[ABILITY_COUNT] = {
 	"PSIONICSIMMUNE",
 	"PROTECTED_DRIVER",
 	"CRITIMMUNE",
-	"CRITCHANCE"
+	"CRITCHANCE",
+	"RELOAD",
+	"EMPTY_RELOAD",
+	"RANGE"
 };
 
 

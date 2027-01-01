@@ -123,8 +123,8 @@ struct WeaponKeys
 	double TargetMaxHealth = 1.0;
 	// CanTargetVeterancy: the ranks of a target, as RankFlags.
 	unsigned TargetRanks = RANK_ALL;
-	// CanTarget.DriverKilled: only vehicles without a driver are targets.
-	bool IsForDriverless = false;
+	// CanTarget.DriverKilled: may vehicles without a driver be targets?
+	bool IsTargetingDriverless = true;
 	std::optional<bool> IsTargetingCurtained;
 	// AutoTarget.IronCurtained: a human player's objects pick targets under the Iron Curtain on their own.
 	std::optional<bool> IsAcquiringCurtained;

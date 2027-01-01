@@ -41,6 +41,10 @@ void Test_Overlay_Bytes(void)
 	ok &= Overlay_Index_From_Byte(254, 255) == 254;
 	ok &= Overlay_Index_From_Byte(255, 255) == -1;
 	ok &= Overlay_Index_From_Byte(255, 256) == -1;
+	ok &= Overlay_Index_From_Word(254, 200) == -1;
+	ok &= Overlay_Index_From_Word(255, 400) == 255;
+	ok &= Overlay_Index_From_Word(300, 400) == 300;
+	ok &= Overlay_Index_From_Word(65535, 70000) == -1;
 	ok &= Overlay_Index_From_Byte(0, 0) == -1;
 
 	Report("an overlay byte past the defined types places nothing", ok);

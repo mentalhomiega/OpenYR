@@ -88,6 +88,7 @@
 #include "bench.hh"
 #include "special.hh"
 
+#include "phobosdebug.h"
 #include <algorithm>
 #include <cstring>
 #include <float.h>
@@ -260,6 +261,13 @@ void Pacing_Set_Extra(double milliseconds)
 }
 
 
+// The game speed of a campaign or skirmish. With ClassicGameSpeeds a campaign has one speed.
+static int Solo_Game_Speed(void)
+{
+	return(Session.Type == GAME_NORMAL && Options.ClassicGameSpeeds ? NetTiming::CAMPAIGN_GAME_SPEED : Options.GameSpeed);
+}
+
+
 /// <summary>
 /// How long a game frame lasts at the game speed, or zero for no limit. A campaign or skirmish takes it from the game speed
 /// in the network table, or with ClassicGameSpeeds from gamemd's solo table, where a campaign runs at one length.
@@ -267,6 +275,9 @@ void Pacing_Set_Extra(double milliseconds)
 static NetTiming::FramePeriod Speed_Frame_Period(void)
 {
 	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
+		if (Rule != NULL && Rule->PhobosGeneral.IsCustomSpeed) {
+			return(Rule->PhobosGeneral.Custom_Average_Period(Solo_Game_Speed()));
+		}
 		return(NetTiming::Solo_Frame_Period(Options.GameSpeed, Session.Type == GAME_NORMAL, Options.ClassicGameSpeeds));
 	}
 	return(NetTiming::Frame_Period_For_Rate(Target_Frame_Rate()));
@@ -296,6 +307,9 @@ static NetTiming::FramePeriod Target_Frame_Period(void)
 		// Fast-forward removes only the pacing; the work done in each tick is unchanged.
 		if (Debug_Cheat_Active(DebugCheat::FAST_FORWARD) || AutoTest_Uncapped()) {
 			return(NetTiming::FramePeriod());
+		}
+		if (Rule != NULL && Rule->PhobosGeneral.IsCustomSpeed) {
+			return(Rule->PhobosGeneral.Custom_Frame_Period(Solo_Game_Speed(), Frame));
 		}
 		return(Speed_Frame_Period());
 	}
@@ -630,6 +644,20 @@ bool Main_Loop(void)
 	if (Is_Game_Held()) {
 		Call_Back();
 		if (GameInFocus) {
+			Map.Render();
+		}
+		Sleep(10);
+		return(!GameActive);
+	}
+
+	/*
+	**	Between two steps of the stepping mode the view and the interface work on, and orders wait for the next frame.
+	*/
+	if (Is_Frame_Step_Waiting()) {
+		Call_Back();
+		if (GameInFocus) {
+			Process_Player_Input();
+			Apply_Pending_View_Zoom();
 			Map.Render();
 		}
 		Sleep(10);

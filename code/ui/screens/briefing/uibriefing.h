@@ -33,11 +33,20 @@ struct UIBriefingRow
 };
 
 
+// The text and the tip of the button that closes the page. An empty one keeps the page's own.
+struct UIBriefingButton
+{
+	std::string Caption;
+	std::string Tip;
+};
+
+
 struct UIBriefingState
 {
 	std::string Mission;
 	std::vector<UIBriefingRow> Rows;
 	std::string CloseCaption;
+	std::string CloseTip;
 	bool Video = false;
 };
 
@@ -62,4 +71,4 @@ std::unique_ptr<UIViewClass> UI_Briefing_View(UIBriefingPresenterClass & present
 
 // Shows a mission's briefing in the modern menu style: over the game, with a Back button, or before the mission starts,
 // with a Start button. Returns true when the player asked for the briefing movie.
-bool UI_Briefing_Dialog(std::string const & mission, std::string const & text, bool video, bool starting);
+bool UI_Briefing_Dialog(std::string const & mission, std::string const & text, bool video, bool starting, UIBriefingButton const & button = {});

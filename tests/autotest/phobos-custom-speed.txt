@@ -1,0 +1,14 @@
+; CustomGS (Phobos) gives a game speed frames of two lengths in turn. Speed 4, the third fastest, has every second frame at speed 3 and the
+; others at speed 5: 48 and 16 ms.
+; Expected: 33 ms at 20 without the keys, or what the rates of a network game give; then 48 and 16 ms in turn at 50 to 53; 32 ms at 60 with CustomGS=no.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-custom-speed.txt -Country 0 -Width 800 -Height 600 -Seconds 60 -StopAfterSteps -Filter "AUTOTEST pace|Exception"
+10 gamespeed 2
+20 pace
+30 rules phobos-custom-speed.ini
+50 pace
+51 pace
+52 pace
+53 pace
+55 rules phobos-custom-speed-off.ini
+60 pace
+70 quit

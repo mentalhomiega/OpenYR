@@ -59,6 +59,7 @@ void SyncRecorderClass::Reset(void)
 	Randoms.Reset();
 	Facings.Reset();
 	Targets.Reset();
+	Destinations.Reset();
 	Missions.Reset();
 	Anims.Reset();
 	Executed.Reset();
@@ -115,19 +116,32 @@ void SyncRecorderClass::Print_Facings(FILE * fp, unsigned max) const
 }
 
 
-void SyncRecorderClass::Print_Targets(FILE * fp, SyncNamesType const & names, unsigned max) const
+template<class HISTORY>
+static void Print_Assignments(FILE * fp, char const * title, HISTORY const & history, SyncNamesType const & names, unsigned max)
 {
-	std::fprintf(fp, "\n----- Target assignments (newest first) -----\n");
+	std::fprintf(fp, "\n----- %s assignments (newest first) -----\n", title);
 
 	char caller[256];
-	unsigned const count = Min_Count(Targets.Count(), max);
+	unsigned const count = Min_Count(history.Count(), max);
 	for (unsigned n = 0; n < count; n++) {
-		SyncTargetEntryType const & e = Targets.Nth_Newest(n);
+		SyncTargetEntryType const & e = history.Nth_Newest(n);
 		Sync_Format_Caller(caller, sizeof(caller), e.Caller);
 		std::fprintf(fp, "F%-8d  %-10s ID:%-7d -> %-10s ID:%-7d  %s\n",
 			e.Frame, Rtti_Name(names, e.SubjectRTTI), e.SubjectID,
 			Rtti_Name(names, e.TargetRTTI), e.TargetID, caller);
 	}
+}
+
+
+void SyncRecorderClass::Print_Targets(FILE * fp, SyncNamesType const & names, unsigned max) const
+{
+	Print_Assignments(fp, "Target", Targets, names, max);
+}
+
+
+void SyncRecorderClass::Print_Destinations(FILE * fp, SyncNamesType const & names, unsigned max) const
+{
+	Print_Assignments(fp, "Destination", Destinations, names, max);
 }
 
 
@@ -202,6 +216,7 @@ void SyncRecorderClass::Print_All(FILE * fp, SyncNamesType const & names) const
 	Print_Randoms(fp, names, 4096);
 	Print_Events(fp, names, 2048);
 	Print_Targets(fp, names, 1024);
+	Print_Destinations(fp, names, 1024);
 	Print_Missions(fp, names, 1024);
 	Print_Facings(fp, 1024);
 	Print_Anims(fp, names, 512);

@@ -231,7 +231,7 @@ void Sync_Record_Facing_Impl(DirType const & facing, uintptr_t caller)
 }
 
 
-void Sync_Record_Target_Impl(AbstractClass const & subject, AbstractClass const * target, uintptr_t caller)
+static SyncTargetEntryType Target_Entry(AbstractClass const & subject, AbstractClass const * target, uintptr_t caller)
 {
 	SyncTargetEntryType entry {};
 	entry.Frame = Frame;
@@ -240,8 +240,23 @@ void Sync_Record_Target_Impl(AbstractClass const & subject, AbstractClass const 
 	entry.SubjectID = subject.Fetch_ID();
 	entry.TargetRTTI = (int8_t)(target != nullptr ? target->Fetch_RTTI() : RTTI_NONE);
 	entry.TargetID = (target != nullptr ? target->Fetch_ID() : 0);
+	return(entry);
+}
+
+
+void Sync_Record_Target_Impl(AbstractClass const & subject, AbstractClass const * target, uintptr_t caller)
+{
+	SyncTargetEntryType const entry = Target_Entry(subject, target, caller);
 	SyncRecorder.Add_Target(entry);
 	Note_Outside_Logic("target", entry.Caller);
+}
+
+
+void Sync_Record_Destination_Impl(AbstractClass const & subject, AbstractClass const * target, uintptr_t caller)
+{
+	SyncTargetEntryType const entry = Target_Entry(subject, target, caller);
+	SyncRecorder.Add_Destination(entry);
+	Note_Outside_Logic("destination", entry.Caller);
 }
 
 

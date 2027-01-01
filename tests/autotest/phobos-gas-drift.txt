@@ -1,0 +1,12 @@
+; Gas.MaxDriftSpeed (Phobos): the fastest sideways drift of a gas particle, 2 leptons unless set. A soldier picks up a gas crate.
+; Expected: some GasCloud1 lines at 360 and 480 have a drift of more than 2, and none has more than 5.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-gas-drift.txt -Country 0 -Width 800 -Height 600 -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST   particle|Exception"
+5 rules phobos-gas-drift.ini
+30 command CenterBase
+35 reveal
+40 own E1 52 53
+45 crate gas 52 55
+50 move E1 52 55
+360 particles GasCloud1
+480 particles GasCloud1
+490 quit

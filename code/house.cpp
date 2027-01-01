@@ -180,6 +180,10 @@
 #include "mpmode.h"
 #include "overtype.h"
 #include "phobosrules.h"
+#include "phobosbuilding.h"
+#include "phobosbuildlimit.h"
+#include "phobostechno.h"
+#include "phobosupkeep.h"
 #include "planeentry.h"
 #include "playerdisplay.h"
 #include "productionrules.h"
@@ -1070,7 +1074,7 @@ bool HouseClass::Has_Keep_Alive(bool explicit_only, bool buildings_only) const
 			continue;
 		}
 		signed char const keep = techno->TClass->KeepAlive;
-		if (keep > 0 || (!explicit_only && keep < 0 && is_building && !techno->TClass->IsInsignificant && !techno->TClass->IsDontScore)) {
+		if (keep > 0 || (!explicit_only && keep < 0 && Rule->PhobosGeneral.Is_Kept_Alive_By(*techno->TClass))) {
 			return(true);
 		}
 	}
@@ -1421,6 +1425,11 @@ static int Build_Limit_Result(HouseClass const & house, ObjectTypeClass const * 
 
 		case RTTI_BUILDINGTYPE: {
 			BuildingTypeClass const * btype = (BuildingTypeClass const *)type;
+			// A group limit also takes an upgrade off the sidebar (Phobos).
+			if (PhobosTechnoKeys::BuildGroupsExist && (!btype->PowersUpBuilding.empty() || btype->PhobosKeys.UpgradedBuildings.Count() > 0)
+				&& Build_Group_Result(house, *btype, false).IsReached && !(include_in_progress && house.Factory_Producing_This(type) != NULL)) {
+				return(-1);
+			}
 			if (btype->BuildLimit <= 0) {
 				return(house.PBQuantity.Value(type->Fetch_Heap_ID()) < abs(btype->BuildLimit));
 			}
@@ -1639,12 +1648,15 @@ void HouseClass::AI(void)
 		Recalc_Power_Drain();
 		RecalcRadar = true;
 	}
-	// Jammers move, so a world with some is checked again every second (Ares RadarJamRadius).
-	if (TechnoTypeClass::RadarJammersExist && (Frame % TICKS_PER_SECOND) == 0) {
+	// Jammers move, so a world with some is checked again every second, or as often as RadarJamDelay says (Ares RadarJamRadius).
+	if (TechnoTypeClass::RadarJammersExist && (Frame % Radar_Jam_Interval()) == 0) {
 		RecalcRadar = true;
 	}
 	if (RecalcRadar) {
 		Recalc_Radar_Availability();
+	}
+	if (PhobosTechnoKeys::BuildGroupsExist && Is_Human_Player()) {
+		Build_Group_AI(*this);
 	}
 
 	if ((Frame % 100) == 0) {
@@ -2043,7 +2055,7 @@ void HouseClass::Check_Multiplayer_Defeat(void)
 	if (Session.Type != GAME_NORMAL && !IsDefeated && Frame > 0 && !Class->IsMultiplayPassive) {
 		bool defeated = false;
 		if (Session.Options.ShortGame) {
-			if (Rule->IsKeepAliveSet) {
+			if (Rule->IsKeepAliveSet || Rule->PhobosGeneral.IsKeepAliveSet) {
 				defeated = !Has_Keep_Alive_Object(false);
 			} else if (!CurBuildings && Count_Owned(UQuantity, Rule->BaseUnit) == 0) {
 				defeated = true;
@@ -2377,6 +2389,20 @@ void HouseClass::Apply_Academy(TechnoClass * techno) const
 }
 
 
+// The ore purifiers the house has in service.
+int HouseClass::Ore_Purifiers(void) const
+{
+	int purifiers = 0;
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass const * building = Buildings[index];
+		if (building->House == this && building->Class->IsOrePurifier && building->Is_In_Service()) {
+			purifiers++;
+		}
+	}
+	return(purifiers);
+}
+
+
 /// <summary>
 /// Pays the ore purifier bonus on ore a harvester has just delivered, as UnitClass::Mission_Unload
 /// (0x73D630) does: PurifierBonus of the ore for every purifier the house has on the map, plus
@@ -2389,13 +2415,7 @@ void HouseClass::Apply_Academy(TechnoClass * techno) const
 /// <param name="slot">The kind of ore delivered.</param>
 void HouseClass::Purified(int tiberium, TiberiumType slot)
 {
-	int purifiers = 0;
-	for (int index = 0; index < Buildings.Count(); index++) {
-		BuildingClass const * building = Buildings[index];
-		if (building->House == this && building->Class->IsOrePurifier && building->Is_In_Service()) {
-			purifiers++;
-		}
-	}
+	int purifiers = Ore_Purifiers();
 	if (!Is_Human_Player() && Session.Type != GAME_NORMAL && Difficulty >= 0 && Difficulty < Rule->AIVirtualPurifiers.Count()) {
 		purifiers += Rule->AIVirtualPurifiers[Difficulty];
 	}
@@ -3776,6 +3796,15 @@ bool HouseClass::Place_Object(RTTIType type, int id, Cell const & cell)
 		if (placed) {
 			Just_Built(tech);
 
+			VocType const voice = tech->TClass->TechnoKeys->CreatedVoice;
+			if (voice != VOC_NONE && this == PlayerPtr) {
+				if (Rule->TechnoKeys->IsCreatedVoiceGlobal) {
+					tech->Queue_Voice(voice);
+				} else {
+					Sound_Effect(voice, tech->PositionCoord);
+				}
+			}
+
 			BuildingClass const * source = tech->Who_Can_Build_Me(false, true);
 			if (source != NULL && source->Class->CreateUnitSound != VOC_NONE) {
 				Sound_Effect(source->Class->CreateUnitSound, tech->PositionCoord);
@@ -5089,7 +5118,7 @@ void HouseClass::Recalc_Center(BuildingClass const * left_out)
 	}
 
 	auto const counts = [this, left_out](BuildingClass const * b) {
-		return(b != NULL && b != left_out && !b->IsInLimbo && b->House == this && b->Strength > 0);
+		return(b != NULL && b != left_out && !b->IsInLimbo && b->House == this && b->Strength > 0 && !b->Class->TechnoKeys->IsIgnoredForBaseCenter);
 	};
 
 	/*
@@ -5344,8 +5373,18 @@ int HouseClass::Expert_AI(void)
 	**	broke mode.
 	*/
 	if (State == STATE_ENDGAME) {
-		Fire_Sale();
-		All_To_Hunt();
+		PhobosGeneralKeys const & keys = Rule->PhobosGeneral;
+		if (keys.IsAIFireSale) {
+			if (keys.AIFireSaleDelay > 0 && FireSaleFrame < 0) {
+				FireSaleFrame = Frame + keys.AIFireSaleDelay;
+			}
+			if (keys.AIFireSaleDelay <= 0 || Frame >= FireSaleFrame) {
+				Fire_Sale();
+			}
+		}
+		if (keys.IsAIAllToHunt) {
+			All_To_Hunt();
+		}
 	} else {
 		if (State == STATE_BUILDUP) {
 			if (Available_Money() < 25) {
@@ -7670,7 +7709,9 @@ void HouseClass::Start_Computer_Base(BuildingClass const & yard)
 	IsStarted = true;
 	IsAITriggersOn = true;
 	IsBaseBuilding = true;
-	Gather_At_Base();
+	if (Rule->PhobosGeneral.IsGatheringOnDeploy) {
+		Gather_At_Base();
+	}
 }
 
 
@@ -9002,6 +9043,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	}
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		stream.Serialize(SuperWeaponTimer);
+		stream.Serialize(FireSaleFrame);
 	}
 }
 
@@ -9196,7 +9238,42 @@ void HouseClass::Force_Enemy(int enemy)
 /// </summary>
 int HouseClass::Frames_Between_Teams(void) const
 {
-	return(TeamDelay >= 0 ? TeamDelay : Rule->TeamDelays[Difficulty]);
+	if (TeamDelay >= 0) {
+		return(TeamDelay);
+	}
+	int const dynamic = Dynamic_Team_Delay();
+	return(dynamic > 0 ? dynamic : Rule->TeamDelays[Difficulty]);
+}
+
+
+/// <summary>
+/// The frames between two teams that TeamDelays.Count (Phobos) gives for the players of this match, or 0 when TeamDelays holds.
+/// A map whose header has fewer than two start positions, and a campaign mission, keep TeamDelays.
+/// </summary>
+int HouseClass::Dynamic_Team_Delay(void) const
+{
+	using Keys = PhobosGeneralKeys;
+	Keys const & keys = Rule->PhobosGeneral;
+	if (keys.TeamDelaysCounted == Keys::TEAM_DELAY_NONE || Session.Type == GAME_NORMAL || Scen->Phobos.StartingPoints < 2) {
+		return(0);
+	}
+
+	int players = Scen->Phobos.StartingPoints;
+	if (keys.TeamDelaysCounted != Keys::TEAM_DELAY_STARTING_POINT) {
+		Keys::TeamDelayKind const kind = keys.TeamDelaysCounted;
+		bool const is_alive = kind == Keys::TEAM_DELAY_ALIVE_COUNT || kind == Keys::TEAM_DELAY_ALIVE_ALLIES || kind == Keys::TEAM_DELAY_ALIVE_ENEMIES;
+		bool const is_ally = kind == Keys::TEAM_DELAY_ALLIES || kind == Keys::TEAM_DELAY_ALIVE_ALLIES;
+		bool const is_enemy = kind == Keys::TEAM_DELAY_ENEMIES || kind == Keys::TEAM_DELAY_ALIVE_ENEMIES;
+		players = 0;
+		for (int index = 0; index < Houses.Count(); index++) {
+			HouseClass const * house = Houses[index];
+			if ((!is_alive || !house->IsDefeated) && !house->IsObserver && !house->Class->IsMultiplayPassive
+				&& (!is_ally || (house != this && Is_Ally(house))) && (!is_enemy || !Is_Ally(house))) {
+				players++;
+			}
+		}
+	}
+	return(keys.Team_Delay(players, Difficulty));
 }
 
 
@@ -9217,7 +9294,7 @@ bool HouseClass::Is_Repairing_Base_Nodes(void) const
 void HouseClass::Set_Frames_Between_Teams(int frames)
 {
 	TeamDelay = std::max(frames, -1);
-	int const delay = Frames_Between_Teams();
+	int const delay = TeamDelay >= 0 ? TeamDelay : Rule->TeamDelays[Difficulty];
 	if (TeamTime > delay) {
 		TeamTime = delay;
 	}
@@ -12837,6 +12914,8 @@ bool HouseClass::Team_Breaks_Build_Limit(TeamTypeClass const & team) const
 bool HouseClass::Is_Build_Limited(TechnoTypeClass const * type) const
 {
 	if (type == NULL) {
+		return(true);
+	} else if (PhobosTechnoKeys::BuildGroupsExist && Build_Group_Result(*this, *type).IsReached) {
 		return(true);
 	} else {
 		int queued = 0;

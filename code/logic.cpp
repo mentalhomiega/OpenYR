@@ -71,6 +71,7 @@
 #include "object.h"
 #include "ovrlight.h"
 #include "partsys.h"
+#include "phobosbanner.h"
 #include "prefetch.h"
 #include "rules.h"
 #include "scenario.h"
@@ -384,6 +385,8 @@ void LogicClass::AI(void)
 		Scen->MissionTimer.Stop();
 		Map.Flag_To_Redraw_Kept_Map();			// Used only to cause tabs to redraw in new state.
 	}
+
+	Advance_Banners();
 
 	Scen->IsGlobalChanged = false;
 	Scen->IsBridgeChanged = false;

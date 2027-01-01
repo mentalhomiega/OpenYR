@@ -101,6 +101,7 @@
 #include "actionline.h"
 #include "aircraft.h"
 #include "anim.h"
+#include "armortypes.h"
 #include "astar.h"
 #include "bench.h"
 #include "building.h"
@@ -145,6 +146,8 @@
 #include "tiberium.h"
 #include "jumpjet.h"
 #include "phobosrules.h"
+#include "phobostechno.h"
+#include "phobosupkeep.h"
 #include "unit.h"
 #include "walk.h"
 #include "unittype.h"
@@ -1608,6 +1611,10 @@ bool FootClass::Convert_Class(TechnoTypeClass const * type, void (* set_class)(F
 	// from a limited type it would stop for good at 0, since nothing reloads it (Phobos, TechnoExt::ConvertToType).
 	Ammo = std::min(Ammo, type->MaxAmmo);
 	IsCloakable = type->IsCloakable || IsCloakable;
+	Reset_Converted_Mind_Control(*this, *old_type);
+	if (old_type->TechnoKeys->IsTargetingOwnPosition && !type->TechnoKeys->IsTargetingOwnPosition) {
+		Assign_Target(NULL);
+	}
 	Mark(MARK_CHANGE);
 	if (IsSelected && House != NULL && House->Is_Player_Control()) {
 		Map.Flag_To_Redraw(GS_REDRAW_DIRTY);
@@ -3980,6 +3987,8 @@ int FootClass::Do_MISSION_ENTER(void)
  *=============================================================================================*/
 void FootClass::Assign_Destination(AbstractClass * target, bool)
 {
+	Sync_Record_Destination(*this, target, (uintptr_t)_ReturnAddress());
+
 	// As FootClass::SetDestination (0x4D94B0): a passenger of an open-topped transport takes no destination.
 	if (IsInOpenToppedTransport && target != NULL) {
 		return;
@@ -3997,6 +4006,9 @@ void FootClass::Assign_Destination(AbstractClass * target, bool)
 	if (LocomotorTarget != NULL && target != NULL) {
 		Release_Locomotor(true);
 	}
+	if (target != NULL && TClass->IsOpenTopped && RTTI == RTTI_UNIT && Cargo.Is_Something_Attached()) {
+		Let_Go_Before_Move(*this);
+	}
 
 	Set_Ref(this, NavCom, target);
 
@@ -4012,7 +4024,11 @@ void FootClass::Assign_Destination(AbstractClass * target, bool)
 			PathDelay = 1;
 		}
 
-		Locomotion->Move_To(NavCom->Destination_Coord_For(this));
+		Coord where = NavCom->Destination_Coord_For(this);
+		if (SpawnOwner != NULL && NavCom == SpawnOwner) {
+			where += Spawner_Recycle_Offset(*SpawnOwner);
+		}
+		Locomotion->Move_To(where);
 
 	} else if (RTTI != RTTI_AIRCRAFT || (CurrentMission != MISSION_ATTACK && MissionQueue != MISSION_ATTACK) || TarCom == NULL) {
 		Locomotion->Stop_Moving();
@@ -4470,8 +4486,7 @@ void FootClass::Sell_Back(int control)
 {
 	if (control != 0) {
 		if (House->Is_Player_Control()) {
-			Speak(VOX_UNIT_SOLD);
-			Sound_Effect(Rule->SellSound);
+			Announce_Sold_Foot(*this);
 		}
 		int const refund = Refund_Amount();
 		House->Refund_Money(refund);
@@ -4739,6 +4754,13 @@ bool FootClass::Is_Recruitable(HouseClass const * house) const
 	}
 
 	if (!IsTeamRecruitable) {
+		return(false);
+	}
+
+	// With Phobos, whose maps come with Ares rules, an object that TeamClass::Can_Add would refuse does not count, so the computer
+	// player builds another one instead of leaving the team short.
+	if (Are_Ares_Rules() && (!IsActive || Strength <= 0 || !IsAutocreateRecruitable || IsToEnterBioReactor || IsToEnterBattleBunker || IsToGarrisonStructure
+		|| DrainTarget != NULL || BunkerLinkedItem != NULL || LocomotorSource != NULL)) {
 		return(false);
 	}
 
@@ -6606,9 +6628,13 @@ void FootClass::Iron_Curtain(int duration, HouseClass * source, bool force_shiel
 	if (Is_Immune_To_Iron_Curtain(force_shield)) {
 		return;
 	}
-	if (TClass->IsOrganic) {
+	CurtainEffect const effect = TClass->IsOrganic ? Curtain_Effect(*TClass, force_shield) : CURTAIN_PROTECTS;
+	if (effect == CURTAIN_PASSES) {
+		return;
+	}
+	if (effect == CURTAIN_KILLS) {
 		int damage = TClass->MaxStrength;
-		Take_Damage(damage, 0, Rule->C4Warhead, NULL, false);
+		Take_Damage(damage, 0, Curtain_Warhead(*TClass, force_shield), NULL, false);
 		return;
 	}
 

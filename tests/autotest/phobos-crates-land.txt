@@ -1,0 +1,7 @@
+; CrateOnlyOnLand (Phobos) keeps random crates off water. 120 of them are placed on Lostlake, a map with a lake, as crate-placement.txt does.
+; Expected: no crate line with "land 2" or the water crate WCRATE, which the map shows many of without the key.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-crates-land.txt -Map Lostlake.mmx -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST   crate|AUTOTEST crate|Exception"
+5 rules phobos-crates-land.ini
+10 command CenterBase
+100 cratecensus 120
+200 quit

@@ -166,6 +166,8 @@
 #include "partsys.h"
 #include "phobosobject.h"
 #include "phobostarget.h"
+#include "phobostechno.h"
+#include "phobosupkeep.h"
 #include "psystype.h"
 #include "playerdisplay.h"
 #include "queue.h"
@@ -365,7 +367,7 @@ BuildingClass::BuildingClass(BuildingTypeClass const * type, HouseClass * house)
 	if (House != NULL && House->IsBuildingSpied && Class != NULL && Class->IsTrainable) {
 		Veterancy.Set_Veteran(true);
 	}
-	if (House != NULL && House->Class != NULL && Class != NULL && House->Class->VeteranBuildings.Is_In_List(Class)) {
+	if (House != NULL && House->Class != NULL && Class != NULL && House->Class->Is_Veteran_Structure(*Class)) {
 		Veterancy.Set_Veteran(true);
 	}
 
@@ -1921,6 +1923,7 @@ bool BuildingClass::Mark(MarkType mark)
  *=============================================================================================*/
 void BuildingClass::AI(void)
 {
+	Update_Temporal_Power();
 	Update_Temporal_Anims();
 	Show_Income();
 
@@ -2597,7 +2600,8 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 			Map.Flag_To_Redraw();
 		}
 
-		if (Class->NaturalParticleSystem != NULL && ParticleSystems[ATTACHED_PARTICLE_NATURAL] == NULL) {
+		// With Phobos, whose maps come with Ares rules, a structure of the map has none.
+		if (Class->NaturalParticleSystem != NULL && ParticleSystems[ATTACHED_PARTICLE_NATURAL] == NULL && !(IsReadFromMap && Are_Ares_Rules())) {
 			Coord sysloc = Class->NaturalParticleLocation;
 			Set_Ref(this, ParticleSystems[ATTACHED_PARTICLE_NATURAL], new ParticleSystemClass(Class->NaturalParticleSystem, sysloc + PositionCoord, &Map[(Coord const &)PositionCoord], NULL));
 		}
@@ -3449,10 +3453,12 @@ bool BuildingClass::Active_Click_With(ActionType action, ObjectClass * object, b
 }
 
 
-// Whether the house may pack its construction yards up again: a person's, outside a campaign, with the option on.
-static bool Can_Redeploy_Yards(HouseClass const & house)
+// Whether the owner of the construction yard may pack it up again: a person, with the option on, and not while the yard is under
+// mind control (0x443770, 0x443AB0, 0x44F614) unless AllowDeployControlledMCV of Phobos says so.
+static bool Can_Redeploy_Yard(BuildingClass const & yard)
 {
-	return(Session.Type != GAME_NORMAL && Scen->Is_MCV_Redeploy_Allowed() && house.Is_Human_Player());
+	return(Scen->Is_MCV_Redeploy_Allowed() && yard.House->Is_Human_Player()
+		&& (yard.MindControlledBy == NULL || Rule->PhobosGeneral.IsControlledMCVDeployAllowed));
 }
 
 
@@ -3481,7 +3487,7 @@ bool BuildingClass::Active_Click_With(ActionType action, Cell const & cell, bool
 		return(true);
 	}
 
-	if (action == ACTION_MOVE && (!Class->IsConstructionYard || Can_Redeploy_Yards(*House))) {
+	if (action == ACTION_MOVE && (!Class->IsConstructionYard || Can_Redeploy_Yard(*this))) {
 		if (Class->UndeploysInto != NULL) {
 			Assign_Rally_Point(cell);
 			OutList.push_back(EventClass(Owner(), EventClass::SELL, TargetClass(this)));
@@ -3530,7 +3536,7 @@ void BuildingClass::Assign_Rally_Point(Cell const & cell)
 	if (nearbyloc != CELL_NONE) {
 		OutList.push_back(EventClass(Owner(), EventClass::ARCHIVE, TargetClass(this), TargetClass(&Map[nearbyloc])));
 	} else {
-		if (Class->IsConstructionYard && Can_Redeploy_Yards(*House)) {
+		if (Class->IsConstructionYard && Can_Redeploy_Yard(*this)) {
 			OutList.push_back(EventClass(Owner(), EventClass::ARCHIVE, TargetClass(this), TargetClass(&Map[Center_Coord()])));
 		}
 	}
@@ -3648,6 +3654,11 @@ int BuildingClass::Exit_Object_Toward(TechnoClass * base, Cell const & wanted)
 			return(Exit_Aircraft(base));
 
 		case RTTI_INFANTRY:
+			if (Class->IsCloning) {
+				Weaken_Clone(*this, *base);
+			}
+			return(Exit_Foot(base, wanted));
+
 		case RTTI_UNIT:
 			return(Exit_Foot(base, wanted));
 
@@ -6405,7 +6416,7 @@ bool BuildingClass::Packs_Up_On_Sale(void) const
 {
 	return(Class->UndeploysInto != NULL &&
 		(!Class->IsConstructionYard ||
-		(ArchiveTarget != NULL && Can_Redeploy_Yards(*House) && MindControlledBy == NULL)));
+		(ArchiveTarget != NULL && Can_Redeploy_Yard(*this))));
 }
 
 
@@ -6444,7 +6455,7 @@ bool BuildingClass::Can_Be_Undeployed(void)
 			return(true);
 		}
 
-		if (ArchiveTarget != NULL && Can_Redeploy_Yards(*House)) {
+		if (ArchiveTarget != NULL && Can_Redeploy_Yard(*this)) {
 			return(true);
 		}
 	}
@@ -6694,7 +6705,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 				bool const strange = Class->UndeploysInto != NULL && Class->Width() == 1 && Class->Height() == 1;
 				if (House->Is_Player_Control() && !strange) {
 					if (!undeploys) {
-						Sound_Effect(Rule->SellSound, PositionCoord);
+						Sound_Effect(Class->TechnoKeys->SellSound != VOC_NONE ? Class->TechnoKeys->SellSound : Rule->SellSound, PositionCoord);
 					}
 					Sound_Effect(Class->PackupSound, PositionCoord);
 				}
@@ -6716,7 +6727,11 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 			if (IsReadyToCommence) {
 				House->IsRecalcNeeded = true;
 				Assign_Target(NULL);
-				if (IsOwnedByPlayer && Class->UndeploysInto == NULL) Speak(VOX_STRUCTURE_SOLD);
+				if (IsOwnedByPlayer && !Class->TechnoKeys->EvaSold.empty()) {
+					if (Class->UndeploysInto == NULL || ArchiveTarget == NULL) Speak_Eva(Class->TechnoKeys->EvaSold.c_str());
+				} else if (IsOwnedByPlayer && Class->UndeploysInto == NULL) {
+					Speak(VOX_STRUCTURE_SOLD);
+				}
 
 				/*
 				**	Construction yards that deconstruct, really just revert back
@@ -6774,6 +6789,9 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 							}
 						}
 
+						// Leaving the map ends every tie to the structure.
+						Hand_Over_Mind_Control(*this, *unit);
+
 						Limbo();
 						Dir256 dir = Class->Deploy_Facing();
 						if (unit->Unlimbo(place, dir)) {
@@ -6784,7 +6802,9 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 							unit->Group = Group;
 							unit->Veterancy.Experience = Veterancy.Experience;
 							unit->Shield.Take_Over(unit, Shield, false);
+							Show_Mind_Control(*unit);
 							unit->AttachedEffects.Phobos.Take_Over(unit, this);
+							Hand_Over_Protection(*this, *unit);
 							if (Are_Ares_Rules()) {
 								unit->Take_Over_Bomb(*this);
 							}
@@ -6819,6 +6839,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 							}
 
 						} else {
+							Hand_Over_Mind_Control(*unit, *this);
 
 							/*
 							**	If, for some strange reason, the MCV could not be placed on the
@@ -8005,23 +8026,29 @@ bool BuildingClass::Enter_Idle_Mode(bool initial, bool)
 	**	it indicates that it is being placed during game play and thus it must start in
 	**	the "construction" mission.
 	*/
-	MissionType mission = MISSION_GUARD;
-
 	if (!initial || ScenarioInit || Debug_Map) {
 		Begin_Mode(BSTATE_IDLE);
-		mission = MISSION_GUARD;
+		Assign_Mission(MISSION_GUARD);
 	} else {
-		Begin_Mode(BSTATE_CONSTRUCTION);
-		mission = MISSION_CONSTRUCTION;
+		Start_Buildup();
 	}
-	Assign_Mission(mission);
+	return(false);
+}
+
+
+/// <summary>
+/// Starts the buildup of a structure that has just been placed.
+/// </summary>
+void BuildingClass::Start_Buildup(void)
+{
+	Begin_Mode(BSTATE_CONSTRUCTION);
+	Assign_Mission(MISSION_CONSTRUCTION);
 
 	// Construction starts with the placement. If the mission waited for the end of the buildup, its
 	// first step would restart the buildup and it would play twice.
-	if (mission == MISSION_CONSTRUCTION && Commence()) {
+	if (Commence()) {
 		IsReadyToCommence = false;
 	}
-	return(false);
 }
 
 
@@ -8997,7 +9024,7 @@ bool BuildingClass::Can_Player_Move(void) const
 		return(false);
 	}
 
-	if (Class->IsConstructionYard && !Can_Redeploy_Yards(*House)) {
+	if (Class->IsConstructionYard && !Can_Redeploy_Yard(*this)) {
 		return(false);
 	}
 
@@ -10480,7 +10507,7 @@ void BuildingClass::Create_Anim(char const * name, BAnimType anim, bool damaged,
 		}
 
 		// The animations of a structure with an art Palette are drawn through it too.
-		if (animptr->Class->IsShouldUseCellDrawer || Palette_Converter() != NULL) {
+		if (animptr->Class->Is_Cell_Drawer_Used() || Palette_Converter() != NULL) {
 			animptr->AlternativeDrawer = Anim_Converter();
 			animptr->AlternativeBrightness = Apparent_Brightness();
 		}
@@ -10694,7 +10721,7 @@ void BuildingClass::Set_Anim_Drawer(ConvertClass * drawer, int brightness)
 	if (!known || Anim_Writes_Checked()) {
 		bool const palette = Palette_Converter() != NULL;
 		for (AnimClass * anim : Anims) {
-			if (anim != NULL && (anim->Class->IsShouldUseCellDrawer || palette)) {
+			if (anim != NULL && (anim->Class->Is_Cell_Drawer_Used() || palette)) {
 				if (known && (anim->AlternativeDrawer != drawer || anim->AlternativeBrightness != (unsigned)brightness)) {
 					Log_Anim_Write_Difference("drawer");
 				}
@@ -10793,10 +10820,11 @@ bool BuildingClass::Effect_Tint(int & red, int & green, int & blue) const
 		red = green = blue = 0;
 		return(false);
 	}
-	// The table's red and blue are 5-bit and green 6-bit; the palettes are 8-bit, so they are scaled up to it.
-	red = std::min(red * 8 + phobos.Red, 255);
-	green = std::min(green * 4 + phobos.Green, 255);
-	blue = std::min(blue * 8 + phobos.Blue, 255);
+	// The table's red and blue are 5-bit and green 6-bit; the palettes are 8-bit, so they are scaled up to it (ColorAddUse8BitRGB of Phobos gives them in 8 bits).
+	bool const is_8_bit = Rule->PhobosGeneral.IsColorAdd8Bit;
+	red = std::min(red * (is_8_bit ? 1 : 8) + phobos.Red, 255);
+	green = std::min(green * (is_8_bit ? 1 : 4) + phobos.Green, 255);
+	blue = std::min(blue * (is_8_bit ? 1 : 8) + phobos.Blue, 255);
 	return(true);
 }
 
@@ -10848,6 +10876,27 @@ void BuildingClass::Update_Temporal_Anims(void)
 	}
 	AnimWrites.IsWarpKnown = true;
 	AnimWrites.IsWarped = warped;
+}
+
+
+/// <summary>
+/// Turns the powered animations off while a temporal weapon holds this structure, as gamemd does because DisableTemporal (0x4521C0)
+/// takes its power away, unless Temporal.KillPoweredAnim=no of Phobos keeps them.
+/// </summary>
+void BuildingClass::Update_Temporal_Power(void)
+{
+	bool const is_cut = IsBeingWarpedOut && Rule->PhobosGeneral.IsPoweredAnimKilled;
+	if (is_cut == IsTemporalPowerCut) {
+		return;
+	}
+	IsTemporalPowerCut = is_cut;
+	if (WasOnline && Class->IsPowered && Class->Drain > 0) {
+		if (is_cut) {
+			Power_Anims_Off();
+		} else {
+			Power_Anims_On();
+		}
+	}
 }
 
 
@@ -12956,6 +13005,7 @@ void BuildingClass::Serialize(SaveStreamClass & stream)
 		stream.Serialize(LimboID);
 		stream.Serialize(PhobosState);
 		stream.Serialize(IsCrewTrapped);
+		stream.Serialize(IsTemporalPowerCut);
 	}
 	if (stream.Is_Loading()) {
 		IsShieldTinted = false;
@@ -14389,7 +14439,7 @@ void BuildingClass::Custom_Spy_Effect(HouseClass * house, bool victim, bool spy)
 
 
 /// <summary>
-/// Tells whether an object with RadarJamRadius (Ares) that is not allied with this structure's owner is close enough to jam it. A jammed
+/// Tells whether an object with RadarJamRadius (Ares), an enemy unless RadarJamHouses says otherwise, is close enough to jam it. A jammed
 /// radar or spy satellite structure stays on but gives its owner no radar or map.
 /// </summary>
 bool BuildingClass::Is_Radar_Jammed(void) const
@@ -14400,7 +14450,7 @@ bool BuildingClass::Is_Radar_Jammed(void) const
 	Coord const where = Center_Coord();
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass const * const jammer = Technos[index];
-		if (jammer->TClass->RadarJamRadius > 0 && jammer->IsActive && !jammer->IsInLimbo && !jammer->House->Is_Ally(House)
+		if (jammer->TClass->RadarJamRadius > 0 && jammer->IsActive && !jammer->IsInLimbo && Jams_Radar(*jammer, *this)
 			&& (jammer->Center_Coord() - where).Gamemd_Length() <= jammer->TClass->RadarJamRadius * CELL_LEPTON_W) {
 			return(true);
 		}

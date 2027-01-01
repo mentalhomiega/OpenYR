@@ -59,6 +59,7 @@
 #include "teamtype.h"
 
 #include "_rules.h"
+#include "airctype.h"
 #include "aitrig.h"
 #include "ccini.h"
 #include "ccrand.h"
@@ -155,6 +156,7 @@ TeamTypeClass::TeamTypeClass(char const * name) :
 	AvoidThreats(false),
 	IsIonImmune(false),
 	TransportsReturnOnUnload(false),
+	ParaDropAircraft(NULL),
 	AreTeamMembersRecruitable(true),
 	IsBaseDefense(false),
 	OnlyTargetHouseEnemy(false)
@@ -725,6 +727,10 @@ bool TeamTypeClass::Read_INI(CCINIClass const & ini)
 		OnlyTargetHouseEnemy = ini.Get_Bool(IniName, "OnlyTargetHouseEnemy", OnlyTargetHouseEnemy);
 		TransportsReturnOnUnload = ini.Get_Bool(IniName, "TransportsReturnOnUnload", TransportsReturnOnUnload);
 		AreTeamMembersRecruitable = ini.Get_Bool(IniName, "AreTeamMembersRecruitable", AreTeamMembersRecruitable);
+		if (ini.Is_Present(IniName, "SetRecruitableOnLiberate")) {
+			RecruitableOnLiberate = ini.Get_Int(IniName, "SetRecruitableOnLiberate", -1);
+		}
+		ParaDropAircraft = TGet_Class(ini, IniName, "ParaDropAircraft", ParaDropAircraft);
 
 		char waypt[64];
 		if (ini.Get_String(IniName, "Waypoint", Waypoint_To_Name(Origin), waypt, sizeof(waypt)) > 0) {
@@ -989,6 +995,13 @@ void TeamTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AreTeamMembersRecruitable);
 	stream.Serialize(IsBaseDefense);
 	stream.Serialize(OnlyTargetHouseEnemy);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(RecruitableOnLiberate);
+		stream.Serialize(ParaDropAircraft);
+	} else {
+		RecruitableOnLiberate.reset();
+		ParaDropAircraft = NULL;
+	}
 }
 
 

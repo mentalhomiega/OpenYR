@@ -1,0 +1,29 @@
+; Passengers.SyncOwner and its RevertOnExit, AutoDeath.OnOwnerChange.IgnoreRevertOnExit and InitialStrength.Cloning, in phobos-sync-owner.ini.
+; Expected:
+;   At 100 the Flak Track goes to the computer with its three soldiers and at 101 the IFV with its one: four lines "syncowner X in Y goes to".
+;   As they are unloaded at 120 the soldiers of the Flak Track return to the player ("syncowner E1 returns to"), and the one of the IFV stays with the computer.
+;   The Conscript lives on, with its key, and the Rocketeer dies of the change back.
+;   The clone that NACLON makes of a GI has half of its strength, 62, as "clone E1 leaves with 62 of 125" tells.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-sync-owner.txt -Seconds 90 -Uncapped -StopAfterSteps -Filter "syncowner|clone|AUTOTEST (lose|embark)|AUTOTEST   where (E1|E2|JUMPJET|GHOST)|AUTOTEST   autodeath|Exception"
+0 rules phobos-sync-owner.ini
+30 reveal
+40 own HTK 60 36
+41 own FV 66 36
+50 embark HTK E1
+51 embark HTK E2
+52 embark HTK JUMPJET
+53 embark FV GHOST
+100 lose HTK
+101 lose FV
+120 unload 60 36
+121 unload 66 36
+200 where E1
+200 where E2
+200 where JUMPJET
+200 where GHOST
+210 credits 10000
+220 own GAPOWR 54 46
+221 own GAPILE 60 46
+222 own NACLON 66 46
+240 produce E1
+610 quit

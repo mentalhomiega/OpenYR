@@ -223,6 +223,7 @@ class ObjectTypeClass : public AbstractTypeClass
 		static void One_Time(void);
 
 		char const * Graphic_Name(void) const {return(GraphicName);}
+		std::string Picture_Name(void) const;
 		char const * Alpha_Graphic_Name(void) const {return(AlphaGraphicName);}
 
 		virtual bool Read_INI(CCINIClass const & ini) override;

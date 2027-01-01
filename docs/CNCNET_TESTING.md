@@ -281,7 +281,7 @@ The stock config passes Syringe's `-i=` DLL options and `gamemd-spawn.exe --args
 | --- | --- | --- |
 | `-LOG` | Ignored | No. Use `-SYNCLOG` for the per-frame log |
 | `-CD` | Ignored. We found no disc check in the code to switch off | No |
-| `-Include`, `-Inheritance` | Ignored | No. No lobby file uses the include or inherit syntax |
+| `-Include`, `-Inheritance` | Turn on `[$Include]` and `$Inherits` of Phobos | No. No lobby file uses the include or inherit syntax |
 | `-RA2ModeSaveID=` | Ignored | No. It names the saves of the stock RA2 mode |
 
 Command-line switches are matched exactly, or by a fixed prefix, in `Parse_Command_Line` and the option helpers it calls (`code/init.cpp`). A switch that matches nothing is skipped without an error. The substring checks, such as `-MPDEBUG`, do not match these strings.
@@ -306,7 +306,7 @@ We recounted the unread keys on 2026-12-03 with [inicheck](INICHECK.md), run on 
 | Tunnel: `[Tunnel]`, tunnel numbers | `CnCNet-Spawner.dll` and the CnCNet tunnel servers | Online lobbies | Client side is native (`Ipx.Configure_Tunnel`). The wire format against the public servers is not verified | Verification first. Protocol work if it differs |
 | Direct peers: `Ip`, `Port`, LAN | `CnCNet-Spawner.dll` | LAN lobbies | Native | None |
 | Mode table: `GameMode` to `MPModesMD.ini` | The game | Yes | Native: `code/mpmode.cpp` | None, apart from Land Rush and the gaps in the table |
-| INI `#include` and `$Inherits` | Ares, switched on by `-Include` and `-Inheritance` | No copied lobby file uses the syntax | `[#include]` is native (`code/ini.cpp`) and needs no switch. `$Inherits` is not read | Small to medium for `$Inherits`. Not needed for this setup |
+| INI `#include` and `$Inherits` | Ares, switched on by `-Include` and `-Inheritance` | No copied lobby file uses the syntax | `[#include]` is native (`code/ini.cpp`) and needs no switch. `-Inheritance` turns on `$Inherits` | None |
 | Ares-era AI modifiers | Ares and Phobos AI keys | Only the two Extreme AI options | Not native. 14 and 20 key names not read | Large. Not needed if testers avoid those options |
 | RA2 mode (`Ra2Mode`, RA2 ladder maps, `RA2ModeSaveID`) | Ares and the client | Red Alert 2 option and RA2 ladder maps | Not native | Large. Not needed |
 | Phobos rule key `FallingDamageMultiplier` | Phobos | YR Rebalance option | Read (`code/rules.cpp`) | None |

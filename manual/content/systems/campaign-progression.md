@@ -58,11 +58,11 @@ The route from one mission to the next is not in the campaign list. It is in `MA
 
 The campaign records its progress as a **stage number**: the current stage's position in the side's list. No mission file sets it. Each advance sets the number to the stage chosen, and a replay, a restart or a loaded save keeps the number the mission had.
 
-Every other mission load starts at the first stage in the list. That includes a new campaign and a campaign mission that a launch file starts partway through a chain. After a win without `SkipMapSelect=yes`, though, the choice comes from the stage whose `Scenario=` is the mission just won, so a launched mission follows its own stage's first choice. With `SkipMapSelect=yes`, the stage number decides instead: the advance matches its `NextScenario` against the choices of that stage, and unless one of them names it, the choice fails as [When the choice fails](#when-the-choice-fails) describes.
+Every other mission load starts at the first stage in the list. That includes a new campaign and a campaign mission that a launch file starts partway through a chain. After a win without `SkipMapSelect=yes`, though, the choice comes from the stage whose `Scenario=` is the mission just won, so a launched mission follows its own stage's first choice. With `SkipMapSelect=yes`, the stage number decides instead: the advance matches its `NextScenario` against the choices of that stage, and unless one of them names it, the mission is loaded by its name and the stage number starts again at the first. [When the choice fails](#when-the-choice-fails) covers a name without a file.
 
 Two rules follow from this:
 
-- A mission can lead only to a stage that the current stage lists as a choice. Without `SkipMapSelect=yes`, the first such choice is the one taken.
+- A mission leads to a stage that the current stage lists as a choice, unless `SkipMapSelect=yes` names another file. Without `SkipMapSelect=yes`, the first such choice is the one taken.
 - The side of the mission's [`Player=`](/keys/player/#scope-scenarios) house selects the list. A GDI house reads the `[GDI]` stages and a Nod house reads the `[Nod]` stages.
 
 ## The win sequence
@@ -147,7 +147,7 @@ When the next mission cannot be chosen, the campaign goes on with a mission the 
 
 | Failure | Route | What loads next | Error box |
 | --- | --- | --- | --- |
-| `NextScenario` or `AltNextScenario` matches none of the stages the current stage leads to | `SkipMapSelect=yes` | The campaign's first mission | Yes |
+| `NextScenario` or `AltNextScenario` matches none of the stages the current stage leads to, and no file has the name | `SkipMapSelect=yes` | The campaign's first mission | Yes |
 | The `MAPSELMD.INI` file is missing, or the player's side has no section or no stage list | Either | The mission just won, again | Yes |
 | No stage of the player's side has the mission just won as its `Scenario=` | Without `SkipMapSelect=yes` | The mission just won, again | Yes |
 | The stage number is beyond the end of the side's list | `SkipMapSelect=yes` | The mission just won, again | Yes |

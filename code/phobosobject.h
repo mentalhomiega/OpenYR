@@ -12,7 +12,9 @@
 #include "phobosrules.h"
 #include "typelist.h"
 
+class AnimClass;
 class AnimTypeClass;
+class Coord;
 class HouseClass;
 class TechnoClass;
 class WarheadTypeClass;
@@ -23,6 +25,9 @@ bool Warhead_Affects_House(WarheadTypeClass const * warhead, TechnoClass const *
 
 // Plays one entry of an animation list, picked with the sync generator, at the object's centre.
 void Play_Random_Anim(TypeList<AnimTypeClass const *> const & anims, TechnoClass const * owner);
+
+// The same at a place, for a house, and fixed to an object when one is given. Returns null for an empty list.
+AnimClass * Play_Random_Anim(TypeList<AnimTypeClass const *> const & anims, Coord const & where, HouseClass const * house, TechnoClass * attach_to = nullptr);
 
 // The armor multiplier of the object for ApplyArmorMult: its house's for its kind, its ArmorBias, its attached effects
 // and its veteran armor.

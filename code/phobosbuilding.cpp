@@ -17,6 +17,7 @@
 #include "animtype.h"
 #include "autotest.h"
 #include "building.h"
+#include "autotest.h"
 #include "builtype.h"
 #include "ccini.h"
 #include "cell.h"
@@ -28,6 +29,7 @@
 #include "phobostarget.h"
 #include "rules.h"
 #include "savestream.h"
+#include "scenario.h"
 #include "suprkeys.h"
 #include "suprtype.h"
 #include "techtype.h"
@@ -105,6 +107,7 @@ void PhobosBuildingKeys::Read(CCINIClass const & ini, char const * section)
 	UnitsRepairPercent = Get_Decimal(ini, section, "Units.RepairPercent", UnitsRepairPercent);
 	UnitsUseRepairCost = Get_Switch(ini, section, "Units.UseRepairCost", UnitsUseRepairCost);
 	BuildingRepairedSound = ini.Get_VocType(section, "BuildingRepairedSound", BuildingRepairedSound);
+	CloneStrength = Get_Percent_List(ini, section, "InitialStrength.Cloning", CloneStrength);
 	OverpowerKeepOnline = ini.Get_Int(section, "Overpower.KeepOnline", OverpowerKeepOnline);
 	OverpowerChargeWeapon = ini.Get_Int(section, "Overpower.ChargeWeapon", OverpowerChargeWeapon);
 	SuperKeyParse::Building_List(ini.Get_String(section, "Adjacent.Allowed"), AdjacentAllowed);
@@ -204,6 +207,7 @@ void PhobosBuildingKeys::Serialize(SaveStreamClass & stream)
 	stream.Serialize(UnitsRepairPercent);
 	stream.Serialize(UnitsUseRepairCost);
 	stream.Serialize(BuildingRepairedSound);
+	stream.Serialize(CloneStrength);
 	stream.Serialize(OverpowerKeepOnline);
 	stream.Serialize(OverpowerChargeWeapon);
 	stream.Serialize(AdjacentAllowed);
@@ -274,6 +278,23 @@ void PhobosBuildingKeys::Compute_CRC(CRCEngine & crc) const
 	crc(IsDestroyableObstacle);
 	crc((int)SpyVictimSuperWeapon);
 	crc((int)SpyInfiltratorSuperWeapon);
+}
+
+
+void Weaken_Clone(BuildingClass const & vat, TechnoClass & clone)
+{
+	std::vector<double> const & range = vat.Class->PhobosKeys.CloneStrength;
+	if (range.empty()) {
+		return;
+	}
+	double share = range[0];
+	if (range.size() > 1 && range[0] < range[1]) {
+		share = Scen->RandomNumber((int)(range[0] * 100), (int)(range[1] * 100)) / 100.0;
+	}
+	int const full = clone.TClass->MaxStrength;
+	clone.Strength = std::clamp((int)(full * share), 1, full);
+	clone.EstimatedHealth = clone.Strength;
+	AUTOTEST_LOG("clone %s leaves with %d of %d\n", clone.TClass->Name(), (int)clone.Strength, full);
 }
 
 

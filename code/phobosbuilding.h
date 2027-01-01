@@ -100,6 +100,9 @@ struct PhobosBuildingKeys
 	std::optional<bool> UnitsUseRepairCost;
 	VocType BuildingRepairedSound = VOC_NONE;
 
+	// InitialStrength.Cloning: the share of its strength a soldier has that leaves this cloning vat, or the two ends of a range.
+	std::vector<double> CloneStrength;
+
 	// Overpower: the charge that keeps the structure running without power, and the charge that lets it fire its second
 	// weapon with power. Without power that takes both. Below zero the charge never does so.
 	int OverpowerKeepOnline = 2;
@@ -208,6 +211,10 @@ bool Offers_To_Grind(BuildingClass const & grinder, FootClass const & object);
 // Plays the grinder's sound for what it has just ground up, and fires Grinding.Weapon once the refunds add up to
 // Grinding.Weapon.RequiredCredits and the weapon has reloaded. Returns whether the grinder has a sound of its own.
 bool After_Grinding(BuildingClass & grinder, FootClass const & object, int refund);
+
+
+// Gives a soldier that leaves a cloning vat the health of InitialStrength.Cloning.
+void Weaken_Clone(BuildingClass const & vat, TechnoClass & clone);
 
 
 /*

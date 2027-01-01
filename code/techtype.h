@@ -23,6 +23,8 @@ class ShapeSet;
 #include "attacheffect.h"
 #include "attackmove.h"
 #include "autodeath.h"
+#include "boxed.h"
+#include "burstmountings.h"
 #include "flyingtext.h"
 #include "effecttype.h"
 #include "classids.h"
@@ -30,6 +32,7 @@ class ShapeSet;
 #include "interceptor.h"
 #include "lasertrail.h"
 #include "passengerdeletion.h"
+#include "phobosinsignia.h"
 #include "objtype.h"
 #include "typelist.h"
 #include "unitkeys.h"
@@ -46,6 +49,7 @@ class ShapeSet;
 
 class VoxelAnimTypeClass;
 class UnitTypeClass;
+struct PhobosTechnoKeys;
 class ParticleSystemTypeClass;
 class AnimTypeClass;
 class WeaponTypeClass;
@@ -103,6 +107,8 @@ class TechnoTypeClass : public ObjectTypeClass
 		// that are not allied with its owner.
 		int RadarJamRadius;
 		static bool RadarJammersExist;
+		// The frames between two checks for jammers (Radar_Jam_Interval), or 0 until the types are read.
+		static int RadarJamInterval;
 		// Whether any type has been read with Interceptor=yes; such an object can hold a projectile as its target.
 		static bool InterceptorsExist;
 
@@ -521,11 +527,9 @@ class TechnoTypeClass : public ObjectTypeClass
 		// The credits paid for destroying this object as a rookie, veteran and elite (Ares Bounty.Value and its rank variants).
 		int BountyValue[3];
 
-		// The rank insignia per rank (rookie, veteran, elite): the shape file without extension, empty for
-		// the stock pips, its loaded shapes, and the frame, -1 for the stock frame (Ares and Phobos Insignia keys).
-		std::string InsigniaFile[3];
-		ShapeSet const * InsigniaShapes[3];
-		int InsigniaFrame[3];
+		// The rank insignia (Ares and Phobos Insignia keys), and those for its passengers and weapons (Phobos).
+		InsigniaSet Insignia;
+		InsigniaStates InsigniaByState;
 
 		// Whether players not allied with the owner see the insignia: 1, 0, or -1 to follow EnemyInsignia (Insignia.ShowEnemy).
 		signed char InsigniaShowEnemy;
@@ -854,6 +858,8 @@ class TechnoTypeClass : public ObjectTypeClass
 		// percentage of the full strength. 0 restores everything.
 		int EngineerRepairAmount = 0;
 
+		// The keys that Phobos adds for objects of every kind (phobostechno.h).
+		Boxed<PhobosTechnoKeys> TechnoKeys;
 		WarheadVictimKeys WarheadVictim;
 		DebrisKeys Debris;
 		UnitKeys Unit;
@@ -1285,7 +1291,7 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		// The <weapon>FLH.Burst<n> mountings (Phobos), at index slot * 2 plus 1 for the elite weapon, each listing a
 		// mounting per burst shot. Empty unless the art names one.
-		std::vector<std::vector<TPoint3D<int>>> BurstFLH;
+		BurstMountings BurstFLH;
 
 		/*
 		 * If this object cannot be harmed by another object of its own type and house, then
@@ -1743,7 +1749,6 @@ class TechnoTypeClass : public ObjectTypeClass
 		WeaponDataStruct const * Get_Weapon(int which) const;
 		WeaponDataStruct const * Get_Elite_Weapon(int which) const;
 		// The mounting a burst shot fires from, counting shots from 0, or NULL when the art names none for that shot.
-		TPoint3D<int> const * Burst_FLH(int which, bool elite, int burst) const;
 		Coord Particle_System_Offset(void) const;
 		bool Has_Multiple_Turrets(void) const { return(TurretCount > 0); }
 		bool Serves_As(TechnoTypeClass const * type) const;
@@ -1850,6 +1855,7 @@ class TechnoTypeClass : public ObjectTypeClass
 		void Read_Targeting_INI(CCINIClass const & ini);
 		void Read_Bounty_INI(CCINIClass const & ini);
 		void Read_Insignia_INI(CCINIClass const & ini);
+		void Read_Insignia_States_INI(CCINIClass const & ini);
 		void Read_Attach_Effect_INI(CCINIClass const & ini);
 		void Read_AutoDeath_INI(CCINIClass const & ini);
 		void Read_Interceptor_INI(CCINIClass const & ini);
@@ -1875,5 +1881,6 @@ class TechnoTypeClass : public ObjectTypeClass
 		void Read_Art_INI(void);
 		void Read_Weapon_FLH_INI(void);
 		void Read_Weapon_Voices_INI(CCINIClass const & ini);
-		void Read_Burst_FLH_INI(int slot, char const * key);
+		void Read_Burst_FLH_INI(BurstMountings & mountings, char const * stance);
+		void Read_Burst_FLH_Slot_INI(BurstMountings & mountings, int slot, char const * key);
 };

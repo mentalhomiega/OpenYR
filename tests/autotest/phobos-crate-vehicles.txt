@@ -1,0 +1,27 @@
+; UnitCrateVehicleCap and FreeMCV.CreditsThreshold of Phobos. The cap is two vehicles in place of 50, so the player, who has three, gets
+; money from a unit crate. Then the player has 400 credits, one tank and no construction yard or MCV: the threshold of 300, in place of
+; 1500, makes a money crate give an MCV, which FreeMCV allows. With FreeMCV=no the next one gives money.
+; Expected: no second vehicle type at 150 and more credits than 400; "where AMCV" shows one MCV at 350; at 650, after that MCV is gone, none.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-crate-vehicles.txt -AIPlayers 1 -Country 0 -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST (dump frame|  where)|AUTOTEST   unit|Exception"
+5 rules phobos-crate-vehicles.ini
+20 command CenterBase
+30 grantunit MTNK 60 40
+31 grantunit MTNK 60 44
+32 credits 400
+40 crateat unit 64 40
+60 move MTNK 64 40
+150 dump
+160 kill AMCV 1
+170 credits 400
+200 crateat money 68 40
+210 move MTNK 68 40
+350 where AMCV
+351 dump
+360 kill AMCV 1
+365 rules phobos-crate-vehicles-off.ini
+370 credits 400
+400 crateat money 72 40
+410 move MTNK 72 40
+650 where AMCV
+651 dump
+660 quit

@@ -296,7 +296,7 @@ Three result tokens have no effect: `Invulnerability`, `IonStorm` and `Pod`. Dra
 
 `Squad` always becomes money before its effect runs, so its share acts as extra weight on money. The payout uses the `Money` row's fourth field.
 
-[`FreeMCV`](/keys/freemcv/) is read from `[CrateRules]` but has no effect. The [free MCV override](#outside-a-campaign) applies whenever its conditions hold, whatever `FreeMCV` says.
+[`FreeMCV=no`](/keys/freemcv/) in `[CrateRules]` turns the [free MCV override](#outside-a-campaign) off. `FreeMCV.CreditsThreshold`, `UnitCrateVehicleCap` and `CrateOnlyOnLand` change the money the override needs, the vehicle limit and where crates may lie, as [General keys of Phobos](/systems/phobos-general-keys/) says.
 
 ## What a crate leaves behind
 

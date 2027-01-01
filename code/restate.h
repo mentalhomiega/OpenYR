@@ -17,3 +17,6 @@ class ScenarioClass;
 
 void Restate_Mission(ScenarioClass * scen, bool skip_blank = false);
 void Show_Mission_Briefing(ScenarioClass * scen);
+
+// Shows the page with which a mission of ShowBriefing=yes starts (Phobos). The UI file names the text and the tip of its button.
+void Show_Starting_Briefing(ScenarioClass * scen);

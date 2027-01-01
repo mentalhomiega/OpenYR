@@ -120,6 +120,7 @@
 #include "map.h"
 #include "mono.h"
 #include "partsys.h"
+#include "phobostechno.h"
 #include "planeentry.h"
 #include "queue.h"
 #include "rocket.h"
@@ -420,7 +421,8 @@ void AircraftClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 		Cargo.Attached_Object()->Draw_It(point, cliprect);
 	}
 
-	if (Class->IsVoxel && Class->Voxel.VoxLib != NULL) {
+	AircraftTypeClass & image = Drawn_Aircraft_Type(*this);
+	if (image.IsVoxel && image.Voxel.VoxLib != NULL) {
 		Coord coord = PositionCoord;
 		coord.Z = Map.Get_Height_GL(coord);
 
@@ -462,7 +464,7 @@ void AircraftClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 		Matrix3D matrix;
 		matrix = Locomotion->Shadow_Matrix(&key);
 		if (!IsSinking) {
-			Draw_Voxel_Shadow(Class->Voxel, 0, key, &Class->ShadowVoxelIndex, cliprect, shadow, Get_Isometric_View_Matrix() * matrix, true);
+			Draw_Voxel_Shadow(image.Voxel, 0, key, &image.ShadowVoxelIndex, cliprect, shadow, Get_Isometric_View_Matrix() * matrix, true);
 		}
 
 		((AircraftClass &)*this).Position.Z = saved_z;
@@ -473,12 +475,16 @@ void AircraftClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 		int brightness = IonStormClass::Level_Light();
 
 		brightness *= (HeightAGL / (2 * LEVEL_LEPTON_H));
-		int newbrightness = Iron_Curtain_Brightness(brightness + Map[coord].Brightness + Rule->ExtraAircraftLight);
+		brightness += Map[coord].Brightness;
+		if (Rule->PhobosGeneral.AircraftLevelLight || Are_Ares_Rules()) {
+			brightness = Level_Brightness(Rule->PhobosGeneral.AircraftLevelLight.value_or(1.0), false);
+		}
+		int newbrightness = Iron_Curtain_Brightness(brightness + Rule->ExtraAircraftLight);
 
 		/*
 		**	Actually draw the root body of the unit.
 		*/
-		int const body_frame = Class->Voxel.MotLib != NULL && Class->Voxel.MotLib->Get_Frame_Count() > 0 ? TotalFramesWalked % Class->Voxel.MotLib->Get_Frame_Count() : 0;
+		int const body_frame = image.Voxel.MotLib != NULL && image.Voxel.MotLib->Get_Frame_Count() > 0 ? TotalFramesWalked % image.Voxel.MotLib->Get_Frame_Count() : 0;
 		key = UseVoxelCache && !IsSinking ? 0 : -1;
 		matrix = Locomotion->Draw_Matrix(&key);
 		if (key != -1) {
@@ -489,7 +495,7 @@ void AircraftClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 				key |= 1 << 13;
 			}
 		}
-		Draw_Voxel(Class->Voxel, body_frame, key, &Class->VoxelIndex, cliprect, point, Get_Isometric_View_Matrix() * matrix, newbrightness, SHAPE_NORMAL);
+		Draw_Voxel(image.Voxel, body_frame, key, &image.VoxelIndex, cliprect, point, Get_Isometric_View_Matrix() * matrix, newbrightness, SHAPE_NORMAL);
 	}
 
 	/*
@@ -2311,7 +2317,7 @@ Dir256 AircraftClass::Pose_Dir(void) const
 {
 	std::optional<int> const & dir = Class->Unit.Plane.LandingDir;
 	if (!dir) {
-		return(Rule->PoseDir);
+		return(Dir256(Rule->PhobosGeneral.PoseDirProduction.value_or(Rule->PoseDir) & 0xFF));
 	}
 	// Below zero, LandingDir (Phobos) lets an aircraft that can land anywhere keep the facing it has.
 	if (*dir < 0 && !Class->IsAirportBound) {
@@ -4594,7 +4600,8 @@ LONG AircraftClass::Landing_Direction(void)
 
 
 /// <summary>
-/// The facing this aircraft lands at, which AircraftDockingDir (Phobos) of its dock sets to any of 256 directions.
+/// The facing this aircraft lands at, which AircraftDockingDir of its dock, and PoseDir.Field away from one, set to any of 256
+/// directions (Phobos).
 /// </summary>
 DirType AircraftClass::Landing_Facing(void)
 {
@@ -4611,6 +4618,9 @@ DirType AircraftClass::Landing_Facing(void)
 		if (!follows_contact) {
 			return(DirType(Pose_Dir()));
 		}
+	}
+	if (contact == NULL && !Cargo.Is_Something_Attached() && Rule->PhobosGeneral.PoseDirField) {
+		return(DirType(Dir256(*Rule->PhobosGeneral.PoseDirField & 0xFF)));
 	}
 	return(DirType(FacingType(Landing_Direction())));
 }

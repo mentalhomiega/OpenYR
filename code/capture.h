@@ -36,7 +36,10 @@ class CaptureManagerClass
 		bool Capture_Unit(TechnoClass * target, WarheadTypeClass const * warhead = NULL);
 		void Free_Unit(TechnoClass * unit, bool silent = false);
 		void Free_All(void);
+		void Hand_Over(TechnoClass & from, TechnoClass & to);
 		void Handle_Overload(void);
+		// Takes over the limits of other weapons, and lets go of the units taken last that are too many for them.
+		void Set_Limit(int maxnodes, bool infinite);
 		bool Is_Overloading(void) const;
 		bool Cannot_Control_Any_More(void) const;
 		int Controlled_Count(void) const {return((int)Nodes.size());}
@@ -79,5 +82,7 @@ class CaptureManagerClass
 };
 
 void Attach_Control_Ring(TechnoClass * techno, AnimTypeClass const * type);
+void Hand_Over_Mind_Control(TechnoClass & from, TechnoClass & to);
+void Show_Mind_Control(TechnoClass & techno);
 bool Can_Capture_Permanently(TechnoClass const * firer, TechnoClass const * target);
 bool Capture_Permanently(TechnoClass * firer, TechnoClass * target, bool silent = false);

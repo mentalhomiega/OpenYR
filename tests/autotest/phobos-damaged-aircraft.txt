@@ -1,0 +1,17 @@
+; Image.ConditionYellow and Image.ConditionRed of Phobos for an aircraft, in phobos-damaged-aircraft.ini.
+; Expected:
+;   The mean red is lowest for the ground, a little higher with the Harrier, and much higher (about 87) once the plane is below the red
+;   mark and drawn as a cargo plane. Without the keys the last three readings are alike.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-damaged-aircraft.txt -Width 800 -Height 600 -Seconds 90 -StopAfterSteps -Filter "windowred|AUTOTEST own |Exception"
+0 rules phobos-damaged-aircraft.ini
+10 command CenterBase
+20 reveal
+30 view 56 40
+34 windowred ground 350 260 100 80
+40 own ORCA 56 40
+60 windowred whole 350 260 100 80
+62 hurtat 56 40 45
+70 windowred yellow 350 260 100 80
+72 hurtat 56 40 20
+80 windowred red 350 260 100 80
+90 quit

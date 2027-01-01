@@ -1243,6 +1243,11 @@ GLOBAL_UNITS = [
      {"group": "BulletType",
       "section_vars": {"section": section_selectors.identifier("object-type")}}),
     ("radtype.cpp", "RadiationTypes", ["Read"], None),
+    ("phobosgeneral.cpp", "PhobosGeneralKeys", ["Read_Before_Types", "Read"], None),
+    # Each Phobos banner type's section, named by [BannerTypes].
+    ("phobosbanner.cpp", "PhobosBannerType", ["Read"],
+     {"group": "BannerType",
+      "section_vars": {"section": section_selectors.identifier("object-type")}}),
     ("themeini.cpp", "ThemeControl", ["Fill_In"],
      {"file": "theme01.ini", "group": "Themes",
       "section_vars": {"Name": section_selectors.identifier("theme"),

@@ -188,6 +188,7 @@ class UnitClass : public FootClass
 		virtual void Compute_CRC(CRCEngine &) const override;
 
 		bool Goto_Clear_Spot(void);
+		void Find_Deploy_Spot(void);
 		Cell Far_Clear_Spot(void) const;
 		bool Try_To_Deploy(void);
 		virtual void Scatter(Coord const &, bool forced=false, bool nokidding=false) override;
@@ -327,6 +328,7 @@ class UnitClass : public FootClass
 		bool Can_Lose_Driver(double below_percent) const;
 		bool Is_Followed_By(UnitClass const * vehicle) const;
 		bool Set_Follower(UnitClass * follower);
+		void Kill_Operator(TechnoClass * source);
 		bool Take_Driver(HouseClass * owner, bool remove_veterancy, TechnoClass * source = NULL, HouseClass const * source_house = NULL);
 
 	private:

@@ -1,0 +1,38 @@
+; Ammunition, reload, range and overload with the keys of Phobos in phobos-veteran-reload.ini.
+; Expected:
+;   MTNK fires every 60 frames without ammunition left, and as a veteran from frame 300 on every 15 (EMPTY_RELOAD with VeteranEmptyReload=0.25).
+;   LTNK fires at the truck five cells away only after frame 300 (RANGE with VeteranRange=2).
+;   HTNK and TTNK fire at frame 100. After an EMP of 200 frames TTNK fires at once and HTNK about 90 frames later (NoRearm.UnderEMP).
+;   "E1 takes a shot from HTK" twice, so the GI with its one shot fires three times (Ammo.Shared).
+;   "overload of MIND: step 1, damage 7 every 35 frames, 2 of SparkSys" with two units, and nothing with one.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-veteran-reload.txt -Seconds 90 -Uncapped -StopAfterSteps -Filter "takes a shot|overload|AUTOTEST (fire|own|enemy)|Exception"
+0 rules phobos-veteran-reload.ini
+30 reveal
+40 own MTNK 60 20
+41 own LTNK 60 30
+42 own HTNK 60 44
+43 own TTNK 60 46
+44 own HTK 48 40
+45 own MIND 48 56
+46 embark HTK E1
+50 enemy TRUCKB 64 20
+51 enemy TRUCKB 65 30
+52 enemy TRUCKB 64 44
+53 enemy TRUCKB 64 46
+54 enemy TRUCKB 52 40
+55 enemy LTNK 52 56
+56 enemy LTNK 52 58
+70 firelog 1
+100 forceattack MTNK 64 20
+100 forceattack HTNK 64 44
+100 forceattack TTNK 64 46
+100 forceattack HTK 52 40
+110 emp 200 60 45
+120 attack MIND 52 56
+200 attack MIND 52 58
+300 rank MTNK 1
+300 rank LTNK 1
+305 forceattack LTNK 65 30
+320 forceattack HTNK 64 44
+320 forceattack TTNK 64 46
+480 quit

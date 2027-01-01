@@ -129,6 +129,9 @@
 #include "mixfile.h"
 #include "mono.h"
 #include "objectkeyrules.h"
+#include "phobosinfantry.h"
+#include "phobostechno.h"
+#include "typeconvert.h"
 #include "overlay.h"
 #include "overtype.h"
 #include "partsys.h"
@@ -723,7 +726,7 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 			Assign_Mission(MISSION_HUNT);
 		}
 
-		if (source != NULL && !(warhead != NULL && warhead->IsPreventScatter)) {
+		if (source != NULL && !(warhead != NULL && warhead->Is_Scatter_Prevented())) {
 			Scatter(source_coord);
 		}
 
@@ -931,6 +934,9 @@ int InfantryClass::Draw_Brightness(void) const
 {
 	Cell const tcell = Get_Target_Cell();
 	int brightness;
+	if (Jumpjet_Brightness(brightness)) {
+		return(brightness + Rule->ExtraInfantryLight);
+	}
 	if (IsOnBridge || (Map[(Coord const &)PositionCoord].IsOvershadowed && PositionCoord.Z > Map.Get_Height_GL(PositionCoord) + (BRIDGE_LEPTON_HEIGHT / 2))) {
 		int light = IonStormClass::Level_Light() * (HeightAGL / (2 * LEVEL_LEPTON_H));
 		brightness = Map[tcell].Brightness + light;
@@ -2418,7 +2424,7 @@ bool InfantryClass::Overlay_Blocks_Entry(CellClass const * cellptr, MoveType & r
 				**	If the wall can be destroyed, then return this fact instead of
 				**	a complete failure to enter.
 				*/
-				if (Is_Weapon_Equipped() && PrimaryWeapon->Is_Wall_Destroyer()) {
+				if (Is_Weapon_Equipped() && Weapon_For_Wall(*this, otype, PrimaryWeapon)->Is_Wall_Destroyer()) {
 					if (House->Is_Ally(cellptr->Owner)) {
 						retval = MOVE_FRIENDLY_DESTROYABLE;
 					} else {
@@ -3320,11 +3326,8 @@ bool InfantryClass::Do_Action(DoType todo, bool force, bool randomize)
 		Doing = todo;
 
 		// gamemd scales only these sequences' rates by the game speed (InfantryClass::PlayAnim, 0x51D6F0).
-		if (todo == DO_IDLE1 || todo == DO_IDLE2 || todo == DO_WET_IDLE1 || todo == DO_WET_IDLE2 || todo == DO_HOVER || todo == DO_CHEER) {
-			Set_Rate(Options.Normalize_Delay(MasterDoControls[Doing].Rate));
-		} else {
-			Set_Rate(MasterDoControls[Doing].Rate);
-		}
+		bool const follows_speed = todo == DO_IDLE1 || todo == DO_IDLE2 || todo == DO_WET_IDLE1 || todo == DO_WET_IDLE2 || todo == DO_HOVER || todo == DO_CHEER;
+		Set_Rate(Sequence_Rate(*Class, todo, MasterDoControls[todo].Rate, follows_speed));
 		if (randomize) {
 			Set_Stage(Random_Pick(0,std::max((int)Class->DoControls[todo].Count, 1) - 1));
 		} else {
@@ -4313,9 +4316,33 @@ ObjectTypeClass const * InfantryClass::Class_Of(void) const
 /// <returns>bool; Did the soldier change type?</returns>
 bool InfantryClass::Convert_To(InfantryTypeClass const * type)
 {
-	return(Convert_Class(type, [](FootClass & self, TechnoTypeClass const * to) {
+	bool const was_deployer = Class->IsDeployer;
+	bool const changed = Convert_Class(type, [](FootClass & self, TechnoTypeClass const * to) {
 		static_cast<InfantryClass &>(self).Class = const_cast<InfantryTypeClass *>(static_cast<InfantryTypeClass const *>(to));
-	}));
+	});
+	// A type that does not deploy has no deployed stance to go on with (Phobos).
+	if (changed && was_deployer && !Class->IsDeployer && Is_Deployed()) {
+		Do_Action(Doing == DO_DEPLOYED_FIRE ? DO_FIRE_WEAPON : DO_STAND_READY, true);
+	}
+	return(changed);
+}
+
+
+/// <summary>
+/// Changes the soldier into the type of Convert.Deploy or Convert.Undeploy as it ends that sequence (Phobos).
+/// </summary>
+void InfantryClass::Convert_At_Deploy_End(void)
+{
+	PhobosTechnoKeys const & keys = *Class->TechnoKeys;
+	if (Doing == DO_DEPLOY && keys.SoldierDeployType != NULL && !TechnoState->IsDeployConverted) {
+		TechnoState->IsDeployConverted = true;
+		TechnoState->IsUndeployConverted = false;
+		Convert_Foot(this, keys.SoldierDeployType);
+	} else if (Doing == DO_UNDEPLOY && keys.SoldierUndeployType != NULL && !TechnoState->IsUndeployConverted) {
+		TechnoState->IsUndeployConverted = true;
+		TechnoState->IsDeployConverted = false;
+		Convert_Foot(this, keys.SoldierUndeployType);
+	}
 }
 
 
@@ -4934,6 +4961,11 @@ void InfantryClass::Firing_AI(void)
  *=============================================================================================*/
 void InfantryClass::Doing_AI(void)
 {
+	if (Doing != DO_DEPLOY && Doing != DO_UNDEPLOY) {
+		TechnoState->IsDeployConverted = false;
+		TechnoState->IsUndeployConverted = false;
+	}
+
 	// Crossing between land and water restarts the current sequence so that its wet or dry form is shown.
 	if (Class->MZone == MZONE_AMPHIBIOUS_DESTROYER && Doing != DO_NOTHING && LandState != 2 && (Is_Amphibian_On_Land() ? 1 : 0) != LandState) {
 		DoType dry = Doing;
@@ -4966,6 +4998,8 @@ void InfantryClass::Doing_AI(void)
 
 	// A soldier that holds its firing frame has not finished the sequence, even on its last frame.
 	if (Doing == DO_NOTHING || (Fetch_Stage() >= Class->DoControls[Doing].Count && !FiringState.Is_Sequence_Paused())) {
+		Convert_At_Deploy_End();
+
 		// A soldier that has just dug in soon looks for a target (0x520B57).
 		if (Doing == DO_DEPLOY) {
 			Shorten_Targeting_Delay();
@@ -5845,13 +5879,22 @@ bool InfantryClass::Active_Click_With(ActionType action, Cell const & cell, bool
 /// The Iron Curtain kills infantry outright (InfantryClass::IronCurtain, 0x522600), and the house
 /// that raised the curtain gets the credit.
 /// </summary>
-void InfantryClass::Iron_Curtain(int, HouseClass * house, bool force_shield)
+void InfantryClass::Iron_Curtain(int duration, HouseClass * house, bool force_shield)
 {
 	if (Is_Immune_To_Iron_Curtain(force_shield)) {
 		return;
 	}
+	switch (Curtain_Effect(*Class, force_shield)) {
+		case CURTAIN_PASSES:
+			return;
+		case CURTAIN_PROTECTS:
+			BASECLASS::Iron_Curtain(duration, house, force_shield);
+			return;
+		default:
+			break;
+	}
 	int damage = Class->MaxStrength;
-	Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, false, house);
+	Take_Damage(damage, 0, Curtain_Warhead(*Class, force_shield), NULL, true, false, house);
 }
 
 

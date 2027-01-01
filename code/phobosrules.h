@@ -571,6 +571,121 @@ namespace PhobosRules
 		return((ratio > 0.0 ? ratio > minimum : ratio >= minimum) && ratio <= maximum);
 	}
 
+	// The shorter way around between two directions of 65536 steps.
+	constexpr int Turn_Between(int first, int second)
+	{
+		int const turn = (first - second) & 0xFFFF;
+		return(turn > 0x8000 ? 0x10000 - turn : turn);
+	}
+
+	// The part of a weapon's ROF that belongs to the shots of a burst that were fired.
+	constexpr int Burst_Part_Delay(int shots, int burst, int rof, double multiplier)
+	{
+		return((int)((double)shots / burst * rof * multiplier));
+	}
+
+	// A type of a BuildLimitGroup: how many a house has and has ordered, each times the factor of the type, and whether it is the
+	// type whose limit this is.
+	struct BuildGroupMember {
+		int Owned;
+		int Queued;
+		bool IsSelf;
+	};
+
+	// Removed is how many orders for the type leave the queue, or -1 for all of them.
+	// TiberiumEater: the credits for the ore, to the nearest whole one.
+	inline int Eaten_Ore_Value(int amount, int credit_value, double multiplier, int purifiers, double purifier_bonus)
+	{
+		double const value = amount * credit_value * (multiplier * (1.0 + purifiers * purifier_bonus));
+		return((int)(value < 0.0 ? value - 0.5 : value + 0.5));
+	}
+
+	struct BuildGroupResult {
+		bool IsReached = false;
+		int Removed = 0;
+	};
+
+	// BuildLimitGroup.ExtraLimit: raises every limit for each of the count, which the maximum caps when it is above zero.
+	inline void Raise_Build_Limits(std::vector<int> & limits, int count, int maximum_count, int step, int maximum)
+	{
+		if (step <= 0) {
+			return;
+		}
+		if (maximum_count > 0) {
+			count = std::min(count, maximum_count);
+		}
+		for (int & limit : limits) {
+			limit += count * step;
+			if (maximum > 0) {
+				limit = std::min(limit, maximum);
+			}
+		}
+	}
+
+	// A group with one limit for its sum, or with one limit for each member in turn.
+	inline BuildGroupResult Build_Group(std::span<BuildGroupMember const> members, std::span<int const> limits, int factor, bool any_match, bool queue_match)
+	{
+		BuildGroupResult result;
+		int const room = 1 - factor;
+		int const divisor = std::max(factor, 1);
+		if (limits.size() == 1) {
+			int over = -limits[0];
+			int queued = 0;
+			bool has_self = false;
+			for (BuildGroupMember const & member : members) {
+				over += member.Owned;
+				queued += member.Queued;
+				has_self = has_self || member.IsSelf;
+			}
+			if (over + queued >= room) {
+				result.IsReached = true;
+				if (has_self) {
+					result.Removed = std::max((over + queued + factor - 1) / divisor, 0);
+				} else if (over >= room || queue_match) {
+					result.Removed = -1;
+				}
+			}
+			return(result);
+		}
+
+		bool all_reached = true;
+		bool all_owned = true;
+		for (size_t index = 0; index < std::min(members.size(), limits.size()); index++) {
+			BuildGroupMember const & member = members[index];
+			int const over = member.Owned - limits[index];
+			int const needed = member.IsSelf ? room : 0;
+			if (over + member.Queued < needed) {
+				all_reached = false;
+				continue;
+			}
+			if (any_match) {
+				result.IsReached = true;
+				if (over >= needed || queue_match) {
+					result.Removed = member.IsSelf ? std::max((over + member.Queued + factor - 1) / divisor, 0) : -1;
+				}
+				return(result);
+			}
+			all_owned = all_owned && over >= needed;
+		}
+		result.IsReached = all_reached;
+		result.Removed = all_reached && (all_owned || queue_match) ? -1 : 0;
+		return(result);
+	}
+
+	// Takes one of two things, and the other one when that one does not exist.
+	template<class T>
+	constexpr T * Either_Of(T * first, T * second, bool takes_first)
+	{
+		T * const wanted = takes_first ? first : second;
+		return(wanted != nullptr ? wanted : (takes_first ? second : first));
+	}
+
+	// Whether a count of ammunition is within Ammo.AutoConvertMinimumAmount and MaximumAmount; below zero is no limit.
+	constexpr bool Ammo_In_Limits(int ammo, int minimum, int maximum)
+	{
+		return((minimum < 0 || ammo >= minimum) && (maximum < 0 || ammo <= maximum));
+	}
+
 	// The conditions an attached effect ends on (DiscardOn).
 	enum EffectDiscard : unsigned {
 		DISCARD_ENTRY = 0x1,

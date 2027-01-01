@@ -1,0 +1,47 @@
+; The keys of Phobos for promotions, cloaks, parasites, sales, new units, crates, disguises and the deploy order, in phobos-object-events.ini.
+; Expected:
+;   E1 shows TWLT036 as it becomes a veteran (frame 71) and RING1 as it becomes elite (frame 101).
+;   HTNK and APOC show TWLT050 as they cloak and TWLT026 as they decloak. The terror drone comes out of APOC when it cloaks and stays in HTNK.
+;   "Crate placed" with powerup 0 when TRUCKA dies. EVA_UnitSold and GIMove at the power plant that is sold, GIMove at the finished FV.
+;   SPY has walked as far as a GI at frame 260 (cell 40,24), not as a spy.
+;   AMCV stays a vehicle while E1 deploys. E1 stays deployed by the second order, since MTNK is selected with it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-object-events.txt -Seconds 90 -Uncapped -StopAfterSteps -Filter "animnew .*(RING1|TWLT)|GIMove|EVA_UnitSold|Crate placed|where (DRON|SPY|AMCV|E1)|soldier E1|Exception"
+0 rules phobos-object-events.ini
+30 reveal
+40 own GAPOWR 60 30
+41 own GAWEAP 64 36
+42 own E1 50 20
+43 own DRON 50 30
+44 own DRON 50 40
+45 own SPY 54 22
+46 own TRUCKA 70 20
+60 animtrace 1
+60 sounds 1
+70 rank E1 1
+100 rank E1 2
+120 enemy HTNK 51 30
+120 enemy APOC 51 40
+122 forceattack DRON 51 30 x 2
+122 forceattack DRON 51 40 x 2
+130 move SPY 68 22
+211 where DRON
+215 where DRON
+260 where SPY
+300 where DRON
+300 kill TRUCKA 1
+302 produce FV
+330 sell 60 30
+500 where DRON
+510 own AMCV 40 50
+511 own E1 42 52
+512 select E1
+512 selectadd AMCV
+514 command DeployObject
+560 where E1
+561 where AMCV
+565 select E1
+565 own MTNK 44 54
+567 selectadd MTNK
+568 command DeployObject
+600 where E1
+900 quit

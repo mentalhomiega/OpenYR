@@ -16,6 +16,7 @@
 #include "_rules.h"
 #include "anim.h"
 #include "animtype.h"
+#include "armortypes.h"
 #include "autotest.h"
 #include "building.h"
 #include "builtype.h"
@@ -28,6 +29,8 @@
 #include "houstype.h"
 #include "partsys.h"
 #include "phobostarget.h"
+#include "phobostechno.h"
+#include "psystype.h"
 #include "rules.h"
 #include "savestream.h"
 #include "team.h"
@@ -150,6 +153,10 @@ bool CaptureManagerClass::Can_Capture(TechnoClass const * target) const
 		return(false);
 	}
 	if (target->Is_Iron_Curtained() || Debug_Blocks_Damage(target)) {
+		return(false);
+	}
+	// Nobody is left in the vehicle whose mind could be taken (Ares).
+	if (target->IsDriverKilled) {
 		return(false);
 	}
 	// A full manager may still take the target when it lets go of units to make room (MultiMindControl.ReleaseVictim,
@@ -331,6 +338,65 @@ void CaptureManagerClass::Free_Unit(TechnoClass * unit, bool silent)
 }
 
 
+/// <summary>
+/// Holds one object in place of another, which a vehicle and the structure it becomes need. The house that gets the unit back
+/// stays the same.
+/// </summary>
+void CaptureManagerClass::Hand_Over(TechnoClass & from, TechnoClass & to)
+{
+	for (NodeType & node : Nodes) {
+		if (node.Unit == &from) {
+			node.Unit = &to;
+			Referrer_Removed(Owner, &from);
+			Referrer_Added(Owner, &to);
+			Set_Ref(&from, from.MindControlledBy, NULL);
+			Set_Ref(&to, to.MindControlledBy, Owner);
+			AUTOTEST_LOG("mind control of %s goes to %s\n", from.TClass->Name(), to.TClass->Name());
+			return;
+		}
+	}
+}
+
+
+/// <summary>
+/// Passes the mind control of an object on to what it deploys into or packs up as, its ring included, as Phobos does. The original
+/// game ends the control there and leaves the new object with the controller's house for good, which holds without Ares rules
+/// and AllowDeployControlledMCV.
+/// </summary>
+void Hand_Over_Mind_Control(TechnoClass & from, TechnoClass & to)
+{
+	if (!Are_Ares_Rules() && !Rule->PhobosGeneral.IsControlledMCVDeployAllowed) {
+		return;
+	}
+	if (from.MindControlledBy != NULL && from.MindControlledBy->CaptureManager) {
+		from.MindControlledBy->CaptureManager->Hand_Over(from, to);
+	} else if (from.MindControlledByHouse != NULL) {
+		to.MindControlledByHouse = from.MindControlledByHouse;
+		from.MindControlledByHouse = NULL;
+	} else if (from.IsPermaControlled) {
+		to.IsPermaControlled = true;
+	} else {
+		return;
+	}
+	if (!to.IsInLimbo) {
+		Show_Mind_Control(to);
+	}
+}
+
+
+/// <summary>
+/// Shows the ring over an object whose mind control came from another one.
+/// </summary>
+void Show_Mind_Control(TechnoClass & techno)
+{
+	AnimTypeClass const * const ring = techno.MindControlledBy != NULL ? Rule->ControlledAnimationType
+		: techno.IsPermaControlled ? Rule->PermaControlledAnimationType : NULL;
+	if (ring != NULL) {
+		Attach_Control_Ring(&techno, ring);
+	}
+}
+
+
 CaptureManagerClass::NodeType const * CaptureManagerClass::Find_Node(TechnoClass const * unit) const
 {
 	for (NodeType const & node : Nodes) {
@@ -399,17 +465,21 @@ void CaptureManagerClass::Handle_Overload(void)
 		OverloadDamageDelay--;
 		return;
 	}
-	if (Rule->OverloadCount.Count() == 0) {
+	PhobosTechnoKeys const & keys = *Owner->TClass->TechnoKeys;
+	TypeList<int> const & counts = keys.OverloadCount.Count() > 0 ? keys.OverloadCount : Rule->OverloadCount;
+	TypeList<int> const & delays = keys.OverloadFrames.Count() > 0 ? keys.OverloadFrames : Rule->OverloadFrames;
+	TypeList<int> const & damages = keys.OverloadDamage.Count() > 0 ? keys.OverloadDamage : Rule->OverloadDamage;
+	if (counts.Count() == 0) {
 		return;
 	}
 
 	int const held = (int)Nodes.size();
 	int step = 0;
-	while (step < Rule->OverloadCount.Count() - 1 && Rule->OverloadCount[step] < held) {
+	while (step < counts.Count() - 1 && counts[step] < held) {
 		step++;
 	}
-	OverloadDamageDelay = step < Rule->OverloadFrames.Count() ? Rule->OverloadFrames[step] : 0;
-	int damage = step < Rule->OverloadDamage.Count() ? Rule->OverloadDamage[step] : 0;
+	OverloadDamageDelay = delays.Count() > 0 ? delays[std::min(step, delays.Count() - 1)] : 0;
+	int damage = damages.Count() > 0 ? damages[std::min(step, damages.Count() - 1)] : 0;
 	if (damage < 1) {
 		IsOverloadDeathSoundPlayed = false;
 		return;
@@ -419,22 +489,35 @@ void CaptureManagerClass::Handle_Overload(void)
 	Owner->Take_Damage(damage, 0, Rule->C4Warhead, NULL, false, false);
 	Coord const coord = Owner->Center_Coord();
 	if (!IsOverloadDeathSoundPlayed) {
-		Sound_Effect(Rule->MasterMindOverloadDeathSound, coord);
+		Sound_Effect(keys.OverloadDeathSound != VOC_NONE ? keys.OverloadDeathSound : Rule->MasterMindOverloadDeathSound, coord);
 		IsOverloadDeathSoundPlayed = true;
 	}
-	if (Rule->DefaultSparkSystem != NULL) {
-		for (int spark = 0; spark < 5; spark++) {
+	ParticleSystemTypeClass const * const sparks = keys.OverloadSparks != NULL ? keys.OverloadSparks : Rule->DefaultSparkSystem;
+	int const spark_count = keys.OverloadSparkCount.value_or(Rule->TechnoKeys->OverloadSparkCount);
+	AUTOTEST_LOG("overload of %s: step %d, damage %d every %d frames, %d of %s\n", Owner->TClass->Name(), step, damage, OverloadDamageDelay, spark_count, sparks != NULL ? sparks->Name() : "none");
+	if (sparks != NULL) {
+		for (int spark = 0; spark < spark_count; spark++) {
 			// Y is drawn before X, as gamemd draws them; replays depend on the random sequence.
 			int const dy = Random_Pick(-200, 200);
 			int const dx = Random_Pick(-200, 200);
 			Coord const at(coord.X + dx, coord.Y + dy, coord.Z + 100);
-			new ParticleSystemClass(Rule->DefaultSparkSystem, at);
+			new ParticleSystemClass(const_cast<ParticleSystemTypeClass *>(sparks), at);
 		}
 	}
 }
 
 
 // Is an InfiniteMindControl firer holding more than its weapon's Damage?
+void CaptureManagerClass::Set_Limit(int maxnodes, bool infinite)
+{
+	while (!infinite && Controlled_Count() > maxnodes) {
+		Free_Unit(Nodes.back().Unit);
+	}
+	MaxControlNodes = maxnodes;
+	IsInfinite = infinite;
+}
+
+
 bool CaptureManagerClass::Is_Overloading(void) const
 {
 	return(IsInfinite && (int)Nodes.size() > MaxControlNodes);

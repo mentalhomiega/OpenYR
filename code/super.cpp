@@ -359,7 +359,7 @@ void SuperClass::Reset_Recharge_Time(void)
 /// <param name="percent">How charged the weapon is, from 0 to 100.</param>
 void SuperClass::Set_Charge(int percent)
 {
-	if (!IsPresent || percent < 0 || percent > 100) {
+	if (!IsPresent || percent < 0 || percent > 100 || Class->PhobosKeys.IsWeedUsed) {
 		return;
 	}
 
@@ -640,6 +640,9 @@ bool SuperClass::AI(bool player)
 				return(true);
 			}
 		} else {
+			if (Class->PhobosKeys.IsWeedUsed && !IsReady) {
+				Charge_From_Weeds();
+			}
 			Pay_Money_Drain(player);
 			if (Control == 0) {
 				if (Class->UseChargeDrain) {
@@ -673,6 +676,25 @@ bool SuperClass::AI(bool player)
 }
 
 
+/// <summary>
+/// Sets the charge of a weapon with UseWeeds (Phobos) by the weeds that its house has stored. Enough of them are spent, and it is ready.
+/// The time left only tells its structure when to show that it is about to be ready, which it does within a minute.
+/// </summary>
+void SuperClass::Charge_From_Weeds(void)
+{
+	int const needed = Class->PhobosKeys.Weeds_Needed();
+	int const held = House->Weed.Get_Total_Amount();
+	if (held >= needed) {
+		for (int slot = House->Weed.First_Used_Slot(), left = needed; slot != -1 && left > 0; slot = House->Weed.First_Used_Slot()) {
+			left -= House->Weed.Decrease_Amount(std::min(left, House->Weed.Get_Amount(slot)), slot);
+		}
+		Control = 0;
+	} else {
+		Control = held >= Class->PhobosKeys.WeedReadyShare * needed ? TICKS_PER_SECOND : TICKS_PER_SECOND * 61;
+	}
+}
+
+
 /***********************************************************************************************
  * SuperClass::Anim_Stage -- Fetches the animation stage for this super weapon.                *
  *                                                                                             *
@@ -694,6 +716,13 @@ int SuperClass::Anim_Stage(void) const
 {
 	if (IsPresent) {
 		int stage;
+		if (Class->PhobosKeys.IsWeedUsed) {
+			if (IsReady) {
+				return(ANIMATION_STAGES);
+			}
+			int const held = Class->PhobosKeys.IsWeedTimer ? House->Weed.Get_Total_Amount() : 0;
+			return(std::min<int>(held * ANIMATION_STAGES / std::max(Class->PhobosKeys.Weeds_Needed(), 1), ANIMATION_STAGES));
+		}
 		if (Class->UseChargeDrain) {
 			if (ChargeDrainState == FIRESTORM_ON) {
 				stage = static_cast<int>(ANIMATION_STAGES) * (1-double(Get_Recharge_Time()*Drain_Ratio()-Control.Value()) / (Get_Recharge_Time()*Drain_Ratio()));
@@ -2069,10 +2098,10 @@ void SuperClass::Drop_Pods(Cell const & cell) const
 	int const minimum = keys.DropPodMinimum >= 0 ? keys.DropPodMinimum : Rule->DropPodInfantryMinimum;
 	int const maximum = keys.DropPodMaximum >= 0 ? std::max(keys.DropPodMaximum, minimum) : Rule->DropPodInfantryMaximum;
 	int count = Random_Pick(minimum, maximum);
-	InfantryType i1 = InfantryTypeClass::From_Name("E1");
-	InfantryTypeClass const * inftype = InfantryTypes[i1];
-	InfantryType i2 = InfantryTypeClass::From_Name("E2");
-	InfantryTypeClass const * altinftype = InfantryTypes[i2];
+	InfantryType const i1 = InfantryTypeClass::From_Name("E1");
+	InfantryTypeClass const * inftype = i1 != INFANTRY_NONE ? InfantryTypes[i1] : NULL;
+	InfantryType const i2 = InfantryTypeClass::From_Name("E2");
+	InfantryTypeClass const * altinftype = i2 != INFANTRY_NONE ? InfantryTypes[i2] : NULL;
 
 	// Without DropPod.Types the [General] DropPodTypes list applies, and without either the elite E1 and E2 (Ares).
 	TypeList<TechnoTypeClass const *> rules_types;
@@ -2085,13 +2114,17 @@ void SuperClass::Drop_Pods(Cell const & cell) const
 	int attempts = 3 * count;
 
 	while (toplace && attempts--) {
-		InfantryTypeClass const * chosen = (Random_Double(0.0, 1.0) < 0.5) ? inftype : altinftype;
+		InfantryTypeClass const * chosen = PhobosRules::Either_Of(inftype, altinftype, Random_Double(0.0, 1.0) < 0.5);
 		if (types.Count() > 0) {
 			// DropPod.Types names the infantry; a type listed twice is twice as likely.
 			TechnoTypeClass const * listed = types[Random_Pick(0, types.Count() - 1)];
 			if (listed != NULL && listed->Fetch_RTTI() == RTTI_INFANTRYTYPE) {
 				chosen = static_cast<InfantryTypeClass const *>(listed);
 			}
+		}
+		// Rules without E1 and E2 have no soldiers for a power that names none.
+		if (chosen == NULL) {
+			break;
 		}
 		InfantryClass * inf = (InfantryClass *)(chosen->Create_One_Of(House));
 

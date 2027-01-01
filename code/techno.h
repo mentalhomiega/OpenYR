@@ -32,6 +32,8 @@
 
 #pragma once
 
+struct PhobosTechnoState;
+
 // An attack-move order is armed by the AttackMove command and used by the next left release on the map. A
 // ground order is an attack-move while the release uses it, while the attack-move key is held, or while Ctrl and Shift are held.
 extern bool AttackMoveArmed;
@@ -44,6 +46,7 @@ bool All_Selected_Can_Attack_Move(void);
 #include "_voxel.h"
 #include "audio/audiohandle.h"
 #include "attacheffect.h"
+#include "boxed.h"
 #include "capture.h"
 #include "disklaser.h"
 #include "slaveman.h"
@@ -89,6 +92,7 @@ class ParticleSystemClass;
 class WaveClass;
 class WeaponTypeClass;
 class ShapeSet;
+struct InsigniaPicture;
 struct WeaponDataStruct;
 
 /*
@@ -251,7 +255,6 @@ class TechnoClass :	public RadioClass,
 		void Draw_Mind_Control_Pips(Point2D const & xy, Point2D const & offset, ShapeSet const * pip_shapes, Rect const & rect) const;
 		void Draw_Ammo_Pips(int pips, Point2D const & xy, Point2D const & offset, ShapeSet const * pips2, Rect const & rect) const;
 		void Draw_Charge_Pips(int pips, Point2D const & xy, Point2D const & offset, ShapeSet const * pip_shapes, Rect const & rect) const;
-		void Draw_Heal_Icon(Point2D const & xy, Rect const & rect) const;
 		void Draw_Group_Number(Point2D const & bottomleft, Rect const & rect) const;
 		void Scan_Threats_Air(ThreatType method, int mask, int range, bool onlyenemy, ObjectClass const *& bestobject, int & bestval) const;
 		bool Scan_Threats_Ring(ThreatType method, int mask, int range, int crange, Cell const & cell, bool onlyenemy, int zone, ObjectClass const *& bestobject, int & bestval, AbstractClass *& found) const;
@@ -405,6 +408,9 @@ class TechnoClass :	public RadioClass,
 
 		// The vehicle lost its driver to a weapon or a trigger and nobody has taken it over since (Ares KillDriver).
 		bool IsDriverKilled = false;
+
+		// What the object remembers for the keys in TClass->TechnoKeys.
+		Boxed<PhobosTechnoState> TechnoState;
 		AudioHandle BombSound;
 
 		/*
@@ -820,7 +826,10 @@ class TechnoClass :	public RadioClass,
 		 */
 		int StunDuration;
 
-		// What a trigger action has this object leave behind when it is destroyed (Phobos): a crate of this kind, or -1 for none.
+		// What a trigger action has this object leave behind when it is destroyed (Phobos): a crate of this kind, DEATH_CRATE_OF_TYPE for
+		// what its type says, or DEATH_CRATE_NONE.
+		static constexpr int DEATH_CRATE_OF_TYPE = -1;
+		static constexpr int DEATH_CRATE_NONE = -2;
 		int DeathCrate;
 
 		// The frames left before this object may fire again after a DisableWeapons.Duration hit (Ares). It reloads, picks
@@ -1201,6 +1210,8 @@ class TechnoClass :	public RadioClass,
 		virtual void Draw_Health_Bar_Old(Point2D const & point, Rect const & rect) const;
 		virtual void Draw_Health_Bar(Point2D const & point, Rect const & rect) const;
 		virtual void Draw_Pips(Point2D const & bottomleft, Point2D const & bottomright, Rect const & rect) const;
+		// The picture of its insignia at a rank from 0 for a rookie to 2 for an elite, as its passengers and its weapon have it.
+		InsigniaPicture Insignia_Shown(int rank) const;
 		virtual void Draw_Insignia(Point2D const & bottomleft, Point2D const & center, Rect const & rect) const;
 		virtual void Draw_Radial_Indicator(void) const override;
 		virtual void Draw_Text_Overlay(Point2D const & point1, Point2D const & point2, Rect const & rect) const;
@@ -1228,6 +1239,7 @@ class TechnoClass :	public RadioClass,
 		virtual int Apparent_Brightness(int brightness = 1000) const;
 		int Iron_Curtain_Brightness(int brightness) const;
 		int Airstrike_Tint_Brightness(int brightness) const;
+		int Level_Brightness(double multiplier, bool over_bridge) const;
 		bool Is_Airstrike_Tinted(void) const;
 		ConvertClass * Effect_Converter(ColorScheme * scheme) const;
 		void Iron_Tint_AI(void);

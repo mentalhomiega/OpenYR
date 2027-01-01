@@ -293,6 +293,17 @@ Two states change what a full pool does:
 
 Every player sees the countdown of each [`ShowTimer=yes`](/keys/showtimer/) superweapon that any house holds, unless the weapon's [`SW.TimerVisibility`](/keys/sw.timervisibility/) leaves that player out, listed in the bottom right corner of the battlefield in the owner's colors, as the weapon's name followed by the minutes and seconds left, with hours in front once there are any. A weapon that is ready shows `00:00`. A house whose country is [`MultiplayPassive=yes`](/keys/multiplaypassive/) shows none, and in a campaign a suspended weapon that has not started charging is left out.
 
+### Charging with weeds
+
+A super weapon with `UseWeeds=yes` charges from the [weeds](/systems/veins/#the-weed-pool) that its house has stored and not with time. The keys follow the Phobos documentation.
+
+| Key | Default | Effect |
+| --- | --- | --- |
+| `UseWeeds` | `no` | The charge is the share of the needed weeds that the house has. |
+| `UseWeeds.Amount` | `WeedCapacity` | The weeds one shot takes. |
+| `UseWeeds.StorageTimer` | `no` | `yes` shows the charge on the icon in the build panel. The weapon has no timer on the map. |
+| `UseWeeds.ReadinessAnimationPercentage` | `0.9` | The share of the charge at which the structure begins its animation for a weapon that is almost ready. |
+
 ## Charge-draining weapons
 
 [`UseChargeDrain=yes`](/keys/usechargedrain/) gives a weapon three states: charging, ready and discharged. Firing a ready weapon delivers its `Type=` effect and moves it to the discharged state, where the countdown measures how long the effect lasts. Firing it again during the drain returns it to ready. When the drain runs out, the weapon returns to charging with a full delay on the countdown, and the effect ends.

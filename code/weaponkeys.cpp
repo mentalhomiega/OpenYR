@@ -140,8 +140,8 @@ void WeaponKeys::Read_INI(CCINIClass const & ini, char const * section)
 
 	TargetMinHealth = ini.Get_Float(section, "CanTarget.MinHealth", TargetMinHealth);
 	TargetMaxHealth = ini.Get_Float(section, "CanTarget.MaxHealth", TargetMaxHealth);
+	IsTargetingDriverless = ini.Get_Bool(section, "CanTarget.DriverKilled", IsTargetingDriverless);
 	TargetRanks = Get_Phobos_Flags(ini, section, "CanTargetVeterancy", TargetRanks, PhobosRules::RANK_NAMES);
-	IsForDriverless = ini.Get_Bool(section, "CanTarget.DriverKilled", IsForDriverless);
 	OptionalKeys::Read(ini, section, "CanTarget.IronCurtained", IsTargetingCurtained);
 	OptionalKeys::Read(ini, section, "AutoTarget.IronCurtained", IsAcquiringCurtained);
 	OptionalKeys::Read(ini, section, "AttackNoThreatBuildings", IsAcquiringHarmless);
@@ -206,7 +206,7 @@ void WeaponKeys::Compute_CRC(CRCEngine & crc) const
 	if (TargetMinHealth != 0.0) crc(TargetMinHealth);
 	if (TargetMaxHealth != 1.0) crc(TargetMaxHealth);
 	if (TargetRanks != RANK_ALL) crc((int)TargetRanks);
-	if (IsForDriverless) crc(IsForDriverless);
+	if (!IsTargetingDriverless) crc(IsTargetingDriverless);
 	OptionalKeys::Add(crc, IsTargetingCurtained);
 	OptionalKeys::Add(crc, IsAcquiringCurtained);
 	OptionalKeys::Add(crc, IsAcquiringHarmless);
@@ -225,7 +225,7 @@ void WeaponKeys::Compute_CRC(CRCEngine & crc) const
 bool WeaponKeys::Allows_Condition(TechnoClass const * target) const
 {
 	if (target == nullptr) {
-		return(!IsForDriverless);
+		return(true);
 	}
 	if (TargetMinHealth > 0.0 || TargetMaxHealth < 1.0) {
 		double const health = target->HealthRatio;
@@ -239,7 +239,7 @@ bool WeaponKeys::Allows_Condition(TechnoClass const * target) const
 			return(false);
 		}
 	}
-	return(!IsForDriverless || target->IsDriverKilled);
+	return(IsTargetingDriverless || !target->IsDriverKilled);
 }
 
 
@@ -282,7 +282,7 @@ void WeaponKeys::Serialize(SaveStreamClass & stream)
 	stream.Serialize(TargetMinHealth);
 	stream.Serialize(TargetMaxHealth);
 	stream.Serialize(TargetRanks);
-	stream.Serialize(IsForDriverless);
+	stream.Serialize(IsTargetingDriverless);
 	stream.Serialize(IsTargetingCurtained);
 	stream.Serialize(IsAcquiringCurtained);
 	stream.Serialize(IsAcquiringHarmless);

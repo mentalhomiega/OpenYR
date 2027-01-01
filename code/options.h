@@ -277,6 +277,9 @@ class OptionsClass {
 		// Does a drag selection leave out LowSelectionPriority objects when it also caught others? (Phobos PrioritySelectionFiltering)
 		bool PrioritySelectionFiltering;
 
+		// Does a deploy order follow LowDeployPriority and HighDeployPriority? (Phobos PriorityDeployFiltering)
+		bool PriorityDeployFiltering;
+
 		// Does a selection box, or Select View, that caught a combat unit leave out the unarmed ones, such as ore miners and engineers?
 		bool CombatSelectionFirst;
 
@@ -310,6 +313,13 @@ class OptionsClass {
 		 */
 		int AutoSaveMinutes;
 		bool AutoSaveObjectives;
+
+		// Whether a mission with ShowBriefing=yes starts with the page of its briefing (the [Phobos] key of the same name).
+		bool ShowBriefing;
+
+		// The game speed from 0 for the slowest to 6 at which a campaign mission starts (the [Phobos] key of the same name), or -1 to
+		// start it at the player's own. Any other number stands for 4.
+		int CampaignDefaultGameSpeed;
 
 		/*
 		 * These are the dimensions of the game screen, expressed in pixels. The tactical

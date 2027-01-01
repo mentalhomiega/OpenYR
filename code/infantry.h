@@ -249,6 +249,7 @@ class InfantryClass : public FootClass
 		bool Edge_Of_World_AI(void);
 		void Firing_AI(void);
 		void Doing_AI(void);
+		void Convert_At_Deploy_End(void);
 		void Movement_AI(void);
 		void Tunnel_AI(void);
 		bool Theft_AI(void);

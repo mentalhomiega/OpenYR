@@ -1,0 +1,17 @@
+; AutoTarget.InsignificantWhenMindControlled (Phobos): =no spares mind-controlled objects of an
+; insignificant type, which are automatic targets otherwise.
+; A Yuri of the player controls a civilian car; a computer's soldier looks for a target.
+; Expected: the threat line of 300 names the CAR, that of 320 does not.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-controlled-target.txt -Country 9 -Width 800 -Height 600 -Seconds 60 -Uncapped -StopAfterSteps -Filter "AUTOTEST   (threat|where CAR of Yuri)|Exception"
+5 rules phobos-controlled-target.ini
+10 command CenterBase
+20 reveal
+30 neutral CAR 64 40
+31 own YURI 60 40
+50 strike YURI 64 40
+250 where CAR
+260 enemy E1 70 40
+300 threat E1 computer
+310 rules phobos-controlled-target-off.ini
+320 threat E1 computer
+330 quit

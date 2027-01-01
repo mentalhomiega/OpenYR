@@ -2058,7 +2058,7 @@ static void Shield_Step(StepType const & step)
 			char const * drawer = anim->AlternativeDrawer == NULL ? "none" : (anim->AlternativeDrawer == tinted && tinted != scheme ? "shield" : (anim->AlternativeDrawer == scheme ? "scheme" : "other"));
 			ConvertClass const * drawn = anim->Draw_Converter();
 			char const * drawn_by = drawn == AnimDrawer ? "anim" : (drawn == ColorSchemes[0]->Converter ? "alt" : (drawn == Custom_Palette_Drawer(anim->Class->CustomPalette) ? "custom" : (drawn == scheme ? "scheme" : "tinted")));
-			DebugString("AUTOTEST     anim %s slot %d cell drawer %d drawer %s drawn %s brightness %d\n", anim->Class->Name(), slot, (int)anim->Class->IsShouldUseCellDrawer, drawer, drawn_by, (int)anim->AlternativeBrightness);
+			DebugString("AUTOTEST     anim %s slot %d cell drawer %d drawer %s drawn %s brightness %d\n", anim->Class->Name(), slot, (int)anim->Class->Is_Cell_Drawer_Used(), drawer, drawn_by, (int)anim->AlternativeBrightness);
 		}
 	});
 }
@@ -4893,7 +4893,8 @@ static void Animcolors_Step(StepType const & step)
 		if (!step.Argument.empty() && stricmp(anim->Class->Name(), step.Argument.c_str()) != 0) continue;
 		std::string palette;
 		int const scheme = Scheme_Drawer_Source(anim->AlternativeDrawer, palette);
-		DebugString("AUTOTEST   animcolors %s scheme %d palette %s light %u frame %d\n", anim->Class->Name(), scheme, palette.empty() ? "-" : palette.c_str(), anim->AlternativeBrightness, Frame);
+		std::string const remap = anim->Class->IsAltPalette ? " remap " + std::to_string(anim->Remap_Scheme()) : std::string();
+		DebugString("AUTOTEST   animcolors %s scheme %d palette %s light %u frame %d%s\n", anim->Class->Name(), scheme, palette.empty() ? "-" : palette.c_str(), anim->AlternativeBrightness, Frame, remap.c_str());
 	}
 }
 
@@ -5375,6 +5376,32 @@ static void Credits_Step(StepType const & step)
 }
 
 
+// levellight <TypeID>: the light of each object of that type: its cell's, and the one that its height gives it when it flies.
+static void Levellight_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass const * techno) {return(Is_Techno_Named(techno, step.Argument) && !techno->IsInLimbo);},
+		[&](TechnoClass const * techno) {
+			int light = Map[techno->Get_Cell()].Brightness;
+			int const cell = light;
+			FootClass const * const foot = techno->Is_Foot() ? static_cast<FootClass const *>(techno) : NULL;
+			bool const is_jumpjet = foot != NULL && foot->Jumpjet_Brightness(light);
+			if (!is_jumpjet && techno->RTTI == RTTI_AIRCRAFT && Rule->PhobosGeneral.AircraftLevelLight) {
+				light = techno->Level_Brightness(*Rule->PhobosGeneral.AircraftLevelLight, false);
+			}
+			DebugString("AUTOTEST   levellight %s cell %d height %d light %d\n", techno->TClass->Name(), cell, techno->HeightAGL, light);
+		});
+}
+
+
+// weeds <amount>: gives the player that many weeds, as a weed eater that unloads does, and writes how many are stored then.
+static void Weeds_Step(StepType const & step)
+{
+	PlayerPtr->Harvested_Weed(step.Argument_Int(), 0);
+	DebugString("AUTOTEST weeds stored %d\n", PlayerPtr->Weed.Get_Total_Amount());
+}
+
+
 // poweroff <TypeID>: turns off the player's structures of that type, as a click with the power cursor does.
 static void Poweroff_Step(StepType const & step)
 {
@@ -5626,9 +5653,14 @@ static void Factories_Step(StepType const &)
 
 
 // command <name>: runs the keyboard command with that unique name, whatever key it is bound to; an unknown name does nothing.
+// The words of the step from that one on, with a space between two.
+static std::string Words_From(StepType const & step, size_t first);
+
+
+// command <name>: runs a command as its key would. A name may have spaces.
 static void Command_Step(StepType const & step)
 {
-	Execute_Command(step.Argument.c_str());
+	Execute_Command(Words_From(step, 2).c_str());
 }
 
 
@@ -7365,7 +7397,8 @@ static void Voxelshade_Step(StepType const & step)
 		for (int index = 0; index < count; index++) {
 			diffuse[index] = VoxelNormalTranslateTable[index];
 		}
-		Precalculate_Normal_Lookup(VoxelLightSource, Vector3(0, 0, 1), (float)Rule->VoxelSpecularStrength, normal_type, scale);
+		Precalculate_Normal_Lookup(VoxelLightSource, Rule->PhobosGeneral.IsVoxelLightFixed ? Vector3(0, 0, 0) : Vector3(0, 0, 1),
+			(float)Rule->VoxelSpecularStrength, normal_type, scale);
 		for (int index = 0; index < count; index++) {
 			specular[index] = VoxelNormalTranslateTable[index];
 		}
@@ -12873,6 +12906,21 @@ static void Flyingtexts_Step(StepType const &)
 }
 
 
+// insignia <type>: the frame of the insignia that each object of the type shows at its rank, and whether it comes from a file of its own.
+static void Insignia_Step(StepType const & step)
+{
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass const & techno = *Technos[index];
+		if (techno.IsInLimbo || stricmp(techno.TClass->Name(), step.Argument.c_str()) != 0) {
+			continue;
+		}
+		InsigniaPicture const picture = techno.Insignia_Shown(techno.Veterancy.Is_Elite() ? 2 : techno.Veterancy.Is_Veteran() ? 1 : 0);
+		DebugString("AUTOTEST insignia %s weapon %d passengers %d: %s frame %d\n", techno.TClass->Name(), techno.CurrentWeaponNumber,
+			techno.Cargo.How_Many(), picture.Shapes != NULL ? "own file" : "stock pips", picture.Frame);
+	}
+}
+
+
 // sidebarcounters <0|1>: turns the Sidebar counters option off or on, as the options screen does.
 static void Sidebarcounters_Step(StepType const & step)
 {
@@ -14299,6 +14347,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"sell", Sell_Step},
 		{"repairon", Repairon_Step},
 		{"credits", Credits_Step},
+		{"weeds", Weeds_Step},
+		{"levellight", Levellight_Step},
 		{"uimd", Uimd_Step},
 		{"superbar", Superbar_Step},
 		{"superbarclick", Superbarclick_Step},
@@ -14758,6 +14808,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"sceneheight", Sceneheight_Step},
 		{"defencerange", Defencerange_Step},
 		{"flyingtexts", Flyingtexts_Step},
+		{"insignia", Insignia_Step},
 		{"sidebarcounters", Sidebarcounters_Step},
 		{"supportpowerstab", Supportpowerstab_Step},
 		{"cameoplates", Cameoplates_Step},

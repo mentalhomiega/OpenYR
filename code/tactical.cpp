@@ -5302,7 +5302,7 @@ std::vector<Tactical::SuperTimerLine> Tactical::Super_Timer_Lines(void) const
 		if (house == NULL || house->Class->IsMultiplayPassive) continue;
 		for (int s = 0; s < house->SuperWeapon.Count(); s++) {
 			SuperClass const * super = house->SuperWeapon[s];
-			if (super == NULL || !super->Is_Present() || super->Class == NULL || !super->Class->IsShowTimer) continue;
+			if (super == NULL || !super->Is_Present() || super->Class == NULL || !super->Class->IsShowTimer || super->Class->PhobosKeys.IsWeedUsed) continue;
 			if (!super->Is_Timer_Visible_To(PlayerPtr)) continue;
 			int const left = super->Control;
 			if (super->Is_Suspended() && Session.Type == GAME_NORMAL && left == super->Get_Recharge_Time()) continue;

@@ -133,6 +133,13 @@ records:
   added-phobos-unit-service: Phobos
   added-phobos-teleport: Phobos
   added-phobos-turret-recoil: Phobos
+  added-phobos-team-keys: Phobos
+  added-phobos-mission-keys: Phobos
+  added-phobos-banners: Phobos
+  added-phobos-general-keys: Phobos
+  added-weed-charged-superweapons: Phobos
+  added-insignia-types: Phobos
+  added-variables-and-speeds-of-phobos: Phobos
   rank-insignia-keys: Ares, Phobos
   tiberium-spread-queue-original: Phobos
   phobos-opentopped-values: Phobos
@@ -464,6 +471,18 @@ records:
   added-phobos-projectile-pieces: Phobos
   added-phobos-trajectories: Phobos
   added-phobos-weapon-beams: Phobos
+  added-phobos-transport-passengers: Phobos
+  added-phobos-object-events: Phobos
+  added-phobos-curtain-warp-keys: Phobos
+  added-phobos-ore-eaters: Phobos
+  added-phobos-soldier-art: Phobos
+  added-phobos-structure-support: Phobos
+  added-phobos-build-limit-groups: Phobos
+  added-phobos-open-transports: Phobos
+  added-phobos-target-search: Phobos
+  added-phobos-weapon-choice: Phobos
+  added-phobos-type-changes: Phobos
+  added-phobos-carriers: Phobos
   added-phobos-weapon-firing: Phobos
   added-phobos-weapon-reach: Phobos
   added-phobos-weapon-targets: Phobos

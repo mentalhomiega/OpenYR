@@ -18,6 +18,7 @@
 #include "dbgprint.h"
 #include "globals.h"
 #include "house.h"
+#include "phobosdebug.h"
 #include "phobostarget.h"
 #include "rules.h"
 #include "techno.h"
@@ -223,7 +224,9 @@ void BulletClass::Be_Intercepted(TechnoClass * source, BulletClass const * inter
 		if (InterceptStrength < 0) {
 			InterceptStrength = Class->MaxStrength;
 		}
+		int const strength = InterceptStrength;
 		InterceptStrength = PhobosRules::Intercepted_Strength(InterceptStrength, interceptor->Strength, versus);
+		Show_Damage_Number(strength - InterceptStrength, DamageNumberType::PROJECTILE, this, Center_Coord());
 		if (InterceptStrength <= 0 && !rules.IsKeepIntact) {
 			InterceptFlags |= INTERCEPT_INTERCEPTED;
 		}

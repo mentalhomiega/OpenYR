@@ -564,6 +564,7 @@ class FootClass : public TechnoClass
 		virtual RadioMessageType Receive_Message(RadioClass * from, RadioMessageType message, intptr_t & param) override;
 		virtual bool Can_Demolish(void) const override;
 		bool Is_Recruitable(HouseClass const * house=NULL) const;
+		bool Jumpjet_Brightness(int & brightness) const;
 		bool Is_On_Priority_Mission(void) const;
 		virtual bool Is_Moving_Onto_Bridge(void) const override;
 		virtual bool Occupies_Cells(void) const override {return(IsOccupyingCell);};

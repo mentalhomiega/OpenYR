@@ -155,6 +155,7 @@
 #include "partsys.h"
 #include "phobosobject.h"
 #include "phobosrules.h"
+#include "phobostechno.h"
 #include "productionrules.h"
 #include "revent.h"
 #include "rules.h"
@@ -1711,8 +1712,34 @@ bool UnitClass::Can_Lose_Driver(double below_percent) const
 
 
 /// <summary>
-/// Takes the driver: the passengers climb out and the vehicle goes to another house, dropping its rank when asked. It leaves
-/// its team, a mind control over it ends, and so does its own over others.
+/// Kills the passenger that drives a vehicle with an Operator: the first one of the types listed, or any one for _ANY_ (Ares).
+/// </summary>
+/// <param name="source">The object that killed the driver, if there was one.</param>
+void UnitClass::Kill_Operator(TechnoClass * source)
+{
+	FootClass * driver = NULL;
+	if (Class->Needs_Operator()) {
+		Cargo.For_Each_Attached([&](FootClass * passenger) {
+			if (driver == NULL && (Class->IsOperatorAny || Class->Operators.Is_In_List(passenger->TClass))) {
+				driver = passenger;
+			}
+		});
+	}
+	if (driver == NULL) {
+		return;
+	}
+	Cargo.Detach(driver);
+	if (Class->IsGunner && Cargo.How_Many() == 0) {
+		Remove_Gunner(driver);
+	}
+	Kill_Passenger(driver, source);
+}
+
+
+/// <summary>
+/// Takes the driver: a passenger that is the Operator dies, and the others climb out, die or stay by the DriverKilled keys.
+/// The vehicle goes to another house, dropping its rank when asked. It leaves its team, a mind control over it ends, and so
+/// does its own over others.
 /// </summary>
 /// <param name="owner">The house that now owns the empty vehicle.</param>
 /// <param name="remove_veterancy">Does the vehicle go back to rookie?</param>
@@ -1721,7 +1748,21 @@ bool UnitClass::Can_Lose_Driver(double below_percent) const
 /// <returns>bool; Did the vehicle change hands? When false, the passengers are out all the same.</returns>
 bool UnitClass::Take_Driver(HouseClass * owner, bool remove_veterancy, TechnoClass * source, HouseClass const * source_house)
 {
-	Eject_Passengers();
+	bool const empties = owner->Class->IsMultiplayPassive;
+	PhobosTechnoKeys const & keys = *Class->TechnoKeys;
+	Kill_Operator(source);
+	if (!empties || !keys.DriverlessKeepsPassengers.value_or(Rule->TechnoKeys->IsDriverlessKeepingPassengers)) {
+		if (keys.DriverlessKillsPassengers.value_or(Rule->TechnoKeys->IsDriverlessKillingPassengers)) {
+			while (FootClass * const passenger = Cargo.Detach_Object()) {
+				if (Class->IsGunner && Cargo.How_Many() == 0) {
+					Remove_Gunner(passenger);
+				}
+				Kill_Passenger(passenger, NULL);
+			}
+		} else {
+			Eject_Passengers();
+		}
+	}
 	if (MindControlledBy != NULL && MindControlledBy->CaptureManager) {
 		MindControlledBy->CaptureManager->Free_Unit(this, true);
 	}
@@ -1732,7 +1773,8 @@ bool UnitClass::Take_Driver(HouseClass * owner, bool remove_veterancy, TechnoCla
 	if (!Set_Owning_House(owner, false)) {
 		return(false);
 	}
-	IsDriverKilled = true;
+	IsDriverKilled = empties;
+	EnteredByInfType = INFANTRY_NONE;
 	// Nobody is left to aim: in Mental Omega under Ares the vehicle stands on Harmless from the frame of the hit.
 	Assign_Mission(MISSION_HARMLESS);
 	Commence();
@@ -1766,6 +1808,10 @@ void UnitClass::Resolve_Passengers_On_Death(TechnoClass * source, bool forced, b
 			passenger->IsInOpenToppedTransport = false;
 		});
 	}
+
+	Cargo.For_Each_Attached([](FootClass * passenger) {
+		Revert_Passenger_Owner(*passenger, false);
+	});
 
 	// The passengers of a vehicle that carries an Abductor weapon get out whatever the cause of its destruction (Ares).
 	bool const abductor = Class->Has_Abductor_Weapon();
@@ -2596,7 +2642,9 @@ bool UnitClass::Try_To_Deploy(void)
 					building->Group = Group;
 					building->Veterancy = Veterancy;
 					building->Shield.Take_Over(building, Shield, false);
+					Hand_Over_Mind_Control(*this, *building);
 					building->AttachedEffects.Phobos.Take_Over(building, this);
+					Hand_Over_Protection(*this, *building);
 					if (Are_Ares_Rules()) {
 						building->Take_Over_Bomb(*this);
 					}
@@ -3963,7 +4011,9 @@ void UnitClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 		CellClass * cptr = &Map[Get_Coord()];
 
 		int brightness = 0;
-			if (((!IsOnBridge && height >= BRIDGE_LEPTON_HEIGHT) || (IsOnBridge && height >= 0)) &&
+		if (Jumpjet_Brightness(brightness)) {
+			// It has the light of its height.
+		} else if (((!IsOnBridge && height >= BRIDGE_LEPTON_HEIGHT) || (IsOnBridge && height >= 0)) &&
 				(cptr->IsUnderBridge &&
 					(cptr->IsBridgeEastWest && cptr->Adjacent_Cell(FACING_N).IsUnderBridge ||
 					!cptr->IsBridgeEastWest && cptr->Adjacent_Cell(FACING_W).IsUnderBridge))) {
@@ -4490,7 +4540,14 @@ int UnitClass::Dump_Harvester_Load(void)
 				} else {
 					// The purifier bonus is paid to the bank even when the ore itself is stored (Ares Refinery.UseStorage).
 					if (building->Class->IsRefineryUseStorage) {
-						payee->Store_Harvested(amount, (TiberiumType)slot);
+						int const stored_slot = Rule->PhobosGeneral.StorageTiberium;
+						if (stored_slot >= 0 && stored_slot < Tiberiums.Count() && Tiberiums[stored_slot]->CreditValue > 0) {
+							int const stored = amount * Tiberiums[slot]->CreditValue / Tiberiums[stored_slot]->CreditValue;
+							payee->Store_Harvested(stored, (TiberiumType)stored_slot);
+							DebugString("Harvester: frame %d %s stores %d of ore type %d\n", Frame, Class->Name(), stored, stored_slot);
+						} else {
+							payee->Store_Harvested(amount, (TiberiumType)slot);
+						}
 					} else {
 						payee->Harvested(amount, (TiberiumType)slot);
 					}
@@ -4876,6 +4933,21 @@ int UnitClass::Do_MISSION_HARVEST(void)
 }
 
 
+// The state of the hunt that a Deploy script line starts.
+static constexpr int HUNT_FROM_SCRIPT = 2;
+
+
+/// <summary>
+/// Sends this vehicle to a place where the structure it deploys into fits, and has it deploy there (Phobos). The hunt does the
+/// search, as it does for a computer player's construction vehicle.
+/// </summary>
+void UnitClass::Find_Deploy_Spot(void)
+{
+	Force_Mission(MISSION_HUNT);
+	Status = HUNT_FROM_SCRIPT;
+}
+
+
 /***********************************************************************************************
  * UnitClass::Mission_Hunt -- This is the AI process for aggressive enemy units.               *
  *                                                                                             *
@@ -4894,11 +4966,15 @@ int UnitClass::Do_MISSION_HARVEST(void)
  *=============================================================================================*/
 int UnitClass::Do_MISSION_HUNT(void)
 {
-	if (Class->DeploysInto != NULL && (Rule->BuildConst.Is_In_List(Class->DeploysInto) || TarCom != NULL || House->Is_Human_Player())) {
+	if (Class->DeploysInto != NULL && (Status == HUNT_FROM_SCRIPT || Rule->BuildConst.Is_In_List(Class->DeploysInto) || TarCom != NULL || House->Is_Human_Player())) {
 		enum {
 			FIND_SPOT,
 			WAITING
 		};
+
+		if (Status == HUNT_FROM_SCRIPT) {
+			Status = FIND_SPOT;
+		}
 
 		switch (Status) {
 
@@ -5213,7 +5289,7 @@ bool UnitClass::Overlay_Blocks_Entry(CellClass const * cellptr, MoveType & retva
 				}
 			} else {
 				if (Is_Weapon_Equipped()) {
-					WarheadTypeClass const * whead = PrimaryWeapon->WarheadPtr;
+					WarheadTypeClass const * whead = Weapon_For_Wall(*this, *optr, PrimaryWeapon)->WarheadPtr;
 
 					if (whead->IsWallDestroyer || (whead->IsWoodDestroyer && optr->Armor == ARMOR_WOOD)) {
 						if (House->Is_Ally(cellptr->Owner)) {

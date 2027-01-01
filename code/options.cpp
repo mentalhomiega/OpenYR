@@ -242,6 +242,7 @@ OptionsClass::OptionsClass(void) :
 	ToolTips(true),
 	AircraftBodyPick(true),
 	PrioritySelectionFiltering(true),
+	PriorityDeployFiltering(true),
 	CombatSelectionFirst(false),
 	FlatPlacementGrid(true),
 	ShowSidebarCounters(false),
@@ -764,6 +765,7 @@ void OptionsClass::Load_Settings(void)
 	AircraftBodyPick = ConfigINI.Get_Bool("Options", "AircraftBodyPick", AircraftBodyPick);
 	DebugString("AircraftBodyPick is %s\n", On_Off(AircraftBodyPick));
 	PrioritySelectionFiltering = ConfigINI.Get_Bool("Options", "PrioritySelectionFiltering", PrioritySelectionFiltering);
+	PriorityDeployFiltering = ConfigINI.Get_Bool("Options", "PriorityDeployFiltering", ConfigINI.Get_Bool("Phobos", "PriorityDeployFiltering", PriorityDeployFiltering));
 	ShowSidebarCounters = ConfigINI.Get_Bool("Options", "ShowSidebarCounters", ShowSidebarCounters);
 
 	SimulateWhileUnfocused = ConfigINI.Get_Bool("Options", "SimulateWhileUnfocused", SimulateWhileUnfocused);
@@ -996,6 +998,7 @@ bool OptionsClass::Save_Settings (void)
 	ConfigINI.Put_Bool("Options", "ToolTips", ToolTips);
 	ConfigINI.Put_Bool("Options", "AircraftBodyPick", AircraftBodyPick);
 	ConfigINI.Put_Bool("Options", "PrioritySelectionFiltering", PrioritySelectionFiltering);
+	ConfigINI.Put_Bool("Options", "PriorityDeployFiltering", PriorityDeployFiltering);
 	ConfigINI.Put_Bool("Options", "ShowSidebarCounters", ShowSidebarCounters);
 	ConfigINI.Put_Bool("Options", "SimulateWhileUnfocused", SimulateWhileUnfocused);
 	ConfigINI.Put_Bool("Options", "RecordReplays", Replay_Is_Recording_Enabled());

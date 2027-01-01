@@ -1,0 +1,31 @@
+; Carriers with the keys of Phobos for their aircraft, in phobos-spawner.ini: Spawner.*, InitialSpawnsNumber and Spawns.Queue on the Grizzly
+; tank, Spawner.LimitRange on the Rhino tank, and none on the Lasher tank.
+; Expected:
+;   "veterancy" lists two HORNET, one ORCA and no BEAG before frame 100, and one BEAG at 260.
+;   Each "Spawn: MTNK launches" line says "at its target", 5 to 10 frames after the one before; LTNK's are 20 frames apart.
+;   "spawndock ... into MTNK" at a distance of up to 768 and an animation TWLT026 for it; "into LTNK" at less than 256.
+;   HTNK drives off and loses its target (-1,-1) at 420, while LTNK keeps its own.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-spawner.txt -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST   veterancy|spawndock|spawncycle|spawnlaunch|Spawn: |liveanims|TWLT026|Exception"
+0 rules phobos-spawner.ini
+30 reveal
+40 own MTNK 60 36
+41 own HTNK 60 42
+42 own LTNK 60 48
+43 enemy AMCV 68 36
+44 enemy AMCV 68 42
+45 enemy AMCV 68 48
+60 veterancy HORNET
+60 veterancy ORCA
+60 veterancy BEAG
+100 turretface MTNK 64
+110 strike MTNK 68 36
+260 veterancy BEAG
+270 strike HTNK 68 42
+270 strike LTNK 68 48
+330 move HTNK 50 42
+330 move LTNK 50 48
+350 spawns HTNK
+350 spawns LTNK
+480 spawns HTNK
+480 spawns LTNK
+1000 quit

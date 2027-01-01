@@ -208,8 +208,12 @@
 #include "navalweapon.h"
 #include "overtype.h"
 #include "partsys.h"
+#include "phobosdebug.h"
 #include "phobosobject.h"
 #include "phobosteamtarget.h"
+#include "phobostechno.h"
+#include "phobosinfantry.h"
+#include "phobosupkeep.h"
 #include "phobostarget.h"
 #include "planeentry.h"
 #include "productionrules.h"
@@ -445,7 +449,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	IsOnWaypointPatrol(false),
 	NearbyObject(NULL),
 	StunDuration(0),
-	DeathCrate(-1),
+	DeathCrate(DEATH_CRATE_OF_TYPE),
 	WeaponsDisabledFrames(0),
 	DamageWarhead(NULL),
 	IsDeactivated(false),
@@ -636,6 +640,13 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 
 	if (target == NULL) return(0);
 
+	if (CellClass const * const wall_cell = target->As_CellClass()) {
+		int const slot = Weapon_Slot_For_Wall(*this, *wall_cell);
+		if (slot >= 0) {
+			return(slot);
+		}
+	}
+
 	// A Phobos interceptor shoots at a projectile with its Interceptor.Weapon.
 	if (TClass->Interceptor.IsInterceptor && target->Fetch_RTTI() == RTTI_BULLET) {
 		return(TClass->Interceptor.Weapon);
@@ -721,7 +732,7 @@ int TechnoClass::What_Weapon_Should_I_Use(AbstractClass * target) const
 
 	// A weapon whose CanTarget, CanTargetHouses or attached effect requirements refuse the target leaves it to the
 	// other, the second weapon tested first (Phobos).
-	if (!second->Allows_Target(this, target)) {
+	if (!second->Allows_Target(this, target) || Keeps_First_Weapon(*this, *first, *second, target)) {
 		return(0);
 	}
 	if (!first->Allows_Target(this, target)) {
@@ -1017,8 +1028,18 @@ Coord TechnoClass::Turret_Coord(int which, TPoint3D<int> base) const
 	TPoint3D<int> flh = Weapon_FLH(which);
 
 	// A mounting named for this burst shot is used as it is, without the lateral flip of alternate shots (Phobos).
-	TPoint3D<int> const * burst_flh = tclass->Burst_FLH(which, Veterancy.Is_Elite(), BurstIndex);
+	TPoint3D<int> const * burst_flh = tclass->BurstFLH.Shot(which, Veterancy.Is_Elite(), BurstIndex);
 	int lateral_sign = BurstIndex % 2 != 0 ? -1 : 1;
+	if (RTTI == RTTI_INFANTRY) {
+		StanceMounting const stance = Stance_Mounting(static_cast<InfantryClass const &>(*this), which);
+		if (stance.HasStance) {
+			burst_flh = NULL;
+		}
+		if (stance.Place) {
+			flh = *stance.Place;
+			lateral_sign = stance.IsForShot ? 1 : lateral_sign;
+		}
+	}
 	if (burst_flh != NULL) {
 		flh = *burst_flh;
 		lateral_sign = 1;
@@ -1635,7 +1656,11 @@ void TechnoClass::Draw_Bomb_Icon(Point2D const & point, Rect const & cliprect) c
 				frame = IvanBombRules::Icon_Frame(Frame - BombPlantFrame, Bomb_Delay(), blocks, flicker, Frame);
 			}
 			if (frame >= 0) {
-				Draw_Shape(*LogicalSurface, *MouseDrawer, icons, frame, point, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
+				Point2D place = point;
+				if (Rule->PhobosGeneral.IsBombAtCenter) {
+					TacticalMap->Coord_To_Pixel(Center_Coord(), place);
+				}
+				Draw_Shape(*LogicalSurface, *MouseDrawer, icons, frame, place, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
 			}
 		}
 	}
@@ -2268,6 +2293,8 @@ bool TechnoClass::Unlimbo(Coord const & coord, Dir256 dir)
 			ParasiteImUsing.emplace(this);
 		}
 
+		Spread_Targeting(*this);
+
 		House->Tracking_Active_Add(this, false);
 		PrimaryFacing.Set(dir);
 		BarrelPitch.Set(DIR_E << 8);
@@ -2800,7 +2827,7 @@ bool TechnoClass::Acquires_Curtained(WeaponTypeClass const & weapon) const
 
 bool TechnoClass::Acquires_Harmless(TechnoClass const * structure) const
 {
-	bool const fallback = !House->Is_Human_Player();
+	bool const fallback = House->Is_Human_Player() ? Rule->TechnoKeys->IsAcquiringHarmless : Rule->TechnoKeys->IsComputerAcquiringHarmless;
 	// The weapon is chosen only when one of them has the key.
 	if (!Has_Weapon_That([](WeaponTypeClass const & weapon) {return(weapon.Keys.IsAcquiringHarmless.has_value());})) {
 		return(fallback);
@@ -2908,7 +2935,7 @@ bool TechnoClass::Passes_Candidate_Tests(ThreatType method, int mask, int range,
 	**	If the object is not within the desired zone, then ignore it, but only if
 	**	zone checking is desired. Most candidates of a map-wide scan fail here, so the zone is judged first.
 	*/
-	if (zone != -1 && Map.Get_Cell_Zone(object->Center_Coord().As_Cell(), TClass->MZone, object->IsOnBridge) != zone) {
+	if (!Zone_Allows_Target(*this, *object, zone)) {
 		return(false);
 	}
 
@@ -3031,7 +3058,7 @@ bool TechnoClass::Passes_Candidate_Tests(ThreatType method, int mask, int range,
 	**	An insignificant unit is no automatic target for any house. An insignificant building of a passive
 	**	house is one only for infantry that may take it (TechnoClass::Evaluate_Object, 0x6F7CA0).
 	*/
-	if (object->TClass->IsInsignificant && object->MindControlledBy == NULL
+	if (object->TClass->IsInsignificant && (object->MindControlledBy == NULL || !Rule->PhobosGeneral.IsControlledInsignificantTarget)
 		&& (object->RTTI != RTTI_BUILDING || object->House->Class->IsMultiplayPassive) && !Is_Repelled_Civilian(object)
 		&& !May_Take_Structure(object)) {
 		return(false);
@@ -3724,7 +3751,7 @@ AbstractClass * TechnoClass::Greatest_Threat_Scan(ThreatType method, Coord const
 		if (range == 0) {
 			// As TechnoClass::GreatestThreat (0x6F8DF0): a turreted, non-gattling object scans to the range
 			// of its current weapon, so a gunner vehicle reaches the weapon its passenger's IFVMode names.
-			if (TClass->Has_Multiple_Turrets() && !TClass->IsGattling) {
+			if (TClass->Fires_Turret_Weapon()) {
 				crange = Weapon_Range(std::max(CurrentWeaponNumber, 0)) / CELL_LEPTON;
 			} else if (TClass->Picks_Of_Many_Weapons()) {
 				for (int slot = 0; slot < TClass->Selectable_Slots(); slot++) {
@@ -3985,7 +4012,7 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 		**	Bail early if a target has already been found and the range is at
 		**	one of the breaking points (i.e., normal range or range * 2).
 		*/
-		if (bestobject != NULL) {
+		if (bestobject != NULL && !Rule->TechnoKeys->IsSearchingFullRange) {
 			if (radius == crange/4) {
 				found = (ObjectClass *)bestobject;
 				return(true);
@@ -4741,6 +4768,7 @@ void TechnoClass::Promotion_AI(void)
 					FlashCount = flash;
 				}
 			}
+			Play_Promotion_Anim(*this, rank == 2);
 			if (rank > CurrentRank) {
 				Convert_On_Promotion(rank);
 			}
@@ -4829,21 +4857,7 @@ void TechnoClass::Self_Heal_AI(void)
 
 	// A house's hospitals mend its infantry and its organic vehicles, and its machine shops its
 	// other vehicles, as TechnoClass::Update (0x6F9E50) does.
-	if ((RTTI == RTTI_INFANTRY || RTTI == RTTI_UNIT) && Strength > 0 && Strength < TClass->MaxStrength) {
-		bool infantry = RTTI == RTTI_INFANTRY || TClass->IsOrganic;
-		int frames = infantry ? Rule->SelfHealInfantryFrames : Rule->SelfHealUnitFrames;
-		if (frames > 0 && (Frame % frames) == 0) {
-			int step = (infantry ? Rule->SelfHealInfantryAmount : Rule->SelfHealUnitAmount) * House->Self_Heal_Points(infantry);
-			if (step > 0) {
-				Strength = std::min(Strength + step, TClass->MaxStrength);
-				if (!infantry && (HealthRatio > Rule->ConditionYellow || HeightAGL < -10)) {
-					if (ParticleSystems[ATTACHED_PARTICLE_DAMAGE] != NULL) {
-						ParticleSystems[ATTACHED_PARTICLE_DAMAGE]->Delete_Me();
-					}
-				}
-			}
-		}
-	}
+	Gained_Healing_AI(*this);
 }
 
 
@@ -5046,6 +5060,7 @@ void TechnoClass::AI(void)
 	if (AutoDeath_AI(this)) {
 		return;
 	}
+	Techno_Keys_AI(*this);
 
 	Turret_Recoil_AI();
 
@@ -5543,13 +5558,16 @@ FireErrorType TechnoClass::Weapon_Target_Refusal(WeaponTypeClass const * weapon,
 	if (IsInOpenToppedTransport && (!weapon->IsFireInTransport || (Transporter != NULL && (Transporter->IsInLimbo || Transporter->IsBeingWarpedOut)))) {
 		return(FIRE_ILLEGAL);
 	}
+	if (Open_Transport_Holds_Fire(*this, weapon)) {
+		return(FIRE_ILLEGAL);
+	}
 
 	// An Ivan bomb weapon does not fire at an object that already carries a bomb (TechnoClass::GetFireError, 0x6FC0B0).
 	if (techno != NULL && weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsIvanBomb && techno->BombDetonateFrame != -1) {
 		return(FIRE_ILLEGAL);
 	}
 
-	if (IsBerzerk && techno != NULL && techno->TClass->IsBerserkFriendly) {
+	if (IsBerzerk && techno != NULL && (techno->TClass->IsBerserkFriendly || !Phobos_House_Allowed(Rule->TechnoKeys->BerserkTargetHouses, House, techno->House))) {
 		return(FIRE_ILLEGAL);
 	}
 
@@ -5873,7 +5891,7 @@ FireErrorType TechnoClass::Can_Fire(AbstractClass * target, int which) const
 	**	If cloaked, then firing is disabled, unless the weapon fires from cloak. This is checked
 	**	before the range, as GetFireError (0x6FC0B0) does, so a cloaked object out of range gets FIRE_CLOAKED.
 	*/
-	if (Cloak != UNCLOAKED && weapon->IsDecloakToFire) {
+	if (Cloak != UNCLOAKED && weapon->IsDecloakToFire && !Passenger_Decloaks_Transport(*this)) {
 		if (RTTI != RTTI_AIRCRAFT || Cloak == CLOAKED) {
 			return(FIRE_CLOAKED);
 		}
@@ -6506,6 +6524,9 @@ AbstractClass * TechnoClass::Area_Fire_Target(WeaponTypeClass const * weapon)
 void TechnoClass::Apply_Shot_Effects(AbstractClass * target, WeaponTypeClass const * weapon)
 {
 	AttachedEffects.Phobos.Note_Fired();
+	if (Passenger_Decloaks_Transport(*this)) {
+		Transporter->Do_Uncloak(true);
+	}
 	if (weapon->EffectAttach.Is_Set() && target->Is_Techno()) {
 		((TechnoClass *)target)->AttachedEffects.Phobos.Apply_Hit((TechnoClass *)target, weapon->EffectAttach, this, House, weapon->WarheadPtr);
 	}
@@ -6901,6 +6922,9 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		return(NULL);
 	}
 	if (weapon->Bullet != NULL && FiringState.Is_Shot_Delayed(*this, *weapon, which)) {
+		return(NULL);
+	}
+	if (Recount_Burst(*this, *weapon)) {
 		return(NULL);
 	}
 
@@ -7624,7 +7648,8 @@ ActionType TechnoClass::What_Action(Cell const & cell, bool check_fog, bool disa
 		}
 
 		if (ctrldown || (optr != NULL && optr->IsLegalTarget) || destroyable || legal || rock_target) {
-			WarheadTypeClass const * warhead = Get_Class_Weapon_Data(0)->Weapon->WarheadPtr;
+			WeaponTypeClass const * const wall_weapon = Get_Class_Weapon_Data(0)->Weapon;
+			WarheadTypeClass const * warhead = (optr != NULL && optr->IsWall ? Weapon_For_Wall(*this, *optr, wall_weapon) : wall_weapon)->WarheadPtr;
 			bool isally = (cellptr->Owner != HOUSE_NONE) && !Houses[cellptr->Owner]->Is_Ally(House);
 
 			VeinholeMonsterClass * monster = VeinholeMonsterClass::Get_Monster_At(cell);
@@ -7780,6 +7805,11 @@ bool TechnoClass::Can_Deploy_Now(void) const
 		}
 		// A vehicle that deploys into a structure cannot deploy while a parasite is inside it (TechnoClass::CanDeploySlashUnload, 0x700EB4).
 		if (unit->Class->DeploysInto != NULL && ParasiteEatingMe != NULL) {
+			blocked = true;
+		}
+		// Nor does one under mind control deploy into a construction yard (0x700ED0), unless AllowDeployControlledMCV of Phobos says so.
+		if (unit->Class->DeploysInto != NULL && unit->Class->DeploysInto->IsConstructionYard && MindControlledBy != NULL
+			&& !Rule->PhobosGeneral.IsControlledMCVDeployAllowed) {
 			blocked = true;
 		}
 		if (unit->Class->Max_Passengers() > 0) {
@@ -7987,7 +8017,7 @@ int TechnoClass::Weapon_Range(int which) const
 				range = std::min(range, primary->Range);
 			}
 		});
-		return(AttachedEffects.Phobos.Weapon_Range(range, weapon));
+		return(AttachedEffects.Phobos.Weapon_Range(Veteran_Weapon_Range(*this, range), weapon));
 	}
 	return(Modified_Weapon_Range(weapon));
 }
@@ -8003,7 +8033,7 @@ int TechnoClass::Modified_Weapon_Range(WeaponTypeClass const * weapon) const
 	if (IsInOpenToppedTransport && Transporter != NULL && PhobosRules::Set_Or(Transporter->TClass->OpenToppedUseTransportRangeModifiers, Rule->IsOpenToppedUseTransportRangeModifiers)) {
 		source = Transporter;
 	}
-	return(source->AttachedEffects.Phobos.Weapon_Range(weapon->Range, weapon));
+	return(source->AttachedEffects.Phobos.Weapon_Range(Veteran_Weapon_Range(*source, weapon->Range), weapon));
 }
 
 /***************************************************************************
@@ -8154,6 +8184,7 @@ bool TechnoClass::Captured(HouseClass * newowner)
 				break;
 		}
 		House->WhoLastHurtMe = newowner->Class->House;
+		Techno_Keys_Owner_Changing(*this, *newowner);
 
 		if (!IsInLimbo) {
 			Mark(MARK_UP);
@@ -8194,6 +8225,7 @@ bool TechnoClass::Captured(HouseClass * newowner)
 			Radar_Untrack();
 			Radar_Track();
 		}
+		Techno_Keys_Owner_Changed(*this);
 
 		return(true);
 	}
@@ -8283,6 +8315,8 @@ bool TechnoClass::Set_Owning_House(HouseClass * newowner, bool announce)
 		}
 	}
 
+	Techno_Keys_Owner_Changing(*this, *newowner);
+
 	HouseClass * const oldowner = House;
 	if (!IsInLimbo) {
 		Mark(MARK_UP);
@@ -8341,6 +8375,7 @@ bool TechnoClass::Set_Owning_House(HouseClass * newowner, bool announce)
 		Radar_Track();
 		Look(false);
 	}
+	Techno_Keys_Owner_Changed(*this);
 	return(true);
 }
 
@@ -8615,7 +8650,9 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	 * orders and sets it hunting (TechnoClass::ReceiveDamage, 0x701900).
 	 */
 	if (warhead != NULL && warhead->IsPsychedelic && !forced && !negative) {
-		bool const ally = source != NULL && House->Is_Ally(source->House);
+		// Phobos, whose rules come with those of Ares, asks the house that an explosion without an attacker belongs to.
+		HouseClass const * const attacker = source != NULL ? source->House : Are_Ares_Rules() ? sourcehouse : NULL;
+		bool const ally = attacker != NULL && House->Is_Ally(attacker) && !Rule->PhobosGeneral.IsBerzerkOnAllies;
 		if (!ally && !Is_Immune_To_Berserk() && RTTI != RTTI_BUILDING) {
 			// Zero frames would never run out.
 			int const added = std::max(Modify_Damage(damage, warhead, TClass->Armor, distance), 1);
@@ -8633,7 +8670,10 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 					((FootClass *)this)->Team->Remove((FootClass *)this);
 				}
 				Assign_Target(NULL);
-				Assign_Mission(MISSION_HUNT);
+				if (Are_Ares_Rules()) {
+					Assign_Destination(NULL);
+				}
+				Assign_Mission(Rule->PhobosGeneral.BerzerkMission);
 			}
 		}
 		damage = 0;
@@ -8872,6 +8912,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 	}
 
 	ResultType result = (ResultType)ObjectClass::Take_Damage(damage, distance, warhead, source, forced, no_crew, sourcehouse);
+	Show_Damage_Number(damage, DamageNumberType::OBJECT, this, Center_Coord());
 	trace("taken");
 	if (AutoTest_Active() && !negative && ((source != NULL ? source->House : sourcehouse) == House || (source == NULL && warhead != NULL && warhead == Rule->RadSiteWarhead))) {
 		AutoTest_Note_Own_Damage(House, std::max(0, strength_before - Strength));
@@ -9147,7 +9188,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 
 				FootClass * foot = As_FootClass();
 				if (foot != NULL) {
-					if (TarCom == NULL && foot->NavCom == NULL && !warhead->IsPreventScatter) {
+					if (TarCom == NULL && foot->NavCom == NULL && !warhead->Is_Scatter_Prevented()) {
 						if (Rule->IsScatter || Has_Ability(ABILITY_SCATTER)) {
 							Scatter(COORD_NONE, true, false);
 						}
@@ -9158,7 +9199,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 
 				FootClass * foot = As_FootClass();
 				if (foot != NULL) {
-					if (Current_Mission_Control().IsScatter && !warhead->IsPreventScatter) {
+					if (Current_Mission_Control().IsScatter && !warhead->Is_Scatter_Prevented()) {
 						if (!IsTethered) {
 							if (!foot->Locomotion->Is_Moving() && TarCom == NULL && foot->NavCom == NULL && Fetch_RTTI() != RTTI_AIRCRAFT) {
 								if (!House->Is_Human_Player() || Rule->IsScatter || Has_Ability(ABILITY_SCATTER)) {
@@ -9392,9 +9433,7 @@ void TechnoClass::Spring_Destroyed_By_House(TechnoClass * source, HouseClass con
 /// <param name="killer_house">The house credited with the kill, or NULL for none.</param>
 void TechnoClass::Count_The_Kill(HouseClass * killer_house)
 {
-	if (DeathCrate != -1) {
-		Map.Place_Crate(PositionCell, DeathCrate);
-	}
+	Leave_Crate(*this);
 
 	int total_recorded = 0;
 
@@ -9558,6 +9597,7 @@ void TechnoClass::Do_Uncloak(bool silent)
 		CloakingDevice.Set_Step(-1);
 		if (!silent) {
 			Play_Cloak_Sound(true);
+			Play_Cloak_Anim(*this, true);
 		}
 	}
 }
@@ -9631,12 +9671,17 @@ void TechnoClass::Do_Cloak(bool silent)
 		AnimClass::CloakingObject = this;
 		Detach_All(false);
 		AnimClass::CloakingObject = NULL;
+		// The parasite inside is thrown out (FootClass::PointerExpired, 0x4D99B9).
+		if (ParasiteEatingMe != NULL && ParasiteEatingMe->ParasiteImUsing && !Cloak_Keeps_Parasite(*this)) {
+			ParasiteEatingMe->ParasiteImUsing->Victim_Removed();
+		}
 		Cloak = CLOAKING;
 		CloakingDevice.Set_Stage(0);
 		CloakingDevice.Set_Rate(TClass->CloakingSpeed);
 		CloakingDevice.Set_Step(1);
 		if (!silent) {
 			Play_Cloak_Sound(false);
+			Play_Cloak_Anim(*this, false);
 		}
 	}
 }
@@ -10372,13 +10417,21 @@ void TechnoClass::Techno_Draw_Object(ShapeSet const * shapefile, int shapenum, P
 namespace
 {
 
+// How the picture of a voxel body is lit, for the key under which it is kept.
+GpuVoxelPrepKind Voxel_Body_Prep(void)
+{
+	return(Rule->PhobosGeneral.IsVoxelLightFixed ? GPU_VOXEL_PREP_BODY_FIXED : Rule->VoxelSpecularFromView ? GPU_VOXEL_PREP_BODY_FROM_VIEW : GPU_VOXEL_PREP_BODY);
+}
+
+
 // Lights and places the layers of a voxel body for VoxelDrawSystem::Render.
 void Prepare_Voxel_Body(VoxelDataStruct const & voxeldata, Matrix3D const & matrix, int frame)
 {
 	VoxelLibrary * const voxlib = voxeldata.VoxLib;
 	MotionLibrary * const motlib = voxeldata.MotLib;
 	Matrix3D const viewer_matrix = Rule->VoxelSpecularFromView ? Get_Isometric_View_Matrix() : matrix;
-	VoxelDrawSystem::Precalculate_Light(voxlib, 0, 0, matrix, viewer_matrix, VoxelLightSource, (float)Rule->VoxelSpecularStrength, (float)Rule->VoxelShadeScale);
+	VoxelDrawSystem::Precalculate_Light(voxlib, 0, 0, matrix, viewer_matrix, VoxelLightSource, (float)Rule->VoxelSpecularStrength, (float)Rule->VoxelShadeScale,
+		Vector3(0, 0, Rule->PhobosGeneral.IsVoxelLightFixed ? 0 : 1));
 	VoxelDrawSystem::Reset();
 
 	Matrix3D layer_matrix = matrix;
@@ -10606,7 +10659,7 @@ void TechnoClass::Draw_Voxel(VoxelDataStruct const & voxeldata, int frame, int k
 		&& !IsSinking && SinkingYOffset <= 0 && voxeldata.VoxLib != NULL;
 	if (exact_wanted) {
 		GpuVoxelPrepKey const exact_key = GpuDraw_Prep_Key(*voxeldata.VoxLib, voxeldata.MotLib, frame, matrix, VoxelLightSource, (float)Rule->VoxelSpecularStrength,
-			(float)Rule->VoxelShadeScale, Rule->VoxelSpecularFromView ? GPU_VOXEL_PREP_BODY_FROM_VIEW : GPU_VOXEL_PREP_BODY);
+			(float)Rule->VoxelShadeScale, Voxel_Body_Prep());
 		exact = Find_Or_Note_Exact_Voxel_Picture(exact_key);
 		if (exact != NULL && exact->Entry != NULL) {
 			Perf_Count(PERF_COUNT_VOXEL_HIT);
@@ -10753,7 +10806,7 @@ SurfaceRegion TechnoClass::Techno_Render_Voxel_Object(VoxelDataStruct const & vo
 	GpuVoxelPreparedRef prepared;
 	GpuVoxelPrepKey prep_key;
 	if (gpu_draws) {
-		prep_key = GpuDraw_Prep_Key(*voxlib, motlib, frame, mtx2, VoxelLightSource, (float)Rule->VoxelSpecularStrength, (float)Rule->VoxelShadeScale, Rule->VoxelSpecularFromView ? GPU_VOXEL_PREP_BODY_FROM_VIEW : GPU_VOXEL_PREP_BODY);
+		prep_key = GpuDraw_Prep_Key(*voxlib, motlib, frame, mtx2, VoxelLightSource, (float)Rule->VoxelSpecularStrength, (float)Rule->VoxelShadeScale, Voxel_Body_Prep());
 		prepared = GpuDraw_Find_Prepared(prep_key);
 	}
 	if (prepared == NULL) {
@@ -11036,7 +11089,7 @@ void TechnoClass::Detonate_Bomb(void)
 	if (AutoTest_Active()) {
 		DebugString("AUTOTEST bomb on %s goes off at frame %d: damage %d, warhead %s\n", TClass->Name(), Frame, damage, warhead->Name());
 	}
-	Coord const coord = PositionCoord;
+	Coord const coord = Rule->PhobosGeneral.IsBombAtCenter ? Center_Coord() : Coord(PositionCoord);
 	AnimTypeClass const * anim = Combat_Anim(damage, warhead, Map[coord].Land_Type(), coord);
 	if (anim != NULL) {
 		new AnimClass(anim, coord);
@@ -11087,7 +11140,7 @@ void TechnoClass::Disarm_Bomb(void)
 /// <summary>
 /// Plays ChronoSparkle1 over a warped object, as the updates of the object kinds do (UnitClass,
 /// InfantryClass, AircraftClass and BuildingClass, gamemd 0x7360C0, 0x51BAB0, 0x414BB0 and
-/// 0x43FB20). It plays every 24 frames while the object is erased by a temporal beam or holds at
+/// 0x43FB20). It plays every 24 frames, or as Phobos's keys say, while the object is erased by a temporal beam or holds at
 /// its chronoshift landing. A unit or soldier gets it 120 leptons east and south of its position,
 /// an aircraft or structure on its position. A garrisonable structure plays one at each muzzle
 /// flash point of an occupant slot instead, one frame apart, with a depth adjustment of -200.
@@ -11097,31 +11150,37 @@ static void Chrono_Sparkle(TechnoClass const * techno)
 	if (Rule->ChronoSparkle1 == NULL) {
 		return;
 	}
+	PhobosGeneralKeys const & keys = Rule->PhobosGeneral;
+	bool const is_due = Frame % keys.ChronoSparkleDelay == 0;
 	switch (techno->RTTI) {
 		case RTTI_UNIT:
 		case RTTI_INFANTRY:
-			if (Frame % 24 == 0) {
+			if (is_due) {
 				new AnimClass(Rule->ChronoSparkle1, techno->PositionCoord + Coord(120, 120, 0));
 			}
 			break;
 
 		case RTTI_AIRCRAFT:
-			if (Frame % 24 == 0) {
+			if (is_due) {
 				new AnimClass(Rule->ChronoSparkle1, techno->PositionCoord);
 			}
 			break;
 
 		case RTTI_BUILDING: {
-			BuildingTypeClass const * type = ((BuildingClass const *)techno)->Class;
-			if (type->MaxNumberOccupants == 0) {
-				if (Frame % 24 == 0) {
-					new AnimClass(Rule->ChronoSparkle1, techno->PositionCoord);
-				}
-				break;
+			BuildingClass const * const building = static_cast<BuildingClass const *>(techno);
+			BuildingTypeClass const * const type = building->Class;
+			int places = 0;
+			if (keys.ChronoSparklePlaces & PhobosGeneralKeys::SPARKLE_OCCUPANT_SLOTS) {
+				places = type->MaxNumberOccupants;
+			} else if (keys.ChronoSparklePlaces & PhobosGeneralKeys::SPARKLE_OCCUPANTS) {
+				places = building->Occupants.Count();
 			}
-			int const slots = std::min<int>(type->MaxNumberOccupants, BuildingTypeClass::MUZZLE_FLASH_COUNT);
-			for (int slot = 0; slot < slots; slot++) {
-				if ((Frame + slot) % 24 == 0) {
+			places = std::min<int>(places, BuildingTypeClass::MUZZLE_FLASH_COUNT);
+			if (is_due && (places == 0 || (keys.ChronoSparklePlaces & PhobosGeneralKeys::SPARKLE_BUILDING))) {
+				new AnimClass(Rule->ChronoSparkle1, techno->PositionCoord);
+			}
+			for (int slot = 0; slot < places; slot++) {
+				if ((Frame + slot) % keys.ChronoSparkleDelay == 0) {
 					AnimClass * anim = new AnimClass(Rule->ChronoSparkle1, techno->Render_Coord() + Coord(TacticalMap->Pixel_To_Lepton(type->MuzzleFlash[slot]), 0));
 					anim->ZAdjust = -200;
 				}
@@ -11283,6 +11342,8 @@ void TechnoClass::Stop_Turret_Sound(void)
 /// </summary>
 void TechnoClass::Gattling_Rate_Up(int frames)
 {
+	TechnoState->GattlingIdleFrames = 0;
+	TechnoState->IsGattlingSlowing = false;
 	int const * stages = Gattling_Stages();
 	int const last = std::min<int>(TClass->WeaponStages, TechnoTypeClass::WEAPON_STAGE_COUNT) - 1;
 	int const value = GattlingValue;
@@ -11318,10 +11379,11 @@ void TechnoClass::Gattling_Rate_Down(int frames)
 	GattlingSound.End_Looping();
 	IsGattlingSoundPlaying = false;
 
-	int const drop = TClass->RateDown * frames;
-	GattlingValue -= drop;
-	if (GattlingValue < 0 || drop == 0) {
-		GattlingValue = 0;
+	if (std::optional<int> const drop = Gattling_Drop(*this, frames)) {
+		GattlingValue -= *drop;
+		if (GattlingValue < 0 || *drop == 0) {
+			GattlingValue = 0;
+		}
 	}
 
 	int const stage = CurrentGattlingStage;
@@ -11442,6 +11504,7 @@ void TechnoClass::Detach(AbstractClass const * target, bool all)
 			House->RecalcPower = true;
 		}
 		if (DrainAnim == target) {
+			AUTOTEST_LOG("drain anim of %s ended\n", TClass->Name());
 			DrainAnim = NULL;
 		}
 		FiringState.Detach(target);
@@ -11817,6 +11880,8 @@ int TechnoClass::Threat_Range(int control) const
 	*/
 	if (control == -1) return(-1);
 
+	int const guard_range = Mission == MISSION_GUARD_AREA ? TClass->TechnoKeys->AreaGuardRange.value_or(TClass->ThreatRange) : TClass->ThreatRange;
+
 	/*
 	**	If simple guard range is requested, then return "0" since
 	**	this is a special control value that is calculated as the object's
@@ -11828,8 +11893,8 @@ int TechnoClass::Threat_Range(int control) const
 		**	threat range value as specified by the object's type class.
 		*/
 		bool is_renovator = Is_Renovator();
-		if (TClass->ThreatRange != 0 && !is_renovator) {
-			return(TClass->ThreatRange);
+		if (guard_range != 0 && !is_renovator) {
+			return(guard_range);
 		}
 		return(0);
 	}
@@ -11838,17 +11903,13 @@ int TechnoClass::Threat_Range(int control) const
 	**	Area guard range is specified, so figure twice the weapon range of the
 	**	longest range weapon this object is equipped with.
 	*/
-	int range = TClass->ThreatRange;
+	int range = guard_range;
 	if (range == 0) {
 		range = std::max(Weapon_Range(0), Weapon_Range(1));
 	}
 
-	range *= 2;
-	if (control == 2) {
-		range = std::clamp(range, 7 * CELL_LEPTON, 16 * CELL_LEPTON);
-	} else {
-		range = std::clamp(range, 0, 16 * CELL_LEPTON);
-	}
+	int const least = control == 2 ? 7 * CELL_LEPTON : 0;
+	range = std::max(std::min(range * 2, TClass->TechnoKeys->MaxGuardRange), least);
 
 	return(range);
 }
@@ -12792,15 +12853,15 @@ bool TechnoClass::Target_Something_Nearby(Coord const & coord, ThreatType threat
 
 
 // Restarts the targeting timer, then takes the estimate-enabled target scan for an object without a target
-// (TechnoClass::TargetAndEstimateDamage, 0x709820). An attack-move targeting delay (Phobos) replaces the timer's delay
-// during an attack-move.
+// (TechnoClass::TargetAndEstimateDamage, 0x709820). The targeting delays of Phobos replace the timer's delay.
 bool TechnoClass::Target_And_Estimate_Damage(Coord const & coord, ThreatType threat)
 {
-	int delay = Mission == MISSION_GUARD_AREA ? Rule->GuardAreaTargetingDelay : Rule->NormalTargetingDelay;
-	if (Is_Attack_Moving() && Attack_Move_Targeting_Delay() >= 0) {
-		delay = Attack_Move_Targeting_Delay();
+	TargetingTimer = Targeting_Delay(*this) + Random_Pick(0, 2);
+
+	if (TClass->TechnoKeys->IsTargetingOwnPosition) {
+		Assign_Target(TClass->TechnoKeys->IsTargetingItself ? static_cast<AbstractClass *>(this) : Get_Cell_Ptr());
+		return(TarCom != NULL);
 	}
-	TargetingTimer = delay + Random_Pick(0, 2);
 
 	// A target the on-the-move scan chose is given up when the weapon cannot fire at it or reach it. A carrier
 	// whose weapon is merely disabled recalls its spawn and keeps the target.
@@ -13042,6 +13103,13 @@ static void Draw_House_Label(HouseClass const * house, char const * text, Point2
 }
 
 
+InsigniaPicture TechnoClass::Insignia_Shown(int rank) const
+{
+	int const passengers = TClass->IsPassengersBySize ? Cargo.Total_Size() : Cargo.How_Many();
+	return(Insignia_Picture(TClass->Insignia, TClass->InsigniaByState, rank, passengers, CurrentWeaponNumber));
+}
+
+
 /// <summary>
 /// Draws the rank insignia of a veteran, an elite or a below-rookie object. It is drawn
 /// whether or not the object is selected, so the caller is responsible for testing that the
@@ -13074,13 +13142,12 @@ void TechnoClass::Draw_Insignia(Point2D const & bottomleft, Point2D const & cent
 		rank = -1;
 	}
 	if (rank >= 0) {
-		// A custom file without a frame number shows its first frame, which also gives a rookie an insignia.
-		if (TClass->InsigniaShapes[rank] != NULL) {
-			pips1 = TClass->InsigniaShapes[rank];
-			veterancy_shape = 0;
+		InsigniaPicture const picture = Insignia_Shown(rank);
+		if (picture.Shapes != NULL) {
+			pips1 = picture.Shapes;
 		}
-		if (TClass->InsigniaFrame[rank] >= 0) {
-			veterancy_shape = TClass->InsigniaFrame[rank];
+		if (picture.Frame >= 0) {
+			veterancy_shape = picture.Frame;
 		}
 	}
 	if (veterancy_shape != PIP_NONE) {
@@ -13188,7 +13255,9 @@ void TechnoClass::Draw_Pips(Point2D const & bottomleft, Point2D const & center, 
 		}
 	}
 
-	Draw_Heal_Icon(xy, rect);
+	// Show that the owner's hospitals mend soldiers and organic vehicles, or its machine shops other vehicles, with a cross
+	// or a spanner that blinks while this one is hurt (TechnoClass::DrawPipScalePips, 0x709A90).
+	Draw_Gained_Healing(*this, xy, bottomleft, rect);
 
 	/*
 	**	Display whether this unit is a leader unit or not.
@@ -13350,24 +13419,6 @@ void TechnoClass::Draw_Charge_Pips(int pips, Point2D const & xy, Point2D const &
 {
 	for (int index = 0; index < Class_Of()->Max_Pips(); index++) {
 		Draw_Shape(*LogicalSurface, *NormalDrawer, pip_shapes, index < pips ? 1 : 0, xy + offset * index, rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
-	}
-}
-
-
-void TechnoClass::Draw_Heal_Icon(Point2D const & xy, Rect const & rect) const
-{
-	/*
-	**	Show that the owner's hospitals mend soldiers and organic vehicles, or its machine shops other
-	**	vehicles, with a cross or a spanner that blinks while this one is hurt (TechnoClass::DrawPipScalePips, 0x709A90).
-	*/
-	if (RTTI == RTTI_INFANTRY || RTTI == RTTI_UNIT) {
-		bool const infantry = RTTI == RTTI_INFANTRY || TClass->IsOrganic;
-		if (House->Self_Heal_Points(infantry) > 0) {
-			int const frames = infantry ? Rule->SelfHealInfantryFrames : Rule->SelfHealUnitFrames;
-			bool const blink = frames > 0 && (Frame % frames) <= 5 && Strength < TClass->MaxStrength;
-			Point2D const icon = xy + (RTTI == RTTI_UNIT ? Point2D(38, -32) : Point2D(19, -35));
-			Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet const *)Class_Of()->PipShapes, infantry ? 13 : 20, icon, rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|(blink ? SHAPE_DARKEN : 0)));
-		}
 	}
 }
 
@@ -14076,6 +14127,9 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DrainingMe);
 	stream.Serialize(DrainAnim);
 	if (stream.Is_Loading()) {
+		if (DrainAnim != NULL) {
+			Track_Anim_Holder(this);
+		}
 		DrainsExist = true;
 		AirstrikesExist = true;
 	}
@@ -14085,6 +14139,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		FiringState.Serialize(stream);
 		stream.Serialize(IsDriverKilled);
+		TechnoState->Serialize(stream);
 		if (stream.Is_Loading() && FiringState.Is_Anim_Holder()) {
 			Track_Anim_Holder(this);
 		}
@@ -14590,6 +14645,7 @@ double TechnoClass::Target_Threat(ObjectClass * target, Coord const & firing_coo
 	}
 
 	threat += std::max(0, dist - range) * target_distance_coefficient;
+	threat += Extra_Threat(*this, *target);
 
 	return(threat + 100000.0);
 }
@@ -14790,7 +14846,41 @@ int TechnoClass::Iron_Curtain_Brightness(int brightness) const
 		default:
 			return(brightness);
 	}
-	return(std::min((scale * brightness) >> 8, 2000));
+	return(std::min((scale * brightness) >> 8, 2000) + (IsForceShielded ? Rule->PhobosGeneral.ForceShieldExtraLight : Rule->PhobosGeneral.IronCurtainExtraLight));
+}
+
+
+/// <summary>
+/// Gives the brightness of an aircraft or jumpjet: that of its cell, and the light that the map adds for each level of its height
+/// times the multiplier, which takes the place of the original's own reckoning (Phobos).
+/// </summary>
+/// <param name="multiplier">The share of the light that height adds.</param>
+/// <param name="over_bridge">Whether the height counts from the deck of the bridge below the object.</param>
+int TechnoClass::Level_Brightness(double multiplier, bool over_bridge) const
+{
+	int const deck = over_bridge ? BRIDGE_LEPTON_HEIGHT / LEVEL_LEPTON_H : 0;
+	int const level = IonStormClass::Level_Light();
+	double const height = HeightAGL / (double)LEVEL_LEPTON_H - deck;
+	return((int)(level * height * multiplier) + Map[Get_Cell()].Brightness + deck * level);
+}
+
+
+/// <summary>
+/// Whether the object is drawn in the light that JumpjetLevelLightMultiplier of Phobos gives a jumpjet, and that light. Rules without
+/// the key take it only when they are made for Ares.
+/// </summary>
+bool FootClass::Jumpjet_Brightness(int & brightness) const
+{
+	std::optional<double> const multiplier = Rule->PhobosGeneral.JumpjetLevelLight;
+	if ((!multiplier && !Are_Ares_Rules()) || Locomotion_Class_ID(Locomotion.get()) != ClassID_JumpjetLocomotion) {
+		return(false);
+	}
+	CellClass const & cell = Map[Get_Coord()];
+	bool const is_spanned = cell.IsUnderBridge;
+	bool const over_bridge = (is_spanned || cell.IsBridgeEastWest || cell.Adjacent_Cell(FACING_N).IsUnderBridge)
+		&& (!is_spanned || cell.Adjacent_Cell(FACING_W).IsUnderBridge);
+	brightness = Level_Brightness(multiplier.value_or(0.0), over_bridge);
+	return(true);
 }
 
 
@@ -14864,9 +14954,10 @@ ConvertClass * TechnoClass::Effect_Converter(ColorScheme * scheme) const
 	auto add_entry = [&red, &green, &blue](int index) {
 		if (index >= 0 && index < (int)Rule->ColorAdd.size()) {
 			RGBClass const & color = Rule->ColorAdd[index];
-			red += color.Get_Red() * 8;
-			green += color.Get_Green() * 4;
-			blue += color.Get_Blue() * 8;
+			bool const is_8_bit = Rule->PhobosGeneral.IsColorAdd8Bit;
+			red += color.Get_Red() * (is_8_bit ? 1 : 8);
+			green += color.Get_Green() * (is_8_bit ? 1 : 4);
+			blue += color.Get_Blue() * (is_8_bit ? 1 : 8);
 		}
 	};
 
@@ -15485,15 +15576,16 @@ void TechnoClass::Reload_Ammunition(void)
 /// </summary>
 void TechnoClass::Start_Reloading(void)
 {
+	Share_Ammunition(*this);
 	if (Ammo >= TClass->MaxAmmo) {
 		return;
 	}
 	if (Ammo == 0 && TClass->EmptyReloadDelay != -1) {
-		Reload = TClass->EmptyReloadDelay;
+		Reload = Veteran_Reload_Delay(*this, TClass->EmptyReloadDelay, true);
 		return;
 	}
 	int const steps = TClass->PipWrap == 0 ? 1 : Ammo / TClass->PipWrap;
-	Reload = TClass->ReloadDelay + TClass->ReloadIncrement * steps * steps;
+	Reload = Veteran_Reload_Delay(*this, TClass->ReloadDelay + TClass->ReloadIncrement * steps * steps, false);
 }
 
 
@@ -15703,6 +15795,9 @@ void TechnoClass::Update_Radar_Position(bool force_update)
 int TechnoClass::Get_Max_Speed(void) const
 {
 	TechnoTypeClass const * ttype = TClass;
+	if (DisguiseType != NULL && ttype != NULL && ttype->TechnoKeys->MovesLikeDisguise.value_or(Rule->TechnoKeys->IsMovingLikeDisguise)) {
+		ttype = DisguiseType;
+	}
 	if (ttype) {
 		return(ttype->MaxSpeed);
 	}
@@ -15924,6 +16019,7 @@ void TechnoClass::Start_Drain(TechnoClass * target)
 		DrainAnim = AnimClass::Held(new AnimClass(Rule->DrainAnimationType, Center_Coord()), this);
 		if (DrainAnim != NULL) {
 			DrainAnim->Attach_To(this);
+			Track_Anim_Holder(this);
 		}
 	}
 	if (Is_Foot()) {

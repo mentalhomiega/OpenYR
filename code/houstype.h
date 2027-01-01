@@ -207,6 +207,11 @@ class HouseTypeClass : public AbstractTypeClass
 		// VeteranBuildings (Ares): a house of this country makes each new structure of a listed type a veteran.
 		TypeList<BuildingTypeClass const *> VeteranBuildings;
 
+		// VeteranDefenses (Phobos): the same for structures with BuildCat=Combat. A country with the key has those out of
+		// VeteranBuildings no longer count.
+		TypeList<BuildingTypeClass const *> VeteranDefenses;
+		bool Is_Veteran_Structure(BuildingTypeClass const & type) const;
+
 		// The power plants the computer builds for a house of this country (Ares AI.PowerPlants). Empty follows the side.
 		TypeList<BuildingTypeClass const *> AIPowerPlants;
 

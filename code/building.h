@@ -347,6 +347,10 @@ class BuildingClass : public TechnoClass
 		// Was this structure in service on its last update, for its WorkingSound and NotWorkingSound?
 		bool WasOnline;
 
+		// Are its powered animations off because a temporal weapon holds it?
+		bool IsTemporalPowerCut = false;
+		void Update_Temporal_Power(void);
+
 		int Overpower_Level(void) const;
 
 		void Start_Delayed_Fire(PrismStageType stage, int extra_delay = 0);
@@ -835,6 +839,7 @@ class BuildingClass : public TechnoClass
 		void Assign_Rally_Point(Cell const & cell);
 		AbstractClass * Rally_Point_For(TechnoClass const * techno) const;
 		virtual bool Enter_Idle_Mode(bool initial=false,  bool = true) override;
+		void Start_Buildup(void);
 		virtual void Radar_Track(void) override;
 		virtual void Radar_Untrack(void) override;
 		virtual void Plot_On_Radar(void) const override;
@@ -867,6 +872,7 @@ class BuildingClass : public TechnoClass
 		void End_Anim(BAnimType anim);
 		void Return_Bay_Anims_To_Idle(void);
 		void Set_Anim_Damage_State(bool damaged);
+		bool Is_Damaged_Art(void) const;
 		void Set_Anim_Drawer(ConvertClass * drawer, int brightness);
 		void Update_Anim_Appearance(void);
 		bool Effect_Tint(int & red, int & green, int & blue) const;
@@ -917,7 +923,6 @@ class BuildingClass : public TechnoClass
 		void Drop_Unplaceable_Node(BaseNodeClass & node);
 		void Send_Computer_Unit_To_Guard(TechnoClass * base);
 		Coord Door_Coord(Cell const & exitcell) const;
-		bool Is_Damaged_Art(void) const;
 		std::vector<InfantryClass *> Take_Occupants(void);
 		bool Place_Beside_Structure(FootClass * who, SpeedType speed, bool keep_unplaced);
 		Cell Occupant_Exit_Cell(InfantryClass const * walker, bool keep_unplaced) const;

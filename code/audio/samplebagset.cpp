@@ -41,33 +41,7 @@ bool SampleBagSetClass::Read_From_Bag(char const * filename, std::vector<uint8_t
 	}
 	name.resize(name.size() - 4);
 
-	if (!BagTried) {
-		BagTried = true;
-		for (int number = 0; number <= 99; number++) {
-			char stem[16];
-			if (number == 0) {
-				std::snprintf(stem, sizeof(stem), "AUDIO");
-			} else {
-				std::snprintf(stem, sizeof(stem), "AUDIO%02d", number);
-			}
-			CCFileClass index((std::string(stem) + ".IDX").c_str());
-			if (!index.Is_Available()) {
-				continue;
-			}
-			StartupSpanClass span("audio index %s.IDX", stem);
-			BagFileType bag;
-			bag.BagName = std::string(stem) + ".BAG";
-			std::vector<uint8_t> data;
-			if (Read_File_Bytes(index, data)) {
-				bag.Index.Load_Index(data.data(), data.size());
-			}
-			DebugString("Audio: %s.IDX lists %d samples\n", stem, bag.Index.Count());
-			if (bag.Index.Count() > 0) {
-				Bags.push_back(std::move(bag));
-			}
-		}
-	}
-
+	Open_Bags();
 	for (auto it = Bags.rbegin(); it != Bags.rend(); ++it) {
 		AudioBagClass::EntryType const * entry = it->Index.Find(name.c_str());
 		if (entry == nullptr || entry->Size == 0) {
@@ -102,18 +76,7 @@ bool SampleBagSetClass::Read_From_Bag(char const * filename, std::vector<uint8_t
 // the same names.
 bool SampleBagSetClass::Read_From_Ra2_Bag(std::string const & name, std::vector<uint8_t> & bytes)
 {
-	if (!Ra2Tried) {
-		Ra2Tried = true;
-		CCFileClass probe(DeploymentConfig.RA2AudioFile.c_str());
-		if (!DeploymentConfig.RA2AudioFile.empty() && probe.Is_Available()
-			&& (AudioMix == NULL || _stricmp(AudioMix->Filename, probe.File_Name()) != 0)) {
-			Ra2Mix.reset(new MixFileClass(DeploymentConfig.RA2AudioFile.c_str(), &FastKey));
-			std::vector<unsigned char> index;
-			if (Ra2Mix->Read_Member("AUDIO.IDX", index)) {
-				Ra2Index.Load_Index(index.data(), index.size());
-			}
-		}
-	}
+	Open_Ra2_Bag();
 	if (Ra2Mix == nullptr) {
 		return(false);
 	}
@@ -131,4 +94,76 @@ bool SampleBagSetClass::Read_From_Ra2_Bag(std::string const & name, std::vector<
 	}
 	bytes = AudioBagClass::Make_Wav(*entry, data.data(), data.size());
 	return(true);
+}
+
+
+void SampleBagSetClass::Open_Bags(void)
+{
+	if (BagTried) {
+		return;
+	}
+	BagTried = true;
+	for (int number = 0; number <= 99; number++) {
+		char stem[16];
+		if (number == 0) {
+			std::snprintf(stem, sizeof(stem), "AUDIO");
+		} else {
+			std::snprintf(stem, sizeof(stem), "AUDIO%02d", number);
+		}
+		CCFileClass index((std::string(stem) + ".IDX").c_str());
+		if (!index.Is_Available()) {
+			continue;
+		}
+		StartupSpanClass span("audio index %s.IDX", stem);
+		BagFileType bag;
+		bag.BagName = std::string(stem) + ".BAG";
+		std::vector<uint8_t> data;
+		if (Read_File_Bytes(index, data)) {
+			bag.Index.Load_Index(data.data(), data.size());
+		}
+		DebugString("Audio: %s.IDX lists %d samples\n", stem, bag.Index.Count());
+		if (bag.Index.Count() > 0) {
+			Bags.push_back(std::move(bag));
+		}
+	}
+}
+
+
+void SampleBagSetClass::Open_Ra2_Bag(void)
+{
+	if (Ra2Tried) {
+		return;
+	}
+	Ra2Tried = true;
+	CCFileClass probe(DeploymentConfig.RA2AudioFile.c_str());
+	if (!DeploymentConfig.RA2AudioFile.empty() && probe.Is_Available()
+		&& (AudioMix == NULL || _stricmp(AudioMix->Filename, probe.File_Name()) != 0)) {
+		Ra2Mix.reset(new MixFileClass(DeploymentConfig.RA2AudioFile.c_str(), &FastKey));
+		std::vector<unsigned char> index;
+		if (Ra2Mix->Read_Member("AUDIO.IDX", index)) {
+			Ra2Index.Load_Index(index.data(), index.size());
+		}
+	}
+}
+
+
+bool SampleBagSetClass::Has(char const * filename)
+{
+	std::string name(filename);
+	if (!Ends_With_No_Case(name, ".WAV")) {
+		return(false);
+	}
+	name.resize(name.size() - 4);
+
+	auto const lists = [&](AudioBagClass const & index) {
+		AudioBagClass::EntryType const * const entry = index.Find(name.c_str());
+		return(entry != nullptr && entry->Size != 0);
+	};
+	Open_Bags();
+	if (std::any_of(Bags.begin(), Bags.end(), [&](BagFileType const & bag) {return(lists(bag.Index));})) {
+		return(true);
+	}
+	Open_Ra2_Bag();
+	std::vector<uint8_t> bytes;
+	return(Ra2Mix != nullptr && (lists(Ra2Index) || Ra2Mix->Read_Member((name + ".WAV").c_str(), bytes)));
 }

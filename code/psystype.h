@@ -52,6 +52,9 @@ class ParticleSystemTypeClass : public ObjectTypeClass
 		/// Unused
 		bool Spawns;
 
+		// AdjustTargetCoordsOnRotation (Phobos): does a stream of fire follow the turret that turns?
+		bool IsAimedWithTurret = true;
+
 		/*
 		 * This is the number of game frames between particle spawns. A smoke system takes
 		 * this as its starting interval and then lets Slowdown stretch it as the plume ages.

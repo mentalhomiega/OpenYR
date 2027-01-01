@@ -1,0 +1,38 @@
+; The OpenTopped and DriverKilled keys of Phobos in phobos-open-topped.ini.
+; Expected:
+;   The GI in the Flak Track fires from about frame 100 on, not between 210 and its arrival, and again after it (OpenTopped.FireWhileMoving=no). The GI in the IFV fires all along.
+;   The GI in the Grizzly tank brings it out of its cloak to fire (.DecloakToFire) and does not fire from 400 to 460, as an EMP holds the tank (.AllowFiringIfDeactivated=no).
+;   From 440 on the Flak Track and the IFV fire at TRUCKA. The GI in the Flak Track fires at it as well, the one in the IFV stays with TRUCKB (.ShareTransportTarget=no).
+;   At 540 the drivers are killed. The Flak Track keeps its GI, which stays in limbo. The IFV loses its own, and the Rhino tank loses the GI that drives it while the Conscript climbs out. All three belong to Special.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-open-topped.txt -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST (fire|embark|  where (E1|E2|HTK|FV|MTNK|HTNK))|driver|Exception"
+0 rules phobos-open-topped.ini
+30 reveal
+40 own HTK 56 34
+41 own FV 56 40
+42 own MTNK 56 46
+43 own HTNK 46 40
+50 embark HTK E1
+51 embark FV E1
+52 embark MTNK E1
+53 embark HTNK E1
+54 embark HTNK E2
+60 enemy TRUCKB 62 37
+61 enemy TRUCKB 62 46
+63 enemy TRUCKA 69 34
+64 enemy TRUCKA 69 42
+70 firelog 1
+200 where MTNK
+210 move HTK 66 34
+211 move FV 66 40
+400 emp 60 56 46
+440 forceattack HTK 69 34
+440 forceattack FV 69 42
+540 hit HTK:TestDriverWH 1
+540 hit FV:TestDriverWH 1
+540 hit HTNK:TestDriverWH 1
+560 where E1
+560 where E2
+560 where HTK
+560 where FV
+560 where HTNK
+570 quit

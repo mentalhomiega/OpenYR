@@ -33,6 +33,7 @@ class BeaconClass
 		Coord Where;			// The ground point the beacon marks.
 		int House;				// The house index of the player who placed it.
 		int Slot;				// The slot in that house, from zero to BEACONS_PER_HOUSE minus one.
+		int Order;				// Counts up with each beacon placed, so the oldest has the lowest number.
 		bool IsSelected;		// A selected beacon takes the beacon text and the Delete command.
 		char Text[BEACON_TEXT_MAX + 1];	// The owner's message, terminated; empty until one is written.
 };
@@ -44,7 +45,7 @@ class BeaconManagerClass
 		BeaconManagerClass(void);
 		~BeaconManagerClass(void);
 
-		// Beacons exist only in a multiplayer game, not in single-player or skirmish games.
+		// Beacons exist only in a multiplayer game, unless AllowBeaconHotKeyInSinglePlayer of Phobos brings them to the others.
 		bool Is_Available(void) const;
 
 		// A location outside the map is refused.
@@ -62,6 +63,12 @@ class BeaconManagerClass
 		bool Set_Text(int house, int slot, char const * text, int length);
 
 		BeaconClass * Get(int house, int slot) const;
+
+		// The beacon that the house placed first, or NULL.
+		BeaconClass * Earliest(int house) const;
+
+		// Whether the house may place one more, which AutoRemoveEarliestBeacon of Phobos makes room for.
+		bool May_Place(int house) const;
 
 		// The selected beacon, or NULL. Selection is cleared by Select(NULL).
 		BeaconClass * Selected(void) const;

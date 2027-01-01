@@ -1,0 +1,41 @@
+; Which weapon fires, with the keys of Phobos in phobos-weapon-choice.ini.
+; Expected:
+;   MTNK fires TestWallGun at the wall (AllowWeaponSelectAgainstWalls). Without the key it fires TestPlainGun.
+;   LTNK does not fire at the truck (NoSecondaryWeaponFallback), and fires TestAirGun at the Kirov (.AllowAA).
+;   HTNK fires two or three shots of TestBurstGun at the truck. As it turns to the soldier "burst of HTNK ends after N shots, M frames to wait", and TestPlainGun fires only after that wait (RecountBurst).
+;   The berserk TTNK does not fire at the MCV beside it (BerzerkTargeting=enemies).
+;   "gattling YTNK": the spin is the same 40 frames after the truck is destroyed and lower after 80 (RateDown.Delay). "gattling HTK": a spin above 0 while it fires, and spin 0, stage 0 as soon as it has no target (RateDown.Reset).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-weapon-choice.txt -Seconds 90 -Uncapped -StopAfterSteps -Filter "burst of|AUTOTEST (fire|own|enemy)|AUTOTEST   gattling|Exception"
+0 rules phobos-weapon-choice.ini
+30 reveal
+39 wall GAWALL 64 20
+40 own MTNK 60 20
+41 own LTNK 60 30
+42 own HTNK 60 44
+43 own TTNK 48 40
+44 own LTNK 48 52
+45 own YTNK 60 58
+46 own HTK 48 62
+48 enemy TRUCKB 64 58
+49 enemy TRUCKB 52 62
+50 enemy TRUCKB 64 30
+51 enemy TRUCKB 64 44
+53 own TRUCKA 50 40
+54 enemy ZEP 52 52
+60 enemy E2 65 46
+70 firelog 1
+80 forceattack MTNK 64 20
+81 hit TTNK:TestRageWH 1
+90 forceattack HTNK 64 44
+90 forceattack YTNK 64 58
+90 forceattack HTK 52 62
+132 forceattack HTNK 65 46
+290 gattling YTNK
+290 gattling HTK
+295 hit TRUCKB:TestPlainWH 30000
+296 hit TRUCKB:TestPlainWH 30000
+300 gattling HTK
+335 gattling YTNK
+375 gattling YTNK
+380 strikeobj ZEP 52 52 6
+540 quit

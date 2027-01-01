@@ -1709,6 +1709,7 @@ void BulletClass::Detonate(Coord const & coord)
 
 	WarheadTypeClass * warhead = Warhead;
 	bool nullified = false;
+	bool is_blast_dealt = false;
 	if (AutoTest_Active() && stricmp(warhead->Name(), "NUKE") == 0) {
 		DebugString("AUTOTEST nuke detonates at frame %d at %d,%d,%d\n", Frame, coord.X, coord.Y, coord.Z);
 	}
@@ -1767,6 +1768,7 @@ void BulletClass::Detonate(Coord const & coord)
 		*/
 		// A projectile with no firer that carries a house, as an animation's Weapon does, attacks for that house.
 		nullified = Blast_Damage(coord, Strength, Payback, warhead, true, Payback != NULL ? Payback->House : CreditedHouse, NULL, Class, Payback == NULL);
+		is_blast_dealt = true;
 		if (!IsActive) return;
 	}
 
@@ -1791,7 +1793,10 @@ void BulletClass::Detonate(Coord const & coord)
 	*/
 	LandType land = LAND_NONE;
 	if (blast_coord.Z - Map.Get_Height_GL(blast_coord) < 2 * LEVEL_LEPTON_H) {
-		land = Burst_Land_Type(Warhead, PositionCoord, Map[(Coord const &)PositionCoord].Land_Type());
+		land = Map[(Coord const &)PositionCoord].Land_Type();
+	}
+	if (is_blast_dealt && !nullified) {
+		land = Burst_Land_Type(Warhead, PositionCoord, land);
 	}
 
 	// gamemd selects the blast animation before it checks for a nullified shot, so an EMEffect warhead draws its random animation either way (BulletClass::Detonate, 0x469BCF).
@@ -2576,7 +2581,9 @@ void BulletClass::Draw_Voxel(VoxelDataStruct const & voxeldata, Matrix3D const &
 
 	SurfaceRegion region = GpuDraw_Render_Prepared();
 	flags = ShapeFlags_Type(flags & ~SHAPE_REMAP);
-	Blit_Block(*LogicalSurface, *ColorSchemes[Class->Color]->Converter, *VoxelDrawSystem::Get_Surface(), region.Bounds, region.Point + drawpoint, cliprect, NULL, ColorSchemes[Class->Color]->Converter->Blitter_From_Flags(ShapeFlags_Type(flags)), 0, ZGRAD_90DEG, brightness);
+	// A type without a Color takes the scheme that AnimRemapDefaultColorScheme of Phobos names.
+	int const scheme = Class->Color != 0 ? (int)Class->Color : PhobosGeneralKeys::Scheme_Index(Rule->PhobosGeneral.AnimRemapScheme.c_str(), true, 0);
+	Blit_Block(*LogicalSurface, *ColorSchemes[scheme]->Converter, *VoxelDrawSystem::Get_Surface(), region.Bounds, region.Point + drawpoint, cliprect, NULL, ColorSchemes[scheme]->Converter->Blitter_From_Flags(ShapeFlags_Type(flags)), 0, ZGRAD_90DEG, brightness);
 	GpuDraw_Voxel_End();
 }
 

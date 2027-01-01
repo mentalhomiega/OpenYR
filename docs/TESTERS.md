@@ -196,6 +196,7 @@ Units and structures, as in the original:
 - A click with Shift held sets the rally point of several factories. Chrono Legionnaires warp to it.
 - Rocketeers, Nighthawks, Chrono Legionnaires and Chrono Miners collect the crate they arrive on.
 - Healed soldiers and repaired ships leave through the front.
+- A shot that hits a ship shows its explosion. Only shots into open water splash.
 - The units and structures of a player who surrenders are destroyed at once.
 - Harvested ore fields grow back more slowly.
 - Repairs at enemy depots no longer show on the radar, and income text stays hidden under the shroud.

@@ -20,7 +20,7 @@ These keys go in a weapon's section. They follow the Phobos documentation. [`Can
 | `CanTarget.MaxHealth` | `1.0` | The most health a target may have, as a share of its strength. |
 | `CanTarget.MinHealth` | `0.0` | A target must have more health than this. |
 | `CanTargetVeterancy` | `all` | The ranks a target may have: a list of `rookie`, `veteran`, `elite`, `all` or `none`. |
-| `CanTarget.DriverKilled` | `no` | The weapon is for vehicles whose driver was killed. |
+| `CanTarget.DriverKilled` | `yes` | With `no`, the weapon is not for vehicles whose driver was killed. |
 | `CanTarget.IronCurtained` | `[CombatDamage]` | The weapon can be fired at objects under the Iron Curtain. In `[CombatDamage]`, `CanTarget.IronCurtained` is for human players and `yes` by default, and `CanTargetAI.IronCurtained` is for computer players and `no` by default. |
 
 A vehicle counts as driverless from the time a `KillDriver` warhead or a trigger takes its driver until a soldier gets in.

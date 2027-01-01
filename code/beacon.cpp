@@ -12,6 +12,7 @@
 #include "beacon.h"
 
 #include "_map.h"
+#include "_rules.h"
 #include "cell.h"
 #include "data.h"
 #include "event.h"
@@ -26,6 +27,7 @@
 #include "voc.h"
 #include "vox.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -55,6 +57,7 @@ BeaconClass::BeaconClass(int house, int slot, Coord const & where) :
 	Where(where),
 	House(house),
 	Slot(slot),
+	Order(0),
 	IsSelected(false)
 {
 	std::memset(Text, 0, sizeof(Text));
@@ -79,7 +82,7 @@ BeaconManagerClass::~BeaconManagerClass(void)
 
 bool BeaconManagerClass::Is_Available(void) const
 {
-	return(Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH);
+	return((Session.Type != GAME_NORMAL && Session.Type != GAME_SKIRMISH) || Rule->PhobosGeneral.IsBeaconInSinglePlayer);
 }
 
 
@@ -108,7 +111,12 @@ bool BeaconManagerClass::Has_Free_Slot(int house) const
 int BeaconManagerClass::Place(int house, xCoord const & where)
 {
 	if (!Has_Free_Slot(house)) {
-		return(-1);
+		// The house's oldest beacon makes room with AutoRemoveEarliestBeacon (Phobos).
+		BeaconClass const * const earliest = May_Place(house) ? Earliest(house) : NULL;
+		if (earliest == NULL) {
+			return(-1);
+		}
+		Remove(house, earliest->Slot);
 	}
 
 	int slot = 0;
@@ -118,6 +126,11 @@ int BeaconManagerClass::Place(int house, xCoord const & where)
 
 	Coord coord(where.X, where.Y, 0);
 	Slots[house][slot] = new BeaconClass(house, slot, Ground_Coord(coord));
+	for (BeaconClass const * other : Slots[house]) {
+		if (other != NULL && other != Slots[house][slot]) {
+			Slots[house][slot]->Order = std::max(Slots[house][slot]->Order, other->Order + 1);
+		}
+	}
 	Announce(house, *Slots[house][slot]);
 	return(slot);
 }
@@ -164,6 +177,25 @@ BeaconClass * BeaconManagerClass::Get(int house, int slot) const
 		return(NULL);
 	}
 	return(Slots[house][slot]);
+}
+
+
+BeaconClass * BeaconManagerClass::Earliest(int house) const
+{
+	BeaconClass * earliest = NULL;
+	for (int slot = 0; slot < BEACONS_PER_HOUSE; slot++) {
+		BeaconClass * const beacon = Get(house, slot);
+		if (beacon != NULL && (earliest == NULL || beacon->Order < earliest->Order)) {
+			earliest = beacon;
+		}
+	}
+	return(earliest);
+}
+
+
+bool BeaconManagerClass::May_Place(int house) const
+{
+	return(Has_Free_Slot(house) || (Rule->PhobosGeneral.IsEarliestBeaconRemoved && Earliest(house) != NULL));
 }
 
 

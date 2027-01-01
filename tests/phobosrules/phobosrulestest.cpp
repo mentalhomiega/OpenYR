@@ -11,10 +11,12 @@
 //
 // Needs no game data.
 
+#include "phobosbanner.h"
 #include "phobosrules.h"
 
 #include <climits>
 #include <cstdio>
+#include <string>
 #include <vector>
 
 namespace {
@@ -50,6 +52,46 @@ void Test_Burst_Delay(void)
 
 	int const zero[] = {0};
 	Check(PhobosRules::Burst_Delay(zero, 1, 1) == 0, "a delay of 0 is kept");
+}
+
+
+// The frames in which a banner of that Duration and Delay is on the screen, one letter a frame.
+std::string Banner_Frames(int duration, int delay, int frames, PhobosBanner & banner)
+{
+	PhobosBannerType type;
+	type.Duration = duration;
+	type.Delay = delay;
+	type.IsShapeRestarted = banner.ID != 0;
+	banner.Duration = duration;
+	banner.Delay = delay;
+	std::string shown;
+	for (int frame = 0; frame < frames; frame++) {
+		banner.Advance(type);
+		shown += banner.IsShown ? '#' : '.';
+	}
+	return(shown);
+}
+
+
+void Test_Banners(void)
+{
+	PhobosBanner banner;
+	Check(Banner_Frames(-1, -1, 6, banner) == "######" && banner.ShapeFrame == 5, "a banner without a duration stays");
+	banner = PhobosBanner();
+	Check(Banner_Frames(3, -1, 6, banner) == "###...", "a banner without a delay goes for good");
+	banner = PhobosBanner();
+	Check(Banner_Frames(2, 3, 10, banner) == "##...###..", "a banner comes back after its delay");
+	Check(banner.ShapeFrame == 5, "the shape goes on where it stopped");
+	banner = PhobosBanner();
+	banner.ID = 1;
+	Banner_Frames(2, 3, 6, banner);
+	Check(banner.ShapeFrame == 0, "SHP.RefreshAfterDelay starts the shape again");
+
+	Check(PhobosBannerType::Start_Of(50, 800, 100, PhobosBannerType::ANCHOR_CENTER, true) == 350, "a banner stands on its middle");
+	Check(PhobosBannerType::Start_Of(50, 800, 100, PhobosBannerType::ANCHOR_END, true) == 300, "a banner stands on its right side");
+	Check(PhobosBannerType::Start_Of(100, 800, 100, PhobosBannerType::ANCHOR_START, true) == 700, "ClampToScreen keeps a banner in view");
+	Check(PhobosBannerType::Start_Of(100, 800, 100, PhobosBannerType::ANCHOR_START, false) == 800, "without ClampToScreen a banner may stand outside");
+	Check(PhobosBannerType::Start_Of(0, 80, 100, PhobosBannerType::ANCHOR_START, true) == 0, "a banner wider than the view starts at its edge");
 }
 
 
@@ -562,6 +604,87 @@ void Test_Attached_Effect_Rules(void)
 	Check(Effect_Weapon_Range(256, {}, -3.0) == 0, "the range never drops below 0");
 }
 
+
+void Test_Ammo_Limits(void)
+{
+	using namespace PhobosRules;
+	Check(Ammo_In_Limits(3, -1, -1), "no limit holds nothing back");
+	Check(Ammo_In_Limits(0, -1, 0) && !Ammo_In_Limits(1, -1, 0), "the most ammunition for a change");
+	Check(Ammo_In_Limits(5, 5, -1) && !Ammo_In_Limits(4, 5, -1), "the least ammunition for a change");
+	Check(Ammo_In_Limits(3, 2, 4) && !Ammo_In_Limits(1, 2, 4) && !Ammo_In_Limits(5, 2, 4), "ammunition between two limits");
+}
+
+
+void Test_Turn_Between(void)
+{
+	using namespace PhobosRules;
+	Check(Turn_Between(0x4000, 0x4000) == 0, "no turn");
+	Check(Turn_Between(0x1000, 0xF000) == 0x2000 && Turn_Between(0xF000, 0x1000) == 0x2000, "the shorter way around past north");
+	Check(Turn_Between(0x8000, 0) == 0x8000, "half a turn is the most");
+	Check(Turn_Between(-0x4000, 0x4000) == 0x8000, "a direction below zero");
+}
+
+
+void Test_Burst_Part_Delay(void)
+{
+	using namespace PhobosRules;
+	Check(Burst_Part_Delay(2, 4, 100, 1.0) == 50, "half a burst takes half of the delay");
+	Check(Burst_Part_Delay(1, 3, 100, 1.0) == 33, "the part is rounded down");
+	Check(Burst_Part_Delay(1, 2, 100, 0.5) == 25, "a faster firer waits less");
+}
+
+
+void Test_Eaten_Ore(void)
+{
+	using namespace PhobosRules;
+	Check(Eaten_Ore_Value(12, 25, 1.0, 0, 0.25) == 300, "twelve units of ore at their price");
+	Check(Eaten_Ore_Value(5, 25, 1.5, 0, 0.25) == 188, "a multiplier rounds to the nearest credit");
+	Check(Eaten_Ore_Value(12, 25, 1.0, 2, 0.25) == 450, "two purifiers add half");
+	Check(Eaten_Ore_Value(0, 25, 1.0, 2, 0.25) == 0, "no ore is worth nothing");
+}
+
+
+void Test_Build_Group(void)
+{
+	using namespace PhobosRules;
+	BuildGroupMember const shared[] = {{2, 0, true}, {1, 0, false}};
+	int const four[] = {4};
+	int const three[] = {3};
+	Check(!Build_Group(shared, four, 1, false, false).IsReached, "three of four leave room for one");
+	Check(Build_Group(shared, three, 1, false, false).IsReached, "the members count together");
+	Check(Build_Group(shared, three, 1, false, false).Removed == 0, "an empty queue loses nothing");
+	Check(Build_Group(shared, four, 2, false, false).IsReached, "a type that counts twice needs room for two");
+
+	BuildGroupMember const ordered[] = {{2, 2, true}, {1, 0, false}};
+	Check(Build_Group(ordered, four, 1, false, false).Removed == 1, "the orders above the limit leave the queue");
+
+	BuildGroupMember const other[] = {{1, 2, false}};
+	Check(Build_Group(other, three, 1, false, false).IsReached, "orders count toward the limit");
+	Check(Build_Group(other, three, 1, false, false).Removed == 0, "orders of another type do not stop the queue");
+	Check(Build_Group(other, three, 1, false, true).Removed == -1, "orders of another type stop the queue when the key says so");
+
+	BuildGroupMember const each[] = {{4, 0, false}, {0, 0, false}};
+	int const limits[] = {4, 1};
+	Check(!Build_Group(each, limits, 1, false, false).IsReached, "one member at its limit is not enough");
+	Check(Build_Group(each, limits, 1, true, false).IsReached, "one member at its limit is enough when any may match");
+
+	std::vector<int> raised = {2, 5};
+	Raise_Build_Limits(raised, 3, 2, 2, 7);
+	Check(raised[0] == 6 && raised[1] == 7, "extra types raise the limits up to the maximum");
+}
+
+
+void Test_Either_Of(void)
+{
+	using namespace PhobosRules;
+	int first = 1;
+	int second = 2;
+	int * const none = nullptr;
+	Check(Either_Of(&first, &second, true) == &first && Either_Of(&first, &second, false) == &second, "the wanted one of two");
+	Check(Either_Of(none, &second, true) == &second && Either_Of(&first, none, false) == &first, "the other one when the wanted one is missing");
+	Check(Either_Of(none, none, true) == nullptr, "neither exists");
+}
+
 }
 
 
@@ -594,7 +717,14 @@ void Test_Keyframes(void)
 
 int main(void)
 {
+	Test_Ammo_Limits();
+	Test_Either_Of();
+	Test_Burst_Part_Delay();
+	Test_Build_Group();
+	Test_Eaten_Ore();
+	Test_Turn_Between();
 	Test_Burst_Delay();
+	Test_Banners();
 	Test_Affected_Lists();
 	Test_Target_Filters();
 	Test_Set_Or();

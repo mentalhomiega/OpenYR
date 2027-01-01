@@ -235,6 +235,7 @@ fixed-point class.
 |---|---|---|
 | `Technos`, `Objects` | `globals.h` | The global lists of every techno and every object. The count can change while you loop, so re-read it each pass. |
 | `Beacons.For_Each_Visible(fn)` | `beacon.h` | Calls `fn(house, beacon)` for each beacon the local player can see, in house and slot order. |
+| `ScenarioClass::For_Each_Variable(is_global, fn)` | `scenario.h` | Calls `fn` for each local or global variable of the mission. |
 | `CargoClass::For_Each_Attached(body)` | `cargo.h` | Calls `body(object)` for each passenger. The next link is read after `body` returns, so it may change that object. |
 | `RadarTrackingClass::For_Each_Pixel(visit)` | `radar.h` | Visits each occupied radar pixel once, with the object drawn on it. |
 | `Detach_This_From_All(target, all)` | `tracker.h` | Removes every reference to `target` before it dies. Pass `all` false for a cloaking object that stays in the game. |
@@ -305,6 +306,8 @@ a default and returns it when the section or entry is missing.
 | `Get_Lepton`, `Get_Angle`, `Get_Cell`, `Get_RGBClass`, `Get_IntList`, `Get_Vector`, `Get_Offset` | Typed reads. `Get_Lepton` converts cells to leptons and `Get_Angle` converts degrees to 0 to 255. |
 | `Is_Present(section, entry)`, `Section_Present` | Test for a key or section without reading it. |
 | `Entry_Names_With_Prefix(section, prefix)` | The names of the section's keys that start with the prefix, with the prefix taken off, in file order and matched with case as lookups are. Lets a reader of a family of keys, such as `Versus.<armor>`, ask only for the members a section names. |
+| `Locomotor_By_Name(ini, section, fallback)` | `phobosgeneral.h`. The locomotor that `Locomotor` names with a word such as `Drive` (Phobos), or the fallback for other text. |
+| `Overlay_Index_From_Word(value, type_count)` | `overlaylayer.h`. The overlay of a two-byte map cell, or -1 for none and for a number past the list. |
 | `TGet_TypeList(ini, section, entry, default, size)` | `findmake.h`. Reads a list of type names into a `TypeList`. |
 | `UI_User_Ini_Load(ini, name)`, `UI_User_Ini_Save(ini, name)`, `UI_User_Ini_Tell_Unsaved(name)` | `ui/uiuserini.h` | Read and write a small INI file of the player's own in the user folder; the save replaces the file in one piece. A file that is no INI file is kept as `<name>.damaged`. `UI_User_Ini_Tell_Unsaved` tells the player that a save failed. The settings, the map favourites and the lobby presets use them. |
 | `UI_Settings_Save()` | `ui/uisettings.h` | Writes the settings file and tells the player when that failed, for a menu that closes. `Options.Save_Settings()` returns whether it was written. |
@@ -326,6 +329,9 @@ a default and returns it when the section or entry is missing.
 | `Palette_Scheme_Drawer(name, house, red, green, blue)` | `custompalette.h` | The drawer of a palette file in a house's colours at a light level, kept and shared between the objects that use it. |
 | `RGBClass`, `HSVClass` | `rgb.h`, `hsv.h` | Colours that convert to each other with a cast. `RGBClass::Lerp(a, b, t)` interpolates and clamps. |
 | `Fetch_Scheme_By_Name(name)` | `scheme.h` | A `ColorScheme` by name. `Fetch_Scheme_Index_By_Name` gives its index. |
+| `PhobosGeneralKeys::Scheme_Index(name, is_shaded, fallback)` | `phobosgeneral.h` | The scheme that a Phobos key names, with the brightness steps of a unit or flat, or the fallback. |
+| `ObjectTypeClass::Picture_Name()` | `objtype.h` | The file name a type draws from: its art `Image` where `ArtImageSwap` allows it. |
+| `Insignia_Picture(own, states, rank, passengers, weapon)` | `phobosinsignia.h` | The file and frame of the insignia for a rank and the object's passengers and weapon. |
 | `House_Display_Scheme(house)`, `House_Display_RGB(house)` | `playerdisplay.h` | The scheme and radar colour to draw a house with in the current view, including the colour-blind-safe view. Do not read the house colour directly for display. |
 | `Player_Color_Pack`, `Player_Color_Unpack`, `Player_Color_Parse`, `Player_Color_Preview` | `playercolor.h` | Custom player colours as a packed value. |
 | `Player_Color_Distance`, `Player_Color_Too_Close` | `playercolor.h` | How far apart two colours look, taking the smallest over normal, protanopic and deuteranopic vision. |
@@ -488,6 +494,7 @@ a default and returns it when the section or entry is missing.
 
 | Helper | Header | Use |
 |---|---|---|
+| `AudioEngine.Has_Sample(name)` | `audio/audioengine.h` | Whether a sample is in the archives or a loose file, without loading it. |
 | `Sound_Effect(voc, volume, pan, handle, group)` | `voc.h` | A sound with no place in the world. With a handle, a live sound of the same type is re-aimed. |
 | `Sound_Effect(voc, coord, handle, group)` | `voc.h` | A sound at a map position, attenuated and panned by the view. |
 | `Unit_Voice_Effect(voc)` | `voc.h` | A unit voice response; it follows the unit-voices volume option. |
@@ -525,6 +532,7 @@ a default and returns it when the section or entry is missing.
 | `Debug_Ai_Stopped(house, attacking)` | `debugmode.h` | Whether the debug console has stopped a computer house from starting production or attacks; the AI code asks it before doing either. |
 | `Debug_List_Entries(tab, search)`, `Debug_List_Draw(...)`, `Debug_List_Pick(...)` | `debuglists.cpp` | What the debug console's list tabs show, how each cameo is drawn on its sheet and what a click does. |
 | `HouseClass::Add_Auxiliary_Power(amount)` | `house.h` | Adds to (or, negative, drains) a house's permanent power and asks for a power recount; the trigger action and the script line of Ares's Auxiliary Power both use it. |
+| `HouseClass::Ore_Purifiers()` | `house.h` | The number of ore purifiers that raise what this house earns from ore, with the virtual ones of a computer house left out. |
 | `InfantryClass::Can_Take_Vehicle(vehicle)` | `infantry.h` | Whether a vehicle thief or a CanDrive soldier may go and take that enemy vehicle over. |
 | `Spawn_Named_Anim(name, coord, ...)`, `Spawn_Wake(where)` | `anim.h` | Create an animation by name, or a wake. |
 | `Attach_Control_Ring(techno, type)` | `capture.h` | Attaches the mind control ring animation. |
