@@ -475,7 +475,6 @@ Not finished:
 
 Mental Omega:
 
-- Soviet 23: Fatal Impact [SFATAL] is not confirmed winnable.
 - Our test scripts win the missions of Foehn Rising with units that cannot be destroyed. We have not
   played them all by hand.
 - Online matches with a Foehn player went out of sync in Beta 37. We fixed the causes we found, but
