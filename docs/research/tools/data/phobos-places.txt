@@ -69,5 +69,32 @@ $Inherits	code/ini.cpp	"$Inherits"
 -FullCrashDump	code/except.cpp	"-FullCrashDump"
 Additional sync logging	code/syncrec.cpp	"Destination"
 Blowfish dependency removed	code/blowfish.cpp	BlowfishEngine::
-Bolt.Arcs (LaserTrailType (new))	unfinished	-
+Bolt.Arcs (LaserTrailType (new))	code/lasertrail.cpp	"Bolt.Arcs"
 Saved games filtering	code/saveload.cpp	if (!info.Is_Readable_Revision()) {
+<Sequence>Rate	code/phobosinfantry.cpp	"", "Rate", "Normalized"
+<Sequence>Normalized	code/phobosinfantry.cpp	"", "Rate", "Normalized"
+Sequence.<Sequence>.DefaultNormalized	code/phobostechno.cpp	"Sequence.", ".DefaultRate", ".DefaultNormalized"
+Sequence.<Sequence>.DefaultRate	code/phobostechno.cpp	"Sequence.", ".DefaultRate", ".DefaultNormalized"
+Sequence.<x>.DefaultNormalized	code/phobostechno.cpp	"Sequence.", ".DefaultRate", ".DefaultNormalized"
+Sequence.<x>.DefaultRate	code/phobostechno.cpp	"Sequence.", ".DefaultRate", ".DefaultNormalized"
+Bolt.Color<x>	code/weapon.cpp	"Bolt.Color3"
+Bolt.Disable<x>	code/weaponkeys.cpp	Bolt.Disable
+Insignia.Passengers<n>	code/phobosinsignia.cpp	".Passengers" + std::to_string(index)
+Insignia.Weapon<n>	code/phobosinsignia.cpp	".Weapon" + std::to_string(index + 1)
+InsigniaFrame.Passengers<n>	code/phobosinsignia.cpp	".Passengers" + std::to_string(index)
+InsigniaFrame.Weapon<n>	code/phobosinsignia.cpp	".Weapon" + std::to_string(index + 1)
+InsigniaFrames.Passengers<n>	code/phobosinsignia.cpp	".Passengers" + std::to_string(index)
+InsigniaFrames.Weapon<n>	code/phobosinsignia.cpp	".Weapon" + std::to_string(index + 1)
+InsigniaType.Passengers<x>	code/phobosinsignia.cpp	".Passengers" + std::to_string(index)
+InsigniaType.Weapon<x>	code/phobosinsignia.cpp	".Weapon" + std::to_string(index + 1)
+FLHKEY.BurstN	code/techtype.cpp	FLH.Burst%d
+DisplayIncome.Houses	code/builtype.cpp	DisplayIncome.Read(ini, Name(), "DisplayIncome")
+DisplayIncome.Offset	code/builtype.cpp	DisplayIncome.Read(ini, Name(), "DisplayIncome")
+DrainMoneyDisplay.Houses	code/techtype.cpp	DrainMoneyDisplay.Read(ini, Name(), "DrainMoneyDisplay")
+DrainMoneyDisplay.Offset	code/techtype.cpp	DrainMoneyDisplay.Read(ini, Name(), "DrainMoneyDisplay")
+LaunchSW.DisplayMoney.Houses	code/warhead.cpp	LaunchSWDisplayMoney.Read(
+LaunchSW.DisplayMoney.Offset	code/warhead.cpp	LaunchSWDisplayMoney.Read(
+TransactMoney.Display.Houses	code/warhead.cpp	TransactMoneyDisplay.Read(
+TransactMoney.Display.Offset	code/warhead.cpp	TransactMoneyDisplay.Read(
+ExtraBarrelOffsetX	code/phobosdraw.cpp	"ExtraBarrelOffset%d"
+ExtraTurretOffsetX	code/phobosdraw.cpp	"ExtraTurretOffset%d"
