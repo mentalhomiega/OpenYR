@@ -180,6 +180,10 @@
 #include "mpmode.h"
 #include "overtype.h"
 #include "phobosrules.h"
+#include "phobosbuilding.h"
+#include "phobosbuildlimit.h"
+#include "phobostechno.h"
+#include "phobosupkeep.h"
 #include "playerdisplay.h"
 #include "productionrules.h"
 #include "quarry.h"
@@ -1378,6 +1382,11 @@ static int Build_Limit_Result(HouseClass const & house, ObjectTypeClass const * 
 
 		case RTTI_BUILDINGTYPE: {
 			BuildingTypeClass const * btype = (BuildingTypeClass const *)type;
+			// A group limit also takes an upgrade off the sidebar (Phobos).
+			if (PhobosTechnoKeys::BuildGroupsExist && (!btype->PowersUpBuilding.empty() || btype->PhobosKeys.UpgradedBuildings.Count() > 0)
+				&& Build_Group_Result(house, *btype, false).IsReached && !(include_in_progress && house.Factory_Producing_This(type) != NULL)) {
+				return(-1);
+			}
 			if (btype->BuildLimit <= 0) {
 				return(house.PBQuantity.Value(type->Fetch_Heap_ID()) < abs(btype->BuildLimit));
 			}
@@ -1596,12 +1605,15 @@ void HouseClass::AI(void)
 		Recalc_Power_Drain();
 		RecalcRadar = true;
 	}
-	// Jammers move, so a world with some is checked again every second (Ares RadarJamRadius).
-	if (TechnoTypeClass::RadarJammersExist && (Frame % TICKS_PER_SECOND) == 0) {
+	// Jammers move, so a world with some is checked again every second, or as often as RadarJamDelay says (Ares RadarJamRadius).
+	if (TechnoTypeClass::RadarJammersExist && (Frame % Radar_Jam_Interval()) == 0) {
 		RecalcRadar = true;
 	}
 	if (RecalcRadar) {
 		Recalc_Radar_Availability();
+	}
+	if (PhobosTechnoKeys::BuildGroupsExist && Is_Human_Player()) {
+		Build_Group_AI(*this);
 	}
 
 	if ((Frame % 100) == 0) {
@@ -3733,6 +3745,15 @@ bool HouseClass::Place_Object(RTTIType type, int id, Cell const & cell)
 		if (placed) {
 			Just_Built(tech);
 
+			VocType const voice = tech->TClass->TechnoKeys->CreatedVoice;
+			if (voice != VOC_NONE && this == PlayerPtr) {
+				if (Rule->TechnoKeys->IsCreatedVoiceGlobal) {
+					tech->Queue_Voice(voice);
+				} else {
+					Sound_Effect(voice, tech->PositionCoord);
+				}
+			}
+
 			BuildingClass const * source = tech->Who_Can_Build_Me(false, true);
 			if (source != NULL && source->Class->CreateUnitSound != VOC_NONE) {
 				Sound_Effect(source->Class->CreateUnitSound, tech->PositionCoord);
@@ -5046,7 +5067,7 @@ void HouseClass::Recalc_Center(BuildingClass const * left_out)
 	}
 
 	auto const counts = [this, left_out](BuildingClass const * b) {
-		return(b != NULL && b != left_out && !b->IsInLimbo && b->House == this && b->Strength > 0);
+		return(b != NULL && b != left_out && !b->IsInLimbo && b->House == this && b->Strength > 0 && !b->Class->TechnoKeys->IsIgnoredForBaseCenter);
 	};
 
 	/*
@@ -12783,6 +12804,8 @@ bool HouseClass::Team_Breaks_Build_Limit(TeamTypeClass const & team) const
 bool HouseClass::Is_Build_Limited(TechnoTypeClass const * type) const
 {
 	if (type == NULL) {
+		return(true);
+	} else if (PhobosTechnoKeys::BuildGroupsExist && Build_Group_Result(*this, *type).IsReached) {
 		return(true);
 	} else {
 		int queued = 0;

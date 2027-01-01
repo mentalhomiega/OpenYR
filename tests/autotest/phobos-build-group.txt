@@ -1,0 +1,37 @@
+; The shared build limits of Phobos (BuildLimitGroup) in phobos-build-group.ini.
+; Expected:
+;   The third order of MTNK (frame 54) is rejected, since MTNK and FV share a limit of two. With the barracks and the FV gone, the order
+;   of frame 580 is taken.
+;   The fifth GI (frame 814) and the engineer (frames 815 and 1102) are rejected, and "build group of E1 takes an order out of the queue"
+;   comes once for each GI that is placed while four are ordered. Without the keys no order is rejected.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-build-group.txt -Seconds 90 -Uncapped -StopAfterSteps -Filter "build group|AUTOTEST +(produce|owns|where|limit)|AUTOTEST own |rejected|Exception"
+0 rules phobos-build-group.ini
+30 reveal
+40 own GACNST 46 30
+41 own GAPOWR 60 30
+42 own GAPOWR 60 34
+43 own GAREFN 54 42
+44 own GAWEAP 64 36
+50 produce MTNK
+52 produce MTNK
+54 produce MTNK
+300 where MTNK
+310 produce FV
+500 where FV
+510 own GAPILE 54 52
+540 produce MTNK
+560 kill FV 1
+580 produce MTNK
+800 where MTNK
+810 produce E1
+811 produce E1
+812 produce E1
+813 produce E1
+814 produce E1
+815 produce ENGINEER
+816 own E1 43 20
+817 own E1 41 20
+1100 where E1
+1102 produce ENGINEER
+1200 where ENGINEER
+1210 quit

@@ -145,6 +145,7 @@
 #include "jumpjet.h"
 #include "phobosrules.h"
 #include "phobostechno.h"
+#include "phobosupkeep.h"
 #include "unit.h"
 #include "walk.h"
 #include "unittype.h"
@@ -4439,8 +4440,7 @@ void FootClass::Sell_Back(int control)
 {
 	if (control != 0) {
 		if (House->Is_Player_Control()) {
-			Speak(VOX_UNIT_SOLD);
-			Sound_Effect(Rule->SellSound);
+			Announce_Sold_Foot(*this);
 		}
 		int const refund = Refund_Amount();
 		House->Refund_Money(refund);

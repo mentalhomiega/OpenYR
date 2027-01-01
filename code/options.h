@@ -277,6 +277,9 @@ class OptionsClass {
 		// Does a drag selection leave out LowSelectionPriority objects when it also caught others? (Phobos PrioritySelectionFiltering)
 		bool PrioritySelectionFiltering;
 
+		// Does a deploy order follow LowDeployPriority and HighDeployPriority? (Phobos PriorityDeployFiltering)
+		bool PriorityDeployFiltering;
+
 		// Does a selection box, or Select View, that caught a combat unit leave out the unarmed ones, such as ore miners and engineers?
 		bool CombatSelectionFirst;
 

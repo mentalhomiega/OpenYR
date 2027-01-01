@@ -167,6 +167,7 @@
 #include "phobosobject.h"
 #include "phobostarget.h"
 #include "phobostechno.h"
+#include "phobosupkeep.h"
 #include "psystype.h"
 #include "playerdisplay.h"
 #include "queue.h"
@@ -6684,7 +6685,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 				bool const strange = Class->UndeploysInto != NULL && Class->Width() == 1 && Class->Height() == 1;
 				if (House->Is_Player_Control() && !strange) {
 					if (!undeploys) {
-						Sound_Effect(Rule->SellSound, PositionCoord);
+						Sound_Effect(Class->TechnoKeys->SellSound != VOC_NONE ? Class->TechnoKeys->SellSound : Rule->SellSound, PositionCoord);
 					}
 					Sound_Effect(Class->PackupSound, PositionCoord);
 				}
@@ -6706,7 +6707,11 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 			if (IsReadyToCommence) {
 				House->IsRecalcNeeded = true;
 				Assign_Target(NULL);
-				if (IsOwnedByPlayer && Class->UndeploysInto == NULL) Speak(VOX_STRUCTURE_SOLD);
+				if (IsOwnedByPlayer && !Class->TechnoKeys->EvaSold.empty()) {
+					if (Class->UndeploysInto == NULL || ArchiveTarget == NULL) Speak_Eva(Class->TechnoKeys->EvaSold.c_str());
+				} else if (IsOwnedByPlayer && Class->UndeploysInto == NULL) {
+					Speak(VOX_STRUCTURE_SOLD);
+				}
 
 				/*
 				**	Construction yards that deconstruct, really just revert back
@@ -14404,7 +14409,7 @@ void BuildingClass::Custom_Spy_Effect(HouseClass * house, bool victim, bool spy)
 
 
 /// <summary>
-/// Tells whether an object with RadarJamRadius (Ares) that is not allied with this structure's owner is close enough to jam it. A jammed
+/// Tells whether an object with RadarJamRadius (Ares), an enemy unless RadarJamHouses says otherwise, is close enough to jam it. A jammed
 /// radar or spy satellite structure stays on but gives its owner no radar or map.
 /// </summary>
 bool BuildingClass::Is_Radar_Jammed(void) const
@@ -14415,7 +14420,7 @@ bool BuildingClass::Is_Radar_Jammed(void) const
 	Coord const where = Center_Coord();
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass const * const jammer = Technos[index];
-		if (jammer->TClass->RadarJamRadius > 0 && jammer->IsActive && !jammer->IsInLimbo && !jammer->House->Is_Ally(House)
+		if (jammer->TClass->RadarJamRadius > 0 && jammer->IsActive && !jammer->IsInLimbo && Jams_Radar(*jammer, *this)
 			&& (jammer->Center_Coord() - where).Gamemd_Length() <= jammer->TClass->RadarJamRadius * CELL_LEPTON_W) {
 			return(true);
 		}

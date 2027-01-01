@@ -12,6 +12,7 @@
 
 #include <climits>
 #include <optional>
+#include <string>
 #include <vector>
 
 #include "_rtti.h"
@@ -23,6 +24,7 @@
 class AircraftClass;
 class AircraftTypeClass;
 class AnimTypeClass;
+class BuildingTypeClass;
 class CCINIClass;
 class CRCEngine;
 class Coord;
@@ -182,6 +184,53 @@ struct PhobosTechnoKeys
 	ParticleSystemTypeClass const * OverloadSparks = nullptr;
 	std::optional<int> OverloadSparkCount;
 
+	// Promote, Cloak and Decloak: the animations of a promotion and of a change of cloak, one of each list at random.
+	TypeList<AnimTypeClass const *> VeteranAnims;
+	TypeList<AnimTypeClass const *> EliteAnims;
+	TypeList<AnimTypeClass const *> CloakAnims;
+	TypeList<AnimTypeClass const *> DecloakAnims;
+	std::optional<bool> CloakKicksParasite;
+
+	// EVA.Sold, SellSound and VoiceCreated. An empty line and VOC_NONE leave the rules' own.
+	std::string EvaSold;
+	VocType SellSound = VOC_NONE;
+	VocType CreatedVoice = VOC_NONE;
+
+	// SelfHealGainType: the structures that mend the object. Otherwise infantry and organic vehicles are mended by those for
+	// infantry, other vehicles by those for vehicles, and nothing else is.
+	enum HealingType {HEALING_BY_KIND, HEALING_NONE, HEALING_INFANTRY, HEALING_UNITS};
+	HealingType Healing = HEALING_BY_KIND;
+
+	// RadarJam: whose radars the object jams, as PhobosRules::AffectedHouse flags, which types and which not.
+	std::optional<unsigned> RadarJamHouses;
+	std::optional<int> RadarJamDelay;
+	TypeList<BuildingTypeClass const *> RadarJamTypes;
+	TypeList<BuildingTypeClass const *> RadarJamSpares;
+
+	// BuildLimitGroup: the types that share a limit for this type, the limit of their sum or of each, and what one of this
+	// type counts. The extra types raise the limits.
+	TypeList<TechnoTypeClass const *> BuildGroupTypes;
+	std::vector<int> BuildGroupLimits;
+	int BuildGroupFactor = 1;
+	std::optional<bool> IsBuildGroupAnyMatch;
+	std::optional<bool> IsBuildGroupQueueMatch;
+	TypeList<TechnoTypeClass const *> BuildGroupExtraTypes;
+	std::vector<int> BuildGroupExtraLimits;
+	std::vector<int> BuildGroupExtraCounts;
+	int BuildGroupExtraMaximum = 0;
+	// Whether any type of the rules has such a group.
+	static bool BuildGroupsExist;
+
+	bool IsIgnoredForBaseCenter = false;
+	// DropCrate: the powerup (CrateType) of the crate that a destroyed object leaves, or -1.
+	int DropCrate = -1;
+	std::optional<bool> MovesLikeDisguise;
+
+	// The deploy order for a selection of several objects.
+	bool IsLowDeployPriority = false;
+	bool IsHighDeployPriority = false;
+	TypeList<TechnoTypeClass const *> DeployForbidTypes;
+
 	template<class KEYS, class VISITOR>
 	static void Visit(KEYS & keys, VISITOR && visit);
 };
@@ -248,6 +297,34 @@ struct PhobosTechnoGlobals
 	int OverloadSparkCount = 5;
 	// BerzerkTargeting: the houses a berserk object can fire at, as PhobosRules::AffectedHouse flags.
 	unsigned BerserkTargetHouses = PhobosRules::HOUSE_ALL;
+
+	TypeList<AnimTypeClass const *> VeteranAnims;
+	TypeList<AnimTypeClass const *> EliteAnims;
+	TypeList<AnimTypeClass const *> CloakAnims;
+	TypeList<AnimTypeClass const *> DecloakAnims;
+	std::optional<bool> IsCloakKickingParasite;
+	// IsVoiceCreatedGlobal: VoiceCreated takes the place of the announcer's line.
+	bool IsCreatedVoiceGlobal = false;
+	unsigned RadarJamHouses = PhobosRules::HOUSE_ENEMIES;
+	std::optional<int> RadarJamDelay;
+	bool IsMovingLikeDisguise = false;
+
+	bool IsBuildGroupAnyMatch = false;
+	bool IsBuildGroupQueueMatch = false;
+
+	// The caps of the healing points of InfantryGainSelfHeal and UnitsGainSelfHeal, and the houses that share in them.
+	std::optional<int> InfantryHealingCap;
+	std::optional<int> UnitHealingCap;
+	bool IsPassiveHouseHealing = true;
+	bool IsHealingFromPlayerControl = false;
+	bool IsHealingFromAllies = false;
+	// The frames of pips.shp for the structures for infantry and for vehicles, and where they are drawn.
+	TPoint2D<int> InfantryHealingPips = TPoint2D<int>(13, 20);
+	TPoint2D<int> UnitHealingPips = TPoint2D<int>(13, 20);
+	TPoint2D<int> BuildingHealingPips = TPoint2D<int>(13, 20);
+	std::optional<TPoint2D<int>> InfantryHealingOffset;
+	std::optional<TPoint2D<int>> UnitHealingOffset;
+	TPoint2D<int> BuildingHealingOffset = TPoint2D<int>(15, 10);
 
 	template<class KEYS, class VISITOR>
 	static void Visit(KEYS & keys, VISITOR && visit);

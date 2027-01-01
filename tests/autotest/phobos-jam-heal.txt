@@ -1,0 +1,37 @@
+; Radar jammers (RadarJamHouses, Delay, Affect, Ignore) and the structures that mend units (caps, kinds), with the keys of Phobos in
+; phobos-jam-heal.ini.
+; Expected:
+;   Radar: on at frame 42, off about frame 126 (the own IFV jams), on about frame 300, not off for HTNK and APOC, off about frame 474 for
+;   MTNK, which only jams NARADR, and on about frame 600. Without the keys only HTNK jams.
+;   "structures mend" E1 and LTNK by 10, SREF and GAPOWR by 10 and never TTNK. Without the keys no such line comes.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-jam-heal.txt -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST radar|structures mend|AUTOTEST (own|enemy)|Exception"
+0 rules phobos-jam-heal.ini
+30 reveal
+40 own NAPOWR 60 30
+41 own NARADR 64 36
+42 own NAPOWR 60 34
+125 own FV 70 36
+245 kill FV 1
+305 enemy HTNK 70 36
+306 enemy APOC 70 38
+425 enemy MTNK 70 40
+545 kill MTNK
+546 kill HTNK
+547 kill APOC
+600 own CAHOSP 40 26
+601 own CAHOSP 40 34
+602 own CAMACH 40 42
+603 own CAMACH 40 50
+604 own GAPOWR 50 60
+610 own E1 50 20
+611 own LTNK 50 24
+612 own TTNK 50 28
+613 own SREF 50 32
+620 hurtat 50 20 40
+620 hurtat 50 24 40
+620 hurtat 50 28 40
+620 hurtat 50 32 40
+620 hurtat 50 60 40
+705 command CenterBase
+706 select E1
+710 quit

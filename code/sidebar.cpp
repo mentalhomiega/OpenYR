@@ -75,6 +75,7 @@
 #include "always.h"
 #include "cinematic.h"
 
+#include "phobostechno.h"
 #include "sidebar.h"
 #include "sidebargrid.h"
 #include "superbar.h"
@@ -2439,7 +2440,10 @@ bool SidebarClass::StripClass::AI(KeyNumType & input, Point2D const & xy)
 							case RTTI_AIRCRAFT:
 							case RTTI_INFANTRY:
 								OutList.push_back(EventClass(pending->Owner(), EventClass::PLACE, pending->RTTI, pending->Class_Of()->Fetch_Heap_ID(), CELL_NONE));
-								Speak(VOX_UNIT_READY);
+								// With IsVoiceCreatedGlobal (Phobos) the object's own voice takes the place of this line.
+								if (!Rule->TechnoKeys->IsCreatedVoiceGlobal) {
+									Speak(VOX_UNIT_READY);
+								}
 								break;
 
 							case RTTI_BUILDING:

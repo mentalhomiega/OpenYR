@@ -73,6 +73,22 @@ void Read_Types(CCINIClass const & ini, char const * section, char const * entry
 }
 
 
+// A list of types of any kind that the rules have.
+void Read_Any_Types(CCINIClass const & ini, char const * section, char const * entry, TypeList<TechnoTypeClass const *> & list)
+{
+	std::string const value = ini.Get_String(section, entry);
+	if (value.empty()) {
+		return;
+	}
+	list.Clear();
+	for (std::string const & name : Split_List(value, ',', " \t", true)) {
+		if (TechnoTypeClass const * const type = TechnoTypeClass::From_Name(name.c_str())) {
+			list.Add(type);
+		}
+	}
+}
+
+
 // The type a key names, of the same kind as the type that has the key.
 TechnoTypeClass const * Read_Type_Of_Kind(CCINIClass const & ini, char const * section, char const * entry, TechnoTypeClass const * fallback, RTTIType kind)
 {
@@ -101,6 +117,8 @@ struct ChecksumAdder
 	void operator()(TPoint2D<int> const & value) const {CRC(value.X); CRC(value.Y);}
 	void operator()(TPoint3D<int> const & value) const {CRC(value.X); CRC(value.Y); CRC(value.Z);}
 
+	void operator()(std::string const & value) const {CRC((int)value.size());}
+
 	template<class T>
 	void operator()(T * const & type) const {CRC(type != nullptr);}
 
@@ -127,6 +145,9 @@ struct ChecksumAdder
 };
 
 }
+
+
+bool PhobosTechnoKeys::BuildGroupsExist = false;
 
 
 template<class KEYS, class VISITOR>
@@ -207,6 +228,34 @@ void PhobosTechnoKeys::Visit(KEYS & keys, VISITOR && visit)
 	visit(keys.OverloadDeathSound);
 	visit(keys.OverloadSparks);
 	visit(keys.OverloadSparkCount);
+	visit(keys.VeteranAnims);
+	visit(keys.EliteAnims);
+	visit(keys.CloakAnims);
+	visit(keys.DecloakAnims);
+	visit(keys.CloakKicksParasite);
+	visit(keys.EvaSold);
+	visit(keys.SellSound);
+	visit(keys.CreatedVoice);
+	visit(keys.Healing);
+	visit(keys.RadarJamHouses);
+	visit(keys.RadarJamDelay);
+	visit(keys.RadarJamTypes);
+	visit(keys.RadarJamSpares);
+	visit(keys.BuildGroupTypes);
+	visit(keys.BuildGroupLimits);
+	visit(keys.BuildGroupFactor);
+	visit(keys.IsBuildGroupAnyMatch);
+	visit(keys.IsBuildGroupQueueMatch);
+	visit(keys.BuildGroupExtraTypes);
+	visit(keys.BuildGroupExtraLimits);
+	visit(keys.BuildGroupExtraCounts);
+	visit(keys.BuildGroupExtraMaximum);
+	visit(keys.IsIgnoredForBaseCenter);
+	visit(keys.DropCrate);
+	visit(keys.MovesLikeDisguise);
+	visit(keys.IsLowDeployPriority);
+	visit(keys.IsHighDeployPriority);
+	visit(keys.DeployForbidTypes);
 }
 
 
@@ -257,6 +306,28 @@ void PhobosTechnoGlobals::Visit(KEYS & keys, VISITOR && visit)
 	visit(keys.VeteranRange);
 	visit(keys.OverloadSparkCount);
 	visit(keys.BerserkTargetHouses);
+	visit(keys.VeteranAnims);
+	visit(keys.EliteAnims);
+	visit(keys.CloakAnims);
+	visit(keys.DecloakAnims);
+	visit(keys.IsCloakKickingParasite);
+	visit(keys.IsCreatedVoiceGlobal);
+	visit(keys.RadarJamHouses);
+	visit(keys.RadarJamDelay);
+	visit(keys.IsMovingLikeDisguise);
+	visit(keys.IsBuildGroupAnyMatch);
+	visit(keys.IsBuildGroupQueueMatch);
+	visit(keys.InfantryHealingCap);
+	visit(keys.UnitHealingCap);
+	visit(keys.IsPassiveHouseHealing);
+	visit(keys.IsHealingFromPlayerControl);
+	visit(keys.IsHealingFromAllies);
+	visit(keys.InfantryHealingPips);
+	visit(keys.UnitHealingPips);
+	visit(keys.BuildingHealingPips);
+	visit(keys.InfantryHealingOffset);
+	visit(keys.UnitHealingOffset);
+	visit(keys.BuildingHealingOffset);
 }
 
 
@@ -350,12 +421,50 @@ void PhobosTechnoKeys::Read(CCINIClass const & ini, char const * section, RTTITy
 	OverloadDeathSound = ini.Get_VocType(section, "Overload.DeathSound", OverloadDeathSound);
 	OverloadSparks = TGet_Class(ini, section, "Overload.ParticleSys", OverloadSparks);
 	OptionalKeys::Read(ini, section, "Overload.ParticleSysCount", OverloadSparkCount);
+
+	Read_Types(ini, section, "Promote.VeteranAnimation", VeteranAnims);
+	Read_Types(ini, section, "Promote.EliteAnimation", EliteAnims);
+	Read_Types(ini, section, "CloakAnims", CloakAnims);
+	Read_Types(ini, section, "DecloakAnims", DecloakAnims);
+	OptionalKeys::Read(ini, section, "Cloak.KickOutParasite", CloakKicksParasite);
+	EvaSold = ini.Get_String(section, "EVA.Sold", EvaSold.c_str());
+	SellSound = ini.Get_VocType(section, "SellSound", SellSound);
+	CreatedVoice = ini.Get_VocType(section, "VoiceCreated", CreatedVoice);
+
+	static constexpr PhobosRules::FlagName HEALING_TYPES[] = {{"noheal", HEALING_NONE}, {"infantry", HEALING_INFANTRY}, {"units", HEALING_UNITS}};
+	Healing = (HealingType)Get_Phobos_Choice(ini, section, "SelfHealGainType", Healing, HEALING_TYPES);
+
+	if (ini.Is_Present(section, "RadarJamHouses")) {
+		RadarJamHouses = Get_Phobos_Flags(ini, section, "RadarJamHouses", PhobosRules::HOUSE_ENEMIES, PhobosRules::HOUSE_NAMES);
+	}
+	OptionalKeys::Read(ini, section, "RadarJamDelay", RadarJamDelay);
+	Read_Types(ini, section, "RadarJamAffect", RadarJamTypes);
+	Read_Types(ini, section, "RadarJamIgnore", RadarJamSpares);
+	Read_Any_Types(ini, section, "BuildLimitGroup.Types", BuildGroupTypes);
+	BuildGroupLimits = Get_Int_Vector(ini, section, "BuildLimitGroup.Nums", BuildGroupLimits);
+	BuildGroupFactor = ini.Get_Int(section, "BuildLimitGroup.Factor", BuildGroupFactor);
+	OptionalKeys::Read(ini, section, "BuildLimitGroup.ContentIfAnyMatch", IsBuildGroupAnyMatch);
+	OptionalKeys::Read(ini, section, "BuildLimitGroup.NotBuildableIfQueueMatch", IsBuildGroupQueueMatch);
+	Read_Any_Types(ini, section, "BuildLimitGroup.ExtraLimit.Types", BuildGroupExtraTypes);
+	BuildGroupExtraLimits = Get_Int_Vector(ini, section, "BuildLimitGroup.ExtraLimit.Nums", BuildGroupExtraLimits);
+	BuildGroupExtraCounts = Get_Int_Vector(ini, section, "BuildLimitGroup.ExtraLimit.MaxCount", BuildGroupExtraCounts);
+	BuildGroupExtraMaximum = ini.Get_Int(section, "BuildLimitGroup.ExtraLimit.MaxNum", BuildGroupExtraMaximum);
+	BuildGroupsExist = BuildGroupsExist || BuildGroupTypes.Count() > 0;
+	IsIgnoredForBaseCenter = ini.Get_Bool(section, "IgnoreForBaseCenter", IsIgnoredForBaseCenter);
+	if (ini.Is_Present(section, "DropCrate")) {
+		DropCrate = ini.Get_CrateType(section, "DropCrate", CRATE_MONEY);
+	}
+	OptionalKeys::Read(ini, section, "UseDisguiseMovementSpeed", MovesLikeDisguise);
+	IsLowDeployPriority = ini.Get_Bool(section, "LowDeployPriority", IsLowDeployPriority);
+	IsHighDeployPriority = ini.Get_Bool(section, "HighDeployPriority", IsHighDeployPriority);
+	Read_Any_Types(ini, section, "DeployForbidTypes", DeployForbidTypes);
 }
 
 
 void PhobosTechnoKeys::Serialize(SaveStreamClass & stream)
 {
 	Visit(*this, [&stream](auto & value) {stream.Serialize(value);});
+	BuildGroupsExist = BuildGroupsExist || BuildGroupTypes.Count() > 0;
 }
 
 
@@ -426,6 +535,35 @@ void PhobosTechnoGlobals::Read(CCINIClass const & ini)
 	VeteranRange = ini.Get_Double(GENERAL, "VeteranRange", VeteranRange);
 	OverloadSparkCount = ini.Get_Int(COMBAT, "Overload.ParticleSysCount", OverloadSparkCount);
 	BerserkTargetHouses = Get_Phobos_Flags(ini, COMBAT, "BerzerkTargeting", BerserkTargetHouses, PhobosRules::HOUSE_NAMES);
+
+	static char const * const AUDIOVISUAL = "AudioVisual";
+	Read_Types(ini, AUDIOVISUAL, "Promote.VeteranAnimation", VeteranAnims);
+	Read_Types(ini, AUDIOVISUAL, "Promote.EliteAnimation", EliteAnims);
+	Read_Types(ini, AUDIOVISUAL, "CloakAnims", CloakAnims);
+	Read_Types(ini, AUDIOVISUAL, "DecloakAnims", DecloakAnims);
+	OptionalKeys::Read(ini, GENERAL, "Cloak.KickOutParasite", IsCloakKickingParasite);
+	IsCreatedVoiceGlobal = ini.Get_Bool(AUDIOVISUAL, "IsVoiceCreatedGlobal", IsCreatedVoiceGlobal);
+	RadarJamHouses = Get_Phobos_Flags(ini, GENERAL, "RadarJamHouses", RadarJamHouses, PhobosRules::HOUSE_NAMES);
+	OptionalKeys::Read(ini, GENERAL, "RadarJamDelay", RadarJamDelay);
+	IsMovingLikeDisguise = ini.Get_Bool(GENERAL, "UseDisguiseMovementSpeed", IsMovingLikeDisguise);
+
+	IsBuildGroupAnyMatch = ini.Get_Bool(GENERAL, "BuildLimitGroup.ContentIfAnyMatch", IsBuildGroupAnyMatch);
+	IsBuildGroupQueueMatch = ini.Get_Bool(GENERAL, "BuildLimitGroup.NotBuildableIfQueueMatch", IsBuildGroupQueueMatch);
+	OptionalKeys::Read(ini, GENERAL, "InfantryGainSelfHealCap", InfantryHealingCap);
+	OptionalKeys::Read(ini, GENERAL, "UnitsGainSelfHealCap", UnitHealingCap);
+	IsPassiveHouseHealing = ini.Get_Bool(GENERAL, "GainSelfHealAllowMultiplayPassive", IsPassiveHouseHealing);
+	IsHealingFromPlayerControl = ini.Get_Bool(GENERAL, "GainSelfHealFromPlayerControl", IsHealingFromPlayerControl);
+	IsHealingFromAllies = ini.Get_Bool(GENERAL, "GainSelfHealFromAllies", IsHealingFromAllies);
+	InfantryHealingPips = ini.Get_Point(AUDIOVISUAL, "Pips.SelfHeal.Infantry", InfantryHealingPips);
+	UnitHealingPips = ini.Get_Point(AUDIOVISUAL, "Pips.SelfHeal.Units", UnitHealingPips);
+	BuildingHealingPips = ini.Get_Point(AUDIOVISUAL, "Pips.SelfHeal.Buildings", BuildingHealingPips);
+	if (ini.Is_Present(AUDIOVISUAL, "Pips.SelfHeal.Infantry.Offset")) {
+		InfantryHealingOffset = ini.Get_Point(AUDIOVISUAL, "Pips.SelfHeal.Infantry.Offset", TPoint2D<int>(25, -35));
+	}
+	if (ini.Is_Present(AUDIOVISUAL, "Pips.SelfHeal.Units.Offset")) {
+		UnitHealingOffset = ini.Get_Point(AUDIOVISUAL, "Pips.SelfHeal.Units.Offset", TPoint2D<int>(33, -32));
+	}
+	BuildingHealingOffset = ini.Get_Point(AUDIOVISUAL, "Pips.SelfHeal.Buildings.Offset", BuildingHealingOffset);
 }
 
 

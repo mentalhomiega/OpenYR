@@ -139,6 +139,7 @@
 #include "logic.h"
 #include "mixfile.h"
 #include "overtype.h"
+#include "phobostechno.h"
 #include "palette.h"
 #include "planning.h"
 #include "queue.h"
@@ -2717,7 +2718,7 @@ void DisplayClass::Compute_Start_Pos(void)
 	int num = 0;
 	for (int i = 0; i < Technos.Count(); i++) {
 		TechnoClass * tech = Technos[i];
-		if (!tech->IsInLimbo && tech->IsOwnedByPlayer) {
+		if (!tech->IsInLimbo && tech->IsOwnedByPlayer && !tech->TClass->TechnoKeys->IsIgnoredForBaseCenter) {
 			coord += tech->PositionCoord;
 			num++;
 		}

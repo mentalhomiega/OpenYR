@@ -57,6 +57,7 @@
 #include "always.h"
 
 #include "init.h"
+#include "phobosupkeep.h"
 #include "sidebargrid.h"
 #include "superbar.h"
 #include "playerdisplay.h"
@@ -4224,6 +4225,7 @@ class DeployCommandClass : public CommandClass
 					}
 				}
 				bool const mixed = deployed && mobile;
+				DeployFilterClass const filter;
 
 				bool done = false;
 				AllowVoice = true;
@@ -4237,7 +4239,7 @@ class DeployCommandClass : public CommandClass
 							continue;
 						}
 						TechnoClass * tech = dynamic_cast<TechnoClass *>(obj);
-						if (tech == NULL || (tech->Can_Attack_Now() && tech->Can_Deploy_Now())) {
+						if (tech == NULL || (tech->Can_Attack_Now() && tech->Can_Deploy_Now() && !filter.Is_Left_Out(*tech))) {
 							OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::DEPLOY, TargetClass(obj)));
 							done = true;
 							AllowVoice = false;

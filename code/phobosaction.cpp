@@ -290,11 +290,11 @@ void Set_Mission_Timer_Look(PhobosParams const & params)
 
 
 /// <summary>
-/// Has every object that carries the trigger leave the crate of Param3 behind when it is destroyed, or none.
+/// Has every object that carries the trigger leave the crate of Param3 behind when it is destroyed, or none, whatever DropCrate says.
 /// </summary>
 void Configure_Drop_Crate(PhobosParams const & params)
 {
-	int const crate = params.Value == 1 && params.Param3 >= CRATE_FIRST && params.Param3 < CRATE_COUNT ? params.Param3 : -1;
+	int const crate = params.Value == 1 && params.Param3 >= CRATE_FIRST && params.Param3 < CRATE_COUNT ? params.Param3 : -2;
 	For_Each_Tagged(Technos, params.Trigger, [crate](TechnoClass & techno) { techno.DeathCrate = crate; });
 }
 

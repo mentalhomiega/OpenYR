@@ -103,6 +103,8 @@ class TechnoTypeClass : public ObjectTypeClass
 		// that are not allied with its owner.
 		int RadarJamRadius;
 		static bool RadarJammersExist;
+		// The frames between two checks for jammers (Radar_Jam_Interval), or 0 until the types are read.
+		static int RadarJamInterval;
 		// Whether any type has been read with Interceptor=yes; such an object can hold a projectile as its target.
 		static bool InterceptorsExist;
 

@@ -1103,6 +1103,8 @@ void RulesClass::Reset(void)
 	std::fill(std::begin(::Ground), std::end(::Ground), GroundType());
 	std::fill(std::begin(MissionControl), std::end(MissionControl), MissionControlClass());
 	TechnoTypeClass::RadarJammersExist = false;
+	TechnoTypeClass::RadarJamInterval = 0;
+	PhobosTechnoKeys::BuildGroupsExist = false;
 	TechnoTypeClass::InterceptorsExist = false;
 	SuperWeaponTypeClass::BatteryTypesExist = false;
 	PhobosBuildingKeys::EnhancersExist = false;

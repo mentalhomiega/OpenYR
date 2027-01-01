@@ -208,6 +208,7 @@
 #include "phobosobject.h"
 #include "phobosteamtarget.h"
 #include "phobostechno.h"
+#include "phobosupkeep.h"
 #include "phobostarget.h"
 #include "productionrules.h"
 #include "psystype.h"
@@ -4720,6 +4721,7 @@ void TechnoClass::Promotion_AI(void)
 					FlashCount = flash;
 				}
 			}
+			Play_Promotion_Anim(*this, rank == 2);
 			if (rank > CurrentRank) {
 				Convert_On_Promotion(rank);
 			}
@@ -4808,21 +4810,7 @@ void TechnoClass::Self_Heal_AI(void)
 
 	// A house's hospitals mend its infantry and its organic vehicles, and its machine shops its
 	// other vehicles, as TechnoClass::Update (0x6F9E50) does.
-	if ((RTTI == RTTI_INFANTRY || RTTI == RTTI_UNIT) && Strength > 0 && Strength < TClass->MaxStrength) {
-		bool infantry = RTTI == RTTI_INFANTRY || TClass->IsOrganic;
-		int frames = infantry ? Rule->SelfHealInfantryFrames : Rule->SelfHealUnitFrames;
-		if (frames > 0 && (Frame % frames) == 0) {
-			int step = (infantry ? Rule->SelfHealInfantryAmount : Rule->SelfHealUnitAmount) * House->Self_Heal_Points(infantry);
-			if (step > 0) {
-				Strength = std::min(Strength + step, TClass->MaxStrength);
-				if (!infantry && (HealthRatio > Rule->ConditionYellow || HeightAGL < -10)) {
-					if (ParticleSystems[ATTACHED_PARTICLE_DAMAGE] != NULL) {
-						ParticleSystems[ATTACHED_PARTICLE_DAMAGE]->Delete_Me();
-					}
-				}
-			}
-		}
-	}
+	Gained_Healing_AI(*this);
 }
 
 
@@ -9308,9 +9296,7 @@ void TechnoClass::Spring_Destroyed_By_House(TechnoClass * source, HouseClass con
 /// <param name="killer_house">The house credited with the kill, or NULL for none.</param>
 void TechnoClass::Count_The_Kill(HouseClass * killer_house)
 {
-	if (DeathCrate != -1) {
-		Map.Place_Crate(PositionCell, DeathCrate);
-	}
+	Leave_Crate(*this);
 
 	int total_recorded = 0;
 
@@ -9474,6 +9460,7 @@ void TechnoClass::Do_Uncloak(bool silent)
 		CloakingDevice.Set_Step(-1);
 		if (!silent) {
 			Play_Cloak_Sound(true);
+			Play_Cloak_Anim(*this, true);
 		}
 	}
 }
@@ -9551,6 +9538,7 @@ void TechnoClass::Do_Cloak(bool silent)
 		CloakingDevice.Set_Step(1);
 		if (!silent) {
 			Play_Cloak_Sound(false);
+			Play_Cloak_Anim(*this, false);
 		}
 	}
 }
@@ -13080,7 +13068,9 @@ void TechnoClass::Draw_Pips(Point2D const & bottomleft, Point2D const & center, 
 		}
 	}
 
-	Draw_Heal_Icon(xy, rect);
+	// Show that the owner's hospitals mend soldiers and organic vehicles, or its machine shops other vehicles, with a cross
+	// or a spanner that blinks while this one is hurt (TechnoClass::DrawPipScalePips, 0x709A90).
+	Draw_Gained_Healing(*this, xy, bottomleft, rect);
 
 	/*
 	**	Display whether this unit is a leader unit or not.
@@ -13242,24 +13232,6 @@ void TechnoClass::Draw_Charge_Pips(int pips, Point2D const & xy, Point2D const &
 {
 	for (int index = 0; index < Class_Of()->Max_Pips(); index++) {
 		Draw_Shape(*LogicalSurface, *NormalDrawer, pip_shapes, index < pips ? 1 : 0, xy + offset * index, rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
-	}
-}
-
-
-void TechnoClass::Draw_Heal_Icon(Point2D const & xy, Rect const & rect) const
-{
-	/*
-	**	Show that the owner's hospitals mend soldiers and organic vehicles, or its machine shops other
-	**	vehicles, with a cross or a spanner that blinks while this one is hurt (TechnoClass::DrawPipScalePips, 0x709A90).
-	*/
-	if (RTTI == RTTI_INFANTRY || RTTI == RTTI_UNIT) {
-		bool const infantry = RTTI == RTTI_INFANTRY || TClass->IsOrganic;
-		if (House->Self_Heal_Points(infantry) > 0) {
-			int const frames = infantry ? Rule->SelfHealInfantryFrames : Rule->SelfHealUnitFrames;
-			bool const blink = frames > 0 && (Frame % frames) <= 5 && Strength < TClass->MaxStrength;
-			Point2D const icon = xy + (RTTI == RTTI_UNIT ? Point2D(38, -32) : Point2D(19, -35));
-			Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet const *)Class_Of()->PipShapes, infantry ? 13 : 20, icon, rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|(blink ? SHAPE_DARKEN : 0)));
-		}
 	}
 }
 
@@ -15595,6 +15567,9 @@ void TechnoClass::Update_Radar_Position(bool force_update)
 int TechnoClass::Get_Max_Speed(void) const
 {
 	TechnoTypeClass const * ttype = TClass;
+	if (DisguiseType != NULL && ttype != NULL && ttype->TechnoKeys->MovesLikeDisguise.value_or(Rule->TechnoKeys->IsMovingLikeDisguise)) {
+		ttype = DisguiseType;
+	}
 	if (ttype) {
 		return(ttype->MaxSpeed);
 	}

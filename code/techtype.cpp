@@ -79,6 +79,7 @@ void const * TechnoTypeClass::WakeShapes = NULL;
 
 
 bool TechnoTypeClass::RadarJammersExist = false;
+int TechnoTypeClass::RadarJamInterval = 0;
 bool TechnoTypeClass::InterceptorsExist = false;
 
 
@@ -1193,6 +1194,7 @@ void TechnoTypeClass::Read_General_INI(CCINIClass const & ini)
 	RadarJamRadius = ini.Get_Int(Name(), "RadarJamRadius", RadarJamRadius);
 	if (RadarJamRadius > 0) {
 		RadarJammersExist = true;
+		RadarJamInterval = 0;
 	}
 
 	if (RTTI == RTTI_INFANTRYTYPE) {
@@ -2898,6 +2900,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	if (stream.Is_Loading()) {
 		InterceptorsExist |= Interceptor.IsInterceptor;
 		RadarJammersExist |= RadarJamRadius > 0;
+		RadarJamInterval = 0;
 	}
 	stream.Serialize(ForceWeapon);
 	stream.Serialize(PassengerDeletion);

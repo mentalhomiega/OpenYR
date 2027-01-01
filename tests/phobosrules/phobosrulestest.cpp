@@ -591,6 +591,36 @@ void Test_Burst_Part_Delay(void)
 }
 
 
+void Test_Build_Group(void)
+{
+	using namespace PhobosRules;
+	BuildGroupMember const shared[] = {{2, 0, true}, {1, 0, false}};
+	int const four[] = {4};
+	int const three[] = {3};
+	Check(!Build_Group(shared, four, 1, false, false).IsReached, "three of four leave room for one");
+	Check(Build_Group(shared, three, 1, false, false).IsReached, "the members count together");
+	Check(Build_Group(shared, three, 1, false, false).Removed == 0, "an empty queue loses nothing");
+	Check(Build_Group(shared, four, 2, false, false).IsReached, "a type that counts twice needs room for two");
+
+	BuildGroupMember const ordered[] = {{2, 2, true}, {1, 0, false}};
+	Check(Build_Group(ordered, four, 1, false, false).Removed == 1, "the orders above the limit leave the queue");
+
+	BuildGroupMember const other[] = {{1, 2, false}};
+	Check(Build_Group(other, three, 1, false, false).IsReached, "orders count toward the limit");
+	Check(Build_Group(other, three, 1, false, false).Removed == 0, "orders of another type do not stop the queue");
+	Check(Build_Group(other, three, 1, false, true).Removed == -1, "orders of another type stop the queue when the key says so");
+
+	BuildGroupMember const each[] = {{4, 0, false}, {0, 0, false}};
+	int const limits[] = {4, 1};
+	Check(!Build_Group(each, limits, 1, false, false).IsReached, "one member at its limit is not enough");
+	Check(Build_Group(each, limits, 1, true, false).IsReached, "one member at its limit is enough when any may match");
+
+	std::vector<int> raised = {2, 5};
+	Raise_Build_Limits(raised, 3, 2, 2, 7);
+	Check(raised[0] == 6 && raised[1] == 7, "extra types raise the limits up to the maximum");
+}
+
+
 void Test_Either_Of(void)
 {
 	using namespace PhobosRules;
@@ -610,6 +640,7 @@ int main(void)
 	Test_Ammo_Limits();
 	Test_Either_Of();
 	Test_Burst_Part_Delay();
+	Test_Build_Group();
 	Test_Turn_Between();
 	Test_Burst_Delay();
 	Test_Affected_Lists();
