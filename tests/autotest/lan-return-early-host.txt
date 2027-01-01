@@ -1,0 +1,82 @@
+; A player who ends a LAN match before the others waits in the room for them: the guest (lan-return-early-guest.txt) after the first match, the host after
+; the second. A computer player with its own country, team, start, level and AI keeps each match going.
+; Expected: "In match" in the seats and a start note that names who is still in the match, Start off while the host waits, the same seats before each match,
+; and matches 2 and 3 that start with the same state and reach frame 300.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/lan-return-early-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 600 -Filter "AUTOTEST|Lobby|StartState|out of sync|Exception" -Settings "[Options]<newline>SyncLog=yes<newline>[MultiPlayer]<newline>Handle=Hosty<newline>[LAN]<newline>Map=XMP03T4.MAP"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1; each guest runs from a copy of the build folder (-BinDir), started together with the host.
+0 continuewin
+0 continuelose
+0 keepscore
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 500
+ui click new
+ui waitfor swatch0 60
+ui click addcomputer
+ui wait 800
+ui set side1 6
+ui wait 500
+ui set team1 3
+ui wait 500
+ui set start1 4
+ui wait 500
+ui click kind1
+ui wait 500
+ui set computer-level 2
+ui wait 500
+ui click computer-done
+ui waittext seats|Guesty 240
+ui waittext seats|Ready 120
+ui wait 1500
+ui text #seats
+ui click go
+40 select AMCV
+60 command DeployObject
+300 log after return frame 300 of match 1
+1500 command Options
+ui waitfor abort 120
+ui wait 800
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+1500 waitgame 600000
+ui waitfor swatch0 60
+ui waittext seats|Not ready 60
+ui waittext seats|Ready 120
+ui wait 1500
+ui text #seats
+ui click go
+40 select AMCV
+60 command DeployObject
+300 log after return frame 300 of match 2
+320 command Options
+ui waitfor abort 120
+ui wait 800
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+320 waitgame 600000
+ui waitfor swatch0 60
+ui wait 6000
+ui text #seats
+ui text #startnote
+ui disabled go
+ui disabled remove
+ui shot lan-return-early-host-waits
+ui click go
+ui wait 1000
+ui waittext seats|Ready 120
+ui wait 1500
+ui text #seats
+ui text #chat
+ui click go
+40 select AMCV
+60 command DeployObject
+300 log after return frame 300 of match 3
+600 quit

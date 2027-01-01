@@ -12,6 +12,7 @@
 #include "netglobal.h"
 
 #include "deploymentconfig.h"
+#include "lanreturn.h"
 #include "mapgen.h"
 #include "mpload.h"
 #include "computerseats.h"
@@ -279,13 +280,13 @@ namespace NetGlobal
 			case NET_GO:
 			case NET_LOADGAME:
 			{
-				// The host's network choices and save interval follow the look-ahead only when it has any, so a start
-				// with none is the short packet every build has sent.
+				// The host's network choices, save interval and room number follow the look-ahead only when it has any, so a
+				// start with none is the short packet every build has sent.
 				std::size_t const short_length = HEADER_SIZE + sizeof(int);
 				std::size_t const full_length = HEADER_SIZE + sizeof(GlobalPacketType::ResponseTime);
 				decltype(GlobalPacketType::ResponseTime) start = {};
 				std::memcpy(&start, static_cast<char const *>(packet) + HEADER_SIZE, std::clamp(available, HEADER_SIZE, full_length) - HEADER_SIZE);
-				if (start.AutosaveFrames != 0) {
+				if (start.AutosaveFrames != 0 || start.RoomID != 0) {
 					return(full_length);
 				}
 				return(start.Options != 0 ? short_length + sizeof(start.Options) : short_length);
@@ -315,6 +316,9 @@ namespace NetGlobal
 
 			case NET_START_STATE:
 				return(HEADER_SIZE + sizeof(GlobalPacketType::StartState));
+
+			case NET_ROOM_WORD:
+				return(HEADER_SIZE + sizeof(GlobalPacketType::Room));
 
 			default:
 				// File chunks use their own layout, and an unknown command is not trimmed.
@@ -371,7 +375,7 @@ namespace NetGlobal
 	/// <summary>Identifies public in-game discovery commands.</summary>
 	static bool Command_Is_Public(int command)
 	{
-		return(command == NET_QUERY_GAME || command == NET_QUERY_PLAYER);
+		return(command == NET_QUERY_GAME || command == NET_QUERY_PLAYER || command == NET_ROOM_WORD);
 	}
 
 
@@ -422,6 +426,9 @@ namespace NetGlobal
 					return(DecodeError::UNTERMINATED_NAME);
 				}
 				break;
+
+			case NET_ROOM_WORD:
+				return(Validate_Received_Packet(&packet, packet_length));
 
 			case NET_MESSAGE:
 				if (!Has_Terminator(packet.Name, sizeof(packet.Name))) {
@@ -547,6 +554,12 @@ namespace NetGlobal
 				}
 				break;
 
+			case NET_ROOM_WORD:
+				if (!LanReturn::Is_Word(message->Room.Word)) {
+					return(DecodeError::INVALID_ROOM_WORD);
+				}
+				break;
+
 			default:
 				break;
 		}
@@ -599,8 +612,9 @@ namespace NetGlobal
 			return(DecodeError::UNTERMINATED_OPTIONS);
 		}
 
-		// An accept status, or the host's word on spectators, is a single number with no fields to check.
-		if (text[0] == 'A' || text[0] == 'S') {
+		// An accept status, or the host's word on spectators, is a single number with no fields to check, and the players
+		// still in the match are plain names.
+		if (text[0] == 'A' || text[0] == 'S' || text[0] == 'R') {
 			return(DecodeError::NONE);
 		}
 
@@ -1014,6 +1028,7 @@ namespace NetGlobal
 			case DecodeError::INVALID_HOUSE: return("invalid house");
 			case DecodeError::INVALID_FILE_INFO: return("invalid file offer");
 			case DecodeError::INVALID_FILE_CHUNK: return("invalid file chunk");
+			case DecodeError::INVALID_ROOM_WORD: return("invalid room word");
 			case DecodeError::COUNT: break;
 		}
 

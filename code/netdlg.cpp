@@ -109,11 +109,13 @@
 #include "_rules.h"
 #include "data.h"
 #include "dbgprint.h"
+#include "gamewindow.h"
 #include "globals.h"
 #include "houstype.h"
 #include "ipxmgr.h"
 #include "language/language.h"
 #include "list.h"
+#include "netdlg2.h"
 #include "netglobal.h"
 #include "playerdisplay.h"
 #include "progress.h"
@@ -208,6 +210,9 @@ void Shutdown_Network (void)
 	//------------------------------------------------------------------------
 	Session.GameName[0] = 0;
 
+	if (Game_Window_Close_Requested()) {
+		Net2_Leave_Lobby_Now();
+	}
 	Ipx.Shutdown();
 
 }	/* end of Shutdown_Network */

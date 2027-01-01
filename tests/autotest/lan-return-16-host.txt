@@ -1,0 +1,75 @@
+; A room of 16 players, two people and 14 computer players, comes back after a match with a mod.
+; Expected: 16 seats with the same countries, colors, teams and starts before both matches, and both matches start with the same state.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/lan-return-16-host.txt -Menus -MenuStyle Modern -Mods src-agent125/tests/autotest/match-leftovers -Width 1280 -Height 720 -Seconds 600 -Filter "AUTOTEST|Lobby|StartState|out of sync|Exception" -Settings "[Options]<newline>SyncLog=yes<newline>[MultiPlayer]<newline>Handle=Hosty<newline>[LAN]<newline>Map=XMP29U2.MAP"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1; each guest runs from a copy of the build folder (-BinDir), started together with the host.
+0 continuewin
+0 continuelose
+0 keepscore
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 500
+ui click new
+ui waitfor swatch0 60
+ui waittext seats|Guesty 240
+ui wait 1000
+ui click addcomputer
+ui wait 400
+ui click addcomputer
+ui wait 400
+ui click addcomputer
+ui wait 400
+ui click addcomputer
+ui wait 400
+ui click addcomputer
+ui wait 400
+ui click addcomputer
+ui wait 400
+ui click addcomputer
+ui wait 400
+ui click addcomputer
+ui wait 400
+ui click addcomputer
+ui wait 400
+ui click addcomputer
+ui wait 400
+ui click addcomputer
+ui wait 400
+ui click addcomputer
+ui wait 400
+ui click addcomputer
+ui wait 400
+ui click addcomputer
+ui wait 400
+ui waittext seats|Ready 120
+ui wait 1500
+ui text #seats
+ui count #seats .seat:not(.open)
+ui shot lan-return-16-before
+ui click go
+40 select AMCV
+60 command DeployObject
+300 log after return frame 300 of match 1
+600 command Options
+ui waitfor abort 120
+ui wait 800
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+600 waitgame 600000
+ui waitfor swatch0 60
+ui wait 1000
+ui waittext seats|Ready 120
+ui wait 1500
+ui text #seats
+ui count #seats .seat:not(.open)
+ui shot lan-return-16-host
+ui click go
+40 select AMCV
+60 command DeployObject
+300 log after return frame 300 of match 2
+600 quit

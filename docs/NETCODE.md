@@ -409,7 +409,7 @@ The reference is our decompilation of gamemd, which is kept outside this reposit
 
 ## LAN lobby input checks
 
-The LAN lobby treats every packet as input from an untrusted machine. No packet layout changes, so peers that follow the gamemd lobby protocol still connect.
+The LAN lobby treats every packet as input from an untrusted machine.
 
 | Input | Rule |
 | --- | --- |
@@ -432,6 +432,33 @@ A host that runs mods adds its mod signature ([`code/modsync.h`](../code/modsync
 A guest asks for the room's players and its game about once a second. A host that has not heard from a guest for 20 seconds drops it and says so in the chat. A guest that has not heard from its host for 20 seconds leaves the room with a message. A pause of our own of more than two seconds starts the count again. The Remove button takes a player out of the host's room at once, since a player whose game is gone sends no sign-off.
 
 Guests also keep to the names in the host's options text. A player who is no longer in it is taken out of the guest's room and everybody accepts again, as after a sign-off. A guest that has not met a player in it says so and cannot accept. When the host starts anyway, that guest leaves, because the match would run with a player missing on its machine.
+
+### Back to the room after a match
+
+A LAN room has a random number that stays the same through its matches. The host sends it in `NET_GO`. As the match starts, each machine keeps the map, the mode, the options, the computer players and everybody's country, color, team and start. After the match, however it ended, the host opens the room again with them, and each guest takes the same seat, not ready. A match from a launch file and an online room have no LAN room and do not use this.
+
+The public packet `NET_ROOM_WORD` carries the sender's name, the number of the room and one word:
+
+| Word | Who says it | When |
+| --- | --- | --- |
+| `OPEN` | The host in the room | Once a second while a seat waits for its player, and to each guest who says `WAITING` |
+| `WAITING` | A guest who is back before the host | Once a second |
+| `PLAYING` | A machine that is still in the match | The host answers `WAITING` with it, and a guest `OPEN` |
+| `LEFT` | A machine that left the room | To everybody when it leaves, and as the answer to any later question about that room while its game runs |
+
+Only `OPEN` and `WAITING` are answered. A guest who hears `OPEN` from the host sends a normal join request. The host gives the seat back when the name and the IP address are those of the player it waits for, so a build, mod or rules check applies as for any join. The port may differ.
+
+Start stays off while a seat waits. The host's options text names those who are still away (`R` and the names), and a guest's room shows them as In match. A new player can join meanwhile and gets a seat of their own. When the match starts from a room again, `NET_GO` carries the same number.
+
+| Case | What happens |
+| --- | --- |
+| A player leaves the room or closes the game with its window | The seat opens at once |
+| A player is not heard from for 40 seconds after the match | The host opens the seat and says so in the chat |
+| The host removes a player who is still in the match | The seat opens, and the player is refused on coming back |
+| The host closes the room, or the game with its window | The guest gets "The host closed the room." and the list of games |
+| The host is not heard from for 40 seconds | The guest gets "The connection to the host was lost." and the list of games |
+
+The 20 seconds of the section above apply once a player is back. `code/lanreturn.h` keeps what has to outlast the match, and `tests/lanreturn` tests it.
 
 ## Players per match
 
