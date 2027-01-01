@@ -16,6 +16,7 @@
 #include "abstract.h"
 #include "matrix3d.h"
 #include "rect.h"
+#include "rgb.h"
 #include "stimer.h"
 #include "timer.h"
 
@@ -215,7 +216,7 @@ class Tactical : public AbstractClass
 		static bool Is_Psychic_Seen(FootClass const & foot);
 		static int Psychic_Lines_Drawn(void);
 		void Draw_Airstrike_Lines(void);
-		void Draw_Airstrike_Line(Coord const & from, Coord const & to, int brightness);
+		void Draw_Airstrike_Line(Coord const & from, Coord const & to, int brightness, RGBClass const & color = RGBClass(255, 0, 0));
 		void Draw_Hidden_Markers(void);
 		void Draw_Beacons(void);
 		void Draw_Super_Timers(void);

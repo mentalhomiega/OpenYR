@@ -171,6 +171,8 @@ struct InfantryRenderItem : RenderItem
 	VisualType Visual = VISUAL_NORMAL;
 	bool IsCloakStaged = false;
 	bool IsWarpFading = false;
+	// How see-through a disguise that blinks is, as shape flags.
+	int DisguiseShimmer = 0;
 	ConvertClass * Drawer = NULL;
 
 	// A soldier dropped by parachute: the shadow's offset and the picture's frame come from the locomotion.

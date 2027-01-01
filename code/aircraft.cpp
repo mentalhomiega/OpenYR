@@ -463,7 +463,9 @@ void AircraftClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 		*/
 		Matrix3D matrix;
 		matrix = Locomotion->Shadow_Matrix(&key);
-		if (!IsSinking) {
+		if (!IsSinking && Is_Shadow_Keyed(image, height)) {
+			Draw_Keyed_Shadow(image, &image.ShadowVoxelIndex, matrix, key, height, cliprect, shadow);
+		} else if (!IsSinking) {
 			Draw_Voxel_Shadow(image.Voxel, 0, key, &image.ShadowVoxelIndex, cliprect, shadow, Get_Isometric_View_Matrix() * matrix, true);
 		}
 

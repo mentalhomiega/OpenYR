@@ -122,6 +122,8 @@
 #include "gamewindow.h"
 #include "keyboard.h"
 #include "loco.h"
+#include "phobosdrawrules.h"
+#include "phobostechno.h"
 #include "movie.h"
 #include "logic.h"
 #include "fly.h"
@@ -8320,6 +8322,7 @@ static void Disguise_Step(StepType const & step)
 		if (soldier->House != PlayerPtr && stricmp(soldier->Class->Name(), step.Argument.c_str()) == 0) {
 			soldier->DisguiseType = Rule->AlliedDisguise;
 			soldier->DisguiseHouse = PlayerPtr;
+			soldier->TechnoState->DisguiseFrame = Frame;
 			DebugString("AUTOTEST   disguise %s at %d,%d as %s fools player %d cursor rule %d\n", soldier->Class->Name(), soldier->Get_Cell().X, soldier->Get_Cell().Y, Rule->AlliedDisguise != NULL ? Rule->AlliedDisguise->Name() : "-", (int)soldier->Is_Disguised_As(PlayerPtr), (int)Rule->IsAttackCursorOnDisguise);
 		}
 	}
@@ -13042,6 +13045,76 @@ static void Insignia_Step(StepType const & step)
 }
 
 
+// objectpips <TypeID>: the pips and the rank insignia of each object of the type, with their frames and places from the
+// object's own point, and how a disguised one is drawn.
+static void Objectpips_Step(StepType const & step)
+{
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass const & techno = *Technos[index];
+		if (techno.IsInLimbo || stricmp(techno.TClass->Name(), step.Argument.c_str()) != 0) {
+			continue;
+		}
+		auto const list = [](auto && draw) {
+			std::vector<PipDrawn> pips;
+			PipsNoted = &pips;
+			draw();
+			PipsNoted = NULL;
+			std::string text;
+			for (PipDrawn const & pip : pips) {
+				text += " " + std::to_string(pip.Frame) + "@" + std::to_string(pip.At.X) + "," + std::to_string(pip.At.Y);
+			}
+			return(text.empty() ? std::string(" none") : text);
+		};
+		std::string const pips = list([&] {techno.Draw_Pips(Point2D(0, 0), Point2D(0, 0), Rect(0, 0, 0, 0));});
+		std::string const insignia = Is_Insignia_Wanted(techno) ? list([&] {techno.Draw_Insignia(Point2D(0, 0), Point2D(0, 0), Rect(0, 0, 0, 0));}) : std::string(" unwanted");
+		DebugString("AUTOTEST objectpips %s of %s:%s insignia%s disguise %d cycle %d shimmer %d\n", techno.TClass->Name(), techno.House->Class->Name(), pips.c_str(),
+			insignia.c_str(), (int)techno.Is_Shown_In_Disguise(), techno.DisguiseType != NULL ? techno.Disguise_Cycle() : -1, techno.Disguise_Shimmer_Flags());
+	}
+}
+
+
+// objectdraw <TypeID>: what the drawing keys make of each vehicle and aircraft of the type: the type it is drawn as, its harvesting
+// sparkles, its lean, the scale of its shadow, the turret of its next shot, and how far each turret and barrel has moved back.
+static void Objectdraw_Step(StepType const & step)
+{
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass const & techno = *Technos[index];
+		FootClass const * const foot = techno.As_FootClass();
+		if (foot == NULL || techno.IsInLimbo || stricmp(techno.TClass->Name(), step.Argument.c_str()) != 0) {
+			continue;
+		}
+		bool is_changing = false;
+		double const scale = Air_Shadow_Scale(*foot, *techno.TClass, techno.HeightAGL, is_changing);
+		DebugString("AUTOTEST objectdraw %s at %d,%d: height %d shadow %.3f keyed %d\n", techno.TClass->Name(), techno.Get_Cell().X, techno.Get_Cell().Y, techno.HeightAGL, scale,
+			(int)foot->Is_Shadow_Keyed(*techno.TClass, techno.HeightAGL));
+		UnitClass const * const unit = techno.As_UnitClass();
+		if (unit == NULL) {
+			continue;
+		}
+		UnitTypeClass const * const damaged = Damaged_Vehicle_Image(*unit);
+		GatherPicture gather;
+		bool const has_gather = Find_Gather_Picture(*unit, gather);
+		DebugString("AUTOTEST   objectdraw image %s, sparkles %s with %d frames\n", damaged != NULL ? damaged->Name() : "-", !has_gather ? "-" : (gather.Shapes != NULL ? "own" : "stock"), gather.Frames);
+		if (JumpjetLocomotionClass * const jumpjet = Locomotor_As<JumpjetLocomotionClass>(unit->Locomotion.get())) {
+			DebugString("AUTOTEST   objectdraw speed %.2f lean %d,%d\n", jumpjet->Current_Speed(), jumpjet->Lean().Forwards, jumpjet->Lean().Sideways);
+		}
+		ExtraTurretKeys const & extra = unit->Class->DrawArt.Extra;
+		if (extra.Is_Any()) {
+			std::string text = std::to_string((int)unit->TurretRecoil.TravelSoFar);
+			for (TechnoRecoilState const & part : unit->ExtraTurretRecoil) {
+				text += "," + std::to_string((int)part.TravelSoFar);
+			}
+			text += " barrels " + std::to_string((int)unit->BarrelRecoil.TravelSoFar);
+			for (TechnoRecoilState const & part : unit->ExtraBarrelRecoil) {
+				text += "," + std::to_string((int)part.TravelSoFar);
+			}
+			DebugString("AUTOTEST   objectdraw burst %d turret %d back turrets %s\n", unit->BurstIndex,
+				PhobosDrawRules::Turret_Of_Shot(unit->BurstIndex, extra.BurstPerTurret, (int)extra.Turrets.size()), text.c_str());
+		}
+	}
+}
+
+
 // sidebarcounters <0|1>: turns the Sidebar counters option off or on, as the options screen does.
 static void Sidebarcounters_Step(StepType const & step)
 {
@@ -14935,6 +15008,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"defencerange", Defencerange_Step},
 		{"flyingtexts", Flyingtexts_Step},
 		{"insignia", Insignia_Step},
+		{"objectpips", Objectpips_Step},
+		{"objectdraw", Objectdraw_Step},
 		{"sidebarcounters", Sidebarcounters_Step},
 		{"supportpowerstab", Supportpowerstab_Step},
 		{"cameoplates", Cameoplates_Step},

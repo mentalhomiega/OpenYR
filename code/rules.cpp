@@ -1481,6 +1481,8 @@ bool RulesClass::Addition(CCINIClass const & ini)
 	TerrainKeys.Read(ini);
 	InterfaceKeys.Read(ini);
 	KeyTable::Read(ObjectDisplay, ini, "AudioVisual");
+	KeyTable::Read(DrawGeneral, ini, "General");
+	KeyTable::Read(DrawVisuals, ini, "AudioVisual");
 	TechnoKeys->Read(ini);
 	RadiationKinds.Read(ini);
 	WarheadDefault.Read(ini);
@@ -4662,6 +4664,8 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 		stream.Serialize(InterfaceKeys);
 		Serialize_Object_Display_Types(stream);
 		KeyTable::Serialize(ObjectDisplay, stream);
+		KeyTable::Serialize(DrawGeneral, stream);
+		KeyTable::Serialize(DrawVisuals, stream);
 		TechnoKeys->Serialize(stream);
 		stream.Serialize(PhobosGeneral);
 		ProjectileDefault.Serialize(stream);

@@ -36,6 +36,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <vector>
 
 class Surface;
 
@@ -56,6 +57,34 @@ class UnitClass : public FootClass
 		 * FiringSyncFrame of its type, so the recoil artwork and the shots stay in step.
 		 */
 		int FiringSyncDelay;
+
+		// FireUp (Phobos): a vehicle with a shape and no turret fires on a frame of its firing sequence.
+		bool Is_Fire_Up_Type(void) const;
+		bool Is_Fire_Up_Waiting(WeaponTypeClass const & weapon, int which);
+		void Restart_Fire_Up(void);
+
+		// The recoil of the extra turrets, and of the barrels after the vehicle's own, turret by turret (Phobos).
+		std::vector<TechnoRecoilState> ExtraTurretRecoil;
+		std::vector<TechnoRecoilState> ExtraBarrelRecoil;
+		bool Start_Extra_Recoil(void);
+		void Extra_Recoil_AI(void);
+
+		// How the turret and barrel pictures of a voxel vehicle are drawn.
+		struct TurretDrawing
+		{
+			VoxelDataStruct const & Turret;
+			VoxelDataStruct const & Barrel;
+			int TurretFrame;
+			int TurretKey;
+			int BarrelKey;
+			Rect const & Clip;
+			Point2D Place;
+			int Brightness;
+			ShapeFlags_Type Flags;
+		};
+		bool Is_Drawing_Recoil(void) const;
+		void Draw_Turrets(Matrix3D const & body, TurretDrawing const & drawing) const;
+		void Draw_Turret_Shadows(Matrix3D const & body, double scale, Rect const & cliprect, Point2D const & place) const;
 
 		void Turn_Body_For_Omni_Fire(WeaponTypeClass const & weapon);
 

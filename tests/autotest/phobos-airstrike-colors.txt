@@ -1,0 +1,16 @@
+; The colors of Phobos for an airstrike designator: the line from Boris to the house he marks is green, and the house has the color of
+; entry 5 of [ColorAdd]. The steps and places are those of boris-airstrike-line.txt.
+; Expected: windowred L1 counts only the red pixels of the scene, as L3 does, where a red line adds about 30, and the airstrike line names tint 5.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-airstrike-colors.txt -Country 8 -Width 800 -Height 600 -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST windowred|AUTOTEST *airstrike|AUTOTEST laserpin|Exception"
+5 rules phobos-airstrike-colors.ini
+30 view 48 41
+35 reveal
+36 laserpin 0 255
+40 grantunit BORIS 51 44
+50 neutral CAHSE02 47 42
+80 strike BORIS 47 42
+140 windowred L1 370 344 24 20
+141 airstrike CAHSE02
+150 stop BORIS
+160 windowred L3 370 344 24 20
+170 quit

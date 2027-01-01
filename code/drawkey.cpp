@@ -343,6 +343,11 @@ std::uint64_t Add_Locomotor(std::uint64_t hash, FootClass const & foot)
 
 std::uint64_t Add_Unit(std::uint64_t hash, UnitClass const & unit)
 {
+	for (std::vector<TechnoRecoilState> const * const parts : {&unit.ExtraTurretRecoil, &unit.ExtraBarrelRecoil}) {
+		for (TechnoRecoilState const & part : *parts) {
+			hash = Add(hash, part.TravelSoFar);
+		}
+	}
 	if (unit.MirageType != NULL && PlayerPtr != NULL) {
 		hash = Add(hash, unit.Is_Shown_As_Terrain_To(View_House()));
 		hash = Add(hash, unit.Mirage_Shimmer_Flags());
@@ -380,6 +385,10 @@ std::uint64_t Add_Techno(std::uint64_t hash, TechnoClass const & techno)
 	if (techno.House != NULL) {
 		hash = Add(hash, techno.House->Is_Ally(PlayerPtr));
 		hash = Add(hash, techno.Pips_Visible_To_Player());
+	}
+	if (techno.DisguiseType != NULL) {
+		hash = Add(hash, techno.Is_Shown_In_Disguise());
+		hash = Add(hash, techno.Disguise_Shimmer_Flags());
 	}
 	// The bomb icon counts down by the game frame.
 	if (techno.Is_Bomb_Visible()) {

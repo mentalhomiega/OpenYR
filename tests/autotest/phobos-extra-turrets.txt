@@ -1,0 +1,21 @@
+; The extra turrets and barrels of Phobos: a tank with three turrets of two barrels each fires two shots of its burst from each turret,
+; and the turret and the barrel of each shot move back.
+; Expected: the shots of bursts 0 and 1 start at one place, those of 2 and 3 about 160 leptons behind it and those of 4 and 5 as far in
+; front and 60 higher; the objectdraw lines show the turret of the next shot and the parts that are back. Without the keys all six shots start
+; at the two mountings of the turret.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-extra-turrets.txt -Country 0 -Width 800 -Height 600 -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST *(objectdraw|fire frame)|Exception"
+4 firelog 1
+5 rules phobos-extra-turrets.ini
+6 art phobos-extra-turrets-art.ini
+10 command CenterBase
+15 reveal
+40 own HTNK 50 44
+41 enemy GAPOWR 54 44
+60 strike HTNK 54 44
+80 objectdraw HTNK
+90 objectdraw HTNK
+100 objectdraw HTNK
+110 objectdraw HTNK
+120 objectdraw HTNK
+130 objectdraw HTNK
+160 quit

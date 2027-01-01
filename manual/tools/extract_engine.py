@@ -1242,6 +1242,9 @@ GLOBAL_UNITS = [
     ("trajectory.cpp", "TrajectoryRules", ["Read_INI", "Read_Straight", "Read_Bombard", "Read_Parabola"],
      {"group": "BulletType",
       "section_vars": {"section": section_selectors.identifier("object-type")}}),
+    ("phobosdraw.cpp", "ExtraTurretKeys", ["Read"],
+     {"file": "art.ini", "group": "TechnoType",
+      "section_vars": {"section": section_selectors.identifier("object-type")}}),
     ("radtype.cpp", "RadiationTypes", ["Read"], None),
     ("phobosgeneral.cpp", "PhobosGeneralKeys", ["Read_Before_Types", "Read"], None),
     # Each Phobos banner type's section, named by [BannerTypes].
@@ -1347,6 +1350,10 @@ KEY_TABLES = [
     ("unitkeys.h", "ArmamentKeys", {"group": "TechnoType"}),
     ("unitkeys.h", "ServiceKeys", {"group": "TechnoType"}),
     ("unitkeys.h", "TeleportKeys", {"group": "TechnoType"}),
+    ("phobosdraw.h", "DrawGeneralKeys", {"section": "General"}),
+    ("phobosdraw.h", "DrawVisualKeys", {"section": "AudioVisual"}),
+    ("phobosdraw.h", "TechnoDrawKeys", {"group": "TechnoType"}),
+    ("phobosdraw.h", "TechnoDrawArtKeys", {"group": "TechnoType", "file": "art.ini"}),
 ]
 
 KEY_TABLE_VISIT_RE = re.compile(r'visit\("(?P<key>[^"]+)",\s*self\.(?:\w+\.)?(?P<member>\w+)\)')
@@ -1367,6 +1374,8 @@ KEY_TABLE_TYPES = {
     "Mission": "string",
     "LandFlags": "string",
     "ShapeName": "string",
+    "TPoint2D<int>": "point (x,y)",
+    "ExtraTurretKeys": "integer",
 }
 
 

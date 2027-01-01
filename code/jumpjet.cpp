@@ -26,6 +26,8 @@
 #include "inline.h"
 #include "ion.h"
 #include "mouse.h"
+#include "phobosdraw.h"
+#include "phobosdrawrules.h"
 #include "rules.h"
 #include "unit.h"
 #include "unitservice.h"
@@ -436,6 +438,47 @@ void JumpjetLocomotionClass::Begin_Crash(void)
 	if (LinkedTo->RTTI == RTTI_INFANTRY) {
 		static_cast<InfantryClass *>(LinkedTo)->Do_Action(DO_AIR_DEATH_START, false);
 	}
+}
+
+
+/// <summary>
+/// Leans the vehicle forwards by its speed and sideways by its turn (Phobos JumpjetTilt). A leaning vehicle has no cache key.
+/// </summary>
+Matrix3D JumpjetLocomotionClass::Leaned(Matrix3D matrix, int *key) const
+{
+	JumpjetLean const lean = Lean();
+	if (lean.Forwards == 0 && lean.Sideways == 0) {
+		return(matrix);
+	}
+	double const step = 2.0 * PhobosDrawRules::PI / PhobosDrawRules::LEAN_STEPS;
+	matrix.Rotate_X((float)(lean.Sideways * step));
+	matrix.Rotate_Y((float)(lean.Forwards * step));
+	if (key != NULL) {
+		*key = -1;
+	}
+	return(matrix);
+}
+
+
+JumpjetLean JumpjetLocomotionClass::Lean(void) const
+{
+	if (CurrentState == GROUNDED || Lifter != NULL) {
+		return(JumpjetLean());
+	}
+	short const turn = (short)(Facing.Desired().As_Int() - Facing.Current().As_Int());
+	return(Jumpjet_Lean(*LinkedTo, CurrentSpeed, Acceleration(), turn));
+}
+
+
+Matrix3D JumpjetLocomotionClass::Build_Draw_Matrix(int *key, bool matrix)
+{
+	return(Leaned(BASECLASS::Build_Draw_Matrix(key, matrix), key));
+}
+
+
+Matrix3D JumpjetLocomotionClass::Build_Shadow_Matrix(int *key, bool matrix)
+{
+	return(Leaned(BASECLASS::Build_Shadow_Matrix(key, matrix), key));
 }
 
 

@@ -91,6 +91,7 @@
 #include "partsys.h"
 #include "phobosobject.h"
 #include "phobosrules.h"
+#include "phobostechno.h"
 #include "playerdisplay.h"
 #include "psystype.h"
 #include "radsite.h"
@@ -2094,6 +2095,7 @@ bool BulletClass::Apply_Warhead_Effect(Coord const & coord, WarheadTypeClass * w
 				Payback->DisguiseType = target->Class;
 				Payback->DisguiseHouse = target->House;
 			}
+			Payback->TechnoState->DisguiseFrame = Frame;
 			Payback->Mark(MARK_CHANGE);
 		}
 	}

@@ -10,6 +10,7 @@
 #pragma once
 
 #include "face.h"
+#include "simmath.h"
 #include "sun.h"
 
 class Matrix3D;
@@ -38,6 +39,10 @@ struct VPLHeaderStruct
 static_assert(sizeof(VPLHeaderStruct) == 16, "the VPL header is 16 bytes on disk");
 
 Matrix3D Get_Isometric_View_Matrix(void);
+
+// Voxel units per lepton that DrawAsVXL (0x73B470) places the turret and the turretless barrel by: a cell's 362.04
+// lepton diagonal spans 60 pixels (0xB1D008, set at 0x7351D0).
+inline double const VOXEL_UNITS_PER_LEPTON = 1.0 / (Sim_Sqrt(2.0 * 256.0 * 256.0) / 60.0);
 void Init_Voxel_Matrices(void);
 
 void Get_Screen_Slope_Matrix(int ramp, Matrix3D & matrix);

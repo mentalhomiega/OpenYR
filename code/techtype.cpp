@@ -1153,6 +1153,7 @@ bool TechnoTypeClass::Read_INI(CCINIClass const & ini)
 		Read_Transport_INI(ini);
 		TechnoKeys->Read(ini, Name(), RTTI);
 		KeyTable::Read(Display, ini, Name());
+		KeyTable::Read(DrawKeys, ini, Name());
 		KeyTable::Read(InterfaceKeys, ini, Name());
 		Read_Gattling_INI(ini);
 		Read_Deploy_INI(ini);
@@ -2330,6 +2331,7 @@ void TechnoTypeClass::Read_Art_INI(void)
 	IsRegulated = ArtINI.Get_Bool(Graphic_Name(), "Normalized", IsRegulated);
 	IsVisibleLoad = ArtINI.Get_Bool(Graphic_Name(), "VisibleLoad", IsVisibleLoad);
 	ShadowIndex = ArtINI.Get_Int(Graphic_Name(), "ShadowIndex", ShadowIndex);
+	KeyTable::Read(DrawArt, ArtINI, Graphic_Name());
 	IsDisableVoxelCache = ArtINI.Get_Bool(Graphic_Name(), "DisableVoxelCache", IsDisableVoxelCache);
 	IsDisableShadowCache = ArtINI.Get_Bool(Graphic_Name(), "DisableShadowCache", IsDisableShadowCache);
 	if (ArtINI.Is_Present(Graphic_Name(), "Palette")) {
@@ -3284,6 +3286,8 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 		stream.Serialize(EngineerRepairAmount);
 		TechnoKeys->Serialize(stream);
 		KeyTable::Serialize(Display, stream);
+		KeyTable::Serialize(DrawKeys, stream);
+		KeyTable::Serialize(DrawArt, stream);
 		KeyTable::Serialize(InterfaceKeys, stream);
 		KeyTable::Serialize(WarheadVictim, stream);
 		KeyTable::Serialize(Debris, stream);
@@ -3339,6 +3343,8 @@ void TechnoTypeClass::Compute_CRC(class CRCEngine & crc) const
 	AttachEffect.Compute_CRC(crc);
 	TechnoKeys->Compute_CRC(crc);
 	KeyTable::Compute_CRC(Display, crc);
+	KeyTable::Compute_CRC(DrawKeys, crc);
+	KeyTable::Compute_CRC(DrawArt, crc);
 	crc(Dock.Count());
 	crc(DebrisMaximums.Count());
 	crc((char*)&Locomotor, sizeof(Locomotor));

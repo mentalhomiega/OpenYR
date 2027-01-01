@@ -835,12 +835,7 @@ bool LevitateLocomotionClass::Process(void)
 	State_AI();
 
 	Move_AI();
-	if (Is_Moving_Now() && (Frame % 10) == 0) {
-		if (!LinkedTo->IsOnBridge && LinkedTo->Get_Cell_Ptr()->Land_Type() == LAND_WATER) {
-			Spawn_Wake(LinkedTo->PositionCoord);
-		}
-
-	}
+	Leave_Moving_Wake(*this, *LinkedTo, LinkedTo->PositionCoord);
 	Hover_AI();
 
 	return(Is_Moving());

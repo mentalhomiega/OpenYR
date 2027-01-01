@@ -1,0 +1,20 @@
+; The wake keys of Phobos: Wake and Wake.Sinking of the Destroyer, MakesWake=no of the Typhoon, and no wake behind hover vehicles.
+; Expected: H2O_EXP1 behind the Destroyer and no WAKE1 at all at 75 to 95, and H2O_EXP2 at 130 as the Destroyer sinks. Without the keys
+; the ships and the hovercraft leave WAKE1.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-wakes.txt -Map XMP08T2.MAP -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST *(live|[0-9]+ live|  live|H2O|WAKE)|Exception"
+5 rules phobos-wakes.ini
+10 reveal
+30 command CenterBase
+40 own DEST 86 70
+41 own SUB 82 66
+42 own LCRF 81 68
+50 move DEST 83 71
+51 move SUB 85 69
+52 move LCRF 81 65
+65 liveanims H2O_EXP1
+66 liveanims WAKE1
+80 liveanims H2O_EXP1
+81 liveanims WAKE1
+100 kill DEST 1
+130 liveanims H2O_EXP2
+140 quit

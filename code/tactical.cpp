@@ -5648,7 +5648,7 @@ void Tactical::Draw_Airstrike_Lines(void)
 		Coord to = target->Center_Coord();
 		to.X = int(Gamemd_Cosine(tick * 0.37) * 15.0 + to.X);
 		to.Z = int(Gamemd_Sine(double(tick)) * 15.0 + to.Z);
-		Draw_Airstrike_Line(techno->Turret_Coord(0), to, brightness);
+		Draw_Airstrike_Line(techno->Turret_Coord(0), to, brightness, Airstrike_Line_Color(*techno->TClass));
 	}
 }
 
@@ -5662,7 +5662,8 @@ void Tactical::Draw_Airstrike_Lines(void)
 /// <param name="from">The designator's firing point for weapon 0, in leptons.</param>
 /// <param name="to">The point on the target the line ends at, in leptons.</param>
 /// <param name="brightness">Up to 255 draws the line in red at that brightness; 256 to 270 turns it orange.</param>
-void Tactical::Draw_Airstrike_Line(Coord const & from, Coord const & to, int brightness)
+/// <param name="color">The color of the line and the dot (Phobos). One that is not red goes from 745 to 1000 thousandths of itself.</param>
+void Tactical::Draw_Airstrike_Line(Coord const & from, Coord const & to, int brightness, RGBClass const & color)
 {
 	Point2D start;
 	Point2D end;
@@ -5670,15 +5671,17 @@ void Tactical::Draw_Airstrike_Line(Coord const & from, Coord const & to, int bri
 	Coord_To_Pixel(to, end);
 
 	int const over = brightness - 256;
-	RGBClass const rgb = over < 0 ? RGBClass(brightness, 0, 0) : RGBClass(255, 110 * over / 14, 30 * over / 14);
+	bool const is_red = color.Get_Red() == 255 && color.Get_Green() == 0 && color.Get_Blue() == 0;
+	int const share = 745 + (std::clamp(brightness, 190, 270) - 190) * 255 / 80;
+	RGBClass const rgb = !is_red ? RGBClass(color.Get_Red() * share / 1000, color.Get_Green() * share / 1000, color.Get_Blue() * share / 1000) : over < 0 ? RGBClass(brightness, 0, 0) : RGBClass(255, 110 * over / 14, 30 * over / 14);
 
 	if (end.Y < start.Y) {
-		int const red = DSurface::Build_Hicolor_Pixel(255, 0, 0);
-		LogicalSurface->Fill_Rect(TacticalRect, Rect(end.X - 2, end.Y, 4, 2), red);
-		LogicalSurface->Fill_Rect(TacticalRect, Rect(end.X - 1, end.Y - 1, 2, 4), red);
+		int const dot = DSurface::Build_Hicolor_Pixel(color);
+		LogicalSurface->Fill_Rect(TacticalRect, Rect(end.X - 2, end.Y, 4, 2), dot);
+		LogicalSurface->Fill_Rect(TacticalRect, Rect(end.X - 1, end.Y - 1, 2, 4), dot);
 	}
 
-	unsigned const color = DSurface::Build_Hicolor_Pixel(rgb);
+	unsigned const pixel = DSurface::Build_Hicolor_Pixel(rgb);
 	Point2D const delta = end - start;
 	Point2D const side = std::abs(delta.X) > std::abs(delta.Y) ? Point2D(0, 1) : Point2D(1, 0);
 	int const start_depth = -32 - Z_Lepton_To_Pixel(from.Z);
@@ -5691,9 +5694,9 @@ void Tactical::Draw_Airstrike_Line(Coord const & from, Coord const & to, int bri
 		int const next_depth = previous_depth + depth_delta * quarter / 4;
 		int const core_fade = 255 - (255 * (quarter - 1)) / 4;
 		int const side_fade = 125 - 25 * quarter;
-		LogicalSurface->Draw_Depth_Shaded_Line(TacticalRect, previous, next, color, previous_depth, next_depth, false, true, core_fade);
-		LogicalSurface->Draw_Depth_Shaded_Line(TacticalRect, previous + side, next + side, color, previous_depth, next_depth, false, true, side_fade);
-		LogicalSurface->Draw_Depth_Shaded_Line(TacticalRect, previous - side, next - side, color, previous_depth, next_depth, false, true, side_fade);
+		LogicalSurface->Draw_Depth_Shaded_Line(TacticalRect, previous, next, pixel, previous_depth, next_depth, false, true, core_fade);
+		LogicalSurface->Draw_Depth_Shaded_Line(TacticalRect, previous + side, next + side, pixel, previous_depth, next_depth, false, true, side_fade);
+		LogicalSurface->Draw_Depth_Shaded_Line(TacticalRect, previous - side, next - side, pixel, previous_depth, next_depth, false, true, side_fade);
 		previous = next;
 		previous_depth = next_depth;
 	}

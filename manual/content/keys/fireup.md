@@ -15,6 +15,8 @@ Sequence=E1Sequence
 FireUp=2 ; the third stage of E1Sequence's six-frame FireUp run
 ```
 
+A vehicle with a shape and without a turret, such as the Dolphin, also fires on this frame of its firing sequence when the key is set, as in Phobos. [`FireUp.ResetInRetarget`](/keys/fireup.resetinretarget/) belongs to it.
+
 A prone soldier uses [`FireProne`](/keys/fireprone/) in place of this key. A [`JumpJet=yes`](/keys/jumpjet/) soldier plays its `FireFly` run in place of `FireUp` while its jumpjet locomotor is in control, and still releases the round at this stage.
 
 If the soldier cannot fire when the stage arrives, it abandons the firing animation and returns to standing, or to prone if it was lying down.

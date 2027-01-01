@@ -442,6 +442,9 @@ struct PhobosTechnoState
 
 	// RecountBurst: the weapon of the burst.
 	WeaponTypeClass const * BurstWeapon = nullptr;
+
+	// The game frame the object took its disguise on.
+	int DisguiseFrame = 0;
 };
 
 

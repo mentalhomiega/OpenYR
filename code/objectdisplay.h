@@ -18,6 +18,7 @@
 #include <vector>
 
 class SaveStreamClass;
+class BuildingTypeClass;
 class TechnoClass;
 
 
@@ -265,6 +266,9 @@ struct ObjectDisplayDefaults
 
 
 // Adds the types that [DigitalDisplayTypes] and [SelectBoxTypes] list, and reads their sections.
+// A corner of the box around a selected structure, from the point of the structure on the screen.
+Point2D Structure_Bracket_Place(BuildingTypeClass const & type, unsigned corner);
+
 void Declare_Object_Display_Types(CCINIClass const & ini);
 void Read_Object_Display_Types(CCINIClass const & ini);
 void Clear_Object_Display_Types(void);

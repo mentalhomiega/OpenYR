@@ -10815,7 +10815,7 @@ bool BuildingClass::Effect_Tint(int & red, int & green, int & blue) const
 		}
 	};
 	if (AirstrikeMarkedBy != NULL) {
-		add_entry(Rule->LaserTargetColor);
+		add_entry(AirstrikeMarkedBy->TClass->DrawKeys.LaserTargetColor.value_or(Rule->LaserTargetColor));
 	}
 	if (Is_Iron_Curtained() && IsForceShielded) {
 		add_entry(Rule->ForceShieldColor);

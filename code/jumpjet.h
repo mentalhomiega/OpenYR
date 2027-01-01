@@ -12,6 +12,7 @@
 #include "facing.h"
 #include "ipiggy.h"
 #include "loco.h"
+#include "phobosdraw.h"
 
 #include <memory>
 #include <vector>
@@ -59,6 +60,11 @@ class JumpjetLocomotionClass final : public LocomotionClass, public IPiggyback
 		bool Hovers_Over_Water(Coord const & at) const;
 
 		// Speeds in leptons per game frame, and the flight state's name, for the autotest speed probe.
+		virtual Matrix3D Build_Draw_Matrix(int *key, bool matrix) override;
+		virtual Matrix3D Build_Shadow_Matrix(int *key, bool matrix) override;
+		Matrix3D Leaned(Matrix3D matrix, int *key) const;
+		JumpjetLean Lean(void) const;
+
 		double Current_Speed(void) const;
 		double Target_Speed(void) const;
 		DirType Facing_Current(void) const;

@@ -643,11 +643,7 @@ void DriveLocomotionClass::Follow_Soldier(void)
 
 void DriveLocomotionClass::After_Move_Step(void)
 {
-	if (Is_Moving_Now() && (Frame % 10) == 0) {
-		if (!LinkedTo->IsOnBridge && LinkedTo->Get_Cell_Ptr()->Land_Type() == LAND_WATER) {
-			Spawn_Wake(LinkedTo->PositionCoord);
-		}
-	}
+	Leave_Moving_Wake(*this, *LinkedTo, LinkedTo->PositionCoord);
 
 	if (DestinationCoord == COORD_NONE && HeadToCoord == COORD_NONE) {
 		if (LinkedTo->Path[0] == FACING_NONE && LinkedTo->Speed > 0) {

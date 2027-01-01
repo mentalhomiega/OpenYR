@@ -1,0 +1,33 @@
+; The pip and insignia keys of Phobos: the step between pips, the frames and offsets of ammunition and spawn pips, the frames and the order
+; of ore pips, and where a rank insignia stands.
+; Expected: HTNK (ammunition 3 of 5) three pips of frame 15 and two of frame 14, 7 pixels apart; MTNK (4 of 6 in 3 columns) frames 12, 11 and
+; 11, 9 pixels apart; V3 a pip of frame 4 or 5; DRED no pips; HARV three pips of gems with frame 4 before two of ore with frame 3, 5,1 apart; the
+; insignia of E1 at 1,-7, of the tanks at 3,4 and of the Airforce Command at -67,-102.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-pips.txt -Country 0 -Width 640 -Height 480 -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST objectpips|Exception"
+5 rules phobos-pips.ini
+10 command CenterBase
+20 grantunit HTNK 60 40
+21 grantunit MTNK 62 40
+22 grantunit V3 64 40
+23 grantunit HARV 66 40
+24 grantunit E1 68 40
+25 grantunit DRED 70 40
+26 own GAAIRC 60 46
+30 loadgems HARV
+31 loadgems HARV
+32 load HARV
+57 setammo HTNK 3
+58 setammo MTNK 4
+40 elite HTNK
+41 elite MTNK
+42 elite E1
+43 elite GAAIRC
+60 objectpips HTNK
+61 objectpips MTNK
+62 objectpips V3
+63 objectpips HARV
+64 objectpips E1
+65 objectpips DRED
+66 objectpips GAAIRC
+70 quit
+

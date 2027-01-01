@@ -248,7 +248,7 @@ class TechnoClass :	public RadioClass,
 		std::vector<TechnoClass *> AttackedTargets;
 		AbstractClass * Distributed_Target(void);
 		AbstractClass * Greatest_Threat_Scan(ThreatType method, Coord const & coord, bool onlyenemy) const;
-		void Draw_Spawner_Pips(Point2D const & xy, Point2D const & offset, ShapeSet const * pip_shapes, Rect const & rect) const;
+		void Draw_Spawner_Pips(Point2D const & xy, ShapeSet const * pip_shapes, Rect const & rect) const;
 		void Draw_Occupant_Pips(Point2D const & xy, Point2D const & offset, ShapeSet const * pip_shapes, Rect const & rect) const;
 		void Draw_Passenger_Pips(Point2D const & xy, Point2D const & offset, ShapeSet const * pip_shapes, Rect const & rect) const;
 		void Draw_Tiberium_Pips(Point2D const & xy, Point2D const & offset, ShapeSet const * pip_shapes, Rect const & rect) const;
@@ -920,6 +920,10 @@ class TechnoClass :	public RadioClass,
 		int Bomb_Delay(void) const;
 		bool Can_Detonate_Bomb(void) const;
 		bool Is_Disguised_To_Player(void) const;
+		int Disguise_Cycle(void) const;
+		bool Is_Shown_In_Disguise(void) const;
+		int Disguise_Shimmer_Flags(void) const;
+		static int Shimmer_Flags(int cycle);
 		void Clear_Disguise(void);
 		bool Looks_Friendly_To(HouseClass const * viewer) const;
 		bool Is_Bomb_Visible(void) const;
@@ -962,7 +966,7 @@ class TechnoClass :	public RadioClass,
 		TPoint3D<int> Weapon_FLH(int which) const;
 		void Raise_Combat_Alert(WarheadTypeClass const * warhead, TechnoClass const * source, HouseClass const * sourcehouse);
 		bool Is_Line_Below_Ground(Coord const & source, AbstractClass const * target, WeaponTypeClass const * weapon) const;
-		Coord FLH_Coord(TPoint3D<int> flh, bool on_turret) const;
+		Coord FLH_Coord(TPoint3D<int> flh, bool on_turret, int turret = 0) const;
 		void Interceptor_AI(void);
 		int Passenger_Seat(FootClass const * passenger) const;
 		virtual FacingType Desired_Load_Dir(ObjectClass * , Cell & moveto) const;
@@ -1196,10 +1200,10 @@ class TechnoClass :	public RadioClass,
 		virtual void Draw_Voxel(VoxelDataStruct const & voxeldata, int frame, int key, VoxelIndexClass * cache, Rect const & cliprect, Point2D const & point, Matrix3D const & matrix, int brightness, ShapeFlags_Type negflags) const;
 
 		void Techno_Blit_Voxel(StaticBufferClass::Entry const & cache, Point2D const & point, Rect const & cliprect, ShapeFlags_Type flags, int brightness) const;
-		void Techno_Draw_Voxel_Shadow(VoxelDataStruct const & voxeldata, int layer_index, int key, VoxelIndexClass * cache, Rect const & cliprect, Point2D const & point, Matrix3D const & matrix, bool force_cache) const;
+		void Techno_Draw_Voxel_Shadow(VoxelDataStruct const & voxeldata, int layer_index, int key, VoxelIndexClass * cache, Rect const & cliprect, Point2D const & point, Matrix3D const & matrix, bool force_cache, int layer_frame = 0) const;
 		bool Techno_Draw_Cached_Voxel_Shadow(VoxelDataStruct const & voxeldata, int key, VoxelIndexClass * cache, Rect const & cliprect, Point2D const & point) const;
 		SurfaceRegion Techno_Render_Voxel_Object(VoxelDataStruct const & voxeldata, Matrix3D const & matrix, Point2D const & point, Rect const & cliprect, int frame, ShapeFlags_Type flags, int brightness) const;
-		SurfaceRegion Techno_Render_Voxel_Shadow(VoxelDataStruct const & voxeldata, Matrix3D const & matrix, Point2D const & point, Rect const & cliprect, int layer_index, ShapeFlags_Type flags, bool cached) const;
+		SurfaceRegion Techno_Render_Voxel_Shadow(VoxelDataStruct const & voxeldata, Matrix3D const & matrix, Point2D const & point, Rect const & cliprect, int layer_index, ShapeFlags_Type flags, bool cached, int layer_frame = 0) const;
 
 		bool Is_Decoration_Visible(void) const;
 		// Does the house whose view the screen shows own the object? For a person who plays this is IsOwnedByPlayer.
@@ -1211,7 +1215,7 @@ class TechnoClass :	public RadioClass,
 		virtual void Draw_Health_Bar(Point2D const & point, Rect const & rect) const;
 		virtual void Draw_Pips(Point2D const & bottomleft, Point2D const & bottomright, Rect const & rect) const;
 		// The picture of its insignia at a rank from 0 for a rookie to 2 for an elite, as its passengers and its weapon have it.
-		InsigniaPicture Insignia_Shown(int rank) const;
+		InsigniaPicture Insignia_Shown(int rank, TechnoTypeClass const * type = NULL) const;
 		virtual void Draw_Insignia(Point2D const & bottomleft, Point2D const & center, Rect const & rect) const;
 		virtual void Draw_Radial_Indicator(void) const override;
 		virtual void Draw_Text_Overlay(Point2D const & point1, Point2D const & point2, Rect const & rect) const;

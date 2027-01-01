@@ -127,6 +127,9 @@ bool WalkLocomotionClass::Process(void)
 	IsProcessingMovement = true;
 	Movement_AI(true);
 	IsProcessingMovement = false;
+	if (LinkedTo->IsActive && !LinkedTo->IsInLimbo) {
+		Leave_Moving_Wake(*this, *LinkedTo, LinkedTo->PositionCoord);
+	}
 	return(Is_Moving());
 }
 

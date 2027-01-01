@@ -5126,7 +5126,7 @@ bool FootClass::Advance_Sinking(void)
 
 		// The wake sits on the ground under the object, not at its sinking height.
 		Coord const wake(PositionCoord.X + dx, PositionCoord.Y + dy, PositionCoord.Z - HeightAGL);
-		Spawn_Wake(wake);
+		Spawn_Wake(wake, Wake_Of(*TClass, WAKE_SINKING));
 	}
 	return(false);
 }
@@ -5203,14 +5203,14 @@ ZGradientType FootClass::Get_Z_Gradient(void) const
 /// The locomotor has the final say over whether a shadow is appropriate at all -- a burrowed
 /// or submerged object casts none -- and over where the shadow should be offset to.
 /// </summary>
-void FootClass::Draw_Voxel_Shadow(VoxelDataStruct const & voxeldata, int layer_index, int key, VoxelIndexClass * cache, Rect const & cliprect, Point2D const & point, Matrix3D const & matrix, bool force_cache) const
+void FootClass::Draw_Voxel_Shadow(VoxelDataStruct const & voxeldata, int layer_index, int key, VoxelIndexClass * cache, Rect const & cliprect, Point2D const & point, Matrix3D const & matrix, bool force_cache, int layer_frame) const
 {
 	if (Locomotion != nullptr && Locomotion->Is_To_Have_Shadow() == (bool)true) {
 		Point2D drawpoint = point;
 		if (Locomotion != NULL) {
 			drawpoint = Point2D(Locomotion->Shadow_Point()) + point;
 		}
-		Techno_Draw_Voxel_Shadow(voxeldata, layer_index, key, cache, cliprect, drawpoint, matrix, force_cache);
+		Techno_Draw_Voxel_Shadow(voxeldata, layer_index, key, cache, cliprect, drawpoint, matrix, force_cache, layer_frame);
 	}
 }
 

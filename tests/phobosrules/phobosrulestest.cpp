@@ -12,6 +12,7 @@
 // Needs no game data.
 
 #include "objectdisplayrules.h"
+#include "phobosdrawrules.h"
 #include "phobosbanner.h"
 #include "phobosrules.h"
 
@@ -33,6 +34,28 @@ void Check(bool passed, char const * what)
 		Failures++;
 		std::printf("FAILED: %s\n", what);
 	}
+}
+
+
+void Test_Drawing_Keys(void)
+{
+	using namespace PhobosDrawRules;
+	Check(Pip_Order({}, 5) == std::vector<int>{0, 2, 3, 1, 4}, "gems go last by default and a new kind after them");
+	Check(Pip_Order({1, 1, 9, 0}, 4) == std::vector<int>{1, 0, 2, 3}, "a double and an unknown kind are left out of the pip order");
+	Check(Pip_Row(5, {2, 1, 0, 0}, {}, {}, 0) == std::vector<int>{2, 2, 5, 0, 0}, "ore is yellow and gems are blue");
+	Check(Pip_Row(4, {2, 3}, {1, 0}, {7}, 9) == std::vector<int>{5, 5, 5, 7}, "a full row ends at its last pip");
+	Check(Pip_Row(3, {1, 0}, {}, {7}, 9) == std::vector<int>{7, 9, 9}, "the empty frame fills the row");
+	Check(Wrapped_Ammo_Frame(0, 3, 4, 7, 14) == 17 && Wrapped_Ammo_Frame(1, 3, 4, 7, 14) == 16, "a column shows the fullest row it reaches");
+	Check(Wrapped_Ammo_Frame(2, 3, 4, 1, 20) == 20, "a column without a shot shows the first frame");
+	Check(!Is_Disguise_Shown(0x47) && Is_Disguise_Shown(0x48) && Is_Disguise_Shown(0x77) && !Is_Disguise_Shown(0x78), "a blinking disguise shows for 48 frames");
+	Check(Disguise_Shimmer(0x40) == 25 && Disguise_Shimmer(0x46) == 50 && Disguise_Shimmer(0x60) == 0, "a disguise shimmers as it changes");
+
+	Check(Turret_Of_Shot(0, 2, 2) == 0 && Turret_Of_Shot(1, 2, 2) == 0 && Turret_Of_Shot(2, 2, 2) == 1 && Turret_Of_Shot(5, 2, 2) == 2 && Turret_Of_Shot(6, 2, 2) == 0, "each turret fires its share of the burst");
+	Check(Turret_Of_Shot(5, 0, 2) == 0, "without BurstPerTurret the vehicle's own turret fires");
+	Check(Barrel_Of_Shot(3, 1, 1) == 3 && Barrel_Of_Shot(4, 1, 1) == 0, "the barrels of all turrets take turns");
+	Check(Forward_Lean(32, 0) == 8 && Forward_Lean(-32, 0) == -8 && Forward_Lean(1000, 0) == 32 && Forward_Lean(1, 0) == 0, "a speed of 32 leans a jumpjet by a sixteenth of a circle, and a quarter is the most");
+	Check(Sideways_Lean(32, 32767) == 8 && Sideways_Lean(16, -16384) == -2 && Sideways_Lean(32, 0) == 0, "a turn leans it sideways by its speed");
+	Check(Shadow_Scale(0.5, 1.0, 0.0) == 0.5 && Shadow_Scale(0.5, 2.0, 0.0) == 0.25 && Shadow_Scale(0.5, 2.0, 0.4) == 0.4 && Shadow_Scale(3.0, 1.0, 0.0) == 1.0, "a shadow shrinks with the height down to the least scale");
 }
 
 
@@ -776,6 +799,7 @@ int main(void)
 	Test_Attached_Effect_Rules();
 	Test_Stacking_Modes();
 	Test_Keyframes();
+	Test_Drawing_Keys();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

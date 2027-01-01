@@ -208,9 +208,6 @@ Rect UnitCompositeDirtyRect(RECT_NONE);
 
 namespace {
 
-// Voxel units per lepton that DrawAsVXL (0x73B470) places the turret and the turretless barrel by: a cell's 362.04
-// lepton diagonal spans 60 pixels (0xB1D008, set at 0x7351D0).
-double const VOXEL_UNITS_PER_LEPTON = 1.0 / (Sim_Sqrt(2.0 * 256.0 * 256.0) / 60.0);
 
 struct VoxelCompositeKey {
 	void const * Type;
@@ -998,6 +995,9 @@ void UnitClass::Firing_AI(void)
 				break;
 
 			case FIRE_OK:
+				if (weapon != NULL && Is_Fire_Up_Type() && Is_Fire_Up_Waiting(*weapon, primary)) {
+					break;
+				}
 				if (!Class->IsFireAnim) {
 					IsFiring = false;
 				}
@@ -1028,7 +1028,7 @@ void UnitClass::Firing_AI(void)
 					}
 				}
 
-				if (weapon != NULL && FiringState.Is_Sequence_Delayed(*this, *weapon, primary, false)) {
+				if (weapon != NULL && !Is_Fire_Up_Type() && FiringState.Is_Sequence_Delayed(*this, *weapon, primary, false)) {
 					break;
 				}
 				Fire_Shots_At(TarCom, primary);
@@ -2081,7 +2081,7 @@ ResultType UnitClass::Take_Damage(int & damage, int distance, WarheadTypeClass c
 					count--;
 				} ;
 			} else if (HeightAGL <= 10 && IsToExplode && Map[Get_Coord()].Land_Type() == LAND_WATER) {
-				Spawn_Wake(PositionCoord);
+				Spawn_Wake(PositionCoord, Wake_Of(*Class, WAKE_SINKING));
 				new AnimClass(Rule->SplashList[Rule->SplashList.Count() - 1], PositionCoord + Coord(0, 0, 5));
 			} else {
 				Explode();
@@ -3377,7 +3377,10 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 			}
 		}
 
-		if (!Draw_Cached_Voxel_Shadow(Class->Voxel, key, &Class->ShadowVoxelIndex, xcliprect, shadow_drawpoint)) {
+		if (Is_Shadow_Keyed(*Class, height)) {
+			int shadow_key = 0;
+			Draw_Keyed_Shadow(*Class, &Class->ShadowVoxelIndex, Locomotion->Shadow_Matrix(&shadow_key), key, height, xcliprect, shadow_drawpoint);
+		} else if (!Draw_Cached_Voxel_Shadow(Class->Voxel, key, &Class->ShadowVoxelIndex, xcliprect, shadow_drawpoint)) {
 			int shadow_key = 0;
 			main_matrix = Locomotion->Shadow_Matrix(&shadow_key);
 			Draw_Voxel_Shadow(Class->Voxel, Class->ShadowIndex, key, &Class->ShadowVoxelIndex, xcliprect, shadow_drawpoint, Get_Isometric_View_Matrix() * main_matrix, true);
@@ -3466,7 +3469,8 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 	 * depth buffer nor the brightness.
 	 */
 	VoxelCompositeKey const composite_key{Class, key, turret_key, barrel_key};
-	bool const composite_cacheable = turret_drawn && !GpuDraw_Voxels_Wanted() && !apc_in_water && !no_spawn_alt && !Class->IsDisableVoxelCache && frame >= 0 && frame < 32 && turret_key != -1 && barrel_key != -1;
+	bool const is_turret_keyed = turret_drawn && (Class->DrawArt.Extra.Is_Any() || Class->DrawArt.BarrelOffset != 0 || Class->DrawArt.IsBarrelOver.has_value() || Is_Drawing_Recoil());
+	bool const composite_cacheable = turret_drawn && !is_turret_keyed && !GpuDraw_Voxels_Wanted() && !apc_in_water && !no_spawn_alt && !Class->IsDisableVoxelCache && frame >= 0 && frame < 32 && turret_key != -1 && barrel_key != -1;
 	StaticBufferClass::Entry const * composite = NULL;
 	if (composite_cacheable) {
 		Sync_Voxel_Composites();
@@ -3504,7 +3508,9 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 			Draw_Voxel(Class->Voxel, frame, key, &Class->VoxelIndex, rect, drawpoint, Get_Isometric_View_Matrix() * main_matrix, brightness, flags);
 		}
 
-		if (turret_drawn) {
+		if (is_turret_keyed) {
+			Draw_Turrets(main_matrix, TurretDrawing{*turret, *barrel, turret_frame, turret_key, barrel_key, cliprect, drawpoint + offset, brightness, part_flags});
+		} else if (turret_drawn) {
 			main_matrix.Translate_X(float(Class->TurretOffset * VOXEL_UNITS_PER_LEPTON));
 			main_matrix.Rotate_Z(GpuDraw_Facing_Radian(SecondaryFacing.Current()) - GpuDraw_Facing_Radian(PrimaryFacing.Current()));
 
@@ -3591,6 +3597,10 @@ void UnitClass::Unit_Draw_Shape(Point2D xdrawpoint, Rect xcliprect, int brightne
 	**	Verify the legality of the unit class.
 	*/
 	shapefile = (ShapeSet const *)Get_Image_Data();
+	UnitTypeClass const * const damaged = Damaged_Vehicle_Image(*this);
+	if (damaged != NULL && damaged->Get_Image_Data() != NULL) {
+		shapefile = (ShapeSet const *)damaged->Get_Image_Data();
+	}
 	bool barrel_above_turret = true;
 
 	if (Class->IsSmallVisceroid || Class->IsLargeVisceroid) {
@@ -3896,9 +3906,8 @@ bool UnitClass::Is_Shown_As_Terrain_To(HouseClass const * viewer) const
 	if (MirageType == NULL) {
 		return(false);
 	}
-	if (House->Is_Player_Control()) {
-		int const cycle = Mirage_Cycle();
-		return(cycle >= 0x48 && cycle <= 0x77);
+	if (Is_Disguise_Blinking_To_Player(*House)) {
+		return(PhobosDrawRules::Is_Disguise_Shown(Mirage_Cycle()));
 	}
 	if (Is_Blinking_Disguise()) {
 		return(false);
@@ -3925,17 +3934,60 @@ int UnitClass::Mirage_Cycle(void) const
 /// </summary>
 int UnitClass::Mirage_Shimmer_Flags(void) const
 {
-	if (MirageType == NULL || !House->Is_Player_Control()) {
+	if (MirageType == NULL || !Is_Disguise_Blinking_To_Player(*House)) {
 		return(0);
 	}
-	int const cycle = Mirage_Cycle();
-	if ((cycle >= 0x40 && cycle < 0x44) || (cycle >= 0x4C && cycle < 0x50) || (cycle >= 0x70 && cycle < 0x74) || (cycle >= 0x7C && cycle < 0x80)) {
-		return(SHAPE_TRANSLUCENT25);
+	return(Shimmer_Flags(Mirage_Cycle()));
+}
+
+
+// Parts adapted from Phobos (https://github.com/Phobos-developers/Phobos), src/Ext/Unit/Hooks.Firing.cpp, GPL-3.0-only.
+bool UnitClass::Is_Fire_Up_Type(void) const
+{
+	return(Class->DrawArt.FireUp >= 0 && !Class->IsTurretEquipped && !Class->IsVoxel && !IsInLimbo);
+}
+
+
+/// <summary>
+/// Does a vehicle that fires on the FireUp frame of its firing sequence still wait for that frame? Starts the sequence, and holds
+/// it while the shot of its weapon is delayed. A vehicle that cannot fire on the move drops the sequence while it drives.
+/// </summary>
+bool UnitClass::Is_Fire_Up_Waiting(WeaponTypeClass const & weapon, int which)
+{
+	if (!Class->IsOpportunityFire && Locomotion->Is_Really_Moving_Now()) {
+		FiringSyncDelay = -1;
+		return(true);
 	}
-	if ((cycle >= 0x44 && cycle < 0x4C) || (cycle >= 0x74 && cycle < 0x7C)) {
-		return(SHAPE_TRANSLUCENT50);
+
+	int const length = 2 * Class->FiringFrames - 1;
+	if (length >= 0 && FiringSyncDelay == -1) {
+		FiringSyncDelay = length;
+		FiringState.Resume_Sequence();
 	}
-	return(0);
+
+	int next = 0;
+	bool const is_in_sequence = weapon.Keys.IsBurstInSequence;
+	int const stage = Class->DrawArt.FireUp + (is_in_sequence ? FiringState.Burst_Stage(weapon, BurstIndex, next) : 0);
+	bool const at_stage = (length - FiringSyncDelay) / 2 == stage;
+	if (FiringState.Is_Sequence_Delayed(*this, weapon, which, at_stage) || !at_stage) {
+		return(true);
+	}
+	if (is_in_sequence && Class->DrawArt.FireUp + next > length) {
+		FiringState.IsRearmForced = true;
+	}
+	return(false);
+}
+
+
+/// <summary>
+/// Starts the firing sequence over for a new target, unless FireUp.ResetInRetarget is off and the target is within range.
+/// </summary>
+void UnitClass::Restart_Fire_Up(void)
+{
+	if (FiringSyncDelay != -1 && TarCom != NULL && (Class->DrawArt.IsFireUpReset || !In_Range(TarCom, What_Weapon_Should_I_Use(TarCom)))) {
+		FiringSyncDelay = -1;
+		FiringState.Resume_Sequence();
+	}
 }
 
 
@@ -4030,8 +4082,11 @@ void UnitClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 			FacingType face = (FacingType)PrimaryFacing.Current().As_Dir8();
 			TacticalMap->Coord_To_Pixel(Move_Coord(Render_Coord(), face, 150), pixel);
 			// Each of the 8 facings has 15 frames, and the block counts down from facing 7 as in gamemd.
-			int const gather_frame = (Frame + TotalFramesWalked) % 15 + (FACING_COUNT - 1 - face) * 15;
-			Draw_Shape(*LogicalSurface, *AnimDrawer, harvesting_shape.Get(), gather_frame, pixel, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_ALPHA|SHAPE_ZGRAD), NULL, Get_Z_Adjust() - 2, ZGRAD_GROUND, brightness);
+			GatherPicture gather;
+			Find_Gather_Picture(*this, gather);
+			ShapeSet const * const gather_shape = gather.Shapes != NULL ? gather.Shapes : harvesting_shape.Get();
+			int const gather_frame = (Frame + TotalFramesWalked) % gather.Frames + (FACING_COUNT - 1 - face) * gather.Frames;
+			Draw_Shape(*LogicalSurface, gather.Drawer != NULL ? *gather.Drawer : *AnimDrawer, gather_shape, gather_frame, pixel, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_ALPHA|SHAPE_ZGRAD), NULL, Get_Z_Adjust() - 2, ZGRAD_GROUND, brightness);
 		}
 
 		UnitTypeClass * oldclass = Class;
@@ -4040,6 +4095,11 @@ void UnitClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 		}
 		if (Class->WaterImage != NULL && Class->WaterImage->RTTI == RTTI_UNITTYPE && !IsOnBridge && Map[Get_Coord()].Land_Type() == LAND_WATER) {
 			((UnitClass *)this)->Class = (UnitTypeClass *)Class->WaterImage;
+		}
+		// A damaged vehicle has a picture of its own (Phobos); a shape keeps the facings and frames of the vehicle's type.
+		UnitTypeClass const * const damaged = Damaged_Vehicle_Image(*this);
+		if (damaged != NULL && damaged->IsVoxel && oldclass->IsVoxel) {
+			((UnitClass *)this)->Class = const_cast<UnitTypeClass *>(damaged);
 		}
 		if (IsDumping && (Class->IsToHarvest || Class->IsToVeinHarvest)) {
 
@@ -6391,7 +6451,7 @@ BulletClass * UnitClass::Fire_At(AbstractClass * target, int which)
 				Start_Reloading();
 			}
 
-			if (!sync && Class->FiringFrames > 0) {
+			if (!sync && Class->FiringFrames > 0 && !Is_Fire_Up_Type()) {
 				FiringSyncDelay = 2 * Class->FiringFrames - 1;
 			}
 
@@ -7783,6 +7843,10 @@ void UnitClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsSinkingWreck);
 	stream.Serialize(Unused1);
 	stream.Serialize(MirageCreationFrame);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(ExtraTurretRecoil);
+		stream.Serialize(ExtraBarrelRecoil);
+	}
 }
 
 

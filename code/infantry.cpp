@@ -622,8 +622,8 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 				bool const own_death = Class->IsNotHuman && Doing != DO_PARADROP;
 				if (own_death) {
 					int const sequence = warhead != NULL ? warhead->Kills.NotHumanSequence : -1;
-					DoType const death = sequence > 0 ? (DoType)(DO_GUN_DEATH + std::min(sequence, 5) - 1) : DO_GUN_DEATH;
-					if (sequence > 0) {
+					DoType const death = (DoType)(DO_GUN_DEATH + Not_Human_Death(*Class, sequence) - 1);
+					if (sequence > 0 || death != DO_GUN_DEATH) {
 						AUTOTEST_LOG("death of %s with sequence %d\n", Class->Name(), death - DO_GUN_DEATH + 1);
 					}
 					Do_Action(death, true);
@@ -1026,6 +1026,7 @@ void InfantryClass::Fill_Render(InfantryRenderItem & item) const
 	item.IsCloakStaged = CloakingDevice.Fetch_Stage() != 0;
 	item.IsWarpFading = Is_Warp_Fading();
 	item.Drawer = Shape_Drawer();
+	item.DisguiseShimmer = Disguise_Shimmer_Flags();
 	// A spy of another house looks like a soldier of the viewer's house.
 	if (!IsOwnedByPlayer && Class->IsDisguised) {
 		item.Drawer = ColorSchemes[House_Display_Scheme(PlayerPtr)]->Converter;
@@ -1138,6 +1139,7 @@ void InfantryClass::Draw_Item_Body(InfantryRenderItem const & item, ShapeSet con
 	if (item.IsWarpFading) {
 		flags = ShapeFlags_Type(flags|SHAPE_TRANSLUCENT50);
 	}
+	flags = ShapeFlags_Type(flags|item.DisguiseShimmer);
 
 	// A soldier in the air has no shadow of its own and is sorted by its height.
 	bool shadow = DrawShapeShadows;
@@ -3247,7 +3249,7 @@ bool InfantryClass::Do_Action(DoType todo, bool force, bool randomize)
 	// sequences, and plays EnterWaterSound or LeaveWaterSound as it changes between land and water.
 	if (Class->MZone == MZONE_AMPHIBIOUS_DESTROYER && todo != DO_NOTHING) {
 		int const on_land = Is_Amphibian_On_Land() ? 1 : 0;
-		if (on_land == 0) {
+		if (on_land == 0 && !Is_Only_Using_Land_Sequences(*Class)) {
 			DoType const dry = todo;
 			switch (todo) {
 				case DO_WALK:
@@ -3277,10 +3279,17 @@ bool InfantryClass::Do_Action(DoType todo, bool force, bool randomize)
 					break;
 
 				// Only FireUp and FireProne have wet forms in gamemd (InfantryClass::PlayAnim, 0x51D6F0).
-				// The secondary sequences play dry in water.
+				// The secondary sequences play dry in water, unless Phobos rules or their keys say otherwise.
 				case DO_FIRE_WEAPON:
 				case DO_FIRE_PRONE:
 					todo = DO_WET_ATTACK;
+					break;
+
+				case DO_SECONDARY_FIRE:
+				case DO_SECONDARY_PRONE:
+					if (Is_Secondary_Fire_For_Land(*Class)) {
+						todo = DO_WET_ATTACK;
+					}
 					break;
 
 				default:
@@ -5198,7 +5207,7 @@ void const * InfantryClass::Get_Image_Data(void) const
 	if (Doing == DO_STRUGGLE && Rule->WebbedInfantry != NULL) {
 		return(Rule->WebbedInfantry->Get_Image_Data());
 	}
-	if (Is_Disguised_To_Player()) {
+	if (Is_Shown_In_Disguise()) {
 		return(DisguiseType->ImageData);
 	}
 	if (!IsOwnedByPlayer && Class->IsDisguised && Rule->Disguise != NULL) {

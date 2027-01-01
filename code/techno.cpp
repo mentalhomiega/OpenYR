@@ -210,6 +210,7 @@
 #include "overtype.h"
 #include "partsys.h"
 #include "phobosdebug.h"
+#include "phobosdrawrules.h"
 #include "phobosobject.h"
 #include "phobosteamtarget.h"
 #include "phobostechno.h"
@@ -1048,7 +1049,9 @@ Coord TechnoClass::Turret_Coord(int which, TPoint3D<int> base) const
 		lateral_sign = 1;
 	}
 
-	return(FLH_Coord(TPoint3D<int>(flh.X + base.X, (flh.Y + base.Y) * lateral_sign, flh.Z + base.Z), true));
+	ExtraTurretKeys const & extra = tclass->DrawArt.Extra;
+	int const turret = RTTI == RTTI_UNIT ? PhobosDrawRules::Turret_Of_Shot(BurstIndex, extra.BurstPerTurret, (int)extra.Turrets.size()) : 0;
+	return(FLH_Coord(TPoint3D<int>(flh.X + base.X, (flh.Y + base.Y) * lateral_sign, flh.Z + base.Z), true, turret));
 }
 
 
@@ -1057,7 +1060,7 @@ Coord TechnoClass::Turret_Coord(int which, TPoint3D<int> base) const
 /// and with its turret as well when on_turret is set. The turret's TurretOffset is applied along the body before
 /// the turret turns, as gamemd's TechnoClass::GetFLH (0x6F3AD0) does.
 /// </summary>
-Coord TechnoClass::FLH_Coord(TPoint3D<int> flh, bool on_turret) const
+Coord TechnoClass::FLH_Coord(TPoint3D<int> flh, bool on_turret, int turret) const
 {
 	Matrix3D matrix;
 	double angle = 0;
@@ -1071,7 +1074,12 @@ Coord TechnoClass::FLH_Coord(TPoint3D<int> flh, bool on_turret) const
 	}
 
 	if (on_turret) {
-		matrix.Translate_X(TClass->TurretOffset);
+		if (turret > 0) {
+			TPoint3D<int> const & place = TClass->DrawArt.Extra.Turrets[turret - 1];
+			matrix.Translate(place.X, place.Y, place.Z);
+		} else {
+			matrix.Translate_X(TClass->TurretOffset);
+		}
 		matrix.Rotate_Z(Turret_Facing().As_Radian32() - angle);
 	}
 	matrix.Translate(flh.X, flh.Y, flh.Z);
@@ -1699,7 +1707,7 @@ void TechnoClass::Draw_Post_Render(Point2D const & point, Rect const & cliprect)
 	Draw_Wrench_Icon(cliprect);
 
 	// Rank insignia show whoever owns the object, as TechnoClass::DrawExtras (0x6F5190) draws them.
-	if (Is_Decoration_Visible()) {
+	if (Is_Decoration_Visible() && Is_Insignia_Wanted(*this)) {
 		Draw_Insignia(Pip_Origin(point), point, cliprect);
 	}
 
@@ -4425,7 +4433,7 @@ void TechnoClass::Mark_Airstrike_Target(AbstractClass * target)
 	structure->AirstrikeTintStage = 0;
 	structure->Mark(MARK_CHANGE);
 	Set_Ref(this, AirstrikeMarkedTarget, structure);
-	AUTOTEST_LOG("airstrike mark %s by %s color %d of %d\n", structure->TClass->Name(), TClass->Name(), Rule->LaserTargetColor, (int)Rule->ColorAdd.size());
+	AUTOTEST_LOG("airstrike mark %s by %s color %d of %d\n", structure->TClass->Name(), TClass->Name(), TClass->DrawKeys.LaserTargetColor.value_or(Rule->LaserTargetColor), (int)Rule->ColorAdd.size());
 }
 
 
@@ -4531,6 +4539,9 @@ void TechnoRecoilState::Update(TechnoTypeClass::RecoilControlType const & contro
 void TechnoClass::Start_Turret_Recoil(void)
 {
 	if (TClass->IsTurretRecoil) {
+		if (RTTI == RTTI_UNIT && static_cast<UnitClass *>(this)->Start_Extra_Recoil()) {
+			return;
+		}
 		TurretRecoil.Fire(TClass->TurretRecoilControl);
 		BarrelRecoil.Fire(TClass->BarrelRecoilControl);
 	}
@@ -4545,6 +4556,9 @@ void TechnoClass::Turret_Recoil_AI(void)
 	if (TClass->IsTurretRecoil) {
 		TurretRecoil.Update(TClass->TurretRecoilControl);
 		BarrelRecoil.Update(TClass->BarrelRecoilControl);
+		if (RTTI == RTTI_UNIT) {
+			static_cast<UnitClass *>(this)->Extra_Recoil_AI();
+		}
 	}
 }
 
@@ -4644,6 +4658,7 @@ void TechnoClass::Perma_Disguise_AI(void)
 		SideType const side = House->Class->Side;
 		DisguiseType = side >= 0 && side < Sides.Count() ? Sides[side]->Disguise_Type() : Rule->ThirdDisguise;
 		DisguiseHouse = House;
+		TechnoState->DisguiseFrame = Frame;
 	}
 }
 
@@ -6037,6 +6052,8 @@ void TechnoClass::Assign_Target(AbstractClass * target)
 
 	if (target == NULL) {
 		FiringState.Stop_Delay();
+	} else if (RTTI == RTTI_UNIT && static_cast<UnitClass *>(this)->Is_Fire_Up_Type()) {
+		static_cast<UnitClass *>(this)->Restart_Fire_Up();
 	}
 
 	// Losing the target cancels a queued spawn target (TechnoClass::SetTarget, 0x6FCDB0).
@@ -10276,7 +10293,7 @@ void TechnoClass::Draw_Shape_And_Shadow(VisualType visual, ConvertClass & conver
 
 ConvertClass * TechnoClass::Shape_Drawer(void) const
 {
-	if (Is_Disguised_To_Player()) {
+	if (Is_Shown_In_Disguise()) {
 		return(Effect_Converter(ColorSchemes[House_Display_Scheme(DisguiseHouse)]));
 	}
 	return(Effect_Converter(ColorSchemes[House_Display_Scheme(House)]));
@@ -10740,7 +10757,8 @@ static int Shadow_Cache_Key(int key, VoxelIndexClass const * cache, bool disable
 /// <param name="point">Screen position to draw the shadow at.</param>
 /// <param name="matrix">Transform matrix for the shadow.</param>
 /// <param name="force_cache">Force rendering even when a cache key is supplied.</param>
-void TechnoClass::Techno_Draw_Voxel_Shadow(VoxelDataStruct const & voxeldata, int layer_index, int key, VoxelIndexClass * cache, Rect const & cliprect, Point2D const & point, Matrix3D const & matrix, bool force_cache) const
+/// <param name="layer_frame">The frame of the motion library the layer stands in.</param>
+void TechnoClass::Techno_Draw_Voxel_Shadow(VoxelDataStruct const & voxeldata, int layer_index, int key, VoxelIndexClass * cache, Rect const & cliprect, Point2D const & point, Matrix3D const & matrix, bool force_cache, int layer_frame) const
 {
 	if (Techno_Draw_Cached_Voxel_Shadow(voxeldata, key, cache, cliprect, point)) {
 		return;
@@ -10749,7 +10767,7 @@ void TechnoClass::Techno_Draw_Voxel_Shadow(VoxelDataStruct const & voxeldata, in
 	key = Shadow_Cache_Key(key, cache, TClass->IsDisableShadowCache);
 
 	if (key == -1 || force_cache) {
-		SurfaceRegion region = Techno_Render_Voxel_Shadow(voxeldata, matrix, point, cliprect, layer_index, ShapeFlags_Type(SHAPE_DARKEN|SHAPE_ZGRAD), key != -1);
+		SurfaceRegion region = Techno_Render_Voxel_Shadow(voxeldata, matrix, point, cliprect, layer_index, ShapeFlags_Type(SHAPE_DARKEN|SHAPE_ZGRAD), key != -1, layer_frame);
 		if (key != -1) {
 			bool added = true;
 			StaticBufferClass::Entry * data = VoxelStaticBuffer.Add(*VoxelDrawSystem::Get_Surface(), region);
@@ -10765,7 +10783,7 @@ void TechnoClass::Techno_Draw_Voxel_Shadow(VoxelDataStruct const & voxeldata, in
 				cache->Add_Index(key, data);
 			}
 
-			Techno_Draw_Voxel_Shadow(voxeldata, layer_index, key, cache, cliprect, point, matrix, false);
+			Techno_Draw_Voxel_Shadow(voxeldata, layer_index, key, cache, cliprect, point, matrix, false, layer_frame);
 		}
 	}
 }
@@ -10888,13 +10906,13 @@ SurfaceRegion TechnoClass::Techno_Render_Voxel_Object(VoxelDataStruct const & vo
 /// <param name="layer_index">Which of the object's layers to cast the shadow for.</param>
 /// <param name="cached">Is the caller keeping the shadow rather than drawing it now?</param>
 /// <returns>Returns with the surface region the shadow was rendered into.</returns>
-SurfaceRegion TechnoClass::Techno_Render_Voxel_Shadow(VoxelDataStruct const & voxeldata, Matrix3D const & matrix, Point2D const & point, Rect const & cliprect, int layer_index, ShapeFlags_Type flags, bool cached) const
+SurfaceRegion TechnoClass::Techno_Render_Voxel_Shadow(VoxelDataStruct const & voxeldata, Matrix3D const & matrix, Point2D const & point, Rect const & cliprect, int layer_index, ShapeFlags_Type flags, bool cached, int layer_frame) const
 {
 	bool const gpu_draws = GpuDraw_Voxels_Wanted() && GpuDraw_Is_Rendering(*LogicalSurface);
 	GpuVoxelPrepKey prep_key;
 	GpuVoxelPreparedRef prepared;
 	if (gpu_draws) {
-		prep_key = GpuDraw_Prep_Key(*voxeldata.VoxLib, voxeldata.MotLib, layer_index, matrix, VoxelShadowLightVector, 0.0f, 0.0f, GPU_VOXEL_PREP_SHADOW);
+		prep_key = GpuDraw_Prep_Key(*voxeldata.VoxLib, voxeldata.MotLib, layer_index + layer_frame * voxeldata.MotLib->Get_Layer_Count(), matrix, VoxelShadowLightVector, 0.0f, 0.0f, GPU_VOXEL_PREP_SHADOW);
 		prepared = GpuDraw_Find_Prepared(prep_key);
 	}
 
@@ -10902,7 +10920,7 @@ SurfaceRegion TechnoClass::Techno_Render_Voxel_Shadow(VoxelDataStruct const & vo
 	if (prepared != NULL) {
 		region = GpuDraw_Show_Prepared(prepared);
 	} else {
-		Matrix3D mtx = voxeldata.MotLib->Get_Layer_Matrix(layer_index, 0);
+		Matrix3D mtx = voxeldata.MotLib->Get_Layer_Matrix(layer_index, layer_frame);
 		Matrix3D mtx2 = matrix * mtx;
 		Matrix3D mtx3;
 		mtx3.Make_Identity();
@@ -13118,10 +13136,11 @@ static void Draw_House_Label(HouseClass const * house, char const * text, Point2
 }
 
 
-InsigniaPicture TechnoClass::Insignia_Shown(int rank) const
+InsigniaPicture TechnoClass::Insignia_Shown(int rank, TechnoTypeClass const * type) const
 {
-	int const passengers = TClass->IsPassengersBySize ? Cargo.Total_Size() : Cargo.How_Many();
-	return(Insignia_Picture(TClass->Insignia, TClass->InsigniaByState, rank, passengers, CurrentWeaponNumber));
+	TechnoTypeClass const & shown = type != NULL ? *type : *TClass;
+	int const passengers = shown.IsPassengersBySize ? Cargo.Total_Size() : Cargo.How_Many();
+	return(Insignia_Picture(shown.Insignia, shown.InsigniaByState, rank, passengers, CurrentWeaponNumber));
 }
 
 
@@ -13137,8 +13156,20 @@ void TechnoClass::Draw_Insignia(Point2D const & bottomleft, Point2D const & cent
 	ShapeSet const * pips1 = (ShapeSet const *)Class_Of()->PipShapes;
 
 	// Players not allied with the owner see the insignia only when the type or EnemyInsignia allows it; observers see every one.
-	bool const showenemy = TClass->InsigniaShowEnemy < 0 ? Rule->IsEnemyInsignia : TClass->InsigniaShowEnemy != 0;
-	if (!showenemy && PlayerPtr != NULL && !PlayerPtr->IsObserver && !House->Is_Ally(PlayerPtr)) {
+	bool const is_observer = PlayerPtr != NULL && PlayerPtr->IsObserver;
+	TechnoTypeClass const * type = TClass;
+	HouseClass const * owner = House;
+	// A player a disguise deceives sees the insignia of what it shows, and none on a vehicle that looks like a tree (Phobos).
+	if (Are_Phobos_Rules() && !is_observer && !Is_Disguise_Blinking_To_Player(*House)) {
+		if (Is_Shown_In_Disguise()) {
+			type = DisguiseType;
+			owner = DisguiseHouse;
+		} else if (RTTI == RTTI_UNIT && PlayerPtr != NULL && !House->Is_Ally(PlayerPtr) && static_cast<UnitClass const *>(this)->Is_Shown_As_Terrain_To(View_House())) {
+			return;
+		}
+	}
+	bool const showenemy = type->InsigniaShowEnemy < 0 ? Rule->IsEnemyInsignia : type->InsigniaShowEnemy != 0;
+	if (!showenemy && PlayerPtr != NULL && !is_observer && !owner->Is_Ally(PlayerPtr)) {
 		return;
 	}
 
@@ -13157,7 +13188,7 @@ void TechnoClass::Draw_Insignia(Point2D const & bottomleft, Point2D const & cent
 		rank = -1;
 	}
 	if (rank >= 0) {
-		InsigniaPicture const picture = Insignia_Shown(rank);
+		InsigniaPicture const picture = Insignia_Shown(rank, type);
 		if (picture.Shapes != NULL) {
 			pips1 = picture.Shapes;
 		}
@@ -13166,11 +13197,7 @@ void TechnoClass::Draw_Insignia(Point2D const & bottomleft, Point2D const & cent
 		}
 	}
 	if (veterancy_shape != PIP_NONE) {
-		Point2D drawpoint = center + Point2D(5, 2);
-		if (RTTI != RTTI_INFANTRY) {
-			drawpoint += Point2D(5, 4);
-		}
-		Draw_Shape(*LogicalSurface, *NormalDrawer, pips1, veterancy_shape, drawpoint, rect, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER));
+		Draw_Pip(pips1, veterancy_shape, center + Insignia_Place(*this), rect);
 	}
 }
 
@@ -13198,7 +13225,7 @@ void TechnoClass::Draw_Insignia(Point2D const & bottomleft, Point2D const & cent
  *=============================================================================================*/
 void TechnoClass::Draw_Pips(Point2D const & bottomleft, Point2D const & center, Rect const & rect) const
 {
-	Point2D offset(4, 2);
+	Point2D const offset = Pip_Step(*this);
 	Point2D xy = bottomleft + Point2D(6, -1);
 
 	ShapeSet const * pip_shapes = (ShapeSet const *)Class_Of()->PipShapes;
@@ -13215,14 +13242,13 @@ void TechnoClass::Draw_Pips(Point2D const & bottomleft, Point2D const & center, 
 
 	if (RTTI != RTTI_BUILDING) {
 		xy = bottomleft + Point2D(-5, 0);
-		offset = Point2D(4, 0);
 		pip_shapes = pips2;
 	}
 	if (RTTI == RTTI_INFANTRY) {
 		xy.X += 11;
 	}
 
-	Draw_Spawner_Pips(xy, offset, pip_shapes, rect);
+	Draw_Spawner_Pips(xy, pip_shapes, rect);
 
 	Draw_Occupant_Pips(xy, offset, pip_shapes, rect);
 
@@ -13289,16 +13315,23 @@ void TechnoClass::Draw_Pips(Point2D const & bottomleft, Point2D const & center, 
 }
 
 
-void TechnoClass::Draw_Spawner_Pips(Point2D const & xy, Point2D const & offset, ShapeSet const * pip_shapes, Rect const & rect) const
+void TechnoClass::Draw_Spawner_Pips(Point2D const & xy, ShapeSet const * pip_shapes, Rect const & rect) const
 {
 	/*
 	**	A spawner shows one pip for each missile or aircraft it can launch, lit while that one is
 	**	docked (TechnoClass::DrawPipScalePips, 0x709A90).
 	*/
 	if (TClass->SpawnsNumber > 0) {
+		TechnoDrawKeys const & keys = TClass->DrawKeys;
+		if (!keys.IsShowingSpawnPips) {
+			return;
+		}
+		DrawVisualKeys const & rules = Rule->DrawVisuals;
+		Point2D const step(keys.SpawnPipSize.value_or(RTTI == RTTI_BUILDING ? rules.StructurePipSize : rules.PipSize));
+		Point2D const first = xy + Point2D(keys.SpawnPipOffset);
 		int const docked = SpawnManager ? SpawnManager->Docked_Count() : 0;
 		for (int index = 0; index < TClass->SpawnsNumber; index++) {
-			Draw_Shape(*LogicalSurface, *NormalDrawer, pip_shapes, index < docked ? 1 : 0, xy + offset * index, rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
+			Draw_Pip(pip_shapes, index < docked ? keys.SpawnPipFrame : keys.EmptySpawnPipFrame, first + step * index, rect);
 		}
 	}
 }
@@ -13314,7 +13347,7 @@ void TechnoClass::Draw_Occupant_Pips(Point2D const & xy, Point2D const & offset,
 				if (index < building->Occupants.Count() && building->Occupants[index] != NULL) {
 					pip = building->Occupants[index]->Class->OccupyPip;
 				}
-				Draw_Shape(*LogicalSurface, *NormalDrawer, pip_shapes, pip, xy + offset * index, rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
+				Draw_Pip(pip_shapes, pip, xy + offset * index, rect);
 			}
 		}
 	}
@@ -13351,12 +13384,12 @@ void TechnoClass::Draw_Passenger_Pips(Point2D const & xy, Point2D const & offset
 	int first = 0;
 	Point2D gap(0, 0);
 	if (TClass->IsGunner && count > 0) {
-		Draw_Shape(*LogicalSurface, *NormalDrawer, pip_shapes, slots[0], xy, rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
+		Draw_Pip(pip_shapes, slots[0], xy, rect);
 		first = 1;
 		gap = offset * 2;
 	}
 	for (int index = first; index < count; index++) {
-		Draw_Shape(*LogicalSurface, *NormalDrawer, pip_shapes, slots[index], xy + gap + offset * index, rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
+		Draw_Pip(pip_shapes, slots[index], xy + gap + offset * index, rect);
 	}
 }
 
@@ -13364,23 +13397,10 @@ void TechnoClass::Draw_Passenger_Pips(Point2D const & xy, Point2D const & offset
 void TechnoClass::Draw_Tiberium_Pips(Point2D const & xy, Point2D const & offset, ShapeSet const * pip_shapes, Rect const & rect) const
 {
 	// Gems fill the row first, in blue, then the other kinds of Tiberium in yellow, each rounded to
-	// whole pips as TechnoClass::DrawPipScalePips (0x709A90) does.
-	int const count = Class_Of()->Max_Pips();
-	double const capacity = TClass->Capacity;
-	double const ore = Storage.Get_Amount(0) + Storage.Get_Amount(2) + Storage.Get_Amount(3);
-	int orepips = (int)(ore / capacity * count + 0.5);
-	int gempips = (int)(Storage.Get_Amount(1) / capacity * count + 0.5);
-
-	for (int index = 0; index < count; index++) {
-		int shape = PIP_EMPTY;
-		if (gempips > 0) {
-			shape = PIP_BLUE;
-			gempips--;
-		} else if (orepips > 0) {
-			shape = PIP_YELLOW;
-			orepips--;
-		}
-		Draw_Shape(*LogicalSurface, *NormalDrawer, pip_shapes, shape, xy + offset * index, rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
+	// whole pips as TechnoClass::DrawPipScalePips (0x709A90) does, unless Phobos keys or rules order them.
+	std::vector<int> const frames = Tiberium_Pip_Frames(*this, Class_Of()->Max_Pips());
+	for (int index = 0; index < (int)frames.size(); index++) {
+		Draw_Pip(pip_shapes, frames[index], xy + offset * index, rect);
 	}
 }
 
@@ -13391,10 +13411,10 @@ void TechnoClass::Draw_Mind_Control_Pips(Point2D const & xy, Point2D const & off
 		int const count = CaptureManager->Max_Nodes();
 		int const held = CaptureManager->Used_Slots();
 		for (int index = 0; index < count; index++) {
-			Draw_Shape(*LogicalSurface, *NormalDrawer, pip_shapes, index < held ? 1 : 0, xy + offset * index, rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
+			Draw_Pip(pip_shapes, index < held ? 1 : 0, xy + offset * index, rect);
 		}
 		if (CaptureManager->Is_Overloading()) {
-			Draw_Shape(*LogicalSurface, *NormalDrawer, pip_shapes, CaptureManager->Is_Overload_Pip_Lit() ? 3 : 4, xy + offset * count, rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
+			Draw_Pip(pip_shapes, CaptureManager->Is_Overload_Pip_Lit() ? 3 : 4, xy + offset * count, rect);
 		}
 	}
 }
@@ -13404,27 +13424,21 @@ void TechnoClass::Draw_Ammo_Pips(int pips, Point2D const & xy, Point2D const & o
 {
 	// TechnoClass::DrawPipScalePips (0x709A90). Without PipWrap, a pip is drawn for each shot held. With it, the pips
 	// form PipWrap columns of rows; a column shows the fullest row it reaches (frame 15 and up) or the empty frame 14.
+	// Phobos draws the row 3 pixels lower, and a wrapped one a step further on.
+	TechnoDrawKeys const & keys = TClass->DrawKeys;
+	bool const is_phobos = Are_Phobos_Rules();
 	int const wrap = TClass->PipWrap;
 	int const count = Class_Of()->Max_Pips();
+	Point2D const first = xy + Point2D(keys.AmmoPipOffset) - Point2D(0, is_phobos ? 0 : 3);
 	if (wrap == 0) {
-		int _pips = pips;
-		for (int index = 0; index < count; index++) {
-			if (_pips > 0) {
-				_pips--;
-				Draw_Shape(*LogicalSurface, *NormalDrawer, pips2, 13, xy + offset * index - Point2D(0, 3), rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
-			}
+		int const last = keys.EmptyAmmoPipFrame >= 0 ? count : std::min(count, pips);
+		for (int index = 0; index < last; index++) {
+			Draw_Pip(pips2, index < pips ? keys.AmmoPipFrame : keys.EmptyAmmoPipFrame, first + offset * index, rect);
 		}
 	} else if (wrap > 0) {
-		int const rows = count / wrap;
 		for (int column = 0; column < wrap; column++) {
-			int frame = 14;
-			for (int row = rows - 1; row >= 0; row--) {
-				if (row * wrap + column < Ammo) {
-					frame = row + 15;
-					break;
-				}
-			}
-			Draw_Shape(*LogicalSurface, *NormalDrawer, pips2, frame, xy + offset * column - Point2D(0, 3), rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
+			int const frame = PhobosDrawRules::Wrapped_Ammo_Frame(column, wrap, count / wrap, Ammo, keys.AmmoPipWrapFrame);
+			Draw_Pip(pips2, frame, first + offset * (is_phobos ? column + 1 : column), rect);
 		}
 	}
 }
@@ -13433,7 +13447,7 @@ void TechnoClass::Draw_Ammo_Pips(int pips, Point2D const & xy, Point2D const & o
 void TechnoClass::Draw_Charge_Pips(int pips, Point2D const & xy, Point2D const & offset, ShapeSet const * pip_shapes, Rect const & rect) const
 {
 	for (int index = 0; index < Class_Of()->Max_Pips(); index++) {
-		Draw_Shape(*LogicalSurface, *NormalDrawer, pip_shapes, index < pips ? 1 : 0, xy + offset * index, rect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
+		Draw_Pip(pip_shapes, index < pips ? 1 : 0, xy + offset * index, rect);
 	}
 }
 
@@ -15879,6 +15893,48 @@ bool TechnoClass::Is_Disguised_To_Player(void) const
 		return(false);
 	}
 	return(Map[Get_Cell()].DisguiseSensorCount[View_House()] == 0);
+}
+
+
+int TechnoClass::Disguise_Cycle(void) const
+{
+	return((Frame - TechnoState->DisguiseFrame + 0x40) & 0xFF);
+}
+
+
+/// <summary>
+/// Is this soldier drawn as the one it is disguised as (FootClass::GetImage, 0x4DED70, and TechnoClass slot 0x440, 0x70EE30)?
+/// The player that controls it sees the disguise in frames 8 to 55 of each 256-frame cycle and the soldier otherwise, or the
+/// players that DisguiseBlinkingVisibility names.
+/// </summary>
+bool TechnoClass::Is_Shown_In_Disguise(void) const
+{
+	if (DisguiseType == NULL || DisguiseHouse == NULL || PlayerPtr == NULL) {
+		return(false);
+	}
+	if (Is_Disguise_Blinking_To_Player(*House)) {
+		return(PhobosDrawRules::Is_Disguise_Shown(Disguise_Cycle()));
+	}
+	return(Is_Disguise_By_Phobos() ? Map[Get_Cell()].DisguiseSensorCount[View_House()] == 0 : Is_Disguised_To_Player());
+}
+
+
+/// <summary>
+/// The translucency of a disguised soldier as its look changes, for the players that see it blink (TechnoClass slot 0x43C, 0x70ED80).
+/// </summary>
+int TechnoClass::Disguise_Shimmer_Flags(void) const
+{
+	if (DisguiseType == NULL || DisguiseHouse == NULL || PlayerPtr == NULL || !Is_Disguise_Blinking_To_Player(*House)) {
+		return(0);
+	}
+	return(Shimmer_Flags(Disguise_Cycle()));
+}
+
+
+int TechnoClass::Shimmer_Flags(int cycle)
+{
+	int const shimmer = PhobosDrawRules::Disguise_Shimmer(cycle);
+	return(shimmer == 0 ? 0 : (shimmer == 25 ? SHAPE_TRANSLUCENT25 : SHAPE_TRANSLUCENT50));
 }
 
 

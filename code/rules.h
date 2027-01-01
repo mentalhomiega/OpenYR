@@ -41,6 +41,7 @@
 #include "flyingtext.h"
 #include "mission.hh"
 #include "objectdisplay.h"
+#include "phobosdraw.h"
 #include "phobosgeneral.h"
 #include "phobosglobals.h"
 #include "interfacekeys.h"
@@ -3470,6 +3471,8 @@ class RulesClass
 		PhobosGlobalKeys PhobosKeys;
 		TerrainGlobalKeys TerrainKeys;
 		ObjectDisplayDefaults ObjectDisplay;
+		DrawGeneralKeys DrawGeneral;
+		DrawVisualKeys DrawVisuals;
 		RulesInterfaceKeys InterfaceKeys;
 
 		// The values of the Phobos keys for objects that apply to the types without their own (phobostechno.h).

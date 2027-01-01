@@ -524,15 +524,22 @@ AnimClass * Spawn_Named_Anim(char const * name, Coord const & coord, int timedel
 
 
 /// <summary>
-/// Starts the wake animation the rules name, at a coordinate, with the default timing and flags.
+/// Starts a wake animation at a coordinate, with the default timing and flags.
 /// </summary>
 /// <param name="where">Where the wake plays.</param>
-/// <remarks>Nothing is started when the rules name no wake animation.</remarks>
+/// <param name="wake">The animation, or NULL for none.</param>
+void Spawn_Wake(Coord const & where, AnimTypeClass const * wake)
+{
+	if (wake != NULL) {
+		new AnimClass(wake, where);
+	}
+}
+
+
+// The wake animation the rules name.
 void Spawn_Wake(Coord const & where)
 {
-	if (Rule->Wake != NULL) {
-		new AnimClass(Rule->Wake, where);
-	}
+	Spawn_Wake(where, Rule->Wake);
 }
 
 

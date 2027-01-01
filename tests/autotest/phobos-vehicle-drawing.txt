@@ -1,0 +1,47 @@
+; The drawing keys of Phobos for vehicles: harvesting sparkles, pictures of damaged vehicles on land and water, the lean and the shadow
+; of jumpjets, and the frame a vehicle with a shape fires on.
+; Expected: the HARV in the ore has sparkles of its own with 3 frames. The HTNK is drawn as MTNK at half its strength and LTNK at a tenth,
+; the DEST as AEGIS and SUB. The flying SHAD leans forwards, and sideways while it turns; the ZEP does not. Their shadows shrink with the
+; height, that of the ZEP down to 0.2. The DLPH fires 11 frames after its order, with FireUp=5. Without the keys each line reads "-" or 1.000.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-vehicle-drawing.txt -Map XMP08T2.MAP -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST *(objectdraw|fire frame)|Exception"
+4 firelog 1
+5 rules phobos-vehicle-drawing.ini
+6 art phobos-vehicle-drawing-art.ini
+10 reveal
+30 command CenterBase
+40 own HARV 42 72
+41 own HTNK 43 62
+42 own DEST 86 70
+43 own SHAD 52 64
+44 own ZEP 54 66
+45 own DLPH 82 66
+46 enemy E1 50 50
+47 harvestmission HARV
+60 objectdraw HTNK
+61 objectdraw DEST
+62 hurtany HTNK 45 player
+63 hurtany DEST 45 player
+64 objectdraw HTNK
+65 objectdraw DEST
+66 hurtany HTNK 10 player
+67 hurtany DEST 10 player
+68 objectdraw HTNK
+69 objectdraw DEST
+90 objectdraw HARV
+100 move SHAD 70 60
+101 move ZEP 70 64
+110 objectdraw SHAD
+115 objectdraw SHAD
+120 objectdraw SHAD
+125 objectdraw SHAD
+130 objectdraw SHAD
+131 objectdraw ZEP
+140 move SHAD 52 50
+150 objectdraw SHAD
+155 objectdraw SHAD
+160 objectdraw SHAD
+165 objectdraw ZEP
+200 enemy DEST 84 64
+201 strike DLPH 84 64
+320 objectdraw ZEP
+330 quit

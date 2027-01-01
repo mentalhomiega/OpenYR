@@ -598,7 +598,7 @@ void PhobosTechnoKeys::Read(CCINIClass const & ini, char const * section, RTTITy
 	WarpInWeapon = TGet_Class(ini, section, "WarpInWeapon", WarpInWeapon);
 	WarpInNearWeapon = TGet_Class(ini, section, "WarpInMinRangeWeapon", WarpInNearWeapon);
 	IsWarpDamageDistance = ini.Get_Bool(section, "WarpInWeapon.UseDistanceAsDamage", IsWarpDamageDistance);
-	if (kind == RTTI_AIRCRAFTTYPE) {
+	if (kind == RTTI_AIRCRAFTTYPE || kind == RTTI_UNITTYPE) {
 		YellowImage = Read_Type_Of_Kind(ini, section, "Image.ConditionYellow", YellowImage, kind);
 		RedImage = Read_Type_Of_Kind(ini, section, "Image.ConditionRed", RedImage, kind);
 	}
@@ -754,6 +754,7 @@ void PhobosTechnoState::Serialize(SaveStreamClass & stream)
 	stream.Serialize(GattlingTargetID);
 	stream.Serialize(OreEaterWait);
 	stream.Serialize(BurstWeapon);
+	stream.Serialize(DisguiseFrame);
 }
 
 

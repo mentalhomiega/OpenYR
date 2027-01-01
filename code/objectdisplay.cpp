@@ -51,6 +51,17 @@
 #include <algorithm>
 
 
+Point2D Structure_Bracket_Place(BuildingTypeClass const & type, unsigned corner)
+{
+	Coord const dim = type.Lepton_Dimensions();
+	Point2D const top = TacticalMap->Coord_To_Pixel_Absolute(Coord(-dim.X / 2, dim.Y / 2, dim.Z));
+	int const height = type.Height(false);
+	int const edge = height * 7 + height / 2;
+	ObjectDisplayRules::Place const place = ObjectDisplayRules::Structure_Place(corner, type.Width(), height, dim.Z * 12 / LEVEL_LEPTON_H);
+	return(Point2D(place.X + top.X + 3 + edge * 4, place.Y + top.Y + 4 - edge * 2));
+}
+
+
 namespace {
 
 NamedTypeList<DigitalDisplayTypeClass> DigitalDisplayTypes;
@@ -312,13 +323,9 @@ Point2D Numbers_Place(TechnoClass const & object, DigitalDisplayTypeClass const 
 	ObjectDisplayRules::Place place;
 	BuildingClass const * const building = object.As_BuildingClass();
 	if (building != NULL) {
-		Coord const dim = building->Class->Lepton_Dimensions();
-		Point2D const corner = TacticalMap->Coord_To_Pixel_Absolute(Coord(-dim.X / 2, dim.Y / 2, dim.Z));
-		int const height = building->Class->Height(false);
-		int const edge = height * 7 + height / 2;
-		place = ObjectDisplayRules::Structure_Place(display.Corner.Value, building->Class->Width(), height, dim.Z * 12 / LEVEL_LEPTON_H);
-		place.X += corner.X + 3 + edge * 4;
-		place.Y += corner.Y + 4 - edge * 2;
+		Point2D const corner = Structure_Bracket_Place(*building->Class, display.Corner.Value);
+		place.X = corner.X;
+		place.Y = corner.Y;
 		if (display.Corner.Value == ObjectDisplayRules::CORNER_TOP) {
 			place.Y -= 4;
 		} else if (display.Corner.Value == ObjectDisplayRules::CORNER_LEFT_TOP || display.Corner.Value == ObjectDisplayRules::CORNER_LEFT_BOTTOM) {

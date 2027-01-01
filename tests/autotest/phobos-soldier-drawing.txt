@@ -1,0 +1,31 @@
+; The drawing keys of Phobos for soldiers: the sequences of a swimming soldier, the death of an animal, and the blink of a disguise.
+; Expected: the SEAL in the water stands in a wet sequence at 50 and in Ready at 75, after OnlyUseLandSequences is set. Six dogs die with
+; more than one sequence. The spy of the enemy shows itself at 165, its disguise at 200
+; and itself again from 232, and shimmers at the change.
+; Without the keys both SEALs swim, every dog dies with sequence 1 and no line says so, and the spy stays disguised.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-soldier-drawing.txt -Map XMP08T2.MAP -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST *(GHOST|infstate|death of|objectpips|  disguise)|Exception"
+5 rules phobos-soldier-drawing.ini
+10 reveal
+30 command CenterBase
+40 own GHOST 86 70
+50 infstate GHOST
+55 rules phobos-soldier-drawing-land.ini
+60 move GHOST 85 70
+75 infstate GHOST
+100 own DOG 50 60
+101 own DOG 52 60
+102 own DOG 54 60
+103 own DOG 50 62
+104 own DOG 52 62
+105 own DOG 54 62
+110 damage DOG 500
+120 infstate GHOST
+150 enemy SPY 50 65
+160 disguise SPY
+165 objectpips SPY
+200 objectpips SPY
+232 objectpips SPY
+240 objectpips SPY
+262 objectpips SPY
+285 objectpips SPY
+300 quit
