@@ -189,7 +189,7 @@ def tick_table(table, names, reader):
     known = {name.lower() for name in names}
     lines = table.read_text(encoding="utf-8").splitlines(keepends=True)
     doubtful = []
-    row = re.compile(r"^\| (" + TICK + r" )?`([^`]*)`")
+    row = re.compile(r"^\| (" + TICK + r" )?`([^`]*)` \| ([^|]*) \|")
     for number, line in enumerate(lines):
         match = row.match(line)
         if not match:
@@ -197,7 +197,9 @@ def tick_table(table, names, reader):
         name = match.group(2)
         if name.lower() not in known and name not in reader.places and name.lower() not in reader.not_needed and not NUMBER_ROW.match(name):
             continue
-        read = reader.reads_name(name)
+        # A places line "name (section or type)" speaks for one of several rows with the name.
+        exact = f"{name} ({match.group(3)})"
+        read = reader.reads_name(exact if exact in reader.places else name)
         if read and not match.group(1):
             lines[number] = "| " + TICK + " " + line[2:]
         elif match.group(1) and not read:
