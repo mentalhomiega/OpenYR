@@ -13,6 +13,7 @@
 
 #include "phobosrules.h"
 
+#include <climits>
 #include <cstdio>
 #include <vector>
 
@@ -564,6 +565,20 @@ void Test_Attached_Effect_Rules(void)
 }
 
 
+void Test_Stacking_Modes(void)
+{
+	using namespace PhobosRules;
+
+	Check(Stacked(30, 50, STACKING_OVERRIDE) == 50, "override takes the new time");
+	Check(Stacked(30, 50, STACKING_SET_IF_ZERO) == 30 && Stacked(0, 50, STACKING_SET_IF_ZERO) == 50, "setifzero counts only without a running time");
+	Check(Stacked(30, 50, STACKING_MIN) == 30 && Stacked(30, 50, STACKING_MAX) == 50, "min and max pick one of the two");
+	Check(Stacked(30, 50, STACKING_ADD) == 80 && Stacked(30, 50, STACKING_SUBTRACT) == -20, "add and subtract");
+	Check(Stacked(INT_MAX, 50, STACKING_ADD) == INT_MAX, "a sum stays within the range of a number");
+	Check(Stacked(30, 50, STACKING_MULTIPLY) == 1500 && Stacked(30, 4, STACKING_DIVIDE) == 7, "multiply and divide");
+	Check(Stacked(30, 0, STACKING_DIVIDE) == 30, "a division by nothing changes nothing");
+}
+
+
 int main(void)
 {
 	Test_Burst_Delay();
@@ -588,6 +603,7 @@ int main(void)
 	Test_Interception();
 	Test_Critical_Hits();
 	Test_Attached_Effect_Rules();
+	Test_Stacking_Modes();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

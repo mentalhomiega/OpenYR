@@ -1865,7 +1865,7 @@ void Detonate_Warhead_At(Coord const & coord, AbstractClass * target, WarheadTyp
 		return;
 	}
 	if (Has_Burst_Effects(warhead)) {
-		Apply_Burst_Effects({.Warhead = warhead, .Where = coord, .Firer = firer, .House = house, .Target = target, .Projectile = projectile});
+		Apply_Burst_Effects({.Warhead = warhead, .Where = coord, .Damage = damage, .Firer = firer, .House = house, .Target = target, .Projectile = projectile});
 	}
 	Blast_Damage(coord, damage, firer, warhead, true, house, NULL, projectile, firer == NULL);
 }
@@ -1900,7 +1900,7 @@ bool BulletClass::Apply_Warhead_Effect(Coord const & coord, WarheadTypeClass * w
 				}
 			}
 			bool const players = Payback->House->Is_Player_Control() || target->House->Is_Player_Control();
-			bool const taken = target->IsActive && (permanent ? Capture_Permanently(Payback, target, warhead->Is_Mind_Control_Removal_Silent(true)) : Payback->CaptureManager->Capture_Unit(target));
+			bool const taken = target->IsActive && (permanent ? Capture_Permanently(Payback, target, warhead->Is_Mind_Control_Removal_Silent(true)) : Payback->CaptureManager->Capture_Unit(target, warhead));
 			if (taken && players) {
 				Sound_Effect(Rule->YuriMindControlSound, target->PositionCoord);
 			}
@@ -1958,7 +1958,7 @@ bool BulletClass::Apply_Warhead_Effect(Coord const & coord, WarheadTypeClass * w
 			if (target != NULL && target != Payback && target->Is_Foot() && (target->RTTI == RTTI_UNIT || target->RTTI == RTTI_AIRCRAFT)
 				&& !in_structure && !target->IsAttackedByLocomotor && !target->Is_Iron_Curtained()
 				&& static_cast<FootClass *>(target)->In_Which_Layer() == LAYER_GROUND && target->TClass->Weight < Strength) {
-				target->Imbue_Locomotor(Payback, warhead->Locomotor);
+				target->Imbue_Locomotor(Payback, warhead);
 			}
 		}
 	}

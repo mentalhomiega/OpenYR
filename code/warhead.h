@@ -288,6 +288,7 @@ class WarheadTypeClass : public AbstractTypeClass
 		WarheadKeys Keys;
 		WarheadEffectKeys Effects;
 		WarheadKillKeys Kills;
+		WarheadHoldKeys Hold;
 		WarheadBlastKeys Blast;
 		DebrisKeys Debris;
 

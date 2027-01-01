@@ -19,6 +19,7 @@ class AnimTypeClass;
 class HouseClass;
 class SaveStreamClass;
 class TechnoClass;
+class WarheadTypeClass;
 
 /*
  * The units a mind control firer holds (Yuri's Revenge's CaptureManagerClass). Each one
@@ -31,7 +32,8 @@ class CaptureManagerClass
 		CaptureManagerClass(TechnoClass * owner, int maxnodes, bool infinite);
 
 		bool Can_Capture(TechnoClass const * target) const;
-		bool Capture_Unit(TechnoClass * target);
+		// The warhead can name its own animation for the unit and keep its former allies from aiming at it for a while (Phobos).
+		bool Capture_Unit(TechnoClass * target, WarheadTypeClass const * warhead = NULL);
 		void Free_Unit(TechnoClass * unit, bool silent = false);
 		void Free_All(void);
 		void Handle_Overload(void);
@@ -59,6 +61,8 @@ class CaptureManagerClass
 			TechnoClass * Unit = nullptr;
 			HouseClass * OriginalOwner = nullptr;
 			CDTimerClass<FrameTimerClass> LinkTimer;
+			// The type of the animation shown over the unit.
+			AnimTypeClass const * Ring = nullptr;
 
 			void Serialize(SaveStreamClass & stream);
 		};

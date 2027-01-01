@@ -16,6 +16,7 @@
 #include "typeconvert.h"
 
 class AnimTypeClass;
+class ParticleSystemTypeClass;
 class TechnoTypeClass;
 class WarheadTypeClass;
 class WeaponTypeClass;
@@ -36,6 +37,10 @@ struct WarheadCombatDefaults
 		visit("ApplyPerTargetEffectsOnDetonate", self.IsPerTargetAtBurst);
 		visit("ReturnWarhead.ApplyChancePerTarget", self.IsReturnChancePerTarget);
 		visit("PenetratesTransport.Level", self.TransportLevel);
+		visit("Temporal.ApplyVersus", self.IsWarpByVersus);
+		visit("Temporal.ApplyMultiplier", self.IsWarpMultiplied);
+		visit("Psychedelic.StackingMode", self.BerzerkStacking);
+		visit("Parasite.DisableParticleSystem", self.IsParasiteSparkless);
 		visit("MergeBuildingDamage", self.IsBuildingDamageMerged);
 		visit("DamageOwnerMultiplier", self.OwnerMultiplier);
 		visit("DamageAlliesMultiplier", self.AlliesMultiplier);
@@ -52,6 +57,10 @@ struct WarheadCombatDefaults
 	bool IsReturnChancePerTarget = false;
 	// The protection of a transport and a passenger that set no PenetratesTransport.Level.
 	int TransportLevel = 10;
+	bool IsWarpByVersus = false;
+	bool IsWarpMultiplied = false;
+	KeyTable::Choice<PhobosRules::STACKING_NAMES> BerzerkStacking;
+	bool IsParasiteSparkless = false;
 	bool IsBuildingDamageMerged = false;
 
 	// The Sparing ones are for a warhead with AffectsEnemies=no, the Berzerk ones for a berzerk attacker.
@@ -77,9 +86,11 @@ struct WarheadGeneralDefaults
 		visit("Conventional.IgnoreUnits", self.IsShipsIgnored);
 		visit("Debris.Conventional", self.IsDebrisConventional);
 		visit("ShakeIsLocal", self.IsShakeLocal);
+		visit("MindControl.ThreatDelay", self.ThreatDelay);
 	}
 
 	bool IsFirerHurt = false;
+	int ThreatDelay = 0;
 	bool IsAnimWithoutDamage = false;
 	// Without the key a hit on a ship splashes, as with yes.
 	bool IsShipsIgnored = true;
@@ -95,11 +106,14 @@ struct WarheadVisualDefaults
 	static void Each(SELF && self, VISIT && visit)
 	{
 		visit("WarheadAnimZAdjust", self.AnimZAdjust);
+		visit("Parasite.GrappleAnim", self.GrappleAnim);
 		visit("CombatLightDetailLevel", self.LightDetailLevel);
 		visit("CombatLightDetailLevel.CheckColored", self.IsLightDetailForColored);
 	}
 
 	int AnimZAdjust = -15;
+	// The animation named SQDG without the key.
+	AnimTypeClass const * GrappleAnim = nullptr;
 	// Without the key a flash needs a detail level above 0.
 	int LightDetailLevel = 1;
 	bool IsLightDetailForColored = false;
@@ -108,12 +122,7 @@ struct WarheadVisualDefaults
 
 struct WarheadDefaults
 {
-	void Read(CCINIClass const & ini)
-	{
-		KeyTable::Read(Combat, ini, "CombatDamage");
-		KeyTable::Read(General, ini, "General");
-		KeyTable::Read(Visual, ini, "AudioVisual");
-	}
+	void Read(CCINIClass const & ini);
 
 	template<class S>
 	void Serialize(S & stream)
@@ -431,6 +440,68 @@ struct WarheadBlastKeys
 	bool IsLightBlack = false;
 	std::optional<bool> IsDebrisConventional;
 	TypeList<AnimTypeClass const *> DebrisAnims;
+};
+
+
+/*
+ * The keys of warheads that take hold of their target: mind control, parasites, temporal warheads, Psychedelic ones and those that
+ * lift vehicles.
+ */
+struct WarheadHoldKeys
+{
+	template<class SELF, class VISIT>
+	static void Each(SELF && self, VISIT && visit)
+	{
+		visit("MindControl.Anim", self.ControlAnim);
+		visit("MindControl.ThreatDelay", self.ThreatDelay);
+		visit("RemoveParasite", self.IsParasiteRemoved);
+		visit("RemoveParasite.Allow", self.RemovedParasites);
+		visit("RemoveParasite.Disallow", self.KeptParasites);
+		visit("Parasite.DisableParticleSystem", self.IsParasiteSparkless);
+		visit("Parasite.ParticleSystem", self.ParasiteSystem);
+		visit("Parasite.CullingTarget", self.ParasiteCulls);
+		visit("Parasite.GrappleAnim", self.GrappleAnim);
+		visit("Temporal.ApplyVersus", self.IsWarpByVersus);
+		visit("Temporal.ApplyMultiplier", self.IsWarpMultiplied);
+		visit("Psychedelic.StackingMode", self.BerzerkStacking);
+		visit("JumpjetTurnRate", self.JumpjetTurnRate);
+		visit("JumpjetSpeed", self.JumpjetSpeed);
+		visit("JumpjetClimb", self.JumpjetClimb);
+		visit("JumpjetCrash", self.JumpjetCrash);
+		visit("JumpjetHeight", self.JumpjetHeight);
+		visit("JumpjetAccel", self.JumpjetAccel);
+		visit("JumpjetWobbles", self.JumpjetWobbles);
+		visit("JumpjetNoWobbles", self.IsJumpjetNoWobbles);
+		visit("JumpjetDeviation", self.JumpjetDeviation);
+	}
+
+	AnimTypeClass const * ControlAnim = nullptr;
+	std::optional<int> ThreatDelay;
+
+	// Without the key a hit that heals the victim drives the parasite out.
+	std::optional<bool> IsParasiteRemoved;
+	TypeList<TechnoTypeClass const *> RemovedParasites;
+	TypeList<TechnoTypeClass const *> KeptParasites;
+
+	std::optional<bool> IsParasiteSparkless;
+	ParticleSystemTypeClass const * ParasiteSystem = nullptr;
+	KeyTable::TargetFlags ParasiteCulls = {PhobosRules::TARGET_INFANTRY};
+	AnimTypeClass const * GrappleAnim = nullptr;
+
+	std::optional<bool> IsWarpByVersus;
+	std::optional<bool> IsWarpMultiplied;
+	KeyTable::Choice<PhobosRules::STACKING_NAMES> BerzerkStacking = {PhobosRules::STACKING_NONE};
+
+	// How a vehicle flies that the warhead has lifted. The keys of its type count without these.
+	std::optional<int> JumpjetTurnRate;
+	std::optional<int> JumpjetSpeed;
+	std::optional<double> JumpjetClimb;
+	std::optional<double> JumpjetCrash;
+	std::optional<int> JumpjetHeight;
+	std::optional<double> JumpjetAccel;
+	std::optional<double> JumpjetWobbles;
+	std::optional<bool> IsJumpjetNoWobbles;
+	std::optional<int> JumpjetDeviation;
 };
 
 

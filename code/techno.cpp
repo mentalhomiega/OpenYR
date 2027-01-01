@@ -132,6 +132,7 @@
 #include "always.h"
 #include "perfstat.h"
 
+#include "jumpjet.h"
 #include "playerdisplay.h"
 #include "agentbridge.h"
 #include "techno.h"
@@ -2879,6 +2880,9 @@ bool TechnoClass::Passes_Candidate_Tests(ThreatType method, int mask, int range,
 	**	object is a friend.  Unless we're a medic, of course.  But then,
 	**	only consider it a target if it's injured.
 	*/
+	if (object->Is_Spared_After_Capture(this)) {
+		return(false);
+	}
 	if (!IsBerzerk && !TClass->IsAttackFriendlies && House->Is_Ally(object)) {
 		if (Weapons_Heal(this) || engineer) {
 			if (object->HealthRatio == Rule->ConditionGreen) {
@@ -8414,8 +8418,16 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 		bool const ally = source != NULL && House->Is_Ally(source->House);
 		if (!ally && !Is_Immune_To_Berserk() && RTTI != RTTI_BUILDING) {
 			// Zero frames would never run out.
-			BerzerkDuration = std::max(Modify_Damage(damage, warhead, TClass->Armor, distance), 1);
-			if (!IsBerzerk) {
+			int const added = std::max(Modify_Damage(damage, warhead, TClass->Armor, distance), 1);
+			unsigned const stacking = warhead->Hold.BerzerkStacking.Value != PhobosRules::STACKING_NONE ? warhead->Hold.BerzerkStacking.Value : Rule->WarheadDefault.Combat.BerzerkStacking.Value;
+			BerzerkDuration = PhobosRules::Stacked(IsBerzerk ? BerzerkDuration : 0, added, stacking);
+			if (stacking != PhobosRules::STACKING_OVERRIDE) {
+				AUTOTEST_LOG("berzerk %s for %d frames\n", TClass->Name(), BerzerkDuration);
+			}
+			if (BerzerkDuration <= 0) {
+				// The way the durations stack can end the madness (Phobos); the next frame sees to what ends with it.
+				BerzerkDuration = IsBerzerk ? 1 : 0;
+			} else if (!IsBerzerk) {
 				IsBerzerk = true;
 				if (Is_Foot() && ((FootClass *)this)->Team != NULL) {
 					((FootClass *)this)->Team->Remove((FootClass *)this);
@@ -11977,6 +11989,8 @@ bool TechnoClass::Is_Allowed_To_Retaliate(TechnoClass const * source, WarheadTyp
 	*/
 	if (source == NULL) return(false);
 
+	if (source->Is_Spared_After_Capture(this)) return(false);
+
 	/*
 	**	If the mission precludes retaliation, then don't retaliate.
 	*/
@@ -13956,6 +13970,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(BarrelRecoil);
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		stream.Serialize(BlastAnimWait);
+		stream.Serialize(ControlledThreatFrame);
 	}
 }
 
@@ -15833,18 +15848,39 @@ void TechnoClass::Explode_On_Landing(void)
 }
 
 
+double TechnoClass::Armor_Multiplier_Against(WarheadTypeClass const * warhead, HouseClass const * attacker)
+{
+	double const armor = House->Country_Armor_Multiplier(TClass) * ArmorBias * AttachedEffects.Armor_Multiplier(this, warhead, attacker);
+	return(Has_Ability(ABILITY_STRONGER) ? armor * Rule->VeteranArmor : armor);
+}
+
+
+/// <summary>
+/// Whether MindControl.ThreatDelay still keeps the shooter, an ally of the house this unit was taken from, from aiming at it on its
+/// own (Phobos).
+/// </summary>
+bool TechnoClass::Is_Spared_After_Capture(TechnoClass const * shooter) const
+{
+	if (ControlledThreatFrame <= Frame || MindControlledBy == NULL || shooter->IsBerzerk) {
+		return(false);
+	}
+	HouseClass const * const original = Original_Owner();
+	return(original != NULL && shooter->House->Is_Ally(original));
+}
+
+
 /// <summary>
 /// Puts this vehicle under the source's control: the locomotor named carries it, with its own
 /// locomotor riding along until it is let go (FootClass::ImbueLocomotor, 0x710000). Nothing
 /// happens when the named locomotor cannot carry another.
 /// </summary>
-void TechnoClass::Imbue_Locomotor(TechnoClass * source, ClassID const & locomotor)
+void TechnoClass::Imbue_Locomotor(TechnoClass * source, WarheadTypeClass const * warhead)
 {
 	if (!Is_Foot() || source == NULL) {
 		return;
 	}
 	FootClass * foot = (FootClass *)this;
-	std::unique_ptr<ILocomotion> carrier = Create_Locomotor(locomotor);
+	std::unique_ptr<ILocomotion> carrier = Create_Locomotor(warhead->Locomotor);
 	IPiggyback * piggy = carrier != nullptr ? Piggyback_Of(carrier.get()) : NULL;
 	if (piggy == NULL) {
 		return;
@@ -15857,6 +15893,9 @@ void TechnoClass::Imbue_Locomotor(TechnoClass * source, ClassID const & locomoto
 	foot->Locomotion->Stop_Moving();
 	foot->Drop_Step();
 	Mark(MARK_UP);
+	if (JumpjetLocomotionClass * const jumpjet = dynamic_cast<JumpjetLocomotionClass *>(carrier.get())) {
+		jumpjet->Lifter = warhead;
+	}
 	carrier->Link_To_Object(this);
 	std::unique_ptr<ILocomotion> own = std::move(foot->Locomotion);
 	piggy->Begin_Piggyback(own);

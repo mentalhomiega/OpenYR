@@ -14,6 +14,7 @@ class Coord;
 class FootClass;
 class SaveStreamClass;
 class TechnoClass;
+class WarheadTypeClass;
 
 
 /*
@@ -49,7 +50,7 @@ class ParasiteClass
 		void Update(void);
 		void Exit_Unit(void);
 		void Victim_Removed(void);
-		void Victim_Hit(int damage, TechnoClass const * source);
+		void Victim_Hit(int damage, TechnoClass const * source, WarheadTypeClass const * warhead);
 		void Detach(AbstractClass const * target);
 		void Serialize(SaveStreamClass & stream);
 

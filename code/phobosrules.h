@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <cctype>
 #include <climits>
 #include <cmath>
@@ -398,6 +399,38 @@ namespace PhobosRules
 		AREA_FIRE_SELF,
 		AREA_FIRE_RANDOM
 	};
+
+	// How a new number joins the one that is running, and the names of the ways. None keeps the way of the rules.
+	enum StackingType : unsigned {
+		STACKING_NONE,
+		STACKING_OVERRIDE,
+		STACKING_SET_IF_ZERO,
+		STACKING_MIN,
+		STACKING_MAX,
+		STACKING_ADD,
+		STACKING_SUBTRACT,
+		STACKING_MULTIPLY,
+		STACKING_DIVIDE,
+	};
+
+	inline constexpr FlagName STACKING_NAMES[] = {
+		{"override", STACKING_OVERRIDE}, {"setifzero", STACKING_SET_IF_ZERO}, {"min", STACKING_MIN}, {"max", STACKING_MAX},
+		{"add", STACKING_ADD}, {"subtract", STACKING_SUBTRACT}, {"multiply", STACKING_MULTIPLY}, {"divide", STACKING_DIVIDE}
+	};
+
+	inline int Stacked(int running, int added, unsigned mode)
+	{
+		switch (mode) {
+			case STACKING_SET_IF_ZERO: return(running == 0 ? added : running);
+			case STACKING_MIN: return(std::min(running, added));
+			case STACKING_MAX: return(std::max(running, added));
+			case STACKING_ADD: return((int)std::clamp<long long>((long long)running + added, INT_MIN, INT_MAX));
+			case STACKING_SUBTRACT: return((int)std::clamp<long long>((long long)running - added, INT_MIN, INT_MAX));
+			case STACKING_MULTIPLY: return((int)std::clamp<long long>((long long)running * added, INT_MIN, INT_MAX));
+			case STACKING_DIVIDE: return(added != 0 ? (int)((long long)running / added) : running);
+			default: return(added);
+		}
+	}
 
 	inline constexpr FlagName AREA_FIRE_TARGET_NAMES[] = {
 		{"base", AREA_FIRE_BASE}, {"self", AREA_FIRE_SELF}, {"random", AREA_FIRE_RANDOM}

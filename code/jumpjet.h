@@ -17,6 +17,8 @@
 #include <vector>
 
 
+class WarheadTypeClass;
+
 class JumpjetLocomotionClass final : public LocomotionClass, public IPiggyback
 {
 		typedef LocomotionClass BASECLASS;
@@ -84,6 +86,15 @@ class JumpjetLocomotionClass final : public LocomotionClass, public IPiggyback
 		Coord Closest_Free_Spot(Coord const & to) const;
 		int Desired_Flight_Level(void) const;
 
+		int Turn_Rate(void) const;
+		int Cruise_Speed(void) const;
+		double Climb_Step(void) const;
+		double Crash_Step(void) const;
+		int Cruise_Height(void) const;
+		double Acceleration(void) const;
+		double Wobble_Rate(void) const;
+		int Wobble_Height(void) const;
+
 	private:
 		void Drop_Landing_Claim(void);
 
@@ -137,6 +148,12 @@ class JumpjetLocomotionClass final : public LocomotionClass, public IPiggyback
 		 * grows by one lepton each frame until it lands.
 		 */
 		double CrashSpeed;
+
+	public:
+		// The warhead that lifted the vehicle, whose Jumpjet keys replace those of the type (Phobos), or NULL for a jumpjet.
+		WarheadTypeClass const * Lifter = NULL;
+
+	private:
 
 		/*
 		 * This is the altitude the jumpjet is trying to hold, expressed in leptons above the
