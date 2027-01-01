@@ -21,6 +21,7 @@ The settings marked Debug are for testing. Their tab shows only while Debug mode
 | Support powers tab | Debug | `[Options] SupportPowersTab` | on |
 | Cameo label plates | Debug | `[Options] CameoLabelPlates` | on |
 | Sort sidebar | Debug | `[Options] SidebarSorting` | on |
+| Briefing at the start | Debug | `[Phobos] ShowBriefing` | on |
 | Background playback | Debug | `[Options] KeepMoviesPlaying` | off |
 | Original game speeds | Debug | `[Options] ClassicGameSpeeds` | off |
 | Battle background | Debug | `[Options] MenuBattle` | on |
@@ -47,6 +48,7 @@ The settings marked Debug are for testing. Their tab shows only while Debug mode
 - Sidebar counters draws the power surplus and the harvesters at work beside the credits. A mod or map can show them whatever the setting says.
 - Support powers tab is described on [its key page](../manual/content/keys/supportpowerstab--client-settings.md). The tab has a command that shows it, `SupportPowersTab`, with no default key.
 - Extended zoom: see [`ZoomOutView`](../manual/content/keys/zoomoutview--client-settings.md).
+- Briefing at the start: off skips the briefing page that a mission with `ShowBriefing=yes` opens with. Phobos reads the same key.
 - Background playback: see [`KeepMoviesPlaying`](../manual/content/keys/keepmoviesplaying--client-settings.md). Off pauses a movie while the window is out of focus, as Yuri's Revenge does, and the log line `BINK <name>: paused out of focus` shows it. A mod forces it either way with `[AudioVisual] KeepMoviesPlaying=yes` or `no` ([the rules key](../manual/content/keys/keepmoviesplaying--global-rules.md)); the force wins over the player's choice and is not kept in saved games.
 - Whole effects: see [`EffectsOverBuildings`](../manual/content/keys/effectsoverbuildings--client-settings.md). A mod forces it either way with `[AudioVisual] EffectsOverBuildings`.
 - Airstrike recharge: see [`AirstrikeRechargeCue`](../manual/content/keys/airstrikerechargecue--client-settings.md).
@@ -214,7 +216,7 @@ writes every row back when any value changed, then calls `Apply_HDR_Highlights`.
 
 ## Converted settings
 
-Under `[Video]`: `GpuRender`, `GpuVoxels`, `GpuVoxelSmooth`, `GpuVoxelSubpixel`, `GpuVoxelScale`, `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `GpuTerrain`, `RenderItems`, `SteadyVoxelPlacement`, `ShadowStacking`, `EffectsOverBuildings`, `StockArtFixes`, `RenderThread`, `FastestGpu`, `PerfOverlay`, `ZoomOutView`, `ShowFPS` and `ShowFrameGraph`. Under `[Options]`: `ParallelPaths`, `PathThreads`, `ClassicGameSpeeds`, `AirstrikeRechargeCue`, `LiveMenuBackground`, `KeepMoviesPlaying`, `OriginalGameFont`, `GlyphFallback`, `BlockedPlacementCross`, `ShowDefenceRange`, `CombatSelectionFirst`, `FlatPlacementGrid`, `SupportPowersTab`, `CameoLabelPlates`, `SidebarSorting`, `MenuBattle`, `HudFramework`, `HudSeparateParts`, `PanelArt`, `HudScale`, `MessageSize`, `SidebarRows` and `SidebarOpacity`. Under `[Audio]`: `SoundMix`, `DuckEffects` and `LobbyAlerts`. The preset choice `GraphicsQuality` is declared too, with no key.
+Under `[Video]`: `GpuRender`, `GpuVoxels`, `GpuVoxelSmooth`, `GpuVoxelSubpixel`, `GpuVoxelScale`, `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `GpuTerrain`, `RenderItems`, `SteadyVoxelPlacement`, `ShadowStacking`, `EffectsOverBuildings`, `StockArtFixes`, `RenderThread`, `FastestGpu`, `PerfOverlay`, `ZoomOutView`, `ShowFPS` and `ShowFrameGraph`. Under `[Options]`: `ParallelPaths`, `PathThreads`, `ClassicGameSpeeds`, `AirstrikeRechargeCue`, `LiveMenuBackground`, `KeepMoviesPlaying`, `OriginalGameFont`, `GlyphFallback`, `BlockedPlacementCross`, `ShowDefenceRange`, `CombatSelectionFirst`, `FlatPlacementGrid`, `SupportPowersTab`, `CameoLabelPlates`, `SidebarSorting`, `MenuBattle`, `HudFramework`, `HudSeparateParts`, `PanelArt`, `HudScale`, `MessageSize`, `SidebarRows` and `SidebarOpacity`. Under `[Audio]`: `SoundMix`, `DuckEffects` and `LobbyAlerts`. Under `[Phobos]`: `ShowBriefing`. The preset choice `GraphicsQuality` is declared too, with no key.
 
 - `GpuVoxelLayerDepth`, `GpuVoxelCloak`, `GpuVoxelCull`, `GpuVoxelVisibleSets`, `GpuBlitGrouping`, `GpuVoxelBatching`, `GpuKeptFrames`, `GpuKeptDraws`, `GpuTerrain`, `RenderItems` and `StockArtFixes` have no row. `StockArtFixes` is read from the settings file only, at the next start.
 - `ClassicGameSpeeds` is the Original game speeds switch on the Debug page. It changes only the frame length of a campaign or skirmish.

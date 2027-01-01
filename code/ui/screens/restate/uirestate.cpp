@@ -342,7 +342,9 @@ class UIRestateViewClass : public UIRmlViewClass
 			return(model.Bind("typing", &Data.Typing)
 				&& model.Bind("more", &Data.More)
 				&& model.Bind("done", &Data.Done)
-				&& model.Bind("video", &Data.Video));
+				&& model.Bind("video", &Data.Video)
+				&& model.Bind("resume", &Data.Button.Caption)
+				&& model.Bind("resumetip", &Data.Button.Tip));
 		}
 
 		// Space, Enter and Escape advance, but Space and Enter press a visible focused button.

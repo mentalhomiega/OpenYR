@@ -37,10 +37,11 @@ class UIRestateEngineServiceClass : public UIRestateServiceClass
 }
 
 
-bool UI_Restate_Mission(char const * text, bool video)
+bool UI_Restate_Mission(char const * text, bool video, UIBriefingButton const & button)
 {
 	UIRestateEngineServiceClass service;
 	UIRestatePresenterClass presenter(service, UIShell.Clock(), (text != NULL) ? text : "", video);
+	presenter.Button = button;
 	std::unique_ptr<UIViewClass> view = UI_Restate_View(presenter);
 	UIResult result = UI_Run_Modal(*view);
 

@@ -172,6 +172,8 @@ bool UIControlsClass::Read_INI(CCINIClass const & ini)
 	IsShowDebugCampaigns = ini.Get_Bool("UISettings", "ShowDebugCampaigns", IsShowDebugCampaigns);
 	IsShowSummary = ini.Get_Bool("UISettings", "ShowSummary", IsShowSummary);
 	CampaignListSize = ini.Get_Int("UISettings", "CampaignListSize", CampaignListSize);
+	BriefingResumeLabel = ini.Get_String("UISettings", "ShowBriefingResumeButtonLabel", BriefingResumeLabel.c_str());
+	BriefingResumeStatusLabel = ini.Get_String("UISettings", "ShowBriefingResumeButtonStatusLabel", BriefingResumeStatusLabel.c_str());
 
 	// A missing section keeps its list; an empty one clears it.
 	if (ini.Is_Present("AdvancedCommandBar")) {

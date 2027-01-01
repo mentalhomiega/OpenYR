@@ -38,6 +38,12 @@ A value that names text is a label of the game's [string table](/formats/csf/). 
 | `LS800BriefLocX=`, `LS800BriefLocY=` | Where the loading briefing's top-left corner sits, in pixels right of and below the picture's top-left corner. Each is `0` when omitted. |
 | `LS640BriefLocX=`, `LS640BriefLocY=` | The same position for the picture on a screen 640 pixels wide. |
 | `LoadScreenText.Color=` | A scheme from the rules `[Colors]` section for the title bar and briefing text, in place of the campaign's color. A name that matches no scheme is ignored. An Ares key; [Loading screens](/systems/loading-screens/) gives the color without it. |
+| `ShowBriefing=` | `yes` opens the page of the briefing when the mission starts. The map's `[Basic]` section can say so too and goes before this one. The player can turn it off on the Debug page. |
+| `BriefingTheme=` | The music of that page. The map's `[Basic]` section goes before it, and a side's section in the rules stands in for both. Without any, the music of the loading screen goes on. |
+| `Ranking.ParTimeEasy=`, `Ranking.ParTimeMedium=`, `Ranking.ParTimeHard=` | The par times of the score screen, as `hh:mm:ss`, in place of those in the map's `[Ranking]` section. |
+| `Ranking.UnderParTitle=`, `Ranking.UnderParMessage=`, `Ranking.OverParTitle=`, `Ranking.OverParMessage=` | The labels of the score screen's texts, in the same way. |
+
+A `[Defaults]` section gives `DefaultLS640BkgdName`, `DefaultLS800BkgdName` and `DefaultLS800BkgdPal` for a mission that names no file or a missing one, and `DefaultLS640BriefLocX`, `DefaultLS640BriefLocY`, `DefaultLS800BriefLocX` and `DefaultLS800BriefLocY` for one that sets no place.
 
 [Loading screens](/systems/loading-screens/#a-campaign-mission) covers where the picture and the texts appear, their color, and the older screen a mission shows when its picture or palette is missing.
 

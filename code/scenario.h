@@ -114,6 +114,7 @@ class ScenarioClass {
 		bool Write_Local_INI(CCINIClass & ini) const;
 
 		bool Read_INI(CCINIClass const & ini);
+		void Read_Ranking(CCINIClass const & ini, char const * section, char const * prefix);
 		bool Write_INI(CCINIClass & ini, bool mplayer=false) const;
 
 		void Save(SaveStreamClass & stream) const;
@@ -256,9 +257,13 @@ class ScenarioClass {
 		};
 		MissionTimerLookType MissionTimerLook;
 
-		// Whether a construction yard may move in this match: as a trigger action set it (Phobos), or else as the options do.
+		// Whether a construction yard may move in this game: as a trigger action or the [Basic] section of a mission set it
+		// (Phobos), or else as the match options do.
 		std::optional<bool> MCVRedeployOverride;
 		bool Is_MCV_Redeploy_Allowed(void) const;
+		bool Is_Alternate_Next(void) const;
+
+		PhobosScenarioState Phobos;
 
 		/*
 		**	The shroud regrowth (if enabled) is regulated by this timer. When the
@@ -742,6 +747,9 @@ std::string Mission_Label_Text(char const * label, bool log_missing);
 
 // The label MISSIONMD.INI gives a map's briefing, empty when it names none. has_database is whether MISSIONMD.INI exists.
 std::string Mission_Database_Briefing_Label(char const * map, bool & has_database);
+
+// The section that MISSIONMD.INI gives a map, whose name may differ from the map's in case and in the kind of slash (Phobos).
+std::string Mission_Database_Section(CCINIClass const & missions, char const * map);
 
 // The text of the string table label that MISSION.INI gives a map's briefing, as Red Alert 2's maps do. Empty when the file,
 // the entry or the label is missing.

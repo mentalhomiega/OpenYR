@@ -311,6 +311,9 @@ class OptionsClass {
 		int AutoSaveMinutes;
 		bool AutoSaveObjectives;
 
+		// Whether a mission with ShowBriefing=yes starts with the page of its briefing (the [Phobos] key of the same name).
+		bool ShowBriefing;
+
 		/*
 		 * These are the dimensions of the game screen, expressed in pixels. The tactical
 		 * view, the sidebar and the tabs are all laid out against them.

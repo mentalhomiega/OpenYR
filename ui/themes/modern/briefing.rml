@@ -20,7 +20,7 @@
 		<div class="item" data-for="row : rows" data-class-objective="row.objective" data-class-opens="row.opens" data-class-unspaced="row.unspaced"><span class="label" data-if="row.label != ''">{{row.label}}</span><span class="text">{{row.text}}</span></div>
 	</div></div>
 	<div id="buttons">
-		<button id="resume" class="big primary" data-event-click="queue('ok')">{{closecaption}}</button>
+		<button id="resume" class="big primary" data-attr-title="closetip" data-event-click="queue('ok')">{{closecaption}}</button>
 		<button id="video" class="big" data-if="video" data-event-click="queue('video')">[[TXT_VIDEO]]</button>
 	</div>
 </body>

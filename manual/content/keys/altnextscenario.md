@@ -1,6 +1,6 @@
 ---
 key: AltNextScenario
-summary: The mission the campaign advances to instead, when the second global flag is set.
+summary: The mission the campaign advances to instead, when a variable of the map says so.
 see_also: [NextScenario, SkipMapSelect]
 when_omitted:
   kind: context-dependent
@@ -14,7 +14,7 @@ NextScenario=Maps/Missions/GDI2A.MAP
 AltNextScenario=Maps/Missions/GDI9C.MAP
 ```
 
-The campaign advances to this mission in place of [`NextScenario`](/keys/nextscenario/) when global flag `1` is set at the moment the player wins. A campaign can use it to fork on something the player did, because any trigger that sets global flag `1` before the win redirects the advance.
+The campaign advances to this mission in place of [`NextScenario`](/keys/nextscenario/) when global flag `1` is set at the moment the player wins. A campaign can use it to fork on something the player did, because any trigger that sets global flag `1` before the win redirects the advance. A local or global variable named `<Alternate Next Scenario>` in `[VariableNames]` does the same when it is above `0`, as with Phobos.
 
 :::caution[Clear global flag 1 in a mission that should not fork]
 Global flags [carry over](/systems/campaign-progression/#what-survives-the-boundary) from one campaign mission to the next, so flag `1` set in an earlier mission still redirects the advance. [Clear it](/mapping/actions/taction-clear-global/) before the win in any mission that should advance to `NextScenario`. Otherwise the campaign advances to this key's mission, or, when this mission omits the key, to the name an earlier mission set, which may be empty.
