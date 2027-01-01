@@ -1,7 +1,7 @@
 ---
 key: AllowAirstrike
 summary: "Whether the object can be marked for an airstrike."
-see_also: ["system:weapon-choice"]
+see_also: ["system:weapon-slots"]
 when_omitted:
   kind: value
   value: "`CanC4` for a structure"

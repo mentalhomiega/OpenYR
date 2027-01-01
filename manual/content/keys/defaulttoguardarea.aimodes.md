@@ -1,7 +1,7 @@
 ---
 key: DefaultToGuardArea.AIModes
 summary: "The weapon slots with which a `Gunner=yes` vehicle of a computer player guards an area."
-see_also: ["system:weapon-choice"]
+see_also: ["system:weapon-slots"]
 when_omitted:
   kind: value
   value: "every slot"

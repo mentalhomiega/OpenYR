@@ -2,7 +2,7 @@
 key: NoTurret.TrackTarget
 scope: technotype
 summary: "A vehicle without a turret turns to its target while its weapon reloads."
-see_also: ["system:weapon-choice"]
+see_also: ["system:weapon-slots"]
 when_omitted:
   kind: value
   value: "no"

@@ -1,7 +1,7 @@
 ---
 key: TurretResponse
 summary: "With `no`, the turret stays where it is when the target is gone."
-see_also: ["system:weapon-choice"]
+see_also: ["system:weapon-slots"]
 when_omitted:
   kind: value
   value: "yes"

@@ -1,7 +1,7 @@
 ---
 key: MultiWeapon.SelectCount
 summary: "How many of the weapons of a `MultiWeapon=yes` type take part in the choice."
-see_also: ["system:weapon-choice"]
+see_also: ["system:weapon-slots"]
 when_omitted:
   kind: value
   value: "2"

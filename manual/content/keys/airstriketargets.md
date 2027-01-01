@@ -1,7 +1,7 @@
 ---
 key: AirstrikeTargets
 summary: "The kinds of object that can be marked."
-see_also: ["system:weapon-choice"]
+see_also: ["system:weapon-slots"]
 when_omitted:
   kind: value
   value: "buildings"

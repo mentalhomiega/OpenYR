@@ -1,7 +1,7 @@
 ---
 key: NoAmmoWeapons.IgnoreNeverUse
 summary: "Whether `NoAmmoWeapons` can take weapons with `NeverUse=yes`."
-see_also: ["system:weapon-choice"]
+see_also: ["system:weapon-slots"]
 when_omitted:
   kind: value
   value: "yes"

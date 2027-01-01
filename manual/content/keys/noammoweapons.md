@@ -1,7 +1,7 @@
 ---
 key: NoAmmoWeapons
 summary: "The weapon slots a type tries, first to last, while it is out of ammunition."
-see_also: ["system:weapon-choice"]
+see_also: ["system:weapon-slots"]
 when_omitted:
   kind: value
   value: "none"

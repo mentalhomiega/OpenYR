@@ -2,7 +2,7 @@
 key: MultiWeapon
 scope: technotype
 summary: "Whether a type picks among the weapons `Weapon1` to `Weapon<WeaponCount>` without having a turret for each."
-see_also: ["system:weapon-choice"]
+see_also: ["system:weapon-slots"]
 when_omitted:
   kind: value
   value: "no"

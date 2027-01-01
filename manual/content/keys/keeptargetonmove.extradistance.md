@@ -1,7 +1,7 @@
 ---
 key: KeepTargetOnMove.ExtraDistance
 summary: "How much farther than its range the target can be, in cells."
-see_also: ["system:weapon-choice"]
+see_also: ["system:weapon-slots"]
 when_omitted:
   kind: value
   value: "0"

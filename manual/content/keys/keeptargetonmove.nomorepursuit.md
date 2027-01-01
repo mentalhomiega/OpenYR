@@ -1,7 +1,7 @@
 ---
 key: KeepTargetOnMove.NoMorePursuit
 summary: "The vehicle does not follow the target when the move is over."
-see_also: ["system:weapon-choice"]
+see_also: ["system:weapon-slots"]
 when_omitted:
   kind: value
   value: "yes"

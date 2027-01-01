@@ -21,7 +21,7 @@ keys:
   - InfantryAutoDeploy
 related:
   - type: system
-    id: weapon-choice
+    id: weapon-slots
 ---
 
 These keys go in the section of a unit. They follow the Phobos documentation.

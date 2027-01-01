@@ -4,7 +4,7 @@ category: feature
 release: 0.2.0
 targets:
 - type: system
-  id: weapon-choice
+  id: weapon-slots
   effect: added
 - type: key
   id: MultiWeapon.SelectCount
@@ -60,4 +60,4 @@ targets:
 credit: [MentalHomiega]
 ---
 
-A unit without a turret for each weapon can pick among many weapons, use others while it is out of ammunition, keep its target on the move and turn its body to it. Warheads and types can also decide what an airstrike can be called on. [Weapon choice and targets](/systems/weapon-choice/) lists the keys.
+A unit without a turret for each weapon can pick among many weapons, use others while it is out of ammunition, keep its target on the move and turn its body to it. Warheads and types can also decide what an airstrike can be called on. [Weapon choice and targets](/systems/weapon-slots/) lists the keys.

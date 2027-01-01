@@ -1,7 +1,7 @@
 ---
 key: DefaultToGuardArea.Modes
 summary: "The weapon slots with which a `Gunner=yes` vehicle with `DefaultToGuardArea=yes` guards an area."
-see_also: ["system:weapon-choice"]
+see_also: ["system:weapon-slots"]
 when_omitted:
   kind: value
   value: "every slot"

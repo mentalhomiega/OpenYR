@@ -1,7 +1,7 @@
 ---
 key: MultiWeapon.IsSecondary
 summary: "The slots that count as second weapons, for the sequences of a soldier and for keys about the secondary weapon."
-see_also: ["system:weapon-choice"]
+see_also: ["system:weapon-slots"]
 when_omitted:
   kind: value
   value: "every slot but the first"
