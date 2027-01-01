@@ -208,6 +208,7 @@
 #include "phobosobject.h"
 #include "phobosteamtarget.h"
 #include "phobostechno.h"
+#include "phobosinfantry.h"
 #include "phobosupkeep.h"
 #include "phobostarget.h"
 #include "productionrules.h"
@@ -1000,8 +1001,18 @@ Coord TechnoClass::Turret_Coord(int which, TPoint3D<int> base) const
 	TPoint3D<int> flh = Weapon_FLH(which);
 
 	// A mounting named for this burst shot is used as it is, without the lateral flip of alternate shots (Phobos).
-	TPoint3D<int> const * burst_flh = tclass->Burst_FLH(which, Veterancy.Is_Elite(), BurstIndex);
+	TPoint3D<int> const * burst_flh = tclass->BurstFLH.Shot(which, Veterancy.Is_Elite(), BurstIndex);
 	int lateral_sign = BurstIndex % 2 != 0 ? -1 : 1;
+	if (RTTI == RTTI_INFANTRY) {
+		StanceMounting const stance = Stance_Mounting(static_cast<InfantryClass const &>(*this), which);
+		if (stance.HasStance) {
+			burst_flh = NULL;
+		}
+		if (stance.Place) {
+			flh = *stance.Place;
+			lateral_sign = stance.IsForShot ? 1 : lateral_sign;
+		}
+	}
 	if (burst_flh != NULL) {
 		flh = *burst_flh;
 		lateral_sign = 1;

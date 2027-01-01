@@ -1,0 +1,45 @@
+; The art keys of Phobos for soldiers, in phobos-soldier-art.ini: the mountings of a prone and a deployed soldier, and the rates of its sequences.
+; Expected:
+;   The walking GI changes its stage every nine frames (frames 54 to 69: 1, 1, 1, 2, 2, 2) and the digging one every eight. Without the keys
+;   they take three frames and one.
+;   turretcoord E1: 80,0,105 as it stands and 200,0,40 in its own direction while it is deployed. E2 is prone by then and has 130 ahead
+;   and 20 up, where the art's own place is 60,0,100.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-soldier-art.txt -Seconds 90 -Uncapped -StopAfterSteps -Filter "turretcoord E[12] of|infstate E[12]|AUTOTEST own |Exception"
+10 art phobos-soldier-art.ini
+30 reveal
+40 own E1 50 20
+42 move E1 57 20
+54 infstate E1
+57 infstate E1
+60 infstate E1
+63 infstate E1
+66 infstate E1
+69 infstate E1
+255 turretcoord E1
+260 select E1
+261 command DeployObject
+270 infstate E1
+280 infstate E1
+290 infstate E1
+300 infstate E1
+310 infstate E1
+320 infstate E1
+340 turretcoord E1
+350 infstate E1
+352 infstate E1
+360 kill E1
+370 own E1 50 24
+371 enemy E2 54 24
+400 turretcoord E1
+400 turretcoord E2
+400 infstate E2
+401 infstate E1
+420 turretcoord E1
+420 turretcoord E2
+420 infstate E2
+421 infstate E1
+440 turretcoord E1
+440 turretcoord E2
+440 infstate E2
+441 infstate E1
+450 quit

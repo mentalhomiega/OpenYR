@@ -1,0 +1,20 @@
+; The TiberiumEater keys of Phobos in phobos-ore-eater.ini.
+; Expected:
+;   The heavy tank takes one unit for 25 credits from 62,34 and from 62,33 at frames 51 and 71, nothing under the EMP from frame 88 to
+;   133, and again at frames 136, 156 and 176. TWLT026 shows at each meal. The IFV takes the 11 units of each cell it enters for 688
+;   credits: twice the price of 275, and a quarter more for the ore purifier. Without the keys there are no "ore eater" lines.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-ore-eater.txt -Seconds 90 -Uncapped -StopAfterSteps -Filter "ore eater|animnew .*(RING1|TWLT)|AUTOTEST +(own|credits|flying)|Exception"
+0 rules phobos-ore-eater.ini
+30 reveal
+40 credits 0
+41 animtrace 1
+50 own HTNK 62 34
+52 flyingtexts
+88 emp 45 62 34
+200 kill HTNK
+205 own GAOREP 50 20
+206 credits 0
+210 own FV 63 36
+212 flyingtexts
+215 move FV 63 33
+290 quit

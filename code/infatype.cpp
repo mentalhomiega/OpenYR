@@ -58,6 +58,7 @@
 #include "globals.h"
 #include "infantry.h"
 #include "mouse.h"
+#include "phobosinfantry.h"
 #include "rules.h"
 #include "savestream.h"
 #include "sun.h"
@@ -342,6 +343,12 @@ char const * SequenceName[DO_COUNT] = {
 };
 
 
+char const * InfantryTypeClass::Sequence_Name(DoType sequence)
+{
+	return(SequenceName[sequence]);
+}
+
+
 DoType InfantryTypeClass::Sequence_From_Name(char const * name)
 {
 	for (int index = 0; index < DO_COUNT; index++) {
@@ -511,6 +518,7 @@ bool InfantryTypeClass::Read_INI(CCINIClass const & ini)
 		SecondaryLaunch = ArtINI.Get_Int(Graphic_Name(), "SecondaryFire", FireLaunch);
 		SecondaryProneLaunch = ArtINI.Get_Int(Graphic_Name(), "SecondaryProne", ProneLaunch);
 		Read_Sequence_INI();
+		Read_Infantry_Art(*this);
 		return(true);
 	}
 	return(false);

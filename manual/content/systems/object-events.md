@@ -1,5 +1,5 @@
 ---
-title: Promotion, cloak, sale and deploy keys
+title: Promotion, cloak, teleport, sale and deploy keys
 summary: "Phobos keys for what an object shows, says and leaves behind, and for the types that answer the deploy order."
 category: units-movement
 related:
@@ -21,6 +21,27 @@ These keys go in the section of the object unless the table names another. They 
 | `CloakAnims`, `DecloakAnims` | | Animations of which one plays at the object as it starts to cloak or to appear. Also in `[AudioVisual]`. |
 | `Cloak.KickOutParasite` | `yes` | The parasite inside is thrown out as the object cloaks. Also in `[General]`. |
 | `UseDisguiseMovementSpeed` | `no` | A disguised object moves at the speed of the type it looks like. Also in `[General]`. |
+| `Image.ConditionYellow`, `Image.ConditionRed` | | Aircraft types whose images an aircraft is drawn with once its health is down to `ConditionYellow` or `ConditionRed`. Without the second the first one stays. |
+
+## Iron Curtain and force shield
+
+| Key | Default | Effect |
+|---|---|---|
+| `IronCurtain.Effect`, `ForceShield.Effect` | | What the Iron Curtain or the force shield does to a soldier or a vehicle with `Organic=yes`: `kill`, `invulnerable` or `ignore`. |
+| `IronCurtain.KillWarhead`, `ForceShield.KillWarhead` | | The warhead that kills it. |
+| `IronCurtain.EffectOnOrganics`, `ForceShield.EffectOnOrganics` in `[CombatDamage]` | `kill` | The effect for types without a key. |
+| `IronCurtain.KillOrganicsWarhead`, `ForceShield.KillOrganicsWarhead` in `[CombatDamage]` | `C4Warhead` | The warhead for types without a key. |
+
+## Teleporting
+
+The weapons go off at an object that teleports by itself, such as a Chrono Legionnaire, and do not apply to the Chronosphere.
+
+| Key | Default | Effect |
+|---|---|---|
+| `WarpOutWeapon` | | Goes off where the object leaves. |
+| `WarpInWeapon` | | Goes off where it lands. |
+| `WarpInMinRangeWeapon` | | Takes the place of `WarpInWeapon` for a distance below `ChronoRangeMinimum`. |
+| `WarpInWeapon.UseDistanceAsDamage` | `no` | The damage of both is the distance in whole cells. |
 
 ## Creation, sale and death
 

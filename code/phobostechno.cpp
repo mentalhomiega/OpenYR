@@ -24,6 +24,7 @@
 #include "phobosrules.h"
 #include "overtype.h"
 #include "phoboseffect.h"
+#include "phobosoreeater.h"
 #include "bullettype.h"
 #include "phobostarget.h"
 #include "psystype.h"
@@ -237,6 +238,37 @@ void PhobosTechnoKeys::Visit(KEYS & keys, VISITOR && visit)
 	visit(keys.SellSound);
 	visit(keys.CreatedVoice);
 	visit(keys.Healing);
+	visit(keys.IronCurtainEffect);
+	visit(keys.ForceShieldEffect);
+	visit(keys.IronCurtainWarhead);
+	visit(keys.ForceShieldWarhead);
+	visit(keys.WarpOutWeapon);
+	visit(keys.WarpInWeapon);
+	visit(keys.WarpInNearWeapon);
+	visit(keys.IsWarpDamageDistance);
+	visit(keys.YellowImage);
+	visit(keys.RedImage);
+	visit(keys.OreEater.Delay);
+	visit(keys.OreEater.Cells);
+	visit(keys.OreEater.Multiplier);
+	visit(keys.OreEater.AmountPerCell);
+	visit(keys.OreEater.IsShown);
+	visit(keys.OreEater.ShownHouses);
+	visit(keys.OreEater.ShownOffset);
+	visit(keys.OreEater.Anims);
+	for (auto & anims : keys.OreEater.KindAnims) {
+		visit(anims);
+	}
+	visit(keys.OreEater.IsAnimMoving);
+	visit(keys.OreEater.IsWorkingUnderEMP);
+	visit(keys.PronePrimaryFLH);
+	visit(keys.ProneSecondaryFLH);
+	visit(keys.DeployedPrimaryFLH);
+	visit(keys.DeployedSecondaryFLH);
+	visit(keys.ProneBurstFLH.Places);
+	visit(keys.DeployedBurstFLH.Places);
+	visit(keys.SequenceRates.Rates);
+	visit(keys.SequenceRates.SpeedFlags);
 	visit(keys.RadarJamHouses);
 	visit(keys.RadarJamDelay);
 	visit(keys.RadarJamTypes);
@@ -320,6 +352,12 @@ void PhobosTechnoGlobals::Visit(KEYS & keys, VISITOR && visit)
 	visit(keys.InfantryHealingCap);
 	visit(keys.UnitHealingCap);
 	visit(keys.IsPassiveHouseHealing);
+	visit(keys.IronCurtainEffect);
+	visit(keys.ForceShieldEffect);
+	visit(keys.IronCurtainWarhead);
+	visit(keys.ForceShieldWarhead);
+	visit(keys.SequenceRates.Rates);
+	visit(keys.SequenceRates.SpeedFlags);
 	visit(keys.IsHealingFromPlayerControl);
 	visit(keys.IsHealingFromAllies);
 	visit(keys.InfantryHealingPips);
@@ -328,6 +366,108 @@ void PhobosTechnoGlobals::Visit(KEYS & keys, VISITOR && visit)
 	visit(keys.InfantryHealingOffset);
 	visit(keys.UnitHealingOffset);
 	visit(keys.BuildingHealingOffset);
+}
+
+
+static void Read_Curtain_Effect(CCINIClass const & ini, char const * section, char const * entry, std::optional<CurtainEffect> & effect)
+{
+	static constexpr PhobosRules::FlagName EFFECTS[] = {{"kill", CURTAIN_KILLS}, {"invulnerable", CURTAIN_PROTECTS}, {"ignore", CURTAIN_PASSES}};
+	if (ini.Is_Present(section, entry)) {
+		effect = (CurtainEffect)Get_Phobos_Choice(ini, section, entry, effect.value_or(CURTAIN_KILLS), EFFECTS);
+	}
+}
+
+
+void OreEaterKeys::Read(CCINIClass const & ini, char const * section)
+{
+	Delay = ini.Get_Int(section, "TiberiumEater.TransDelay", Delay);
+	if (Delay < 0) {
+		return;
+	}
+	char key[40];
+	for (int index = 0; ; index++) {
+		snprintf(key, sizeof(key), "TiberiumEater.Cell%d", index);
+		bool const is_present = ini.Is_Present(section, key);
+		if (index >= (int)Cells.size()) {
+			if (!is_present) {
+				break;
+			}
+			Cells.push_back(TPoint2D<int>(0, 0));
+		}
+		if (is_present) {
+			Cells[index] = ini.Get_Point(section, key, Cells[index]);
+		}
+	}
+	Multiplier = ini.Get_Double(section, "TiberiumEater.CashMultiplier", Multiplier);
+	AmountPerCell = ini.Get_Int(section, "TiberiumEater.AmountPerCell", AmountPerCell);
+	IsShown = ini.Get_Bool(section, "TiberiumEater.Display", IsShown);
+	ShownHouses = Get_Phobos_Flags(ini, section, "TiberiumEater.Display.Houses", ShownHouses, PhobosRules::HOUSE_NAMES);
+	ShownHouses = Get_Phobos_Flags(ini, section, "TiberiumEater.DisplayToHouse", ShownHouses, PhobosRules::HOUSE_NAMES);
+	ShownOffset = ini.Get_Point(section, "TiberiumEater.DisplayOffset", ShownOffset);
+	Read_Types(ini, section, "TiberiumEater.Anims", Anims);
+	for (int kind = 0; kind < (int)KindAnims.size(); kind++) {
+		snprintf(key, sizeof(key), "TiberiumEater.Anims.Tiberium%d", kind);
+		Read_Types(ini, section, key, KindAnims[kind]);
+	}
+	IsAnimMoving = ini.Get_Bool(section, "TiberiumEater.AnimMove", IsAnimMoving);
+	IsWorkingUnderEMP = ini.Get_Bool(section, "TiberiumEater.UnderEMP", IsWorkingUnderEMP);
+}
+
+
+CurtainEffect Curtain_Effect(TechnoTypeClass const & type, bool is_force_shield)
+{
+	PhobosTechnoKeys const & keys = *type.TechnoKeys;
+	PhobosTechnoGlobals const & rules = *Rule->TechnoKeys;
+	return(is_force_shield ? keys.ForceShieldEffect.value_or(rules.ForceShieldEffect) : keys.IronCurtainEffect.value_or(rules.IronCurtainEffect));
+}
+
+
+WarheadTypeClass const * Curtain_Warhead(TechnoTypeClass const & type, bool is_force_shield)
+{
+	WarheadTypeClass const * const of_type = is_force_shield ? type.TechnoKeys->ForceShieldWarhead : type.TechnoKeys->IronCurtainWarhead;
+	WarheadTypeClass const * const of_rules = is_force_shield ? Rule->TechnoKeys->ForceShieldWarhead : Rule->TechnoKeys->IronCurtainWarhead;
+	return(of_type != NULL ? of_type : (of_rules != NULL ? of_rules : Rule->C4Warhead));
+}
+
+
+AircraftTypeClass & Drawn_Aircraft_Type(AircraftClass const & aircraft)
+{
+	PhobosTechnoKeys const & keys = *aircraft.Class->TechnoKeys;
+	TechnoTypeClass const * image = NULL;
+	if (keys.YellowImage != NULL || keys.RedImage != NULL) {
+		double const health = aircraft.HealthRatio;
+		if (health <= Rule->ConditionRed && keys.RedImage != NULL) {
+			image = keys.RedImage;
+		} else if (health <= Rule->ConditionYellow) {
+			image = keys.YellowImage;
+		}
+	}
+	return(image != NULL ? static_cast<AircraftTypeClass &>(const_cast<TechnoTypeClass &>(*image)) : *aircraft.Class);
+}
+
+
+static void Fire_Warp_Weapon(FootClass & foot, WeaponTypeClass const * weapon, int damage)
+{
+	AUTOTEST_LOG("warp weapon %s of %s goes off for %d at %d,%d\n", weapon->Name(), foot.TClass->Name(), damage, foot.Get_Cell().X, foot.Get_Cell().Y);
+	foot.Detonate_Weapon_On_Self(const_cast<WeaponTypeClass *>(weapon), damage);
+}
+
+
+void Fire_Warp_Out_Weapon(FootClass & foot)
+{
+	if (WeaponTypeClass const * const weapon = foot.TClass->TechnoKeys->WarpOutWeapon) {
+		Fire_Warp_Weapon(foot, weapon, weapon->Attack);
+	}
+}
+
+
+void Fire_Warp_In_Weapon(FootClass & foot, int distance)
+{
+	PhobosTechnoKeys const & keys = *foot.TClass->TechnoKeys;
+	bool const is_near = distance < Rule->ChronoRangeMinimum && keys.WarpInNearWeapon != NULL;
+	if (WeaponTypeClass const * const weapon = is_near ? keys.WarpInNearWeapon : keys.WarpInWeapon) {
+		Fire_Warp_Weapon(foot, weapon, keys.IsWarpDamageDistance ? distance / CELL_LEPTON_W : weapon->Attack);
+	}
 }
 
 
@@ -449,6 +589,20 @@ void PhobosTechnoKeys::Read(CCINIClass const & ini, char const * section, RTTITy
 	BuildGroupExtraLimits = Get_Int_Vector(ini, section, "BuildLimitGroup.ExtraLimit.Nums", BuildGroupExtraLimits);
 	BuildGroupExtraCounts = Get_Int_Vector(ini, section, "BuildLimitGroup.ExtraLimit.MaxCount", BuildGroupExtraCounts);
 	BuildGroupExtraMaximum = ini.Get_Int(section, "BuildLimitGroup.ExtraLimit.MaxNum", BuildGroupExtraMaximum);
+
+	Read_Curtain_Effect(ini, section, "IronCurtain.Effect", IronCurtainEffect);
+	Read_Curtain_Effect(ini, section, "ForceShield.Effect", ForceShieldEffect);
+	IronCurtainWarhead = TGet_Class(ini, section, "IronCurtain.KillWarhead", IronCurtainWarhead);
+	ForceShieldWarhead = TGet_Class(ini, section, "ForceShield.KillWarhead", ForceShieldWarhead);
+	WarpOutWeapon = TGet_Class(ini, section, "WarpOutWeapon", WarpOutWeapon);
+	WarpInWeapon = TGet_Class(ini, section, "WarpInWeapon", WarpInWeapon);
+	WarpInNearWeapon = TGet_Class(ini, section, "WarpInMinRangeWeapon", WarpInNearWeapon);
+	IsWarpDamageDistance = ini.Get_Bool(section, "WarpInWeapon.UseDistanceAsDamage", IsWarpDamageDistance);
+	if (kind == RTTI_AIRCRAFTTYPE) {
+		YellowImage = Read_Type_Of_Kind(ini, section, "Image.ConditionYellow", YellowImage, kind);
+		RedImage = Read_Type_Of_Kind(ini, section, "Image.ConditionRed", RedImage, kind);
+	}
+	OreEater.Read(ini, section);
 	BuildGroupsExist = BuildGroupsExist || BuildGroupTypes.Count() > 0;
 	IsIgnoredForBaseCenter = ini.Get_Bool(section, "IgnoreForBaseCenter", IsIgnoredForBaseCenter);
 	if (ini.Is_Present(section, "DropCrate")) {
@@ -551,6 +705,17 @@ void PhobosTechnoGlobals::Read(CCINIClass const & ini)
 	IsBuildGroupQueueMatch = ini.Get_Bool(GENERAL, "BuildLimitGroup.NotBuildableIfQueueMatch", IsBuildGroupQueueMatch);
 	OptionalKeys::Read(ini, GENERAL, "InfantryGainSelfHealCap", InfantryHealingCap);
 	OptionalKeys::Read(ini, GENERAL, "UnitsGainSelfHealCap", UnitHealingCap);
+	static char const * const COMBAT_DAMAGE = "CombatDamage";
+	std::optional<CurtainEffect> effect;
+	Read_Curtain_Effect(ini, COMBAT_DAMAGE, "IronCurtain.EffectOnOrganics", effect);
+	IronCurtainEffect = effect.value_or(IronCurtainEffect);
+	effect.reset();
+	Read_Curtain_Effect(ini, COMBAT_DAMAGE, "ForceShield.EffectOnOrganics", effect);
+	ForceShieldEffect = effect.value_or(ForceShieldEffect);
+	IronCurtainWarhead = TGet_Class(ini, COMBAT_DAMAGE, "IronCurtain.KillOrganicsWarhead", IronCurtainWarhead);
+	ForceShieldWarhead = TGet_Class(ini, COMBAT_DAMAGE, "ForceShield.KillOrganicsWarhead", ForceShieldWarhead);
+	SequenceRates.Read(ini, AUDIOVISUAL, "Sequence.", ".DefaultRate", ".DefaultNormalized");
+
 	IsPassiveHouseHealing = ini.Get_Bool(GENERAL, "GainSelfHealAllowMultiplayPassive", IsPassiveHouseHealing);
 	IsHealingFromPlayerControl = ini.Get_Bool(GENERAL, "GainSelfHealFromPlayerControl", IsHealingFromPlayerControl);
 	IsHealingFromAllies = ini.Get_Bool(GENERAL, "GainSelfHealFromAllies", IsHealingFromAllies);
@@ -587,6 +752,7 @@ void PhobosTechnoState::Serialize(SaveStreamClass & stream)
 	stream.Serialize(GattlingIdleFrames);
 	stream.Serialize(IsGattlingSlowing);
 	stream.Serialize(GattlingTargetID);
+	stream.Serialize(OreEaterWait);
 	stream.Serialize(BurstWeapon);
 }
 
@@ -999,6 +1165,9 @@ void Techno_Keys_AI(TechnoClass & object)
 	}
 	if (foot.TClass->TechnoKeys->HealthConvertType != NULL) {
 		Convert_By_Health(foot);
+	}
+	if (foot.TClass->TechnoKeys->OreEater.Delay >= 0) {
+		Ore_Eater_AI(foot);
 	}
 }
 

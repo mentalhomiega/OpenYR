@@ -1,0 +1,31 @@
+; The Iron Curtain on soldiers and organic vehicles, and the weapons of a teleporting object, with the keys of Phobos in phobos-curtain-warp.ini.
+; Expected:
+;   DOG has no strength left at frame 60. At frame 70 E1 and BRUTE take no damage and have a curtain of 280 frames, and E2 takes 20 and has
+;   none. Without the keys all four die.
+;   CLEG sets off 105mm for 65 where it leaves, and where it lands 120mm for 14 after 14 cells and 105mm for 2 after two cells.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-curtain-warp.txt -Seconds 90 -Uncapped -StopAfterSteps -Filter "ironcurtain|   damage |warp weapon|where (E1|E2|DOG|BRUTE|CLEG|MTNK) of|AUTOTEST (own|enemy) |Exception"
+0 rules phobos-curtain-warp.ini
+30 reveal
+40 own E1 50 20
+41 own E2 54 20
+42 own DOG 58 20
+43 own BRUTE 62 20
+50 ironcurtain E1 300
+50 ironcurtain E2 300
+50 ironcurtain DOG 300
+50 ironcurtain BRUTE 300
+60 where E1
+60 where E2
+60 where DOG
+60 where BRUTE
+70 damage E1 20
+70 damage E2 20
+70 damage BRUTE 20
+80 own CLEG 44 40
+81 enemy MTNK 45 41
+82 enemy MTNK 58 41
+120 move CLEG 58 40
+130 where MTNK
+200 move CLEG 56 40
+240 where CLEG
+250 quit

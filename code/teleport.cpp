@@ -30,6 +30,7 @@
 #include "globals.h"
 #include "land.hh"
 #include "rules.h"
+#include "phobostechno.h"
 #include "saveload.h"
 #include "savestream.h"
 #include "slaveman.h"
@@ -923,6 +924,12 @@ void TeleportLocomotionClass::Start_Warp(void)
 		Sound_Effect(out, from);
 	}
 	AUTOTEST_LOG("  warp out %s cell %d,%d frame %d\n", LinkedTo->TClass->Name(), LinkedTo->Get_Cell().X, LinkedTo->Get_Cell().Y, Frame);
+	// The weapon can destroy the object it goes off at, and this locomotor with it.
+	FootClass * const foot = LinkedTo;
+	Fire_Warp_Out_Weapon(*foot);
+	if (!foot->IsActive || foot->IsInLimbo || foot->Strength <= 0) {
+		return;
+	}
 
 	// The jump releases any parasite first, onto the nearest cell it can enter from the cell the object leaves (gamemd: 0x7195CF).
 	if (LinkedTo->ParasiteEatingMe != NULL && LinkedTo->ParasiteEatingMe->ParasiteImUsing) {
@@ -954,7 +961,6 @@ void TeleportLocomotionClass::Start_Warp(void)
 	// Any other landing ends the move first, as a walking locomotor's arrival does; otherwise the owner's
 	// mission orders the same destination again once the hold ends. Processing the arrival can end the
 	// piggyback and destroy this locomotor, so the unit is kept in a local.
-	FootClass * const foot = LinkedTo;
 	if (!boarding) {
 		foot->Assign_Destination(NULL);
 	}
@@ -969,6 +975,9 @@ void TeleportLocomotionClass::Start_Warp(void)
 		foot->Look();
 		// The object picks up a crate on the cell it lands on (TeleportLocomotionClass::Process, 0x71972E).
 		Map[landing].Goodie_Check(foot);
+	}
+	if (foot->IsActive && !foot->IsInLimbo) {
+		Fire_Warp_In_Weapon(*foot, distance);
 	}
 }
 

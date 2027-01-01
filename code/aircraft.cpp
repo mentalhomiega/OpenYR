@@ -120,6 +120,7 @@
 #include "map.h"
 #include "mono.h"
 #include "partsys.h"
+#include "phobostechno.h"
 #include "queue.h"
 #include "rocket.h"
 #include "rules.h"
@@ -418,7 +419,8 @@ void AircraftClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 		Cargo.Attached_Object()->Draw_It(point, cliprect);
 	}
 
-	if (Class->IsVoxel && Class->Voxel.VoxLib != NULL) {
+	AircraftTypeClass & image = Drawn_Aircraft_Type(*this);
+	if (image.IsVoxel && image.Voxel.VoxLib != NULL) {
 		Coord coord = PositionCoord;
 		coord.Z = Map.Get_Height_GL(coord);
 
@@ -460,7 +462,7 @@ void AircraftClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 		Matrix3D matrix;
 		matrix = Locomotion->Shadow_Matrix(&key);
 		if (!IsSinking) {
-			Draw_Voxel_Shadow(Class->Voxel, 0, key, &Class->ShadowVoxelIndex, cliprect, shadow, Get_Isometric_View_Matrix() * matrix, true);
+			Draw_Voxel_Shadow(image.Voxel, 0, key, &image.ShadowVoxelIndex, cliprect, shadow, Get_Isometric_View_Matrix() * matrix, true);
 		}
 
 		((AircraftClass &)*this).Position.Z = saved_z;
@@ -476,7 +478,7 @@ void AircraftClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 		/*
 		**	Actually draw the root body of the unit.
 		*/
-		int const body_frame = Class->Voxel.MotLib != NULL && Class->Voxel.MotLib->Get_Frame_Count() > 0 ? TotalFramesWalked % Class->Voxel.MotLib->Get_Frame_Count() : 0;
+		int const body_frame = image.Voxel.MotLib != NULL && image.Voxel.MotLib->Get_Frame_Count() > 0 ? TotalFramesWalked % image.Voxel.MotLib->Get_Frame_Count() : 0;
 		key = UseVoxelCache && !IsSinking ? 0 : -1;
 		matrix = Locomotion->Draw_Matrix(&key);
 		if (key != -1) {
@@ -487,7 +489,7 @@ void AircraftClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 				key |= 1 << 13;
 			}
 		}
-		Draw_Voxel(Class->Voxel, body_frame, key, &Class->VoxelIndex, cliprect, point, Get_Isometric_View_Matrix() * matrix, newbrightness, SHAPE_NORMAL);
+		Draw_Voxel(image.Voxel, body_frame, key, &image.VoxelIndex, cliprect, point, Get_Isometric_View_Matrix() * matrix, newbrightness, SHAPE_NORMAL);
 	}
 
 	/*

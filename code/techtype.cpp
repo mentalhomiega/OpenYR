@@ -2411,16 +2411,10 @@ void TechnoTypeClass::Read_Weapon_FLH_INI(void)
 		}
 	}
 
-	BurstFLH.clear();
-	if (!Has_Multiple_Turrets()) {
-		Read_Burst_FLH_INI(0, "PrimaryFire");
-		Read_Burst_FLH_INI(1, "SecondaryFire");
-	} else {
-		char slot_key[16];
-		for (int slot = 0; slot < std::min<int>(WeaponCount, WEAPON_SLOT_COUNT); slot++) {
-			snprintf(slot_key, sizeof(slot_key), "Weapon%d", slot + 1);
-			Read_Burst_FLH_INI(slot, slot_key);
-		}
+	Read_Burst_FLH_INI(BurstFLH, "");
+	if (RTTI == RTTI_INFANTRYTYPE) {
+		Read_Burst_FLH_INI(TechnoKeys->ProneBurstFLH, "Prone");
+		Read_Burst_FLH_INI(TechnoKeys->DeployedBurstFLH, "Deployed");
 	}
 
 	// Each passenger seat of an open-topped transport has its own mounting. A seat with no entry uses the primary mounting.
@@ -2432,11 +2426,27 @@ void TechnoTypeClass::Read_Weapon_FLH_INI(void)
 }
 
 
+// Reads the mountings for the shots of a burst of every weapon, for the stance whose name their keys begin with.
+void TechnoTypeClass::Read_Burst_FLH_INI(BurstMountings & mountings, char const * stance)
+{
+	mountings.Places.clear();
+	std::string const prefix = stance;
+	if (!Has_Multiple_Turrets()) {
+		Read_Burst_FLH_Slot_INI(mountings, 0, (prefix + "PrimaryFire").c_str());
+		Read_Burst_FLH_Slot_INI(mountings, 1, (prefix + "SecondaryFire").c_str());
+		return;
+	}
+	for (int slot = 0; slot < std::min<int>(WeaponCount, WEAPON_SLOT_COUNT); slot++) {
+		Read_Burst_FLH_Slot_INI(mountings, slot, (prefix + "Weapon" + std::to_string(slot + 1)).c_str());
+	}
+}
+
+
 /// <summary>
 /// Reads the <key>FLH.Burst<n> and Elite<key>FLH.Burst<n> mountings of one weapon slot, for n from 0 until neither key
 /// is present (Phobos). A missing normal mounting is the slot's FireFLH, and a missing elite one the normal one.
 /// </summary>
-void TechnoTypeClass::Read_Burst_FLH_INI(int slot, char const * key)
+void TechnoTypeClass::Read_Burst_FLH_Slot_INI(BurstMountings & mountings, int slot, char const * key)
 {
 	std::vector<TPoint3D<int>> normal;
 	std::vector<TPoint3D<int>> elite;
@@ -2456,24 +2466,24 @@ void TechnoTypeClass::Read_Burst_FLH_INI(int slot, char const * key)
 		return;
 	}
 	size_t const index = (size_t)slot * 2;
-	if (BurstFLH.size() < index + 2) {
-		BurstFLH.resize(index + 2);
+	if (mountings.Places.size() < index + 2) {
+		mountings.Places.resize(index + 2);
 	}
-	BurstFLH[index] = std::move(normal);
-	BurstFLH[index + 1] = std::move(elite);
+	mountings.Places[index] = std::move(normal);
+	mountings.Places[index + 1] = std::move(elite);
 }
 
 
-TPoint3D<int> const * TechnoTypeClass::Burst_FLH(int which, bool elite, int burst) const
+TPoint3D<int> const * BurstMountings::Shot(int which, bool is_elite, int burst) const
 {
 	if (which < 0 || burst < 0) {
 		return(NULL);
 	}
-	size_t const index = (size_t)which * 2 + (elite ? 1 : 0);
-	if (index >= BurstFLH.size() || (size_t)burst >= BurstFLH[index].size()) {
+	size_t const index = (size_t)which * 2 + (is_elite ? 1 : 0);
+	if (index >= Places.size() || (size_t)burst >= Places[index].size()) {
 		return(NULL);
 	}
-	return(&BurstFLH[index][burst]);
+	return(&Places[index][burst]);
 }
 
 
@@ -3170,7 +3180,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Weapons);
 	stream.Serialize(EliteWeapons);
 	stream.Serialize(AlternativeFLH);
-	stream.Serialize(BurstFLH);
+	stream.Serialize(BurstFLH.Places);
 	stream.Serialize(IsTypeImmune);
 	stream.Serialize(IsDamageReducesReadiness);
 	stream.Serialize(IsSprayAttack);

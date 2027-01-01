@@ -1235,6 +1235,7 @@ class HouseClass : public AbstractClass
 		bool Does_Enemy_Building_Exist(StructType) const;
 		void Harvested(int tiberium, TiberiumType slot);
 		void Store_Harvested(int tiberium, TiberiumType slot);
+		int Ore_Purifiers(void) const;
 		void Purified(int tiberium, TiberiumType slot);
 		void Apply_Academy(TechnoClass * techno) const;
 		int Self_Heal_Points(bool infantry) const;

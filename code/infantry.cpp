@@ -129,6 +129,7 @@
 #include "mixfile.h"
 #include "mono.h"
 #include "objectkeyrules.h"
+#include "phobosinfantry.h"
 #include "phobostechno.h"
 #include "typeconvert.h"
 #include "overlay.h"
@@ -3305,11 +3306,8 @@ bool InfantryClass::Do_Action(DoType todo, bool force, bool randomize)
 		Doing = todo;
 
 		// gamemd scales only these sequences' rates by the game speed (InfantryClass::PlayAnim, 0x51D6F0).
-		if (todo == DO_IDLE1 || todo == DO_IDLE2 || todo == DO_WET_IDLE1 || todo == DO_WET_IDLE2 || todo == DO_HOVER || todo == DO_CHEER) {
-			Set_Rate(Options.Normalize_Delay(MasterDoControls[Doing].Rate));
-		} else {
-			Set_Rate(MasterDoControls[Doing].Rate);
-		}
+		bool const follows_speed = todo == DO_IDLE1 || todo == DO_IDLE2 || todo == DO_WET_IDLE1 || todo == DO_WET_IDLE2 || todo == DO_HOVER || todo == DO_CHEER;
+		Set_Rate(Sequence_Rate(*Class, todo, MasterDoControls[todo].Rate, follows_speed));
 		if (randomize) {
 			Set_Stage(Random_Pick(0,std::max((int)Class->DoControls[todo].Count, 1) - 1));
 		} else {
@@ -5824,13 +5822,22 @@ bool InfantryClass::Active_Click_With(ActionType action, Cell const & cell, bool
 /// The Iron Curtain kills infantry outright (InfantryClass::IronCurtain, 0x522600), and the house
 /// that raised the curtain gets the credit.
 /// </summary>
-void InfantryClass::Iron_Curtain(int, HouseClass * house, bool force_shield)
+void InfantryClass::Iron_Curtain(int duration, HouseClass * house, bool force_shield)
 {
 	if (Is_Immune_To_Iron_Curtain(force_shield)) {
 		return;
 	}
+	switch (Curtain_Effect(*Class, force_shield)) {
+		case CURTAIN_PASSES:
+			return;
+		case CURTAIN_PROTECTS:
+			BASECLASS::Iron_Curtain(duration, house, force_shield);
+			return;
+		default:
+			break;
+	}
 	int damage = Class->MaxStrength;
-	Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, false, house);
+	Take_Damage(damage, 0, Curtain_Warhead(*Class, force_shield), NULL, true, false, house);
 }
 
 

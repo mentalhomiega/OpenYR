@@ -24,6 +24,7 @@ class ShapeSet;
 #include "attackmove.h"
 #include "autodeath.h"
 #include "boxed.h"
+#include "burstmountings.h"
 #include "flyingtext.h"
 #include "effecttype.h"
 #include "classids.h"
@@ -1283,7 +1284,7 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		// The <weapon>FLH.Burst<n> mountings (Phobos), at index slot * 2 plus 1 for the elite weapon, each listing a
 		// mounting per burst shot. Empty unless the art names one.
-		std::vector<std::vector<TPoint3D<int>>> BurstFLH;
+		BurstMountings BurstFLH;
 
 		/*
 		 * If this object cannot be harmed by another object of its own type and house, then
@@ -1741,7 +1742,6 @@ class TechnoTypeClass : public ObjectTypeClass
 		WeaponDataStruct const * Get_Weapon(int which) const;
 		WeaponDataStruct const * Get_Elite_Weapon(int which) const;
 		// The mounting a burst shot fires from, counting shots from 0, or NULL when the art names none for that shot.
-		TPoint3D<int> const * Burst_FLH(int which, bool elite, int burst) const;
 		Coord Particle_System_Offset(void) const;
 		bool Has_Multiple_Turrets(void) const { return(TurretCount > 0); }
 
@@ -1864,5 +1864,6 @@ class TechnoTypeClass : public ObjectTypeClass
 		void Read_Sounds_INI(CCINIClass const & ini);
 		void Read_Art_INI(void);
 		void Read_Weapon_FLH_INI(void);
-		void Read_Burst_FLH_INI(int slot, char const * key);
+		void Read_Burst_FLH_INI(BurstMountings & mountings, char const * stance);
+		void Read_Burst_FLH_Slot_INI(BurstMountings & mountings, int slot, char const * key);
 };

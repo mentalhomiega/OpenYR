@@ -13,6 +13,7 @@
 
 #include "ccini.h"
 #include "crc.h"
+#include "point.h"
 
 
 /*
@@ -38,6 +39,13 @@ namespace OptionalKeys
 	{
 		if (ini.Is_Present(section, entry)) {
 			value = ini.Get_Double(section, entry, value.value_or(0.0));
+		}
+	}
+
+	inline void Read(CCINIClass const & ini, char const * section, char const * entry, std::optional<TPoint3D<int>> & value)
+	{
+		if (ini.Is_Present(section, entry)) {
+			value = ini.Get_Point(section, entry, value.value_or(TPoint3D<int>(0, 0, 0)));
 		}
 	}
 

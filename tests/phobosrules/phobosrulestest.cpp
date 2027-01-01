@@ -591,6 +591,16 @@ void Test_Burst_Part_Delay(void)
 }
 
 
+void Test_Eaten_Ore(void)
+{
+	using namespace PhobosRules;
+	Check(Eaten_Ore_Value(12, 25, 1.0, 0, 0.25) == 300, "twelve units of ore at their price");
+	Check(Eaten_Ore_Value(5, 25, 1.5, 0, 0.25) == 188, "a multiplier rounds to the nearest credit");
+	Check(Eaten_Ore_Value(12, 25, 1.0, 2, 0.25) == 450, "two purifiers add half");
+	Check(Eaten_Ore_Value(0, 25, 1.0, 2, 0.25) == 0, "no ore is worth nothing");
+}
+
+
 void Test_Build_Group(void)
 {
 	using namespace PhobosRules;
@@ -641,6 +651,7 @@ int main(void)
 	Test_Either_Of();
 	Test_Burst_Part_Delay();
 	Test_Build_Group();
+	Test_Eaten_Ore();
 	Test_Turn_Between();
 	Test_Burst_Delay();
 	Test_Affected_Lists();

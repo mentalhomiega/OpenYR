@@ -2346,6 +2346,20 @@ void HouseClass::Apply_Academy(TechnoClass * techno) const
 }
 
 
+// The ore purifiers the house has in service.
+int HouseClass::Ore_Purifiers(void) const
+{
+	int purifiers = 0;
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass const * building = Buildings[index];
+		if (building->House == this && building->Class->IsOrePurifier && building->Is_In_Service()) {
+			purifiers++;
+		}
+	}
+	return(purifiers);
+}
+
+
 /// <summary>
 /// Pays the ore purifier bonus on ore a harvester has just delivered, as UnitClass::Mission_Unload
 /// (0x73D630) does: PurifierBonus of the ore for every purifier the house has on the map, plus
@@ -2358,13 +2372,7 @@ void HouseClass::Apply_Academy(TechnoClass * techno) const
 /// <param name="slot">The kind of ore delivered.</param>
 void HouseClass::Purified(int tiberium, TiberiumType slot)
 {
-	int purifiers = 0;
-	for (int index = 0; index < Buildings.Count(); index++) {
-		BuildingClass const * building = Buildings[index];
-		if (building->House == this && building->Class->IsOrePurifier && building->Is_In_Service()) {
-			purifiers++;
-		}
-	}
+	int purifiers = Ore_Purifiers();
 	if (!Is_Human_Player() && Session.Type != GAME_NORMAL && Difficulty >= 0 && Difficulty < Rule->AIVirtualPurifiers.Count()) {
 		purifiers += Rule->AIVirtualPurifiers[Difficulty];
 	}

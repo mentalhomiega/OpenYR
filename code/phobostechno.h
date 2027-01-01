@@ -10,12 +10,14 @@
 
 #pragma once
 
+#include <array>
 #include <climits>
 #include <optional>
 #include <string>
 #include <vector>
 
 #include "_rtti.h"
+#include "burstmountings.h"
 #include "phobosrules.h"
 #include "point.h"
 #include "typelist.h"
@@ -25,6 +27,7 @@ class AircraftClass;
 class AircraftTypeClass;
 class AnimTypeClass;
 class BuildingTypeClass;
+class AircraftClass;
 class CCINIClass;
 class CRCEngine;
 class Coord;
@@ -35,6 +38,7 @@ class ObjectClass;
 class OverlayTypeClass;
 class ParticleSystemTypeClass;
 class TechnoTypeClass;
+class WarheadTypeClass;
 class WeaponTypeClass;
 class FootClass;
 class HouseClass;
@@ -44,6 +48,42 @@ class HouseClass;
  * The keys that Phobos adds for the objects of every kind, as one type reads them. Every default keeps the object as it is
  * without the key. An optional value that is not set follows the same key of the global sections, in PhobosTechnoGlobals.
  */
+enum CurtainEffect {CURTAIN_KILLS, CURTAIN_PROTECTS, CURTAIN_PASSES};
+
+
+// The TiberiumEater keys. A delay below zero turns them off.
+struct OreEaterKeys
+{
+	int Delay = -1;
+	// Cells forward of and beside the object. Without any it eats where it stands.
+	std::vector<TPoint2D<int>> Cells;
+	double Multiplier = 1.0;
+	// The most that is eaten of a cell at once, or zero for all of it.
+	int AmountPerCell = 0;
+	bool IsShown = true;
+	unsigned ShownHouses = PhobosRules::HOUSE_ALL;
+	TPoint2D<int> ShownOffset = TPoint2D<int>(0, 0);
+	TypeList<AnimTypeClass const *> Anims;
+	std::array<TypeList<AnimTypeClass const *>, 4> KindAnims;
+	bool IsAnimMoving = true;
+	bool IsWorkingUnderEMP = false;
+
+	void Read(CCINIClass const & ini, char const * section);
+};
+
+
+// Rates and speed flags of the soldiers' sequences in the order of DoType, -1 for none. Empty when no key is set.
+struct SequenceRateKeys
+{
+	std::vector<int> Rates;
+	std::vector<int> SpeedFlags;
+
+	void Read(CCINIClass const & ini, char const * section, char const * prefix, char const * rate_suffix, char const * speed_suffix);
+	int Rate(int sequence, int fallback) const {return(Rates.empty() || Rates[sequence] < 0 ? fallback : Rates[sequence]);}
+	bool Follows_Speed(int sequence, bool fallback) const {return(SpeedFlags.empty() || SpeedFlags[sequence] < 0 ? fallback : SpeedFlags[sequence] != 0);}
+};
+
+
 struct PhobosTechnoKeys
 {
 	// A type that a key names is of the kind of the object itself.
@@ -201,6 +241,34 @@ struct PhobosTechnoKeys
 	enum HealingType {HEALING_BY_KIND, HEALING_NONE, HEALING_INFANTRY, HEALING_UNITS};
 	HealingType Healing = HEALING_BY_KIND;
 
+	// IronCurtain and ForceShield on a soldier or an organic vehicle: the effect, and the warhead that kills it.
+	std::optional<CurtainEffect> IronCurtainEffect;
+	std::optional<CurtainEffect> ForceShieldEffect;
+	WarheadTypeClass const * IronCurtainWarhead = nullptr;
+	WarheadTypeClass const * ForceShieldWarhead = nullptr;
+
+	// WarpOutWeapon, WarpInWeapon and WarpInMinRangeWeapon: what goes off where a teleporting object leaves and lands.
+	WeaponTypeClass const * WarpOutWeapon = nullptr;
+	WeaponTypeClass const * WarpInWeapon = nullptr;
+	WeaponTypeClass const * WarpInNearWeapon = nullptr;
+	bool IsWarpDamageDistance = false;
+
+	// Image.ConditionYellow and Image.ConditionRed: the types whose images a damaged aircraft is drawn with.
+	TechnoTypeClass const * YellowImage = nullptr;
+	TechnoTypeClass const * RedImage = nullptr;
+
+	// TiberiumEater: the ore under the object becomes credits.
+	OreEaterKeys OreEater;
+
+	// From the art section of a soldier: the mountings while it is prone or deployed, and the rates of its sequences.
+	std::optional<TPoint3D<int>> PronePrimaryFLH;
+	std::optional<TPoint3D<int>> ProneSecondaryFLH;
+	std::optional<TPoint3D<int>> DeployedPrimaryFLH;
+	std::optional<TPoint3D<int>> DeployedSecondaryFLH;
+	BurstMountings ProneBurstFLH;
+	BurstMountings DeployedBurstFLH;
+	SequenceRateKeys SequenceRates;
+
 	// RadarJam: whose radars the object jams, as PhobosRules::AffectedHouse flags, which types and which not.
 	std::optional<unsigned> RadarJamHouses;
 	std::optional<int> RadarJamDelay;
@@ -312,6 +380,12 @@ struct PhobosTechnoGlobals
 	bool IsBuildGroupAnyMatch = false;
 	bool IsBuildGroupQueueMatch = false;
 
+	CurtainEffect IronCurtainEffect = CURTAIN_KILLS;
+	CurtainEffect ForceShieldEffect = CURTAIN_KILLS;
+	WarheadTypeClass const * IronCurtainWarhead = nullptr;
+	WarheadTypeClass const * ForceShieldWarhead = nullptr;
+	SequenceRateKeys SequenceRates;
+
 	// The caps of the healing points of InfantryGainSelfHeal and UnitsGainSelfHeal, and the houses that share in them.
 	std::optional<int> InfantryHealingCap;
 	std::optional<int> UnitHealingCap;
@@ -363,10 +437,24 @@ struct PhobosTechnoState
 	// RateDown.Reset: the target the weapon turns for. Only compared, never followed.
 	int GattlingTargetID = -1;
 
+	// TiberiumEater.TransDelay: the frames until the object eats again.
+	int OreEaterWait = 0;
+
 	// RecountBurst: the weapon of the burst.
 	WeaponTypeClass const * BurstWeapon = nullptr;
 };
 
+
+// What the Iron Curtain or the force shield does to a soldier or an organic vehicle of the type, and the warhead it kills with.
+CurtainEffect Curtain_Effect(TechnoTypeClass const & type, bool is_force_shield);
+WarheadTypeClass const * Curtain_Warhead(TechnoTypeClass const & type, bool is_force_shield);
+
+// Sets off the weapon of a teleporting object, as it leaves or after it has landed the distance away in leptons.
+void Fire_Warp_Out_Weapon(FootClass & foot);
+void Fire_Warp_In_Weapon(FootClass & foot, int distance);
+
+// The type whose image the aircraft is drawn with, by the share of its health it has left.
+AircraftTypeClass & Drawn_Aircraft_Type(AircraftClass const & aircraft);
 
 // What an object of any kind does for these keys on every frame.
 void Techno_Keys_AI(TechnoClass & object);

@@ -6563,9 +6563,13 @@ void FootClass::Iron_Curtain(int duration, HouseClass * source, bool force_shiel
 	if (Is_Immune_To_Iron_Curtain(force_shield)) {
 		return;
 	}
-	if (TClass->IsOrganic) {
+	CurtainEffect const effect = TClass->IsOrganic ? Curtain_Effect(*TClass, force_shield) : CURTAIN_PROTECTS;
+	if (effect == CURTAIN_PASSES) {
+		return;
+	}
+	if (effect == CURTAIN_KILLS) {
 		int damage = TClass->MaxStrength;
-		Take_Damage(damage, 0, Rule->C4Warhead, NULL, false);
+		Take_Damage(damage, 0, Curtain_Warhead(*TClass, force_shield), NULL, false);
 		return;
 	}
 

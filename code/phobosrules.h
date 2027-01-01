@@ -557,6 +557,13 @@ namespace PhobosRules
 	};
 
 	// Removed is how many orders for the type leave the queue, or -1 for all of them.
+	// TiberiumEater: the credits for the ore, to the nearest whole one.
+	inline int Eaten_Ore_Value(int amount, int credit_value, double multiplier, int purifiers, double purifier_bonus)
+	{
+		double const value = amount * credit_value * (multiplier * (1.0 + purifiers * purifier_bonus));
+		return((int)(value < 0.0 ? value - 0.5 : value + 0.5));
+	}
+
 	struct BuildGroupResult {
 		bool IsReached = false;
 		int Removed = 0;
