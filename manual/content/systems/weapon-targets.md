@@ -36,7 +36,7 @@ related:
     id: ivan-bombs
 ---
 
-These keys go in a weapon's section. They follow the Phobos documentation. [`CanTarget`](/keys/cantarget--weapontype/) and [`CanTargetHouses`](/keys/cantargethouses--weapontype/) limit the kind and the owner of a target.
+These keys go in a weapon's section. They follow the Phobos documentation. [`CanTarget`](/keys/cantarget/) and [`CanTargetHouses`](/keys/cantargethouses/) limit the kind and the owner of a target.
 
 ## Allowed targets
 
@@ -68,7 +68,7 @@ A vehicle counts as driverless from the time a `KillDriver` warhead or a trigger
 
 ## Ivan bombs
 
-`IvanBomb.Visibility` lists the houses that see the icon of the bomb, as seen from the house that planted it: `owner`, `allies`, `enemies`, `all`, `none` and the other names of [`CanTargetHouses`](/keys/cantargethouses--weapontype/). An object with `BombSight` shows bombs in its sight to the houses listed, as seen from its own house. `IvanIconVisibility` in `[AudioVisual]` is the default for all weapons, and is `owner` when it is not set.
+`IvanBomb.Visibility` lists the houses that see the icon of the bomb, as seen from the house that planted it: `owner`, `allies`, `enemies`, `all`, `none` and the other names of [`CanTargetHouses`](/keys/cantargethouses/). An object with `BombSight` shows bombs in its sight to the houses listed, as seen from its own house. `IvanIconVisibility` in `[AudioVisual]` is the default for all weapons, and is `owner` when it is not set.
 
 ## Targets under the ground and in the air
 
