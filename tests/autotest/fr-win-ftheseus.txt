@@ -480,6 +480,12 @@
 46617 strikeobj YAHIVE 135 267 2 all
 46737 killhouse HQ3_House 3 NAMISL YAHIVE
 46857 killhouse HQ3_House 3 NAMISL YAHIVE
+; The enemy base builds its airfield and war factory again, and the last trigger waits until it has none.
+46857 waitgone YAHIVE 135 267 3 3000
+46857 strikeobj YAAIRF 136 250 8 all
+46857 waitgone YAAIRF 136 250 8 3000
+46857 strikeobj YAWEAP 162 240 8 all
+46857 waitgone YAWEAP 162 240 8 3000
 46857 select FMCV
 46857 command DeployObject
 46858 waittrigger 01001124 3012
