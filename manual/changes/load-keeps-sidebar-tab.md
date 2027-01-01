@@ -6,7 +6,7 @@ targets:
 - type: system
   id: sidebar
   effect: changed
-- type: system
+- type: format
   id: save-games
   effect: changed
 credit: [MentalHomiega]

@@ -3,6 +3,9 @@ title: Let people watch a CnCNet match that is already running
 category: feature
 release: 0.2.0
 targets:
+- type: command
+  id: launch:watch
+  effect: added
 - type: system
   id: observers
   effect: changed

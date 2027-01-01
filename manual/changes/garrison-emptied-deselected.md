@@ -4,7 +4,7 @@ category: fix
 release: 0.2.0
 targets:
 - type: system
-  id: garrison
+  id: garrisons
   effect: changed
 credit: [MentalHomiega]
 ---

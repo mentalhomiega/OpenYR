@@ -4,8 +4,9 @@ category: fix
 release: 0.2.0
 targets:
 - type: key
-  id: IsBaseDefense@teamtype
+  id: IsBaseDefense
   effect: changed
+  scope: teamtype
 credit: [MentalHomiega]
 ---
 

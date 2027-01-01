@@ -5,7 +5,7 @@ release: 0.2.0
 targets:
 - type: action
   id: TACTION_CHRONO_SCREEN_EFFECT
-  effect: fixed
+  effect: changed
 credit: [MentalHomiega]
 ---
 
