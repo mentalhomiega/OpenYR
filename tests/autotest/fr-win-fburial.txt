@@ -1525,6 +1525,19 @@
 52020 produce FAYARD
 52080 forceshield STARDUSTBX 200
 52080 killhouse HQ2_House 3 NAPSYA
+; The house builds its factories again, and the next trigger waits until it has none.
+52080 strikeobj GAWEAP 206 266 3 all
+52080 waitgone GAWEAP 206 266 3 3000
+52080 strikeobj GAWEAP 195 293 3 all
+52080 waitgone GAWEAP 195 293 3 3000
+52080 strikeobj GAWEAP 190 287 3 all
+52080 waitgone GAWEAP 190 287 3 3000
+52080 strikeobj GAAIRC 185 320 3 all
+52080 waitgone GAAIRC 185 320 3 3000
+52080 strikeobj GAHPAD 189 320 3 all
+52080 waitgone GAHPAD 189 320 3 3000
+52080 strikeobj GAPILE 206 329 3 all
+52080 waitgone GAPILE 206 329 3 3000
 52081 waittrigger 01001020 3040
 52101 killhouse Headquaters_House 3 NAPSYA
 52101 killhouse Europeans_House 3 NAPSYA
