@@ -510,6 +510,7 @@ a default and returns it when the section or entry is missing.
 | `Debug_Ai_Stopped(house, attacking)` | `debugmode.h` | Whether the debug console has stopped a computer house from starting production or attacks; the AI code asks it before doing either. |
 | `Debug_List_Entries(tab, search)`, `Debug_List_Draw(...)`, `Debug_List_Pick(...)` | `debuglists.cpp` | What the debug console's list tabs show, how each cameo is drawn on its sheet and what a click does. |
 | `HouseClass::Add_Auxiliary_Power(amount)` | `house.h` | Adds to (or, negative, drains) a house's permanent power and asks for a power recount; the trigger action and the script line of Ares's Auxiliary Power both use it. |
+| `HouseClass::Ore_Purifiers()` | `house.h` | The number of ore purifiers that raise what this house earns from ore, with the virtual ones of a computer house left out. |
 | `InfantryClass::Can_Take_Vehicle(vehicle)` | `infantry.h` | Whether a vehicle thief or a CanDrive soldier may go and take that enemy vehicle over. |
 | `Spawn_Named_Anim(name, coord, ...)`, `Spawn_Wake(where)` | `anim.h` | Create an animation by name, or a wake. |
 | `Attach_Control_Ring(techno, type)` | `capture.h` | Attaches the mind control ring animation. |
