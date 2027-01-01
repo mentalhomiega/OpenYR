@@ -1867,9 +1867,11 @@ void Test_Mods_Packs(void)
 	Check(state.ToggleCaption == "Remove" && state.CanToggle && !state.CanRaise && !state.CanLower && state.Status.find("under Custom") != std::string::npos, "its button removes it, and the line says where its missions are");
 
 	Drive(presenter, "toggle", id);
+	Check(service.RemovedPacks == 0, "the box of a row never removes a pack");
+	Drive(presenter, "act", id);
 	Check(presenter.Choice.Find(id) != nullptr && service.RemovedPacks == 1, "a pack the player keeps stays");
 	service.RemovePacks = true;
-	Drive(presenter, "toggle", id);
+	Drive(presenter, "act", id);
 	Check(presenter.Choice.Find(id) == nullptr && state.Status == "Gone." && !presenter.Choice.Is_Changed(), "a removed pack leaves the list");
 }
 

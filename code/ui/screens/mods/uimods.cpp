@@ -244,13 +244,23 @@ void UIModsPresenterClass::Execute(UIIntent const & intent)
 			Choice.Choose_Yuri();
 		} else if (ModChoiceType const * const mod = Choice.Find(intent.Value)) {
 			State.Selected = intent.Value;
-			if (Choice.Role(*mod) == ModKindType::MISSIONS) {
-				Remove_Pack(*mod);
-			} else {
+			// A mission pack has no place in the list to turn on or off.
+			if (Choice.Role(*mod) != ModKindType::MISSIONS) {
 				Choice.Toggle(intent.Value);
 			}
 		}
 		DebugString("MODS list %s\n", Choice.List().c_str());
+
+	} else if (intent.Name == "act") {
+		// The button under the list: Remove for a mission pack, and otherwise what the box of the row does.
+		ModChoiceType const * const mod = Choice.Find(intent.Value);
+		if (mod != nullptr && Choice.Role(*mod) == ModKindType::MISSIONS) {
+			State.Selected = intent.Value;
+			Remove_Pack(*mod);
+			DebugString("MODS list %s\n", Choice.List().c_str());
+		} else {
+			Execute({"toggle", intent.Value});
+		}
 
 	} else if (intent.Name == "main") {
 		// The round button of a main game: choosing the one that is chosen already changes nothing.

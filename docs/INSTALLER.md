@@ -148,9 +148,9 @@ The page shows one tree. Yuri's Revenge and each total conversion have a round b
 A mod declares its kind in its own `mod.ini` (`[Mod] Type=` and `For=`, the folder name of the game it goes on; see the mod.ini manual page), or the page takes it from the `Type` and first `Needs` of the entry with the same folder in `content.ini` or the mod list (`Mod_Kinds`). `mod.ini` wins. The rules live in `ModChoiceClass` (`code/modchoice.cpp`):
 
 - One main game: choosing a total conversion, or Yuri's Revenge, turns the other total conversions off with their submods.
-- Turning on a submod or mission pack also chooses its game; if that game is not installed it cannot be turned on and the status line says what it needs.
-- Mission packs of one game combine, and so do submods. The saved order is the total conversion, its mission packs, its submods, then ordinary mods, each in the player's order. `Mods=` is still the plain comma list.
-- Move Up and Down work among the mission packs of one game, among its submods, and among ordinary mods.
+- Turning on a submod also chooses its game; if that game is not installed it cannot be turned on and the status line says what it needs.
+- Submods of one game combine. The saved order is the total conversion, its submods, then ordinary mods, each in the player's order. A mission pack is not turned on or off here: every installed pack of the running game is in the mission list. A list from an older build that names a pack keeps it, ahead of the submods. `Mods=` is still the plain comma list.
+- Move Up and Down work among the submods of one game and among ordinary mods.
 - A `Mods=` list that breaks the rules is shown as written with a note on the row, and is rewritten only once the player changes something. A mod only the command line names stays on, and a change that would turn it off is refused.
 - A submod that names no mod, itself, or a mod that is no total conversion is an ordinary mod; a mission pack that names itself goes on Yuri's Revenge.
 

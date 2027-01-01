@@ -60,7 +60,7 @@
 		<button id="stop" class="mid" data-event-click="queue('stop')">Stop</button>
 	</div>
 	<div id="buttons">
-		<button id="toggle" class="big" data-if="!browsing" data-class-disabled="!cantoggle" data-event-click="queue('toggle', selected)">{{togglecaption}}</button>
+		<button id="toggle" class="big" data-if="!browsing" data-class-disabled="!cantoggle" data-event-click="queue('act', selected)">{{togglecaption}}</button>
 		<button id="up" class="big" data-if="!browsing" data-class-disabled="!canraise" data-event-click="queue('move', -1)">Move Up</button>
 		<button id="down" class="big" data-if="!browsing" data-class-disabled="!canlower" data-event-click="queue('move', 1)">Move Down</button>
 		<div class="pair">
