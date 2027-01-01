@@ -1,0 +1,22 @@
+; The teleport keys of a type and the delays of a Chronosphere (Phobos), with the rules of phobos-teleport-keys.ini.
+; Expected: the Legionnaire leaves TWLT070 behind and appears in S_BANG48, and holds for 90 frames. The chronoshifted Rhino leaves at 220, lands at 240, 20 frames
+;   later, and holds until 293, 50 frames after it arrives.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-teleport-keys.txt -Seconds 60 -Uncapped -Filter "warp (in|out)|chrono|AUTOTEST   (where|liveanim)|warp released|Exception"
+5 rules phobos-teleport-keys.ini
+30 command CenterBase
+35 reveal
+40 own CLEG 58 46
+41 own HTNK 50 44
+45 move CLEG 64 46
+46 liveanims
+47 liveanims
+48 liveanims
+49 liveanims
+200 grant ChronoSphereSpecial
+201 grant ChronoWarpSpecial
+210 fire ChronoSphereSpecial 50 44
+220 fire ChronoWarpSpecial 50 54
+260 liveanims
+275 liveanims
+340 where HTNK
+360 quit
