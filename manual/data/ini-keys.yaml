@@ -1010,6 +1010,39 @@ AINodeWallsOnly:
       source: code/phobosglobals.cpp
       guard: null
     level: PhobosGlobalKeys
+AIParadropMission:
+  key: AIParadropMission
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: string
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: UnitGeneralDefaults
+      member: AIParadropMission
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: PlaneKeys
+      member: AIParadropMission
+      source: code/unitkeys.h
+      guard: null
+    level: PlaneKeys
 AIPickWallDefensePercent:
   key: AIPickWallDefensePercent
   scopes:
@@ -1434,6 +1467,42 @@ Abductor.ChangeOwner:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+Abductor.ChangeOwner.IgnoreDriverKilled:
+  key: Abductor.ChangeOwner.IgnoreDriverKilled
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: IsAbductSparingDriverless
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
+Abductor.ChangeOwner.ResetDriverKilled:
+  key: Abductor.ChangeOwner.ResetDriverKilled
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: IsAbductResettingDriver
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
 Abductor.MaxHealth:
   key: Abductor.MaxHealth
   scopes:
@@ -3232,6 +3301,42 @@ AirburstWeapon.ApplyFirepowerMult:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AirburstWeapon.HeadToTarget:
+  key: AirburstWeapon.HeadToTarget
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ProjectileDefaults
+      member: IsAirburstHeadToTarget
+      source: code/projectilekeys.cpp
+      guard: null
+    level: ProjectileDefaults
+AirburstWeapon.RadialFireSegments:
+  key: AirburstWeapon.RadialFireSegments
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ProjectileKeys
+      member: AirburstRadialFireSegments
+      source: code/projectilekeys.cpp
+      guard: null
+    level: ProjectileKeys
 AirburstWeapon.SourceScatterMax:
   key: AirburstWeapon.SourceScatterMax
   scopes:
@@ -3266,6 +3371,24 @@ AirburstWeapon.SourceScatterMin:
       source: code/bullettype.cpp
       guard: null
     level: BulletTypeClass
+AirburstWeapon.UseFiringEffects:
+  key: AirburstWeapon.UseFiringEffects
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ProjectileDefaults
+      member: IsAirburstUseFiringEffects
+      source: code/projectilekeys.cpp
+      guard: null
+    level: ProjectileDefaults
 Aircraft:
   key: Aircraft
   scopes:
@@ -3370,6 +3493,24 @@ AircraftDockingDir.DefaultToPoseDir:
       source: code/phobosglobals.cpp
       guard: null
     level: PhobosGlobalKeys
+AircraftFiringForceScatter:
+  key: AircraftFiringForceScatter
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: UnitGeneralDefaults
+      member: IsAircraftScatteringTarget
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
 AircraftFogReveal:
   key: AircraftFogReveal
   scopes:
@@ -3406,6 +3547,42 @@ AircraftGroupNumberOffset:
       source: code/uicontrol.cpp
       guard: null
     level: UIControlsClass
+AircraftRetreatToEdge:
+  key: AircraftRetreatToEdge
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UnitGeneralDefaults
+      member: RetreatEdge
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+AircraftSpawnFromEdge:
+  key: AircraftSpawnFromEdge
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UnitGeneralDefaults
+      member: SpawnEdge
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
 AircraftWaypointReload:
   key: AircraftWaypointReload
   scopes:
@@ -3424,6 +3601,24 @@ AircraftWaypointReload:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AircraftWeapon.KickOutPassengers:
+  key: AircraftWeapon.KickOutPassengers
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: IsDroppingPassengers
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
 AircraftWithPipGroupNumberOffset:
   key: AircraftWithPipGroupNumberOffset
   scopes:
@@ -3613,6 +3808,24 @@ AirstrikeRechargeTime:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+AirstrikeTargets:
+  key: AirstrikeTargets
+  scopes:
+  - applies_to:
+    - WarheadType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected targets
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WarheadKeys
+      member: AirstrikeTargets
+      source: code/warheadkeys.h
+      guard: null
+    level: WarheadKeys
 AirstrikeTeam:
   key: AirstrikeTeam
   scopes:
@@ -3847,6 +4060,24 @@ AlliesAllowed:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+AllowAirstrike:
+  key: AllowAirstrike
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ArmamentKeys
+      member: IsAirstrikeAllowed
+      source: code/unitkeys.h
+      guard: null
+    level: ArmamentKeys
 AllowBurrowing:
   key: AllowBurrowing
   scopes:
@@ -4486,6 +4717,42 @@ AmbientDamage:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+AmbientDamage.IgnoreTarget:
+  key: AmbientDamage.IgnoreTarget
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: IsAmbientSparingTarget
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
+AmbientDamage.Warhead:
+  key: AmbientDamage.Warhead
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: AmbientWarhead
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
 AmbientSound:
   key: AmbientSound
   scopes:
@@ -4599,6 +4866,96 @@ Ammo:
       source: code/warheadkeys.h
       guard: null
     level: WarheadEffectKeys
+Ammo.AddOnDeploy:
+  key: Ammo.AddOnDeploy
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: DeployKeys
+      member: AddedAmmo
+      source: code/unitkeys.h
+      guard: null
+    level: DeployKeys
+Ammo.AutoDeployMaximumAmount:
+  key: Ammo.AutoDeployMaximumAmount
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: DeployKeys
+      member: AutoMaximum
+      source: code/unitkeys.h
+      guard: null
+    level: DeployKeys
+Ammo.AutoDeployMinimumAmount:
+  key: Ammo.AutoDeployMinimumAmount
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: DeployKeys
+      member: AutoMinimum
+      source: code/unitkeys.h
+      guard: null
+    level: DeployKeys
+Ammo.DeployUnlockMaximumAmount:
+  key: Ammo.DeployUnlockMaximumAmount
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: DeployKeys
+      member: UnlockMaximum
+      source: code/unitkeys.h
+      guard: null
+    level: DeployKeys
+Ammo.DeployUnlockMinimumAmount:
+  key: Ammo.DeployUnlockMinimumAmount
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: DeployKeys
+      member: UnlockMinimum
+      source: code/unitkeys.h
+      guard: null
+    level: DeployKeys
 AmmoCrateDamage:
   key: AmmoCrateDamage
   scopes:
@@ -8035,6 +8392,24 @@ AutoScroll:
       source: code/options.cpp
       guard: null
     level: OptionsClass
+AutoTarget.IronCurtained:
+  key: AutoTarget.IronCurtained
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: IsAcquiringCurtained
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
 Autocreate:
   key: Autocreate
   scopes:
@@ -9096,6 +9471,24 @@ BodyFrameFromIdle:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+Bolt.Arcs:
+  key: Bolt.Arcs
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: BoltArcs
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
 Bolt.Color1:
   key: Bolt.Color1
   scopes:
@@ -9147,6 +9540,24 @@ Bolt.Color3:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+Bolt.Duration:
+  key: Bolt.Duration
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: null
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
 Bolt.ParticleSystem:
   key: Bolt.ParticleSystem
   scopes:
@@ -9209,7 +9620,7 @@ BombParachute:
       kind: literal
       name: General
     value_type: class
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: none
       declared_in: RulesClass
@@ -9229,6 +9640,21 @@ BombParachute:
       applies_to: *id022
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: ProjectileKeys
+      member: BombParachute
+      source: code/projectilekeys.cpp
+      guard: null
+    level: ProjectileKeys
 BombSight:
   key: BombSight
   scopes:
@@ -11361,6 +11787,42 @@ Burst.Delays:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+Burst.FireWithinSequence:
+  key: Burst.FireWithinSequence
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: IsBurstInSequence
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
+Burst.NoDelay:
+  key: Burst.NoDelay
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: IsBurstAtOnce
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
 BurstDelay0:
   key: BurstDelay0
   scopes:
@@ -12561,6 +13023,96 @@ CanTarget:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+CanTarget.DriverKilled:
+  key: CanTarget.DriverKilled
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: IsForDriverless
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
+CanTarget.IronCurtained:
+  key: CanTarget.IronCurtained
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: IsTargetingCurtainedForPlayer
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
+CanTarget.MaxHealth:
+  key: CanTarget.MaxHealth
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: TargetMaxHealth
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
+CanTarget.MinHealth:
+  key: CanTarget.MinHealth
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: TargetMinHealth
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
+CanTargetAI.IronCurtained:
+  key: CanTargetAI.IronCurtained
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: IsTargetingCurtainedForAI
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
 CanTargetHouses:
   key: CanTargetHouses
   scopes:
@@ -12578,6 +13130,24 @@ CanTargetHouses:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+CanTargetVeterancy:
+  key: CanTargetVeterancy
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: phobos flags
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: TargetRanks
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
 Capturable:
   key: Capturable
   scopes:
@@ -13008,6 +13578,24 @@ ChargeToDrainRatio:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+ChargeTurret.Delays:
+  key: ChargeTurret.Delays
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: ChargeTurretDelays
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
 ChargedAnimTime:
   key: ChargedAnimTime
   scopes:
@@ -13159,7 +13747,7 @@ ChronoDelay:
       kind: literal
       name: General
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '60'
       declared_in: RulesClass
@@ -13167,6 +13755,21 @@ ChronoDelay:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TeleportKeys
+      member: MovedLandingDelay
+      source: code/unitkeys.h
+      guard: null
+    level: TeleportKeys
 ChronoDistanceFactor:
   key: ChronoDistanceFactor
   scopes:
@@ -13177,7 +13780,7 @@ ChronoDistanceFactor:
       kind: literal
       name: General
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '32'
       declared_in: RulesClass
@@ -13185,6 +13788,21 @@ ChronoDistanceFactor:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TeleportKeys
+      member: DistanceFactor
+      source: code/unitkeys.h
+      guard: null
+    level: TeleportKeys
 ChronoErasedSuperWeapons:
   key: ChronoErasedSuperWeapons
   scopes:
@@ -13281,7 +13899,7 @@ ChronoMinimumDelay:
       kind: literal
       name: General
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0'
       declared_in: RulesClass
@@ -13289,6 +13907,21 @@ ChronoMinimumDelay:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TeleportKeys
+      member: MinimumDelay
+      source: code/unitkeys.h
+      guard: null
+    level: TeleportKeys
 ChronoOutSound:
   key: ChronoOutSound
   scopes:
@@ -13349,7 +13982,7 @@ ChronoRangeMinimum:
       kind: literal
       name: General
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0'
       declared_in: RulesClass
@@ -13357,6 +13990,21 @@ ChronoRangeMinimum:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TeleportKeys
+      member: MinimumRange
+      source: code/unitkeys.h
+      guard: null
+    level: TeleportKeys
 ChronoReinfDelay:
   key: ChronoReinfDelay
   scopes:
@@ -13393,6 +14041,72 @@ ChronoSparkle1:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+ChronoSphereDelay:
+  key: ChronoSphereDelay
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '0'
+      declared_in: UnitGeneralDefaults
+      member: SphereDelay
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TeleportKeys
+      member: SphereDelay
+      source: code/unitkeys.h
+      guard: null
+    level: TeleportKeys
+ChronoSpherePreDelay:
+  key: ChronoSpherePreDelay
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '60'
+      declared_in: UnitGeneralDefaults
+      member: SpherePreDelay
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TeleportKeys
+      member: SpherePreDelay
+      source: code/unitkeys.h
+      guard: null
+    level: TeleportKeys
 ChronoTrigger:
   key: ChronoTrigger
   scopes:
@@ -13403,7 +14117,7 @@ ChronoTrigger:
       kind: literal
       name: General
     value_type: boolean
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: 'yes'
       declared_in: RulesClass
@@ -13411,6 +14125,21 @@ ChronoTrigger:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TeleportKeys
+      member: IsDelayByDistance
+      source: code/unitkeys.h
+      guard: null
+    level: TeleportKeys
 ChronoTurretIndex:
   key: ChronoTurretIndex
   scopes:
@@ -13496,6 +14225,42 @@ Chronoshift.IsVehicle:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+Chronoshift.WarpIn:
+  key: Chronoshift.WarpIn
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TeleportKeys
+      member: ShiftInAnims
+      source: code/unitkeys.h
+      guard: null
+    level: TeleportKeys
+Chronoshift.WarpOut:
+  key: Chronoshift.WarpOut
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TeleportKeys
+      member: ShiftOutAnims
+      source: code/unitkeys.h
+      guard: null
+    level: TeleportKeys
 Chronosphere.AffectsIronCurtain:
   key: Chronosphere.AffectsIronCurtain
   scopes:
@@ -15903,6 +16668,24 @@ CrashSpin:
       source: code/airctype.cpp
       guard: null
     level: AircraftTypeClass
+CrashSpin.Multiplier:
+  key: CrashSpin.Multiplier
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: MotionKeys
+      member: CrashSpin
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
 Crashable:
   key: Crashable
   scopes:
@@ -16041,6 +16824,24 @@ CrateGoodie:
       source: code/unittype.cpp
       guard: null
     level: UnitTypeClass
+CrateGoodie.RerollChance:
+  key: CrateGoodie.RerollChance
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '0.0'
+      declared_in: ServiceKeys
+      member: CrateReroll
+      source: code/unitkeys.h
+      guard: null
+    level: ServiceKeys
 CrateImg:
   key: CrateImg
   scopes:
@@ -17480,6 +18281,75 @@ CrushDamage.Warhead:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+CrushForwardTiltPerFrame:
+  key: CrushForwardTiltPerFrame
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: MotionKeys
+      member: CrushTilt
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
+CrushOverlayExtraForwardTilt:
+  key: CrushOverlayExtraForwardTilt
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: '0.02'
+      declared_in: MotionKeys
+      member: CrushOverlayTilt
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
+CrushSlowdownMultiplier:
+  key: CrushSlowdownMultiplier
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: UnitGeneralDefaults
+      member: CrushSlowdown
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: MotionKeys
+      member: CrushSlowdown
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
 CrushSound:
   key: CrushSound
   scopes:
@@ -18185,6 +19055,24 @@ Cyborg:
       source: code/infatype.cpp
       guard: null
     level: InfantryTypeClass
+CylinderRangefinding:
+  key: CylinderRangefinding
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: IsCylinderRange
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
 DMislAcceleration:
   key: DMislAcceleration
   scopes:
@@ -19193,6 +20081,39 @@ DamagedDoor:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+DamagedSpeed:
+  key: DamagedSpeed
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: '0.75'
+      declared_in: UnitGeneralDefaults
+      member: DamagedSpeed
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: MotionKeys
+      member: DamagedSpeed
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
 Deacc:
   key: Deacc
   scopes:
@@ -19849,6 +20770,60 @@ DefaultFirestormExplosionSystem:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+DefaultLandingAnim:
+  key: DefaultLandingAnim
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UnitVisualDefaults
+      member: LandingAnim
+      source: code/unitkeys.h
+      guard: null
+    level: UnitVisualDefaults
+DefaultLandingAnim.Carryall:
+  key: DefaultLandingAnim.Carryall
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UnitVisualDefaults
+      member: CarryallLandingAnim
+      source: code/unitkeys.h
+      guard: null
+    level: UnitVisualDefaults
+DefaultLandingAnim.Dropship:
+  key: DefaultLandingAnim.Dropship
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UnitVisualDefaults
+      member: DropshipLandingAnim
+      source: code/unitkeys.h
+      guard: null
+    level: UnitVisualDefaults
 DefaultLargeGreySmokeSystem:
   key: DefaultLargeGreySmokeSystem
   scopes:
@@ -20010,6 +20985,42 @@ DefaultToGuardArea:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+DefaultToGuardArea.AIModes:
+  key: DefaultToGuardArea.AIModes
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of integers
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ArmamentKeys
+      member: AIGuardAreaModes
+      source: code/unitkeys.h
+      guard: null
+    level: ArmamentKeys
+DefaultToGuardArea.Modes:
+  key: DefaultToGuardArea.Modes
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of integers
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ArmamentKeys
+      member: GuardAreaModes
+      source: code/unitkeys.h
+      guard: null
+    level: ArmamentKeys
 DefenseLimit:
   key: DefenseLimit
   scopes:
@@ -20301,6 +21312,186 @@ DelayKillFrames:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+DelayedFire.AnimIsAttached:
+  key: DelayedFire.AnimIsAttached
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: IsDelayAnimAttached
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
+DelayedFire.AnimOffset:
+  key: DelayedFire.AnimOffset
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: int vector
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: offset
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
+DelayedFire.AnimOnTurret:
+  key: DelayedFire.AnimOnTurret
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: IsDelayAnimOnTurret
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
+DelayedFire.Animation:
+  key: DelayedFire.Animation
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: DelayAnim
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
+DelayedFire.CenterAnimOnFirer:
+  key: DelayedFire.CenterAnimOnFirer
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: IsDelayAnimCentered
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
+DelayedFire.OnlyOnInitialBurst:
+  key: DelayedFire.OnlyOnInitialBurst
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: IsDelayOnFirstShotOnly
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
+DelayedFire.OpenToppedAnimation:
+  key: DelayedFire.OpenToppedAnimation
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: DelayOpenToppedAnim
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
+DelayedFire.PauseFiringSequence:
+  key: DelayedFire.PauseFiringSequence
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: IsDelayPausingSequence
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
+DelayedFire.RemoveAnimOnNoDelay:
+  key: DelayedFire.RemoveAnimOnNoDelay
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: IsDelayAnimRemoved
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
+DelayedFire.SkipInTransport:
+  key: DelayedFire.SkipInTransport
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: IsDelaySkippedInTransport
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
 DelayedFireDelay:
   key: DelayedFireDelay
   scopes:
@@ -20465,6 +21656,60 @@ DemandLoadBuildup:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+Deploy.NoPassenger:
+  key: Deploy.NoPassenger
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: DeployKeys
+      member: IsDeployingEmpty
+      source: code/unitkeys.h
+      guard: null
+    level: DeployKeys
+Deploy.NoTiberium:
+  key: Deploy.NoTiberium
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: DeployKeys
+      member: IsBlockedByTiberium
+      source: code/unitkeys.h
+      guard: null
+    level: DeployKeys
+Deploy.SkipPassengerUnload:
+  key: Deploy.SkipPassengerUnload
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: DeployKeys
+      member: IsKeepingPassengers
+      source: code/unitkeys.h
+      guard: null
+    level: DeployKeys
 DeployDir:
   key: DeployDir
   scopes:
@@ -20475,7 +21720,7 @@ DeployDir:
       kind: literal
       name: AudioVisual
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: null
       declared_in: RulesClass
@@ -20483,6 +21728,21 @@ DeployDir:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: DeployKeys
+      member: Facing
+      source: code/unitkeys.h
+      guard: null
+    level: DeployKeys
 DeployFacing:
   key: DeployFacing
   scopes:
@@ -20729,6 +21989,78 @@ DeployingAnim:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+DeployingAnim.KeepUnitVisible:
+  key: DeployingAnim.KeepUnitVisible
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: DeployKeys
+      member: IsVisibleInAnim
+      source: code/unitkeys.h
+      guard: null
+    level: DeployKeys
+DeployingAnim.ReverseForUndeploy:
+  key: DeployingAnim.ReverseForUndeploy
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: DeployKeys
+      member: IsUndeployReversed
+      source: code/unitkeys.h
+      guard: null
+    level: DeployKeys
+DeployingAnim.UseUnitDrawer:
+  key: DeployingAnim.UseUnitDrawer
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: DeployKeys
+      member: IsAnimInUnitColors
+      source: code/unitkeys.h
+      guard: null
+    level: DeployKeys
+DeployingAnims:
+  key: DeployingAnims
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DeployKeys
+      member: Anims
+      source: code/unitkeys.h
+      guard: null
+    level: DeployKeys
 DeploysInto:
   key: DeploysInto
   scopes:
@@ -20860,6 +22192,39 @@ DestroyAnim:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+DestroyAnim.Random:
+  key: DestroyAnim.Random
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: UnitGeneralDefaults
+      member: IsDestroyAnimRandom
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: ServiceKeys
+      member: IsDestroyAnimRandom
+      source: code/unitkeys.h
+      guard: null
+    level: ServiceKeys
 DestroyParticleSystems:
   key: DestroyParticleSystems
   scopes:
@@ -22212,6 +23577,24 @@ DiskLaser:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+DiskLaser.Radius:
+  key: DiskLaser.Radius
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: DiskLaserRadius
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
 DiskLaserChargeUp:
   key: DiskLaserChargeUp
   scopes:
@@ -23230,6 +24613,96 @@ DropPod:
     level: RulesClass
   case_collides_with:
   - Droppod
+DropPod.AirImage:
+  key: DropPod.AirImage
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DropPodKeys
+      member: AirImage
+      source: code/unitkeys.h
+      guard: null
+    level: DropPodKeys
+DropPod.Angle:
+  key: DropPod.Angle
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DropPodKeys
+      member: Angle
+      source: code/unitkeys.h
+      guard: null
+    level: DropPodKeys
+DropPod.AtmosphereEntry:
+  key: DropPod.AtmosphereEntry
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DropPodKeys
+      member: EntryAnim
+      source: code/unitkeys.h
+      guard: null
+    level: DropPodKeys
+DropPod.GroundAnim:
+  key: DropPod.GroundAnim
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DropPodKeys
+      member: GroundAnims
+      source: code/unitkeys.h
+      guard: null
+    level: DropPodKeys
+DropPod.Height:
+  key: DropPod.Height
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DropPodKeys
+      member: Height
+      source: code/unitkeys.h
+      guard: null
+    level: DropPodKeys
 DropPod.Maximum:
   key: DropPod.Maximum
   scopes:
@@ -23264,6 +24737,96 @@ DropPod.Minimum:
       source: code/suprtype.cpp
       guard: null
     level: SuperWeaponTypeClass
+DropPod.Puff:
+  key: DropPod.Puff
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DropPodKeys
+      member: PuffAnim
+      source: code/unitkeys.h
+      guard: null
+    level: DropPodKeys
+DropPod.Speed:
+  key: DropPod.Speed
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DropPodKeys
+      member: Speed
+      source: code/unitkeys.h
+      guard: null
+    level: DropPodKeys
+DropPod.Trailer:
+  key: DropPod.Trailer
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DropPodKeys
+      member: TrailerAnim
+      source: code/unitkeys.h
+      guard: null
+    level: DropPodKeys
+DropPod.Trailer.Attached:
+  key: DropPod.Trailer.Attached
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: DropPodKeys
+      member: IsTrailerAttached
+      source: code/unitkeys.h
+      guard: null
+    level: DropPodKeys
+DropPod.Trailer.SpawnDelay:
+  key: DropPod.Trailer.SpawnDelay
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '6'
+      declared_in: DropPodKeys
+      member: TrailerDelay
+      source: code/unitkeys.h
+      guard: null
+    level: DropPodKeys
 DropPod.Types:
   key: DropPod.Types
   scopes:
@@ -23298,6 +24861,42 @@ DropPod.Veterancy:
       source: code/suprtype.cpp
       guard: null
     level: SuperWeaponTypeClass
+DropPod.Weapon:
+  key: DropPod.Weapon
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DropPodKeys
+      member: Weapon
+      source: code/unitkeys.h
+      guard: null
+    level: DropPodKeys
+DropPod.Weapon.HitLandOnly:
+  key: DropPod.Weapon.HitLandOnly
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: DropPodKeys
+      member: IsWeaponForLanding
+      source: code/unitkeys.h
+      guard: null
+    level: DropPodKeys
 DropPodAngle:
   key: DropPodAngle
   scopes:
@@ -23771,6 +25370,42 @@ Duration.ApplyFirepowerMult:
       source: code/effecttype.cpp
       guard: null
     level: EffectTypeClass
+EBoltZAdjust:
+  key: EBoltZAdjust
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: BoltZAdjust
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
+EBoltZAdjust.ClampInitialDepthForBuilding:
+  key: EBoltZAdjust.ClampInitialDepthForBuilding
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: IsBoltDepthClamped
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
 EMEffect:
   key: EMEffect
   scopes:
@@ -26126,6 +27761,24 @@ ExitCoord:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+ExitThroughRoof:
+  key: ExitThroughRoof
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ServiceKeys
+      member: IsExitByRoof
+      source: code/unitkeys.h
+      guard: null
+    level: ServiceKeys
 ExpSpread:
   key: ExpSpread
   scopes:
@@ -26514,6 +28167,39 @@ Explodes:
       source: code/overtype.cpp
       guard: null
     level: OverlayTypeClass
+Explodes.DuringBuildup:
+  key: Explodes.DuringBuildup
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: UnitGeneralDefaults
+      member: IsExplodingInBuildup
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: ServiceKeys
+      member: IsExplodingInBuildup
+      source: code/unitkeys.h
+      guard: null
+    level: ServiceKeys
 Explodes.KillPassengers:
   key: Explodes.KillPassengers
   scopes:
@@ -26664,6 +28350,24 @@ ExtendedAircraftMissions.EarlyDescend:
       source: code/airctype.cpp
       guard: null
     level: AircraftTypeClass
+ExtendedAircraftMissions.FastScramble:
+  key: ExtendedAircraftMissions.FastScramble
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PlaneKeys
+      member: IsFastScramble
+      source: code/unitkeys.h
+      guard: null
+    level: PlaneKeys
 ExtendedAircraftMissions.RearApproach:
   key: ExtendedAircraftMissions.RearApproach
   scopes:
@@ -26834,6 +28538,96 @@ ExtraPower:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+ExtraRange.FirerMoving:
+  key: ExtraRange.FirerMoving
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: cells
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: FirerMovingRange
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
+ExtraRange.Prefiring:
+  key: ExtraRange.Prefiring
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: cells
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: PrefiringRange
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
+ExtraRange.Prefiring.IncludeBurst:
+  key: ExtraRange.Prefiring.IncludeBurst
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: IsPrefiringInBurst
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
+ExtraRange.TargetMoving:
+  key: ExtraRange.TargetMoving
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: cells
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: TargetMovingRange
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
+ExtraRange.TargetMoving.CloseRangeOnly:
+  key: ExtraRange.TargetMoving.CloseRangeOnly
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: IsTargetMovingRangeForCloseOnly
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
 ExtraShadow:
   key: ExtraShadow
   scopes:
@@ -27320,6 +29114,90 @@ FallingDamageMultiplier:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+FallingDownDamage:
+  key: FallingDownDamage
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: '1.0'
+      declared_in: UnitCombatDefaults
+      member: FallDamage
+      source: code/unitkeys.h
+      guard: null
+    level: UnitCombatDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: MotionKeys
+      member: FallDamage
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
+FallingDownDamage.AllowEMP:
+  key: FallingDownDamage.AllowEMP
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: UnitCombatDefaults
+      member: IsFallDamageUnderEMP
+      source: code/unitkeys.h
+      guard: null
+    level: UnitCombatDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: MotionKeys
+      member: IsFallDamageUnderEMP
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
+FallingDownDamage.Water:
+  key: FallingDownDamage.Water
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: MotionKeys
+      member: FallDamageOnWater
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
 FastestGpu:
   key: FastestGpu
   scopes:
@@ -27355,6 +29233,24 @@ Fearless:
       source: code/infatype.cpp
       guard: null
     level: InfantryTypeClass
+FeedbackWeapon:
+  key: FeedbackWeapon
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: FeedbackWeapon
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
 Fighter:
   key: Fighter
   scopes:
@@ -27747,6 +29643,24 @@ FireOnce:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+FireOnce.ResetSequence:
+  key: FireOnce.ResetSequence
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: IsFireOnceResettingSequence
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
 FirePower:
   key: FirePower
   scopes:
@@ -28086,6 +30000,42 @@ FirestormWarhead:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+FiringAnim.Update:
+  key: FiringAnim.Update
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: IsAnimUpdating
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
+FiringForceScatter:
+  key: FiringForceScatter
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PlaneKeys
+      member: IsScatteringTarget
+      source: code/unitkeys.h
+      guard: null
+    level: PlaneKeys
 FiringFrames:
   key: FiringFrames
   scopes:
@@ -28473,6 +30423,39 @@ FlyBy:
       source: code/airctype.cpp
       guard: null
     level: AircraftTypeClass
+FlyNoWobbles:
+  key: FlyNoWobbles
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: UnitVisualDefaults
+      member: IsFlyingSteady
+      source: code/unitkeys.h
+      guard: null
+    level: UnitVisualDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: MotionKeys
+      member: IsFlyingSteady
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
 FogOfWar:
   key: FogOfWar
   scopes:
@@ -28536,6 +30519,114 @@ FogRate:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+ForbidParallelAIQueues:
+  key: ForbidParallelAIQueues
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: ServiceKeys
+      member: IsBuiltAlone
+      source: code/unitkeys.h
+      guard: null
+    level: ServiceKeys
+ForbidParallelAIQueues.Aircraft:
+  key: ForbidParallelAIQueues.Aircraft
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: GlobalControls
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: UnitControlDefaults
+      member: IsAircraftBuiltAlone
+      source: code/unitkeys.h
+      guard: null
+    level: UnitControlDefaults
+ForbidParallelAIQueues.Building:
+  key: ForbidParallelAIQueues.Building
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: GlobalControls
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: UnitControlDefaults
+      member: IsBuildingBuiltAlone
+      source: code/unitkeys.h
+      guard: null
+    level: UnitControlDefaults
+ForbidParallelAIQueues.Infantry:
+  key: ForbidParallelAIQueues.Infantry
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: GlobalControls
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: UnitControlDefaults
+      member: IsInfantryBuiltAlone
+      source: code/unitkeys.h
+      guard: null
+    level: UnitControlDefaults
+ForbidParallelAIQueues.Navy:
+  key: ForbidParallelAIQueues.Navy
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: GlobalControls
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: UnitControlDefaults
+      member: IsShipBuiltAlone
+      source: code/unitkeys.h
+      guard: null
+    level: UnitControlDefaults
+ForbidParallelAIQueues.Vehicle:
+  key: ForbidParallelAIQueues.Vehicle
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: GlobalControls
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: UnitControlDefaults
+      member: IsVehicleBuiltAlone
+      source: code/unitkeys.h
+      guard: null
+    level: UnitControlDefaults
 ForbiddenHouses:
   key: ForbiddenHouses
   scopes:
@@ -30322,6 +32413,20 @@ GraphicalText.Palette:
 Gravity:
   key: Gravity
   scopes:
+  - applies_to: *id001
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: '0.0'
+      declared_in: BulletTypeClass
+      member: Gravity
+      source: code/bullettype.cpp
+      guard: null
+    level: BulletTypeClass
   - applies_to:
     - global rules
     file: rules.ini
@@ -30329,7 +32434,7 @@ Gravity:
       kind: literal
       name: AudioVisual
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '3'
       declared_in: RulesClass
@@ -31104,6 +33209,42 @@ Harvester:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+Harvester.CanGuardArea:
+  key: Harvester.CanGuardArea
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: ServiceKeys
+      member: IsGuardingMiner
+      source: code/unitkeys.h
+      guard: null
+    level: ServiceKeys
+Harvester.CanGuardArea.RequireTarget:
+  key: Harvester.CanGuardArea.RequireTarget
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: ServiceKeys
+      member: IsGuardingMinerWithTarget
+      source: code/unitkeys.h
+      guard: null
+    level: ServiceKeys
 Harvester.KickDelay:
   key: Harvester.KickDelay
   scopes:
@@ -31294,6 +33435,39 @@ HarvesterCounter.Show:
       source: code/uicontrol.cpp
       guard: null
     level: UIControlsClass
+HarvesterDumpAmount:
+  key: HarvesterDumpAmount
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: '0.0'
+      declared_in: UnitGeneralDefaults
+      member: DumpAmount
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: ServiceKeys
+      member: DumpAmount
+      source: code/unitkeys.h
+      guard: null
+    level: ServiceKeys
 HarvesterDumpRate:
   key: HarvesterDumpRate
   scopes:
@@ -32160,6 +34334,39 @@ HoverDampen:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+HoverDrownable:
+  key: HoverDrownable
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: UnitGeneralDefaults
+      member: IsHoverDrownable
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: MotionKeys
+      member: IsHoverDrownable
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
 HoverHeight:
   key: HoverHeight
   scopes:
@@ -33765,6 +35972,39 @@ InfantryAbsorb:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
+InfantryAutoDeploy:
+  key: InfantryAutoDeploy
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: UnitGeneralDefaults
+      member: IsAutoDeployingInfantry
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: DeployKeys
+      member: IsAutoDeployingInfantry
+      source: code/unitkeys.h
+      guard: null
+    level: DeployKeys
 InfantryBaseMult:
   key: InfantryBaseMult
   scopes:
@@ -35742,6 +37982,24 @@ IronCurtainInvokeAnim:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+IsALoaner:
+  key: IsALoaner
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PlaneKeys
+      member: IsALoaner
+      source: code/unitkeys.h
+      guard: null
+    level: PlaneKeys
 IsARock:
   key: IsARock
   scopes:
@@ -36552,6 +38810,42 @@ IsSimpleDeployer:
       source: code/unittype.cpp
       guard: null
     level: UnitTypeClass
+IsSimpleDeployer.ConsiderPathfinding:
+  key: IsSimpleDeployer.ConsiderPathfinding
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: DeployKeys
+      member: IsPathChecked
+      source: code/unitkeys.h
+      guard: null
+    level: DeployKeys
+IsSimpleDeployer.DisallowedLandTypes:
+  key: IsSimpleDeployer.DisallowedLandTypes
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: DeployKeys
+      member: RefusedLands
+      source: code/unitkeys.h
+      guard: null
+    level: DeployKeys
 IsSingleColor:
   key: IsSingleColor
   scopes:
@@ -37164,6 +39458,24 @@ IvanBomb.TickingSound:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+IvanBomb.Visibility:
+  key: IvanBomb.Visibility
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: phobos flags
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: BombVisibility
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
 IvanBomb.Warhead:
   key: IvanBomb.Warhead
   scopes:
@@ -37217,6 +39529,24 @@ IvanIconFlickerRate:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+IvanIconVisibility:
+  key: IvanIconVisibility
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: phobos flags
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: BombVisibility
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
 IvanTimedDelay:
   key: IvanTimedDelay
   scopes:
@@ -37368,6 +39698,75 @@ JumpjetClimb:
       source: code/warheadkeys.h
       guard: null
     level: WarheadHoldKeys
+JumpjetClimbIgnoreBuilding:
+  key: JumpjetClimbIgnoreBuilding
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: UnitGeneralDefaults
+      member: IsClimbIgnoringBuildings
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: ServiceKeys
+      member: IsClimbIgnoringBuildings
+      source: code/unitkeys.h
+      guard: null
+    level: ServiceKeys
+JumpjetClimbPredictHeight:
+  key: JumpjetClimbPredictHeight
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: UnitGeneralDefaults
+      member: IsClimbPredicted
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+JumpjetClimbWithoutCutOut:
+  key: JumpjetClimbWithoutCutOut
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: UnitGeneralDefaults
+      member: IsClimbWithoutStop
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
 JumpjetCrash:
   key: JumpjetCrash
   scopes:
@@ -37496,6 +39895,24 @@ JumpjetNoWobbles:
       source: code/warheadkeys.h
       guard: null
     level: WarheadHoldKeys
+JumpjetRotateOnCrash:
+  key: JumpjetRotateOnCrash
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ServiceKeys
+      member: IsSpinningInCrash
+      source: code/unitkeys.h
+      guard: null
+    level: ServiceKeys
 JumpjetSpeed:
   key: JumpjetSpeed
   scopes:
@@ -37642,6 +40059,150 @@ KeepMoviesPlaying:
       source: code/optionsettings.cpp
       guard: null
     level: OptionsClass
+KeepRange:
+  key: KeepRange
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: cells
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: KeepRange
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
+KeepRange.AllowAI:
+  key: KeepRange.AllowAI
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: IsKeepRangeForAI
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
+KeepRange.AllowPlayer:
+  key: KeepRange.AllowPlayer
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: IsKeepRangeForPlayer
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
+KeepRange.EarlyStopFrame:
+  key: KeepRange.EarlyStopFrame
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: KeepRangeEarlyStop
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
+KeepTargetOnMove:
+  key: KeepTargetOnMove
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: ArmamentKeys
+      member: IsKeepingTarget
+      source: code/unitkeys.h
+      guard: null
+    level: ArmamentKeys
+KeepTargetOnMove.ExtraDistance:
+  key: KeepTargetOnMove.ExtraDistance
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ArmamentKeys
+      member: KeptTargetExtra
+      source: code/unitkeys.h
+      guard: null
+    level: ArmamentKeys
+KeepTargetOnMove.NoMorePursuit:
+  key: KeepTargetOnMove.NoMorePursuit
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: ArmamentKeys
+      member: IsPursuitOver
+      source: code/unitkeys.h
+      guard: null
+    level: ArmamentKeys
+KeepTargetOnMove.Weapon:
+  key: KeepTargetOnMove.Weapon
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '-1'
+      declared_in: ArmamentKeys
+      member: KeptTargetSlot
+      source: code/unitkeys.h
+      guard: null
+    level: ArmamentKeys
 KeepWarheadVerses:
   key: KeepWarheadVerses
   scopes:
@@ -37904,6 +40465,42 @@ Landable:
       source: code/airctype.cpp
       guard: null
     level: AircraftTypeClass
+LandingAnim:
+  key: LandingAnim
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: MotionKeys
+      member: LandingAnim
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
+LandingDir:
+  key: LandingDir
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PlaneKeys
+      member: LandingDir
+      source: code/unitkeys.h
+      guard: null
+    level: PlaneKeys
 LargeFire:
   key: LargeFire
   scopes:
@@ -38180,6 +40777,42 @@ LaserOuterSpread:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+LaserPositionUpdate:
+  key: LaserPositionUpdate
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: phobos choice
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: LaserFollow
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
+LaserPositionUpdate.StopOnFirerConvert:
+  key: LaserPositionUpdate.StopOnFirerConvert
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: IsLaserStoppedByConversion
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
 LaserTargetColor:
   key: LaserTargetColor
   scopes:
@@ -38261,6 +40894,24 @@ LaserTrail.Types:
       applies_to: *id001
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: BulletTypeClass
+LaserZAdjust:
+  key: LaserZAdjust
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: LaserZAdjust
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
 LastMission:
   key: LastMission
   scopes:
@@ -42686,6 +45337,24 @@ Missile.Weapon:
       source: code/airctype.cpp
       guard: null
     level: AircraftTypeClass
+MissileKeepTargetCoord:
+  key: MissileKeepTargetCoord
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ProjectileDefaults
+      member: IsMissileKeepTargetCoord
+      source: code/projectilekeys.cpp
+      guard: null
+    level: ProjectileDefaults
 MissileLaunchHoldsMove:
   key: MissileLaunchHoldsMove
   scopes:
@@ -43254,6 +45923,74 @@ MultiMindControl.ReleaseVictim:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+MultiWeapon:
+  key: MultiWeapon
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TechnoTypeClass
+      member: Unit.Armament.IsMultiWeapon
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: ArmamentKeys
+      member: IsMultiWeapon
+      source: code/unitkeys.h
+      guard: null
+    level: ArmamentKeys
+MultiWeapon.IsSecondary:
+  key: MultiWeapon.IsSecondary
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of integers
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ArmamentKeys
+      member: SecondSlots
+      source: code/unitkeys.h
+      guard: null
+    level: ArmamentKeys
+MultiWeapon.SelectCount:
+  key: MultiWeapon.SelectCount
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '2'
+      declared_in: ArmamentKeys
+      member: SelectCount
+      source: code/unitkeys.h
+      guard: null
+    level: ArmamentKeys
 Multiplay:
   key: Multiplay
   scopes:
@@ -44392,6 +47129,42 @@ NoAmmoWeapon:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+NoAmmoWeapons:
+  key: NoAmmoWeapons
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of integers
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ArmamentKeys
+      member: NoAmmoSlots
+      source: code/unitkeys.h
+      guard: null
+    level: ArmamentKeys
+NoAmmoWeapons.IgnoreNeverUse:
+  key: NoAmmoWeapons.IgnoreNeverUse
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: ArmamentKeys
+      member: IsNeverUseIgnored
+      source: code/unitkeys.h
+      guard: null
+    level: ArmamentKeys
 NoAutoFire:
   key: NoAutoFire
   scopes:
@@ -44726,6 +47499,39 @@ NoThreat:
       source: code/mission.cpp
       guard: null
     level: MissionControlClass
+NoTurret.TrackTarget:
+  key: NoTurret.TrackTarget
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: UnitGeneralDefaults
+      member: IsTrackingTarget
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: ArmamentKeys
+      member: IsTrackingTarget
+      source: code/unitkeys.h
+      guard: null
+    level: ArmamentKeys
 NoUseTileLandType:
   key: NoUseTileLandType
   scopes:
@@ -45969,6 +48775,24 @@ OmniFire:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+OmniFire.TurnToTarget:
+  key: OmniFire.TurnToTarget
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: IsOmniFireTurning
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
 OmniHealer:
   key: OmniHealer
   scopes:
@@ -47267,6 +50091,108 @@ ParachuteMaxFallRate:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+Parachuted:
+  key: Parachuted
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ProjectileKeys
+      member: IsParachuted
+      source: code/projectilekeys.cpp
+      guard: null
+    level: ProjectileKeys
+Parachuted.FallRate:
+  key: Parachuted.FallRate
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ProjectileKeys
+      member: ParachutedFallRate
+      source: code/projectilekeys.cpp
+      guard: null
+    level: ProjectileKeys
+ParadropDelay:
+  key: ParadropDelay
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '5'
+      declared_in: UnitGeneralDefaults
+      member: ParadropDelay
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: PlaneKeys
+      member: ParadropDelay
+      source: code/unitkeys.h
+      guard: null
+    level: PlaneKeys
+ParadropEndDelay:
+  key: ParadropEndDelay
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '5'
+      declared_in: UnitGeneralDefaults
+      member: ParadropEndDelay
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: PlaneKeys
+      member: ParadropEndDelay
+      source: code/unitkeys.h
+      guard: null
+    level: PlaneKeys
 ParadropInUsableArea:
   key: ParadropInUsableArea
   scopes:
@@ -47285,6 +50211,39 @@ ParadropInUsableArea:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+ParadropMission:
+  key: ParadropMission
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: string
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: UnitGeneralDefaults
+      member: ParadropMission
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: PlaneKeys
+      member: ParadropMission
+      source: code/unitkeys.h
+      guard: null
+    level: PlaneKeys
 ParadropRadius:
   key: ParadropRadius
   scopes:
@@ -47391,6 +50350,39 @@ Parasite:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+Parasite.AllowWaterExit:
+  key: Parasite.AllowWaterExit
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: UnitGeneralDefaults
+      member: IsLeavingVictimOnWater
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: MotionKeys
+      member: IsLeavingVictimOnWater
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
 Parasite.CullingTarget:
   key: Parasite.CullingTarget
   scopes:
@@ -49349,6 +52341,21 @@ Power:
       source: code/tiberium.cpp
       guard: null
     level: TiberiumClass
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '0'
+      declared_in: ServiceKeys
+      member: Power
+      source: code/unitkeys.h
+      guard: null
+    level: ServiceKeys
 PowerDelta.ConditionRed:
   key: PowerDelta.ConditionRed
   scopes:
@@ -49644,6 +52651,24 @@ Powered:
       source: code/effecttype.cpp
       guard: null
     level: EffectTypeClass
+Powered.KillSpawns:
+  key: Powered.KillSpawns
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: PlaneKeys
+      member: IsKillingSpawnsWithoutPower
+      source: code/unitkeys.h
+      guard: null
+    level: PlaneKeys
 PoweredBy:
   key: PoweredBy
   scopes:
@@ -51570,6 +54595,60 @@ ProneDamage:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+ProneSpeed:
+  key: ProneSpeed
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: MotionKeys
+      member: ProneSpeed
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
+ProneSpeed.Crawls:
+  key: ProneSpeed.Crawls
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UnitGeneralDefaults
+      member: CrawlSpeed
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+ProneSpeed.NoCrawls:
+  key: ProneSpeed.NoCrawls
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: UnitGeneralDefaults
+      member: DuckedSpeed
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
 PropulsionSoundEffect:
   key: PropulsionSoundEffect
   scopes:
@@ -51809,6 +54888,24 @@ PsychicDamage:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+PsychicDetectable:
+  key: PsychicDetectable
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: ServiceKeys
+      member: IsPsychicDetectable
+      source: code/unitkeys.h
+      guard: null
+    level: ServiceKeys
 PsychicDetectionRadius:
   key: PsychicDetectionRadius
   scopes:
@@ -52972,6 +56069,24 @@ RadarInvisible:
       source: code/objtype.cpp
       guard: null
     level: ObjectTypeClass
+RadarInvisibleToHouse:
+  key: RadarInvisibleToHouse
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ServiceKeys
+      member: RadarHiddenFrom
+      source: code/unitkeys.h
+      guard: null
+    level: ServiceKeys
 RadarJamRadius:
   key: RadarJamRadius
   scopes:
@@ -55265,6 +58380,24 @@ RetargetSelf.Probability:
       source: code/bullettype.cpp
       guard: null
     level: BulletTypeClass
+RetreatToEdge:
+  key: RetreatToEdge
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PlaneKeys
+      member: RetreatEdge
+      source: code/unitkeys.h
+      guard: null
+    level: PlaneKeys
 ReturnWarhead:
   key: ReturnWarhead
   scopes:
@@ -55406,6 +58539,42 @@ ReturnWarhead.FullDetonation:
       source: code/warheadkeys.h
       guard: null
     level: WarheadEffectKeys
+ReturnWeapon:
+  key: ReturnWeapon
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ProjectileKeys
+      member: ReturnWeapon
+      source: code/projectilekeys.cpp
+      guard: null
+    level: ProjectileKeys
+ReturnWeapon.ApplyFirepowerMult:
+  key: ReturnWeapon.ApplyFirepowerMult
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ProjectileDefaults
+      member: IsReturnWeaponApplyFirepowerMult
+      source: code/projectilekeys.cpp
+      guard: null
+    level: ProjectileDefaults
 Reveal:
   key: Reveal
   scopes:
@@ -55442,6 +58611,39 @@ RevealByHeight:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+RevealHouses:
+  key: RevealHouses
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: affected houses
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: UnitVisualDefaults
+      member: RevealHouses
+      source: code/unitkeys.h
+      guard: null
+    level: UnitVisualDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: affected houses
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: ServiceKeys
+      member: RevealHouses
+      source: code/unitkeys.h
+      guard: null
+    level: ServiceKeys
 RevealOnFire:
   key: RevealOnFire
   scopes:
@@ -56068,6 +59270,24 @@ RotCount:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+RotateOnCrash:
+  key: RotateOnCrash
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: JumpjetControls
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: UnitJumpjetDefaults
+      member: IsSpinningInCrash
+      source: code/unitkeys.h
+      guard: null
+    level: UnitJumpjetDefaults
 Rotates:
   key: Rotates
   scopes:
@@ -60474,6 +63694,42 @@ Shrapnel.AffectsGround:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+Shrapnel.IgnoreHitBuildings:
+  key: Shrapnel.IgnoreHitBuildings
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ProjectileDefaults
+      member: IsShrapnelIgnoreHitBuildings
+      source: code/projectilekeys.cpp
+      guard: null
+    level: ProjectileDefaults
+Shrapnel.UseWeaponTargeting:
+  key: Shrapnel.UseWeaponTargeting
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: CombatDamage
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ProjectileDefaults
+      member: IsShrapnelUseWeaponTargeting
+      source: code/projectilekeys.cpp
+      guard: null
+    level: ProjectileDefaults
 ShrapnelCount:
   key: ShrapnelCount
   scopes:
@@ -60818,6 +64074,105 @@ SimulateWhileUnfocused:
       source: code/options.cpp
       guard: null
     level: OptionsClass
+SinkSpeed:
+  key: SinkSpeed
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '5'
+      declared_in: UnitGeneralDefaults
+      member: SinkSpeed
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: MotionKeys
+      member: SinkSpeed
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
+Sinkable:
+  key: Sinkable
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: UnitGeneralDefaults
+      member: IsSinkable
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: MotionKeys
+      member: IsSinkable
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
+Sinkable.SquidGrab:
+  key: Sinkable.SquidGrab
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'yes'
+      declared_in: UnitGeneralDefaults
+      member: IsSunkBySquid
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: MotionKeys
+      member: IsSunkBySquid
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
 SinkingSound:
   key: SinkingSound
   scopes:
@@ -60899,6 +64254,39 @@ SizeLimit:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+SkipCrushSlowdown:
+  key: SkipCrushSlowdown
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: UnitGeneralDefaults
+      member: IsSkippingCrushSlowdown
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: MotionKeys
+      member: IsSkippingCrushSlowdown
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
 SkipMapSelect:
   key: SkipMapSelect
   scopes:
@@ -61093,6 +64481,24 @@ Slaved:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+Slaved.OwnerWhenMasterKilled:
+  key: Slaved.OwnerWhenMasterKilled
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ServiceKeys
+      member: SlaveFate
+      source: code/unitkeys.h
+      guard: null
+    level: ServiceKeys
 SlavesFreeSound:
   key: SlavesFreeSound
   scopes:
@@ -62028,6 +65434,24 @@ SpawnDirection:
       source: code/psystype.cpp
       guard: null
     level: ParticleSystemTypeClass
+SpawnDistanceFromTarget:
+  key: SpawnDistanceFromTarget
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PlaneKeys
+      member: SpawnDistance
+      source: code/unitkeys.h
+      guard: null
+    level: PlaneKeys
 SpawnFrames:
   key: SpawnFrames
   scopes:
@@ -62045,6 +65469,42 @@ SpawnFrames:
       source: code/psystype.cpp
       guard: null
     level: ParticleSystemTypeClass
+SpawnFromEdge:
+  key: SpawnFromEdge
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PlaneKeys
+      member: SpawnEdge
+      source: code/unitkeys.h
+      guard: null
+    level: PlaneKeys
+SpawnHeight:
+  key: SpawnHeight
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PlaneKeys
+      member: SpawnHeight
+      source: code/unitkeys.h
+      guard: null
+    level: PlaneKeys
 SpawnRadius:
   key: SpawnRadius
   scopes:
@@ -65070,6 +68530,60 @@ Strafing.Shots:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
+Strafing.SimulateBurst:
+  key: Strafing.SimulateBurst
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: IsStrafeAlternating
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
+Strafing.TargetCell:
+  key: Strafing.TargetCell
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: IsStrafeOnCell
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
+Strafing.UseAmmoPerShot:
+  key: Strafing.UseAmmoPerShot
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: IsStrafeAmmoPerShot
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
 Stray:
   key: Stray
   scopes:
@@ -65262,6 +68776,24 @@ SubjectToGround:
       source: code/bullettype.cpp
       guard: null
     level: BulletTypeClass
+SubjectToLand.Detonate:
+  key: SubjectToLand.Detonate
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ProjectileKeys
+      member: IsSubjectToLandDetonate
+      source: code/projectilekeys.cpp
+      guard: null
+    level: ProjectileKeys
 SubjectToTrenches:
   key: SubjectToTrenches
   scopes:
@@ -65296,6 +68828,57 @@ SubjectToWalls:
       source: code/bullettype.cpp
       guard: null
     level: BulletTypeClass
+SubjectToWater.Detonate:
+  key: SubjectToWater.Detonate
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ProjectileKeys
+      member: IsSubjectToWaterDetonate
+      source: code/projectilekeys.cpp
+      guard: null
+    level: ProjectileKeys
+SubterraneanHeight:
+  key: SubterraneanHeight
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: '-256'
+      declared_in: UnitGeneralDefaults
+      member: TunnelHeight
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: MotionKeys
+      member: TunnelHeight
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
 SubterraneanSpeakDelay:
   key: SubterraneanSpeakDelay
   scopes:
@@ -65314,6 +68897,39 @@ SubterraneanSpeakDelay:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+SubterraneanSpeed:
+  key: SubterraneanSpeed
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: UnitGeneralDefaults
+      member: TunnelSpeed
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: MotionKeys
+      member: TunnelSpeed
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
 Suffix:
   key: Suffix
   scopes:
@@ -67784,6 +71400,24 @@ TeamDelays:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+TeamMember.ConsideredAs:
+  key: TeamMember.ConsideredAs
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of TechnoTypes
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ServiceKeys
+      member: TeamTypes
+      source: code/unitkeys.h
+      guard: null
+    level: ServiceKeys
 TeamRetaliate:
   key: TeamRetaliate
   scopes:
@@ -69326,6 +72960,42 @@ TiltsWhenCrushes:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+TiltsWhenCrushes.Overlays:
+  key: TiltsWhenCrushes.Overlays
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: MotionKeys
+      member: IsTiltingOnOverlays
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
+TiltsWhenCrushes.Vehicles:
+  key: TiltsWhenCrushes.Vehicles
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: MotionKeys
+      member: IsTiltingOnVehicles
+      source: code/unitkeys.h
+      guard: null
+    level: MotionKeys
 Time:
   key: Time
   scopes:
@@ -69927,6 +73597,780 @@ Trainable:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+Trajectory:
+  key: Trajectory
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: phobos choice
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: kind
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Bombard.EarlyDetonation:
+  key: Trajectory.Bombard.EarlyDetonation
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: bombard
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Bombard.FallPercent:
+  key: Trajectory.Bombard.FallPercent
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: bombard
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Bombard.FallPercentShift:
+  key: Trajectory.Bombard.FallPercentShift
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: bombard
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Bombard.FallScatter.Linear:
+  key: Trajectory.Bombard.FallScatter.Linear
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: bombard
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Bombard.FallScatter.Max:
+  key: Trajectory.Bombard.FallScatter.Max
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: distance (cells)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: bombard
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Bombard.FallScatter.Min:
+  key: Trajectory.Bombard.FallScatter.Min
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: distance (cells)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: bombard
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Bombard.FallSpeed:
+  key: Trajectory.Bombard.FallSpeed
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: bombard
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Bombard.FreeFallOnTarget:
+  key: Trajectory.Bombard.FreeFallOnTarget
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: bombard
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Bombard.Height:
+  key: Trajectory.Bombard.Height
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: null
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Bombard.NoLaunch:
+  key: Trajectory.Bombard.NoLaunch
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: bombard
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Bombard.TurningPointAnims:
+  key: Trajectory.Bombard.TurningPointAnims
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: typelist
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: bombard
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Parabola.BounceAttenuation:
+  key: Trajectory.Parabola.BounceAttenuation
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: parabola
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Parabola.BounceCoefficient:
+  key: Trajectory.Parabola.BounceCoefficient
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: parabola
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Parabola.BounceDetonate:
+  key: Trajectory.Parabola.BounceDetonate
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: parabola
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Parabola.BounceOnWater:
+  key: Trajectory.Parabola.BounceOnWater
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: parabola
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Parabola.BounceTimes:
+  key: Trajectory.Parabola.BounceTimes
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: parabola
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Parabola.DetonationAngle:
+  key: Trajectory.Parabola.DetonationAngle
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: parabola
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Parabola.LaunchAngle:
+  key: Trajectory.Parabola.LaunchAngle
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: parabola
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Parabola.OpenFireMode:
+  key: Trajectory.Parabola.OpenFireMode
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: phobos choice
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: null
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Parabola.ThrowHeight:
+  key: Trajectory.Parabola.ThrowHeight
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: parabola
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Speed:
+  key: Trajectory.Speed
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: null
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.ApplyRangeModifiers:
+  key: Trajectory.Straight.ApplyRangeModifiers
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: straight
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.ConfineAtHeight:
+  key: Trajectory.Straight.ConfineAtHeight
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: straight
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.CountAttenuation:
+  key: Trajectory.Straight.CountAttenuation
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: null
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.EdgeAttenuation:
+  key: Trajectory.Straight.EdgeAttenuation
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: floating point
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: null
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.PassDetonate:
+  key: Trajectory.Straight.PassDetonate
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: straight
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.PassDetonateDamage:
+  key: Trajectory.Straight.PassDetonateDamage
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: straight
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.PassDetonateDelay:
+  key: Trajectory.Straight.PassDetonateDelay
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: straight
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.PassDetonateInitialDelay:
+  key: Trajectory.Straight.PassDetonateInitialDelay
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: straight
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.PassDetonateLocal:
+  key: Trajectory.Straight.PassDetonateLocal
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: straight
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.PassDetonateWarhead:
+  key: Trajectory.Straight.PassDetonateWarhead
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: straight
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.PassThrough:
+  key: Trajectory.Straight.PassThrough
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: straight
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.ProximityAllies:
+  key: Trajectory.Straight.ProximityAllies
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: straight
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.ProximityDamage:
+  key: Trajectory.Straight.ProximityDamage
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: straight
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.ProximityDirect:
+  key: Trajectory.Straight.ProximityDirect
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: straight
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.ProximityFlight:
+  key: Trajectory.Straight.ProximityFlight
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: straight
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.ProximityImpact:
+  key: Trajectory.Straight.ProximityImpact
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: straight
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.ProximityMedial:
+  key: Trajectory.Straight.ProximityMedial
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: straight
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.ProximityRadius:
+  key: Trajectory.Straight.ProximityRadius
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: distance (cells)
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: straight
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.ProximityWarhead:
+  key: Trajectory.Straight.ProximityWarhead
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: class
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: straight
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.ThroughBuilding:
+  key: Trajectory.Straight.ThroughBuilding
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: straight
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
+Trajectory.Straight.ThroughVehicles:
+  key: Trajectory.Straight.ThroughVehicles
+  scopes:
+  - applies_to:
+    - BulletType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: TrajectoryRules
+      member: straight
+      source: code/trajectory.cpp
+      guard: null
+    level: TrajectoryRules
 TransactMoney:
   key: TransactMoney
   scopes:
@@ -70750,6 +75194,24 @@ TurretRecoil:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+TurretRecoil.Suppress:
+  key: TurretRecoil.Suppress
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: IsRecoilSuppressed
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
 TurretRecoverFrames:
   key: TurretRecoverFrames
   scopes:
@@ -70767,6 +75229,24 @@ TurretRecoverFrames:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+TurretResponse:
+  key: TurretResponse
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ArmamentKeys
+      member: IsTurretReturning
+      source: code/unitkeys.h
+      guard: null
+    level: ArmamentKeys
 TurretRotateSound:
   key: TurretRotateSound
   scopes:
@@ -70900,6 +75380,24 @@ TypeSelectUseDeploy:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+TypeSelectUseIFVMode:
+  key: TypeSelectUseIFVMode
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: UnitGeneralDefaults
+      member: IsSelectByGunnerMode
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
 UC.DamageMultiplier:
   key: UC.DamageMultiplier
   scopes:
@@ -71308,6 +75806,24 @@ UnitLost.Suppress:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
+UnitPowerDrain:
+  key: UnitPowerDrain
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: UnitGeneralDefaults
+      member: IsUnitPowerCounted
+      source: code/unitkeys.h
+      guard: null
+    level: UnitGeneralDefaults
 UnitReload:
   key: UnitReload
   scopes:
@@ -73283,6 +77799,60 @@ VisibleTo.ConsiderInvokerAsOwner:
       source: code/animkeys.h
       guard: null
     level: AnimVisibilityKeys
+VisualScatter:
+  key: VisualScatter
+  scopes:
+  - applies_to:
+    - WeaponType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponKeys
+      member: IsBeamScattered
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponKeys
+VisualScatter.Max:
+  key: VisualScatter.Max
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: cells
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: BeamScatterMax
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
+VisualScatter.Min:
+  key: VisualScatter.Min
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: cells
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: WeaponDefaults
+      member: BeamScatterMin
+      source: code/weaponkeys.cpp
+      guard: null
+    level: WeaponDefaults
 VoiceAirstrikeAbort:
   key: VoiceAirstrikeAbort
   scopes:
@@ -73453,6 +78023,24 @@ VoiceEnter:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+VoiceEnterGrinder:
+  key: VoiceEnterGrinder
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: sound
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: ServiceKeys
+      member: VoiceEnterGrinder
+      source: code/unitkeys.h
+      guard: null
+    level: ServiceKeys
 VoiceFeedback:
   key: VoiceFeedback
   scopes:
@@ -73536,6 +78124,24 @@ VoiceMove:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+VoicePickup:
+  key: VoicePickup
+  scopes:
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: sound
+    status: generated
+    _provenance:
+      default_candidate: null
+      declared_in: PlaneKeys
+      member: VoicePickup
+      source: code/unitkeys.h
+      guard: null
+    level: PlaneKeys
 VoicePrimaryEliteWeaponAttack:
   key: VoicePrimaryEliteWeaponAttack
   scopes:
@@ -74316,7 +78922,7 @@ WarpAway:
       kind: literal
       name: General
     value_type: class
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: none
       declared_in: RulesClass
@@ -74324,6 +78930,21 @@ WarpAway:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TeleportKeys
+      member: AwayAnims
+      source: code/unitkeys.h
+      guard: null
+    level: TeleportKeys
 WarpIn:
   key: WarpIn
   scopes:
@@ -74334,7 +78955,7 @@ WarpIn:
       kind: literal
       name: General
     value_type: class
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: none
       declared_in: RulesClass
@@ -74342,6 +78963,21 @@ WarpIn:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TeleportKeys
+      member: InAnims
+      source: code/unitkeys.h
+      guard: null
+    level: TeleportKeys
 WarpOut:
   key: WarpOut
   scopes:
@@ -74352,7 +78988,7 @@ WarpOut:
       kind: literal
       name: General
     value_type: class
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: none
       declared_in: RulesClass
@@ -74360,6 +78996,21 @@ WarpOut:
       source: code/rules.cpp
       guard: null
     level: RulesClass
+  - applies_to:
+    - TechnoType
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: list of AnimTypes
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: TeleportKeys
+      member: OutAnims
+      source: code/unitkeys.h
+      guard: null
+    level: TeleportKeys
 Warpable:
   key: Warpable
   scopes:
@@ -76569,7 +81220,7 @@ ZAdjust:
       kind: identifier
       source: object-type
     value_type: integer
-    status: generated
+    status: needs_review
     _provenance:
       default_candidate: '0'
       declared_in: AnimTypeClass
@@ -76577,6 +81228,21 @@ ZAdjust:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+  - applies_to:
+    - BulletType
+    file: art.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: integer
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: ProjectileKeys
+      member: ZAdjust
+      source: code/projectilekeys.cpp
+      guard: null
+    level: ProjectileKeys
 ZFudgeBridge:
   key: ZFudgeBridge
   scopes:

@@ -1219,6 +1219,29 @@ GLOBAL_UNITS = [
      {"file": "art.ini", "group": "BuildingType",
       "section_vars": {"section": section_selectors.identifier("object-type")}}),
     ("phobosglobals.cpp", "PhobosGlobalKeys", ["Read"], None),
+    # The Phobos keys of weapons and projectiles, which their Read_INI hands to these readers, and the values all of them follow.
+    ("weaponkeys.cpp", "WeaponKeys", ["Read_INI"],
+     {"group": "WeaponType",
+      "section_vars": {"section": section_selectors.identifier("object-type")}}),
+    ("weaponkeys.cpp", "WeaponDefaults", ["Read_Audio_Visual"],
+     {"section_vars": {"section": section_selectors.literal("AudioVisual")}}),
+    ("weaponkeys.cpp", "WeaponDefaults", ["Read_Combat"],
+     {"section_vars": {"section": section_selectors.literal("CombatDamage")}}),
+    ("weaponkeys.cpp", "WeaponDefaults", ["Read_General"],
+     {"section_vars": {"section": section_selectors.literal("General")}}),
+    ("projectilekeys.cpp", "ProjectileKeys", ["Read_INI"],
+     {"group": "BulletType",
+      "section_vars": {"section": section_selectors.identifier("object-type")}}),
+    ("projectilekeys.cpp", "ProjectileKeys", ["Read_Art_INI"],
+     {"file": "art.ini", "group": "BulletType",
+      "section_vars": {"section": section_selectors.identifier("object-type")}}),
+    ("projectilekeys.cpp", "ProjectileDefaults", ["Read_CombatDamage"],
+     {"section_vars": {"section": section_selectors.literal("CombatDamage")}}),
+    ("projectilekeys.cpp", "ProjectileDefaults", ["Read_General"],
+     {"section_vars": {"section": section_selectors.literal("General")}}),
+    ("trajectory.cpp", "TrajectoryRules", ["Read_INI", "Read_Straight", "Read_Bombard", "Read_Parabola"],
+     {"group": "BulletType",
+      "section_vars": {"section": section_selectors.identifier("object-type")}}),
     ("radtype.cpp", "RadiationTypes", ["Read"], None),
     ("themeini.cpp", "ThemeControl", ["Fill_In"],
      {"file": "theme01.ini", "group": "Themes",
@@ -1307,6 +1330,18 @@ KEY_TABLES = [
     ("animkeys.h", "AnimImpactKeys", {"group": "AnimType", "file": "art.ini"}),
     ("animkeys.h", "AnimFireKeys", {"group": "AnimType", "file": "art.ini"}),
     ("animkeys.h", "AnimPlaceKeys", {"group": "AnimType", "file": "art.ini"}),
+    ("unitkeys.h", "UnitGeneralDefaults", {"section": "General"}),
+    ("unitkeys.h", "UnitCombatDefaults", {"section": "CombatDamage"}),
+    ("unitkeys.h", "UnitVisualDefaults", {"section": "AudioVisual"}),
+    ("unitkeys.h", "UnitControlDefaults", {"section": "GlobalControls"}),
+    ("unitkeys.h", "UnitJumpjetDefaults", {"section": "JumpjetControls"}),
+    ("unitkeys.h", "PlaneKeys", {"group": "TechnoType"}),
+    ("unitkeys.h", "DropPodKeys", {"group": "TechnoType"}),
+    ("unitkeys.h", "MotionKeys", {"group": "TechnoType"}),
+    ("unitkeys.h", "DeployKeys", {"group": "TechnoType"}),
+    ("unitkeys.h", "ArmamentKeys", {"group": "TechnoType"}),
+    ("unitkeys.h", "ServiceKeys", {"group": "TechnoType"}),
+    ("unitkeys.h", "TeleportKeys", {"group": "TechnoType"}),
 ]
 
 KEY_TABLE_VISIT_RE = re.compile(r'visit\("(?P<key>[^"]+)",\s*self\.(?:\w+\.)?(?P<member>\w+)\)')
@@ -1321,6 +1356,12 @@ KEY_TABLE_TYPES = {
     "vector<int>": "list of integers",
     "vector<double>": "percent list",
     "Keyframes": "integer",
+    "MaybeHouses": "affected houses",
+    "Distance": "floating point",
+    "Speed": "integer",
+    "Mission": "string",
+    "LandFlags": "string",
+    "ShapeName": "string",
 }
 
 
@@ -1335,7 +1376,7 @@ def key_table_type(declared):
         return "list of %ss" % re.search(r"(\w+)Class", name).group(1)
     if name.startswith(("Choice<", "Choices<")):
         return "string"
-    if name.endswith("*"):
+    if name.endswith("*") or name.startswith("Named<"):
         return "class"
     raise ValueError(f"key table member of unknown type {declared!r}")
 
