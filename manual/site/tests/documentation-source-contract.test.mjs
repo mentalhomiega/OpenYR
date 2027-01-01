@@ -484,7 +484,7 @@ test('A campaign spawn writes the game its own state and nothing more', () => {
 
 	assertOrdered(functionBody(source('code/init.cpp'), 'bool Select_Game(bool )'), [
 		'Spawner_Is_Active() ? Scen->Campaign : CAMPAIGN_NONE',
-		'Scen->Set_Global_To(index, Environment.Globals[index]);',
+		'Scen->Set_Variable(true, index, Environment.Globals[index]);',
 	], 'a spawned mission is named by the file and starts with the flags it carried');
 });
 
@@ -512,8 +512,7 @@ test('A resume is judged before it is loaded, and the save answers for the rest'
 		'stricmp(Session.Players[i]->Name, Houses[house]->IniName) == 0',
 		'Session.Players[i]->Player.ID = found->HeapID;',
 		'Houses[Session.Players[0]->Player.ID] != PlayerPtr',
-		'housep->IsHuman = false;',
-		'housep->IQ = Rule->MaxIQ;',
+		'housep->AI_Takeover();',
 	], 'every seat is matched and this machine identified before any house changes hands');
 
 	for (const [file, signature] of [
@@ -887,7 +886,7 @@ test('One resolver answers which type of a role a house builds, against the coun
 test('A house acts for its own country and reads ActsLike as a name or a position', () => {
 	const house = source('code/house.cpp');
 
-	assertOrdered(functionBody(house, 'HouseClass::HouseClass(HouseTypeClass const * type)'), [
+	assertOrdered(functionBody(house, 'PowerSurplus(0)'), [
 		'!Class->IsMultiplayPassive',
 		'ActLike = Class->House;',
 	], 'the default is the house\'s own country, except for a passive one');
@@ -1387,8 +1386,8 @@ test('A rally point is set with the plain click', () => {
 
 	assertOrdered(
 		action,
-		['if (Is_Move_Override()) {', 'if (!disallow_force && !altdown) {', 'return(ACTION_RALLY_TO_POINT);'],
-		'the rally point answers to the plain click, not to the force-move key',
+		['if (Is_Move_Override() && !disallow_force && !(altdown && Can_Player_Move())) {', 'return(ACTION_RALLY_TO_POINT);'],
+		'the rally point answers to the plain click, and the force-move key only takes it over at a factory that can move',
 	);
 
 	const clicked = functionBody(
@@ -1445,8 +1444,14 @@ test('An EM pulse can be refused by type', () => {
 
 	assertOrdered(
 		pulse,
-		['if (caught) {', 'if (immune) {', 'techno->Spring_Tag(TEVENT_PARALYZED, techno, CELL_NONE, false, source);'],
+		['if (caught) {', 'if (immune) {', 'Spring_Under_EMP_Events(techno, source);'],
 		'and an immune object springs its trigger in place of the stun',
+	);
+
+	assert.match(
+		functionBody(source('code/empulse.cpp'), 'static void Spring_Under_EMP_Events(TechnoClass * techno, TechnoClass * source)'),
+		/techno->Spring_Tag\(TEVENT_PARALYZED, techno, CELL_NONE, false, source\);/,
+		'which is Under EMP',
 	);
 });
 
@@ -1488,7 +1493,7 @@ test('A repairing vehicle keeps its own deploy cursor', () => {
 		action,
 		[
 			'bool deploying = object == this && (action == ACTION_SELF || action == ACTION_NO_DEPLOY);',
-			'if (Combat_Damage() < 0 && House->Is_Player_Control()) {',
+			'if (Combat_Damage() < 0 && House->Is_Player_Control() && !boarding) {',
 			'} else if ( object->RTTI != RTTI_BUILDING && !deploying ) {',
 		],
 		'the repair rules run after the deploy rules and must not overwrite them',
