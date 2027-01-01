@@ -2,6 +2,24 @@
 title: Radar jammers and structures that mend units
 summary: "Phobos keys for the radars that a jammer shuts down and for the healing that hospitals and machine shops give."
 category: buildings-economy
+keys:
+  - RadarJamRadius
+  - RadarJamHouses
+  - RadarJamDelay
+  - RadarJamAffect
+  - RadarJamIgnore
+  - InfantryGainSelfHeal
+  - UnitsGainSelfHeal
+  - SelfHealGainType
+  - InfantryGainSelfHealCap
+  - UnitsGainSelfHealCap
+  - GainSelfHealAllowMultiplayPassive
+  - MultiplayPassive
+  - GainSelfHealFromPlayerControl
+  - PlayerControl
+  - GainSelfHealFromAllies
+  - Pips.SelfHeal.Infantry
+  - Pips.SelfHeal.Infantry.Offset
 related:
   - type: system
     id: repair

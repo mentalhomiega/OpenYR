@@ -2,9 +2,6 @@
 key: AttackFriendlies
 summary: Lets an object of this type choose allied objects as targets and offers the attack cursor over them.
 see_also: [AttackCursorOnFriendlies, "system:target-selection"]
-when_omitted:
-  kind: value
-  value: "no"
 ---
 
 An object of an `AttackFriendlies=yes` type no longer rejects a candidate for being an ally when it [looks for a target](/systems/target-selection/#why-a-candidate-is-rejected). Allied objects, including those of its own house, are scored like enemies and can be picked. The setting also skips the special treatment healers and engineers give damaged allies, so a healer with it can pick an ally of any health.

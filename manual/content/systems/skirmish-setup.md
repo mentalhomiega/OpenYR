@@ -3,6 +3,7 @@ title: Skirmish setup
 summary: "Seats the person and up to 15 computer players in a skirmish from a player list that gives each one a country, color, start position, team and difficulty."
 category: multiplayer-networking
 keys:
+  - SkirmishUnlimitedColors
   - Handle
   - Color
   - Side
@@ -85,3 +86,7 @@ Until the screen has written its options, Fog Of War, Re-Deployable MCV, Multi E
 The first row's name, country and color are the multiplayer preferences kept under [`Handle`](/keys/handle/), [`Side`](/keys/side/) and [`Color`](/keys/color/), which the network lobby shares.
 
 A game started from a [launch file](/formats/spawn-ini/) does not use this screen or `[Skirmish]`.
+
+## Colors of a launch file
+
+The color numbers of a launch file stand for the colors of the lobby. With `SkirmishUnlimitedColors=yes` in `[General]` they count the entries of `[Colors]` from 0 instead.

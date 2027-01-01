@@ -481,6 +481,15 @@ records:
   added-phobos-build-limit-groups: Phobos
   added-phobos-open-transports: Phobos
   added-phobos-target-search: Phobos
+  added-building-waypoints: Phobos
+  added-missile-cruise: Phobos
+  added-phobos-damage-keys: Phobos
+  added-phobos-flight-keys: Phobos
+  added-phobos-key-pages: Phobos
+  added-phobos-order-keys: Phobos
+  added-phobos-power-surplus: Phobos
+  added-phobos-target-keys: Phobos
+  added-skirmish-unlimited-colors: Phobos
   added-phobos-weapon-choice: Phobos
   added-phobos-type-changes: Phobos
   added-phobos-carriers: Phobos

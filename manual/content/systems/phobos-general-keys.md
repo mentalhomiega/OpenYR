@@ -2,6 +2,78 @@
 title: General keys of Phobos
 summary: "Phobos keys for the whole game: computer players, crates, beacons, combat and the look of objects."
 category: maps-scenarios
+keys:
+  - BalloonHoverPathingFix
+  - ReadyToNextMission.MovingCheck
+  - TimerBlinkColorScheme
+  - UndeploysInto.Sellable
+  - PowerSurplus.ScaleToDrainAmount
+  - EnablePowerSurplus
+  - TeamDelays
+  - TeamDelays.DynamicType
+  - SetRecruitableOnLiberate
+  - AIChronoSphereSW
+  - AIChronoWarpSW
+  - AllowDeployControlledMCV
+  - AIFireSale
+  - AIAllToHunt
+  - AIFireSaleDelay
+  - GatherWhenMCVDeploy
+  - KeepAlive
+  - Insignificant
+  - DontScore
+  - KeepAlive.Infantry
+  - KeepAlive.Units
+  - KeepAlive.Aircraft
+  - KeepAlive.Buildings
+  - KeepAlive.Defenses
+  - IsBaseDefense
+  - CrateOnlyOnLand
+  - UnitCrateVehicleCap
+  - FreeMCV
+  - FreeMCV.CreditsThreshold
+  - Storage.TiberiumIndex
+  - Refinery.UseStorage
+  - FixRepairStepCost
+  - AllowBeaconHotKeyInSinglePlayer
+  - AutoRemoveEarliestBeacon
+  - AdjacentWallDamage
+  - Warhead.PreventScatter
+  - PreventScatter
+  - AutoTarget.InsignificantWhenMindControlled
+  - AllowBerzerkOnAllies
+  - BerzerkMission
+  - IvanBombAttachToCenter
+  - NoWobbles
+  - Crash
+  - JumpjetNoWobbles
+  - JumpjetCrash
+  - VeteranDefenses
+  - VeteranBuildings
+  - AircraftLevelLightMultiplier
+  - JumpjetLevelLightMultiplier
+  - VoxelLightSource
+  - UseFixedVoxelLighting
+  - IronCurtain.ExtraTintIntensity
+  - ForceShield.ExtraTintIntensity
+  - ColorAddUse8BitRGB
+  - AnimRemapDefaultColorScheme
+  - AltPalette
+  - Anim.ShouldUseCellDrawer
+  - ShouldUseCellDrawer
+  - PoseDir.Production
+  - PoseDir.Field
+  - PoseDir
+  - ChronoSparkleDisplayDelay
+  - ChronoSparkleBuildingDisplayPositions
+  - Temporal.KillPoweredAnim
+  - ArtImageSwap
+  - Image
+  - AdjustTargetCoordsOnRotation
+  - Gas.MaxDriftSpeed
+  - CustomGS
+  - CampaignDefaultGameSpeed
+  - SaveVariablesOnScenarioEnd
 related:
   - type: system
     id: phobos-scripting
@@ -113,3 +185,14 @@ The player's settings file can hold `CampaignDefaultGameSpeed` in its `[Phobos]`
 | `SaveVariablesOnScenarioEnd` | `[General]` | `no` | `yes` writes the local variables of a map to `locals.ini` and the global ones to `globals.ini` in the user folder when it is won or lost. |
 
 The commands [Display Damage Numbers](/commands/display-damage-numbers/), [Dump ObjectInfo](/commands/dump-objectinfo/), [Save Variables to File](/commands/save-variables-to-file/) and [FrameByFrame](/commands/framebyframe/) help with the making of a mod or a map.
+
+## Orders, power, sales and timers
+
+| Key | Default | Effect |
+|---|---|---|
+| `ReadyToNextMission.MovingCheck` in `[General]` | `no` for Phobos rules, otherwise `yes` | An order waits for the end of the current move. |
+| `BalloonHoverPathingFix` in `[General]` | `no` | A `BalloonHover` unit in the air passes over every cell, whatever stands there. |
+| `EnablePowerSurplus` in `[AI]` | `no` | A computer player builds for the surplus in `PowerSurplus`. |
+| `PowerSurplus.ScaleToDrainAmount` in `[AI]` | `0` | `PowerSurplus` counts once for each such amount of drain. |
+| `UndeploysInto.Sellable` on a structure | `no` | The structure is sold for its price and does not pack up. |
+| `TimerBlinkColorScheme` in `[AudioVisual]` | none | The color scheme that a timer blinks in. |

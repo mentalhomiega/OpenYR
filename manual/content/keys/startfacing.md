@@ -2,9 +2,6 @@
 key: StartFacing
 summary: The facing a structure snaps to when its construction animation ends, in eighths of a turn.
 see_also: [StartPitch, IsJuggernaut, Artillary, LaserFence]
-when_omitted:
-  kind: value
-  value: "0"
 ---
 
 ```ini title="rules.ini"

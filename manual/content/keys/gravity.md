@@ -2,9 +2,6 @@
 key: Gravity
 summary: The downward pull applied each frame to ballistic shots, hovering and levitating objects, and some particles.
 see_also: [Arcing, Floater, HoverHeight, HoverDampen, Elasticity]
-when_omitted:
-  kind: value
-  value: "3"
 ---
 
 ```ini title="rules.ini"

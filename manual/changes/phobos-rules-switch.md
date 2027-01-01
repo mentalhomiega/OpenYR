@@ -7,6 +7,7 @@ targets:
     id: PhobosRules
     scope: global-rules
     effect: added
+credit: [MentalHomiega]
 ---
 
 Behavior that Phobos changes without a key applies only to rules written for Phobos. The game recognizes them by the lists of types that Phobos adds, and `PhobosRules` decides where that is not enough.

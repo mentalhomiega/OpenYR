@@ -1,9 +1,6 @@
 ---
 key: NumberOfDocks
 summary: How many objects a structure services at once, each on its own dock.
-when_omitted:
-  kind: value
-  value: "1"
 ---
 
 A structure keeps one radio contact per dock, so that many objects can dock with it at once. A value below `1` still gives the structure one contact. A [`UnitReload=yes`](/keys/unitreload/) pad rearms and repairs every docked aircraft in turn. A [`UnitRepair=yes`](/keys/unitrepair/) structure repairs only the object on its first dock. The stock Air Force Command sets `NumberOfDocks=4` and rearms four Harriers together.

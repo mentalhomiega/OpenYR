@@ -2,6 +2,28 @@
 title: Weapon delays, bursts and feedback
 summary: "Phobos keys that make a shot wait, pace a burst, or let a weapon act on its own firer."
 category: weapons-projectiles
+keys:
+  - DelayedFire.Duration
+  - DelayedFire.Animation
+  - DelayedFire.OpenToppedAnimation
+  - DelayedFire.AnimIsAttached
+  - DelayedFire.AnimOffset
+  - DelayedFire.AnimOnTurret
+  - DelayedFire.CenterAnimOnFirer
+  - DelayedFire.RemoveAnimOnNoDelay
+  - DelayedFire.PauseFiringSequence
+  - DelayedFire.OnlyOnInitialBurst
+  - DelayedFire.SkipInTransport
+  - Burst.FireWithinSequence
+  - Burst.Delays
+  - Burst.NoDelay
+  - ROF.RandomDelay
+  - ChargeTurret.Delays
+  - FeedbackWeapon
+  - FireInTransport
+  - FireOnce.ResetSequence
+  - FireOnce
+  - TurretRecoil.Suppress
 related:
   - type: system
     id: firing-geometry

@@ -2,6 +2,16 @@
 title: Projectile trajectories
 summary: "Phobos flight paths for projectiles: straight lines, falls from a turning point above the target, and thrown arcs that can bounce."
 category: weapons-projectiles
+keys:
+  - Trajectory
+  - Arcing
+  - Vertical
+  - Inviso
+  - Trajectory.Speed
+  - Gravity
+  - SubjectToGround
+  - Height
+  - Speed
 related:
   - type: system
     id: projectile-flight

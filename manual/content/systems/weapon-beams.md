@@ -2,6 +2,27 @@
 title: Beams, bolts and firing animations
 summary: "Phobos keys for the look of electric bolts and lasers, for animations that follow the firer, and for the damage along a beam."
 category: weapons-projectiles
+keys:
+  - Bolt.Arcs
+  - Bolt.Duration
+  - Bolt.FollowFLH
+  - EBoltZAdjust
+  - EBoltZAdjust.ClampInitialDepthForBuilding
+  - LaserPositionUpdate
+  - LaserPositionUpdate.StopOnFirerConvert
+  - LaserZAdjust
+  - DiskLaser.Radius
+  - DiskLaser
+  - VisualScatter
+  - VisualScatter.Min
+  - VisualScatter.Max
+  - Anim.Update
+  - Anim
+  - FiringAnim.Update
+  - AmbientDamage.IgnoreTarget
+  - AmbientDamage
+  - AmbientDamage.Warhead
+  - Warhead
 related:
   - type: system
     id: weapon-firing

@@ -2,6 +2,42 @@
 title: Promotion, cloak, teleport, sale and deploy keys
 summary: "Phobos keys for what an object shows, says and leaves behind, and for the types that answer the deploy order."
 category: units-movement
+keys:
+  - Promote.VeteranAnimation
+  - Promote.EliteAnimation
+  - CloakAnims
+  - DecloakAnims
+  - Cloak.KickOutParasite
+  - UseDisguiseMovementSpeed
+  - Image.ConditionYellow
+  - Image.ConditionRed
+  - ConditionYellow
+  - ConditionRed
+  - IronCurtain.Effect
+  - ForceShield.Effect
+  - Organic
+  - IronCurtain.KillWarhead
+  - ForceShield.KillWarhead
+  - IronCurtain.EffectOnOrganics
+  - ForceShield.EffectOnOrganics
+  - IronCurtain.KillOrganicsWarhead
+  - ForceShield.KillOrganicsWarhead
+  - C4Warhead
+  - WarpOutWeapon
+  - WarpInWeapon
+  - WarpInMinRangeWeapon
+  - ChronoRangeMinimum
+  - WarpInWeapon.UseDistanceAsDamage
+  - VoiceCreated
+  - IsVoiceCreatedGlobal
+  - EVA.Sold
+  - SellSound
+  - DropCrate
+  - IgnoreForBaseCenter
+  - LowDeployPriority
+  - HighDeployPriority
+  - DeployForbidTypes
+  - PriorityDeployFiltering
 related:
   - type: system
     id: veterancy

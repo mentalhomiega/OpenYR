@@ -2,9 +2,6 @@
 key: MissileSafetyAltitude
 summary: "How high a homing projectile whose airborne target is gone must be before it detonates."
 see_also: ["system:projectile-flight", MissileROTVar]
-when_omitted:
-  kind: value
-  value: "500"
 ---
 
 ```ini title="rulesmd.ini"

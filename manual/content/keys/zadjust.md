@@ -2,9 +2,6 @@
 key: ZAdjust
 summary: The depth bias an animation of this type starts with when its creator gives none.
 see_also: [YSortAdjust, YDrawOffset, ActiveAnimZAdjust]
-when_omitted:
-  kind: value
-  value: "0"
 ---
 
 `ZAdjust` shifts the depth at which the animation is drawn. A negative value brings it toward the viewer, so it covers more of the objects around it, and a positive value pushes it back. The artwork does not move on screen.

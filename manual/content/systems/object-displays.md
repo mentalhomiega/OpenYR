@@ -2,6 +2,10 @@
 title: Numbers and boxes on objects
 summary: "Phobos keys for the numbers, shape bars and selection boxes that show on objects, and for their health bars."
 category: interface-controls
+keys:
+  - Palette
+  - Translucency
+  - PipScale
 related:
   - type: system
     id: sidebar

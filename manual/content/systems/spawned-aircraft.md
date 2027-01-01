@@ -3,6 +3,9 @@ title: Spawned aircraft and missiles
 summary: "How carriers launch, recall and replace their aircraft, and how V3 rockets and naval missiles fly."
 category: combat-targeting
 keys:
+  - MissileSpawnAttackCell
+  - Missile.TakeOffSeparation
+  - Missile.Cruise
   - Spawns
   - SpawnsNumber
   - SpawnRegenRate
@@ -62,3 +65,7 @@ The AircraftTypes that `V3RocketType`, `DMislType` and `CMislType` in `[General]
 | `Type` | The AircraftType flown with these settings. |
 
 The explosion uses [`V3Warhead`](/keys/v3warhead/#scope-global-rules), [`DMislWarhead`](/keys/dmislwarhead/#scope-global-rules) or [`CMislWarhead`](/keys/cmislwarhead/#scope-global-rules) in `[CombatDamage]`, or their elite counterparts, and the kill goes to the house that fired the missile, even after the launcher is destroyed. The launcher also gets the experience while it is alive. A missile plays its type's `AuxSound1` when its climb starts. The `V3TAKOFF` animation starts two frames later, with a Z adjust of -10, and the missile leaves `V3TRAIL` puffs every 3 frames. `RaiseRate` is read but has no effect.
+
+## Cruise missiles
+
+A custom rocket with `Missile.Cruise=yes` rises straight up by its raise rate for the frames of its tilt and then climbs. It leaves smoke every `Missile.TakeOffSeparation` frames until it does, 24 by default. With `MissileSpawnAttackCell` in `[CombatDamage]` every spawned missile flies to the center of the target cell. That is on for rules written for Phobos.

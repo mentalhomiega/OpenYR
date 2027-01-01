@@ -2,6 +2,14 @@
 title: Weapon mountings and sequence rates of soldiers
 summary: "Phobos art keys for where a prone or deployed soldier fires from and how fast its sequences play."
 category: units-movement
+keys:
+  - PrimaryFireFLH
+  - SecondaryFireFLH
+  - PronePrimaryFireFLH
+  - ProneSecondaryFireFLH
+  - DeployedPrimaryFireFLH
+  - DeployedSecondaryFireFLH
+  - Sequence
 related:
   - type: system
     id: firing-geometry

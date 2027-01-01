@@ -4,9 +4,6 @@ category: feature
 release: 0.2.0
 targets:
 - type: key
-  id: InsigniaType
-  effect: added
-- type: key
   id: Insignia
   effect: changed
 - type: key

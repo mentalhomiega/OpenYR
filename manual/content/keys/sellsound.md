@@ -2,9 +2,6 @@
 key: SellSound
 summary: Sound played as a structure, a unit or a wall section is sold back.
 see_also: [CrumbleSound, GenericClick, RefundPercent, Unsellable]
-when_omitted:
-  kind: value
-  value: none
 ---
 
 ```ini title="rules.ini"

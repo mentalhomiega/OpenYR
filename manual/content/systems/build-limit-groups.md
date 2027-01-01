@@ -2,6 +2,17 @@
 title: Build limits for groups of types
 summary: "Phobos keys that give several types one build limit and raise it with other objects."
 category: buildings-economy
+keys:
+  - BuildLimitGroup.Types
+  - BuildLimit
+  - BuildLimitGroup.Nums
+  - BuildLimitGroup.Factor
+  - BuildLimitGroup.ContentIfAnyMatch
+  - BuildLimitGroup.NotBuildableIfQueueMatch
+  - BuildLimitGroup.ExtraLimit.Types
+  - BuildLimitGroup.ExtraLimit.Nums
+  - BuildLimitGroup.ExtraLimit.MaxCount
+  - BuildLimitGroup.ExtraLimit.MaxNum
 related:
   - type: system
     id: production

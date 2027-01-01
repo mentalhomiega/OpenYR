@@ -1042,6 +1042,44 @@ SECTION_CONST_RE = re.compile(
     r"(?:static\s+)?char\s+const\s*\*\s*(?:const\s+)?([A-Z_][A-Z0-9_]*)\s*=\s*\"([^\"]+)\"")
 
 
+# Reads of the form Read_X(ini, section, "Key", member), which leave the member
+# alone while the key is missing (code/optionalkeys.h and the Read_* helpers of
+# the files that hold Phobos keys). The member's declaration gives the value type.
+MEMBER_READ_RE = re.compile(
+    r'\b(?:OptionalKeys::)?(?P<fn>Read(?:_[A-Z]\w*)?)\(\s*(?P<recv>ini|art|ArtINI)\s*,'
+    r'\s*(?P<section>[A-Za-z_]\w*|"[^"]+")\s*,\s*"(?P<key>[^"]+)"\s*,\s*'
+    r'(?P<member>[\w.\->\[\]]+)')
+MEMBER_READ_TYPES = {
+    "bool": "boolean",
+    "int": "integer",
+    "unsigned": "string",
+    "double": "floating point",
+    "RGBClass": "color (R,G,B)",
+    "TPoint2D<int>": "point (x,y)",
+    "TPoint3D<int>": "point (x,y,z)",
+    "std::string": "string",
+    "FrameRange": "list of integers",
+}
+MEMBER_READ_FUNCTIONS = {
+    "Read_Leptons": "distance (cells)",
+    "Read_Cells": "distance (cells)",
+    "Read_Text": "string",
+    "Read_Types": "list of types",
+    "Read_Any_Types": "list of types",
+    "Read_Type_Of_Kind": "type name",
+}
+
+
+def member_read_type(header, fn, member):
+    """Name the value type of a Read_X read from its helper or its member."""
+    if fn in MEMBER_READ_FUNCTIONS:
+        return MEMBER_READ_FUNCTIONS[fn]
+    name = re.split(r"[.>]", member)[-1]
+    declared = re.search(
+        r"(?:std::optional<(.+?)>|\b(\w[\w:]*))\s+" + re.escape(name) + r"\b\s*(?:=[^;]*)?;", header)
+    return MEMBER_READ_TYPES.get(declared and (declared.group(1) or declared.group(2)), "string")
+
+
 def extract_globals(path, cls, methods, opts=None):
     """
     Pull keys out of non-hierarchy readers: the global rules sections
@@ -1066,6 +1104,11 @@ def extract_globals(path, cls, methods, opts=None):
     text = strip_comments(raw)
     sections = dict(SECTION_CONST_RE.findall(text))
     defaults = parse_ctor_defaults(text, cls)
+    header_path = os.path.splitext(path)[0] + ".h"
+    header_text = ""
+    if os.path.exists(header_path):
+        with open(header_path, encoding="latin-1") as stream:
+            header_text = strip_comments(stream.read())
     records = []
 
     for method in methods:
@@ -1155,6 +1198,19 @@ def extract_globals(path, cls, methods, opts=None):
                  lm.group(1) if lm else None, m.start(),
                  default_expr=default_expr, local_lhs=local_lhs)
 
+        # Keys that the reader puts together from a literal and a prefix or ending.
+        for key, suffix in (opts.get("built_keys") or {}).items():
+            at = body.find('"%s"' % key)
+            if at < 0:
+                raise ValueError("code/%s: %s no longer names %r" % (os.path.basename(path), name, key))
+            emit("ini", suffix, "section", key, None, at)
+
+        for m in MEMBER_READ_RE.finditer(body):
+            emit(m.group("recv"), m.group("fn"), m.group("section"), m.group("key"),
+                 m.group("member"), m.start())
+            if records and records[-1]["key"] == m.group("key"):
+                records[-1]["value_type"] = member_read_type(header_text, m.group("fn"), m.group("member"))
+
     return records, defaults
 
 
@@ -1168,6 +1224,16 @@ GLOBAL_UNITS = [
         "Read_INI", "Read_Global_INI", "Read_Local_INI", "Read_Waypoints",
         ":Read_Scenario_INI", ":Read_Scenario",
     ], {"file": "map file", "group": "scenarios"}),
+    ("scenario.cpp", "ScenarioClass", ["Read_Ranking"],
+     {"file": "map file", "group": "scenarios",
+      "section_vars": {"section": section_selectors.literal("Ranking")},
+      "built_keys": {"ParTimeEasy": "String", "ParTimeMedium": "String", "ParTimeHard": "String",
+                     "UnderParTitle": "String", "UnderParMessage": "String",
+                     "OverParTitle": "String", "OverParMessage": "String"}}),
+    ("phobosinsignia.cpp", "InsigniaSet", ["Read"],
+     {"group": ("AircraftType", "BuildingType", "InfantryType", "UnitType"),
+      "section_vars": {"section": section_selectors.identifier("object-type")},
+      "built_keys": {"Insignia": "String", "InsigniaFrame": "Int", "InsigniaFrames": "String"}}),
     ("special.cpp", "SpecialClass", ["Read_INI"],
      {"file": "map file", "group": "scenarios"}),
     ("house.cpp", "HouseClass", ["Read_INI"],
@@ -1243,7 +1309,19 @@ GLOBAL_UNITS = [
      {"group": "BulletType",
       "section_vars": {"section": section_selectors.identifier("object-type")}}),
     ("radtype.cpp", "RadiationTypes", ["Read"], None),
-    ("phobosgeneral.cpp", "PhobosGeneralKeys", ["Read_Before_Types", "Read"], None),
+    ("phobosgeneral.cpp", "PhobosGeneralKeys", ["Read_Kind", "Read_Before_Types", "Read"], None),
+    # The Phobos keys of units, infantry, aircraft and structures, and the values all of them follow.
+    ("phobostechno.cpp", "PhobosTechnoKeys", ["Read"],
+     {"group": "TechnoType",
+      "section_vars": {"section": section_selectors.identifier("object-type")}}),
+    ("phobostechno.cpp", "OreEaterKeys", ["Read"],
+     {"group": "TechnoType",
+      "section_vars": {"section": section_selectors.identifier("object-type")}}),
+    ("phobostechno.cpp", "PhobosTechnoGlobals", ["Read"], None),
+    ("phobosinfantry.cpp", "PhobosTechnoKeys", [":Read_Infantry_Art"],
+     {"file": "art.ini", "group": "InfantryType",
+      "section_vars": {"section": section_selectors.identifier("object-type")}}),
+    ("terrainkeys.cpp", "TerrainGlobalKeys", ["Read"], None),
     # Each Phobos banner type's section, named by [BannerTypes].
     ("phobosbanner.cpp", "PhobosBannerType", ["Read"],
      {"group": "BannerType",
@@ -1769,7 +1847,7 @@ def _record_contexts(rec, tree, loader_contexts, extraction_unit):
     if rec.get('group'):
         return [{
             'class': None,
-            'applies_to': [rec['group']],
+            'applies_to': list(rec['group']) if isinstance(rec['group'], tuple) else [rec['group']],
             'loader_receiver': None,
             'file_class': extraction_unit,
             'applicability_family': None,

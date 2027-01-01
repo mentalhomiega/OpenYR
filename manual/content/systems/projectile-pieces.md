@@ -2,6 +2,31 @@
 title: Projectile pieces, terrain and parachutes
 summary: "Phobos keys for what a projectile throws out where it bursts, the land or water that stops it, and bombs on a parachute."
 category: weapons-projectiles
+keys:
+  - MissileKeepTargetCoord
+  - Shrapnel.UseWeaponTargeting
+  - Shrapnel.IgnoreHitBuildings
+  - AirburstWeapon.UseFiringEffects
+  - Anim
+  - Report
+  - AirburstWeapon.HeadToTarget
+  - AirburstWeapon.RadialFireSegments
+  - ReturnWeapon
+  - ReturnWeapon.ApplyFirepowerMult
+  - SubjectToLand
+  - SubjectToWater
+  - SubjectToLand.Detonate
+  - SubjectToWater.Detonate
+  - Level
+  - Parachuted
+  - Parachuted.FallRate
+  - Parachuted.MaxFallRate
+  - ParachuteMaxFallRate
+  - BombParachute
+  - MissileSafetyAltitude
+  - VerticalInitialFacing
+  - Voxel
+  - ZAdjust
 related:
   - type: system
     id: projectile-flight

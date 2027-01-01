@@ -2,9 +2,6 @@
 key: Sequence
 summary: The art.ini section that lays out the frames of every action an infantry type performs.
 see_also: ["FireUp", "FireProne", "SecondaryFire", "SecondaryProne", "Crawls", "JumpJet", "AlliedCrew"]
-when_omitted:
-  kind: value
-  value: none
 ---
 
 The value names another section of the same file. That section has one entry per action the soldier can perform, and each entry has up to four fields:

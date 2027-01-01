@@ -7,9 +7,6 @@ targets:
   id: TeamDelays.DynamicType
   effect: added
 - type: key
-  id: TeamDelays.Count1
-  effect: added
-- type: key
   id: SetRecruitableOnLiberate
   scope: global-rules
   effect: added

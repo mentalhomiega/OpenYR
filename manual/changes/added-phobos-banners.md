@@ -4,9 +4,6 @@ category: feature
 release: 0.2.0
 targets:
 - type: key
-  id: BannerTypes
-  effect: added
-- type: key
   id: PCX
   effect: added
 - type: key
@@ -46,6 +43,7 @@ targets:
   effect: added
 - type: key
   id: Vertical
+  scope: bannertype
   effect: added
 - type: system
   id: phobos-scripting
