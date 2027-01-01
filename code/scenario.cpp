@@ -64,10 +64,12 @@
 #include "lobbycolor.h"
 #include "pathahead.h"
 #include "renderscene.h"
+#include "phobosdebug.h"
 #include "playerdisplay.h"
 #include "scenario.h"
 #include "layerfade.h"
 #include "shellmap.h"
+#include "side.h"
 
 #include "autotest.h"
 #include "replay.h"
@@ -522,10 +524,19 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 	if (campaign == CAMPAIGN_NONE && Session.Type != GAME_NORMAL && !Session.Play && stricmp(name, RANDOM_MAP_FILE_NAME) != 0) {
 		UI_Map_Played(name);
 	}
+	if (Session.Type == GAME_NORMAL && Options.CampaignDefaultGameSpeed != -1) {
+		int const speed = Options.CampaignDefaultGameSpeed;
+		Options.Play_Match_At(6 - (speed >= 0 && speed <= 6 ? speed : 4));
+	}
 	// Yuri's Revenge prints a campaign mission's briefing on its loading screen and has no page for it.
 	bool const briefing_on_loading_screen = LoadScreen.Shows_Campaign_Briefing();
+	// ShowBriefing of Phobos shows the page whatever else the mission starts with, unless the player turned that off.
+	bool const briefing_page = briefing && Session.Type == GAME_NORMAL && Scen->Phobos.IsBriefingShown && Options.ShowBriefing;
 
-	Theme.Stop();
+	// The music of the loading screen goes on behind such a page, and its own theme takes over.
+	if (!briefing_page) {
+		Theme.Stop();
+	}
 
 	// An unattended test run has nobody to watch the movies, so it goes straight to the briefing page.
 	if (briefing && !AutoTest_Active()) {
@@ -546,7 +557,19 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 
 	bool transit_playing = false;
 
-	if (briefing && Session.Type == GAME_NORMAL && !has_briefing_movie && !briefing_on_loading_screen) {
+	if (briefing_page) {
+		ThemeType theme = Scen->Phobos.BriefingTheme;
+		int const side = PlayerPtr->Planning_Side();
+		if (theme == THEME_NONE && side >= 0 && side < Sides.Count() && !Sides[side]->BriefingTheme.empty()) {
+			theme = Theme.From_Name(Sides[side]->BriefingTheme.c_str());
+		}
+		if (theme != THEME_NONE) {
+			DebugString("Briefing: playing the theme %s\n", Theme.Base_Name(theme));
+			Theme.Play_Song(theme);
+		}
+		Show_Starting_Briefing(Scen);
+		Theme.Stop(true);
+	} else if (briefing && Session.Type == GAME_NORMAL && !has_briefing_movie && !briefing_on_loading_screen) {
 		if (Scen->TransitTheme != THEME_NONE) {
 			Theme.Play_Song(Scen->TransitTheme);
 			transit_playing = true;
@@ -1386,6 +1409,7 @@ void Clear_Scenario(void)
 
 	// A zoom kept for a scripted scene does not outlive the scenario it belongs to.
 	Forget_Scene_View_Zoom();
+	Reset_Debug_Tools();
 	Forget_Chrono_Screen_Effect();
 	// It holds a frame of this game, which would keep the order lines on for as long in the next one. gamemd leaves it.
 	TechnoClass::ActionLineTimer = 0;
@@ -1599,6 +1623,9 @@ void Do_Win(void)
 	TacticalActive = false;
 
 	Scen->ElapsedTimer.Stop();
+	if (Rule->PhobosGeneral.IsVariablesSavedAtEnd) {
+		Save_Variables_To_Files();
+	}
 	UI_Stats_Match_Ended(UI_STATS_WON);
 	Stop_Ingame_Movie();
 
@@ -1735,11 +1762,7 @@ void Do_Win(void)
 				strcpy(Scen->ScenarioName, Scen->NextScenarioName);
 			}
 #else
-			if (Scen->GlobalFlags[1].Value) {
-				Map_Select_Advance(Scen, Scen->AltNextScenarioName);
-			} else {
-				Map_Select_Advance(Scen, Scen->NextScenarioName);
-			}
+			Map_Select_Advance(Scen, Scen->Is_Alternate_Next() ? Scen->AltNextScenarioName : Scen->NextScenarioName);
 #endif
 		} else {
 			Show_Mouse();
@@ -1845,6 +1868,9 @@ void Do_Lose(void)
 	TacticalActive = false;
 
 	Scen->ElapsedTimer.Stop();
+	if (Rule->PhobosGeneral.IsVariablesSavedAtEnd) {
+		Save_Variables_To_Files();
+	}
 	UI_Stats_Match_Ended(UI_STATS_LOST);
 	Stop_Ingame_Movie();
 
@@ -2423,7 +2449,26 @@ std::string Mission_Database_Briefing_Label(char const * map, bool & has_databas
 	}
 	CCINIClass missions;
 	missions.Load(database, false);
-	return(missions.Get_String(map, "Briefing"));
+	return(missions.Get_String(Mission_Database_Section(missions, map).c_str(), "Briefing"));
+}
+
+
+std::string Mission_Database_Section(CCINIClass const & missions, char const * map)
+{
+	if (!missions.Is_Present(map)) {
+		auto const plain = [](char const * name) {
+			std::string text = Upper(name);
+			std::replace(text.begin(), text.end(), '\\', '/');
+			return(text);
+		};
+		std::string const wanted = plain(map);
+		for (int index = 0; index < missions.Section_Count(); index++) {
+			if (plain(missions.Section_Name(index)) == wanted) {
+				return(missions.Section_Name(index));
+			}
+		}
+	}
+	return(map);
 }
 
 
@@ -2760,6 +2805,7 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 
 	// The preview and the start positions read the limit, a generated map's included.
 	StartWaypointLimit = Start_Waypoint_Count(ini.Get_Int("Basic", "StartWaypoints", DEFAULT_START_WAYPOINTS));
+	Scen->Phobos.Read(ini);
 
 	// Owners are resolved as objects are read, so start positions are settled ahead of them.
 	if (Session.Type != GAME_NORMAL && !is_mapgen && !Debug_Map) {
@@ -4637,12 +4683,40 @@ void ScenarioClass::Serialize(SaveStreamClass & stream)
 	if (stream.Is_Loading()) {
 		StartWaypointLimit = Start_Waypoint_Count(starts);
 	}
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(Phobos);
+	} else {
+		Phobos = PhobosScenarioState();
+	}
 }
 
 
+/// <summary>
+/// Whether the mission after this one is AltNextScenario: when a variable named <Alternate Next Scenario>, local or global, is above
+/// zero (Phobos), or global 1 is.
+/// </summary>
+bool ScenarioClass::Is_Alternate_Next(void) const
+{
+	static char const * const NAME = "<Alternate Next Scenario>";
+	auto const is_set = [](ScenarioFlagType const & variable) {return(variable.Value > 0 && strcmp(variable.VariableName, NAME) == 0);};
+	if (AltNextScenarioName[0] != '\0') {
+		for (bool is_global : {false, true}) {
+			if (std::any_of(ExtraVariables[is_global].begin(), ExtraVariables[is_global].end(), [&](auto const & extra) {return(is_set(extra.second));})) {
+				return(true);
+			}
+		}
+		if (std::any_of(std::begin(LocalFlags), std::end(LocalFlags), is_set) || std::any_of(std::begin(GlobalFlags), std::end(GlobalFlags), is_set)) {
+			return(true);
+		}
+	}
+	return(GlobalFlags[1].Value > 0);
+}
+
+
+// In a campaign mission only MCVRedeploys of [Basic] and the trigger action (both Phobos) allow it.
 bool ScenarioClass::Is_MCV_Redeploy_Allowed(void) const
 {
-	return(MCVRedeployOverride.value_or(Session.Options.MCVRedeploy));
+	return(MCVRedeployOverride.value_or(Session.Type != GAME_NORMAL && Session.Options.MCVRedeploy));
 }
 
 
@@ -5049,6 +5123,27 @@ static int Par_Time_Ticks(char const * text, int current)
 
 
 /// <summary>
+/// Reads the par times and the texts of the score screen: the keys of a map's [Ranking], or those of the map's section in
+/// MISSIONMD.INI, whose names begin with "Ranking." (Phobos). A key that is missing keeps its value.
+/// </summary>
+void ScenarioClass::Read_Ranking(CCINIClass const & ini, char const * section, char const * prefix)
+{
+	auto const key = [prefix](char const * name) {return(std::string(prefix) + name);};
+	static constexpr struct {
+		char const * Key;
+		DiffType Difficulty;
+	} TIMES[] = {{"ParTimeEasy", DIFF_EASY}, {"ParTimeMedium", DIFF_NORMAL}, {"ParTimeHard", DIFF_HARD}};
+	for (auto const & time : TIMES) {
+		ParTime[time.Difficulty] = Par_Time_Ticks(ini.Get_String(section, key(time.Key).c_str()).c_str(), ParTime[time.Difficulty]);
+	}
+	ini.Get_String(section, key("UnderParTitle").c_str(), UnderParTitle, UnderParTitle, sizeof(UnderParTitle));
+	ini.Get_String(section, key("UnderParMessage").c_str(), UnderParMessage, UnderParMessage, sizeof(UnderParMessage));
+	ini.Get_String(section, key("OverParTitle").c_str(), OverParTitle, OverParTitle, sizeof(OverParTitle));
+	ini.Get_String(section, key("OverParMessage").c_str(), OverParMessage, OverParMessage, sizeof(OverParMessage));
+}
+
+
+/// <summary>
 /// Reads the scenario's parameters from an INI database.
 /// This routine picks up everything that describes the scenario itself -- the movies, the
 /// theme, the carry over money rules, the growth switches and the ambient lighting. The
@@ -5061,17 +5156,24 @@ bool ScenarioClass::Read_INI(CCINIClass const & ini)
 
 	int i;
 
-	char par_time[32];
-	ini.Get_String("Ranking", "ParTimeEasy", "", par_time, sizeof(par_time));
-	ParTime[DIFF_EASY] = Par_Time_Ticks(par_time, ParTime[DIFF_EASY]);
-	ini.Get_String("Ranking", "ParTimeMedium", "", par_time, sizeof(par_time));
-	ParTime[DIFF_NORMAL] = Par_Time_Ticks(par_time, ParTime[DIFF_NORMAL]);
-	ini.Get_String("Ranking", "ParTimeHard", "", par_time, sizeof(par_time));
-	ParTime[DIFF_HARD] = Par_Time_Ticks(par_time, ParTime[DIFF_HARD]);
-	ini.Get_String("Ranking", "UnderParTitle", UNDER_PAR_TITLE_DEFAULT, UnderParTitle, sizeof(UnderParTitle));
-	ini.Get_String("Ranking", "UnderParMessage", UNDER_PAR_MESSAGE_DEFAULT, UnderParMessage, sizeof(UnderParMessage));
-	ini.Get_String("Ranking", "OverParTitle", OVER_PAR_TITLE_DEFAULT, OverParTitle, sizeof(OverParTitle));
-	ini.Get_String("Ranking", "OverParMessage", OVER_PAR_MESSAGE_DEFAULT, OverParMessage, sizeof(OverParMessage));
+	strcpy(UnderParTitle, UNDER_PAR_TITLE_DEFAULT);
+	strcpy(UnderParMessage, UNDER_PAR_MESSAGE_DEFAULT);
+	strcpy(OverParTitle, OVER_PAR_TITLE_DEFAULT);
+	strcpy(OverParMessage, OVER_PAR_MESSAGE_DEFAULT);
+	Read_Ranking(ini, "Ranking", "");
+	Phobos.IsBriefingShown = false;
+	Phobos.BriefingTheme = THEME_NONE;
+	if (Session.Type == GAME_NORMAL) {
+		CCFileClass file(DeploymentConfig.MissionFile.c_str());
+		if (file.Is_Available()) {
+			CCINIClass missions;
+			missions.Load(file, false);
+			std::string const section = Mission_Database_Section(missions, ScenarioName);
+			Read_Ranking(missions, section.c_str(), "Ranking.");
+			Phobos.Read_Briefing(missions, section.c_str());
+		}
+		Phobos.Read_Briefing(ini, BASIC);
+	}
 
 	// Only a campaign mission takes the fast-growth switch from its map. A skirmish keeps the value the session has.
 	bool const fast_growth = Special.IsTGrowth;
@@ -5119,6 +5221,14 @@ bool ScenarioClass::Read_INI(CCINIClass const & ini)
 	Home = ini.Get_Int(BASIC, "HomeCell", Home);
 	AltHome = ini.Get_Int(BASIC, "AltHomeCell", AltHome);
 	RequiredAddOn = (AddonType)ini.Get_Int(BASIC, "RequiredAddOn", RequiredAddOn);
+
+	if (Session.Type == GAME_NORMAL) {
+		for (CCINIClass const * source : {&ini, static_cast<CCINIClass const *>(RuleINI)}) {
+			if (!MCVRedeployOverride && source != NULL && source->Is_Present(BASIC, "MCVRedeploys")) {
+				MCVRedeployOverride = source->Get_Bool(BASIC, "MCVRedeploys", false);
+			}
+		}
+	}
 
 	ini.Get_Bool(BASIC, "CivEvac", false);
 

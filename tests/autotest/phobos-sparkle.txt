@@ -1,0 +1,15 @@
+; ChronoSparkleDisplayDelay and ChronoSparkleBuildingDisplayPositions (Phobos). A tank and a power plant are being warped out. Sparkles come every
+; 6 frames in place of 24, and none of them over the structure, as the positions say "none"; at frame 100 they say "building".
+; Expected: several CHRONOSK animations in the cell of the tank at 90 and none at 60,30; at 190 some at 60,30 too.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-sparkle.txt -Width 800 -Height 600 -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST   anim|AUTOTEST liveanims|AUTOTEST.*CHRONOSK|Exception"
+5 rules phobos-sparkle.ini
+10 command CenterBase
+20 reveal
+40 grantunit MTNK 56 40
+41 own GAPOWR 60 30
+50 warpout MTNK 1
+51 warpout GAPOWR 1
+90 liveanims CHRONOSK
+100 rules phobos-sparkle-building.ini
+190 liveanims CHRONOSK
+200 quit

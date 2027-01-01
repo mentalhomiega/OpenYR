@@ -1,0 +1,16 @@
+; KeepAlive.Units and KeepAlive.Buildings (Phobos): which kinds of objects keep a player in the short game. The player has a power plant and
+; one tank, and only soldiers keep a player here.
+; Expected: "observer" reports defeated 0 at frame 80 while a soldier lives, and the run ends as lost after frame 100, when it is killed,
+; though the tank and the plant still stand.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-keep-alive.txt -AIPlayers 1 -ShortGame -Width 800 -Height 600 -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST observer|AUTOTEST   count|AUTOTEST game over|defeated|Exception"
+5 rules phobos-keep-alive.ini
+15 own GAPOWR 63 22
+16 grantunit MTNK 60 40
+17 own E1 58 40
+20 kill AMCV 1
+80 counts player
+80 observer
+100 kill E1 1
+150 counts player
+200 observer
+300 quit

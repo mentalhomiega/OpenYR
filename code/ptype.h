@@ -93,6 +93,9 @@ class ParticleTypeClass : public ObjectTypeClass
 		 */
 		int MaxDC;
 
+		// Gas.MaxDriftSpeed (Phobos): how fast a gas drifts along each axis, in leptons.
+		int GasMaxDrift = 2;
+
 		/*
 		 * This is the base lifetime of the particle, expressed in game frames. A random
 		 * extra amount is added at creation so a cloud does not all expire at once.

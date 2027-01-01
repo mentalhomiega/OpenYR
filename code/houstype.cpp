@@ -48,6 +48,7 @@
 #include "campaign.h"
 #include "ccfile.h"
 #include "ccini.h"
+#include "computerai.h"
 #include "_deploymentconfig.h"
 #include "deploymentconfig.h"
 #include "crc.h"
@@ -326,6 +327,7 @@ bool HouseTypeClass::Read_INI(CCINIClass const & ini)
 		VeteranUnits = TGet_TypeList<UnitTypeClass>(ini, Name(), "VeteranUnits", VeteranUnits, 128);
 		VeteranAircraft = TGet_TypeList<AircraftTypeClass>(ini, Name(), "VeteranAircraft", VeteranAircraft, 128);
 		VeteranBuildings = TGet_TypeList<BuildingTypeClass>(ini, Name(), "VeteranBuildings", VeteranBuildings);
+		VeteranDefenses = TGet_TypeList<BuildingTypeClass>(ini, Name(), "VeteranDefenses", VeteranDefenses);
 		AIPowerPlants = TGet_TypeList<BuildingTypeClass>(ini, Name(), "AI.PowerPlants", AIPowerPlants);
 		ParaDrop.Take_Types(ini.Get_String(Name(), "ParaDrop.Types"));
 		if (ini.Is_Present(Name(), "ParaDrop.Num")) {
@@ -458,6 +460,7 @@ void HouseTypeClass::Inherit_Lists(HouseTypeClass const & country)
 	VeteranUnits = country.VeteranUnits;
 	VeteranAircraft = country.VeteranAircraft;
 	VeteranBuildings = country.VeteranBuildings;
+	VeteranDefenses = country.VeteranDefenses;
 	AIPowerPlants = country.AIPowerPlants;
 	ParaDrop = country.ParaDrop;
 	EffectAttach = country.EffectAttach;
@@ -574,6 +577,19 @@ void HouseTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(VeteranBuildings);
 	stream.Serialize(AIPowerPlants);
 	ParaDrop.Serialize(stream);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(VeteranDefenses);
+	}
+}
+
+
+/// <summary>
+/// Does a house of this country make a new structure of the type a veteran?
+/// </summary>
+bool HouseTypeClass::Is_Veteran_Structure(BuildingTypeClass const & type) const
+{
+	bool const is_defense = type.BuildCat == BUILDCAT_COMBAT && VeteranDefenses.Count() > 0;
+	return((is_defense ? VeteranDefenses : VeteranBuildings).Is_In_List(&type));
 }
 
 

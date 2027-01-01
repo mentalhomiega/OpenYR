@@ -1,0 +1,23 @@
+; The insignia of Phobos that go by passengers and weapon, and InsigniaType, which names a set of [InsigniaTypes]. InsigniaFrame counts
+; before InsigniaFrames. The flak track shows frame 1 empty, the 7 of TSTINS with one soldier and 4 with two; as an elite it has 8 by its own
+; InsigniaFrame.Elite, over the 3 of the list. The IFV shows the first frame of PIPS2 with its own weapon and frame 5 with that of an engineer.
+; Expected: HTK frames 1, 7 and 4 of the stock pips, then 9 with two soldiers as an elite; FV "own file frame 0", then "own file frame 5".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-insignia.txt -Country 0 -Width 800 -Height 600 -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST insignia|Exception"
+5 rules phobos-insignia.ini
+10 command CenterBase
+20 grantunit HTK 60 40
+21 grantunit E2 61 41
+22 grantunit FV 68 40
+25 insignia HTK
+26 insignia FV
+30 enter E2 60 40
+40 grantunit ENGINEER 69 41
+41 enter ENGINEER 68 40
+200 insignia HTK
+201 insignia FV
+210 grantunit E2 61 41
+215 enter E2 60 40
+400 insignia HTK
+410 elite HTK
+420 insignia HTK
+430 quit

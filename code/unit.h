@@ -177,6 +177,7 @@ class UnitClass : public FootClass
 		virtual void Compute_CRC(CRCEngine &) const override;
 
 		bool Goto_Clear_Spot(void);
+		void Find_Deploy_Spot(void);
 		Cell Far_Clear_Spot(void) const;
 		bool Try_To_Deploy(void);
 		virtual void Scatter(Coord const &, bool forced=false, bool nokidding=false) override;

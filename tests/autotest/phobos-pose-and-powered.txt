@@ -1,0 +1,26 @@
+; PoseDir.Production (Phobos) gives the facing of an aircraft that its structure builds, here 64 (east). Temporal.KillPoweredAnim turns the
+; powered animations of a structure off while it is warped out; with =no they stay. An art overlay makes the light GAAIRC_B of the radar one
+; that ends without power.
+; Expected: "facing ORCA body" 64 (0x4000); "liveanims: 0" at 120, one GAAIRC_B at 150 and one at 200.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-pose-and-powered.txt -Country 0 -Width 800 -Height 600 -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST   facing|AUTOTEST   liveanim|Exception"
+5 rules phobos-pose-and-powered.ini
+5 art phobos-pose-and-powered-art.ini
+6 command DebugInfiniteMoney
+10 command CenterBase
+20 reveal
+30 own GACNST 46 40
+31 own GAPOWR 50 40
+32 own GAPOWR 50 44
+33 own GAREFN 50 48
+40 own AMRADR 60 34
+41 own GAPOWR 50 52
+60 produce ORCA
+100 warpout AMRADR 1
+120 liveanims GAAIRC_B
+140 warpout AMRADR 0
+150 liveanims GAAIRC_B
+170 rules phobos-pose-and-powered-kept.ini
+180 warpout AMRADR 1
+200 liveanims GAAIRC_B
+900 where ORCA
+910 quit

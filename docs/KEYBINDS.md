@@ -211,8 +211,11 @@ The file's `[Defaults] Version=` records the build that wrote it. The current ve
 | `DebugUnlockAll` | Debug | none | none | OpenTS only; Ctrl+Shift+U (853) when the file binds neither the command nor the key; works only with Debug mode on |
 | `DebugWinMission` | Debug | none | none | OpenTS only; Ctrl+Shift+W (855) when the file binds neither the command nor the key; works only with Debug mode on |
 | `DeleteWaypoint` | Interface | none | Delete (46) | OpenTS only; keeps Delete (46), which Init_Commands forces to it |
+| `Display Damage Numbers` | Interface | none | none | OpenTS only; no default; from Phobos |
+| `Dump ObjectInfo` | Interface | none | none | OpenTS only; no default; from Phobos |
 | `DumpAIBasePlan` | Interface | none | none | OpenTS only; no default |
 | `DumpTypes` | Interface | none | none | OpenTS only; no default |
+| `FrameByFrame` | Interface | none | none | OpenTS only; no default; from Phobos |
 | `HealthFilter` | Selection | none | none | OpenTS only; no default |
 | `HealthFilterAddLower` | Selection | none | none | OpenTS only; no default |
 | `JumpCameraEast` | Interface | none | none | OpenTS only; no default |
@@ -241,6 +244,7 @@ The file's `[Defaults] Version=` records the build that wrote it. The current ve
 | `ReplaySkipOne` | Interface | none | none | OpenTS only; Shift+Numpad + (363) in both schemes |
 | `RightSidebarPageDown` | Interface | none | none | OpenTS only; no default |
 | `RightSidebarPageUp` | Interface | none | none | OpenTS only; no default |
+| `Save Variables to File` | Interface | none | none | OpenTS only; no default; from Phobos |
 | `ScrollEast` | Interface | none | none | OpenTS only; Right arrow held (39) in Modern, no key in Classic |
 | `ScrollNorth` | Interface | none | none | OpenTS only; Up arrow held (38) in Modern, no key in Classic |
 | `ScrollNorthEast` | Interface | none | none | OpenTS only; no default |
@@ -252,6 +256,12 @@ The file's `[Defaults] Version=` records the build that wrote it. The current ve
 | `SelectOneLess` | Selection | none | none | OpenTS only; no default |
 | `SelectType` | Selection | none | none | OpenTS only; no default |
 | `SelectView` | Selection | none | none | OpenTS only; no default |
+| `Step10Frames` | Interface | none | none | OpenTS only; no default; from Phobos |
+| `Step15Frames` | Interface | none | none | OpenTS only; no default; from Phobos |
+| `Step1Frames` | Interface | none | none | OpenTS only; no default; from Phobos |
+| `Step30Frames` | Interface | none | none | OpenTS only; no default; from Phobos |
+| `Step5Frames` | Interface | none | none | OpenTS only; no default; from Phobos |
+| `Step60Frames` | Interface | none | none | OpenTS only; no default; from Phobos |
 | `SuperWeaponSidebarFire1` to `SuperWeaponSidebarFire10` | Interface | none | none | OpenTS only; no default |
 | `TeamAddTo_1` | Team | none | none | OpenTS only; no default |
 | `TeamAddTo_2` | Team | none | none | OpenTS only; no default |

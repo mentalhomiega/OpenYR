@@ -12,6 +12,7 @@
 #include "psystype.h"
 
 #include "ccini.h"
+#include "computerai.h"
 #include "findmake.h"
 #include "globals.h"
 #include "incdec.h"
@@ -88,6 +89,7 @@ bool ParticleSystemTypeClass::Read_INI(CCINIClass const & ini)
 		HoldsWhat = ParticleTypeClass::From_Name(buffer);
 
 		Spawns = ini.Get_Bool(IniName, "Spawns", Spawns);
+		IsAimedWithTurret = ini.Get_Bool(IniName, "AdjustTargetCoordsOnRotation", IsAimedWithTurret);
 		SpawnFrames = ini.Get_Int(IniName, "SpawnFrames", SpawnFrames);
 		ParticleCap = ini.Get_Int(IniName, "ParticleCap", ParticleCap);
 		SpawnRadius = ini.Get_Int(IniName, "SpawnRadius", SpawnRadius);
@@ -217,6 +219,9 @@ void ParticleSystemTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(LaserColor);
 	stream.Serialize(IsLaser);
 	stream.Serialize(OneFrameLight);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(IsAimedWithTurret);
+	}
 }
 
 

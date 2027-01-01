@@ -27,6 +27,7 @@
 #include "_mixfile.h"
 #include "mixfile.h"
 #include "ovrlight.h"
+#include "phobosdebug.h"
 #include "phobosevent.h"
 #include "phobosobject.h"
 #include "rules.h"
@@ -259,6 +260,7 @@ int ShieldClass::Absorb(TechnoClass * owner, int damage, int distance, WarheadTy
 
 	PhobosRules::ShieldHitResult const result = PhobosRules::Shield_Take_Hit(hit);
 	AUTOTEST_LOG("shield hit %s by %s strength %d->%d passed %d\n", owner->TClass->Name(), warhead->Name(), Strength, result.Strength, result.Passed);
+	Show_Damage_Number(result.Taken, DamageNumberType::SHIELD, owner, owner->Center_Coord());
 
 	if (result.Taken > 0) {
 		if (warhead->Is_Decloaking_Damaged_Targets()) {

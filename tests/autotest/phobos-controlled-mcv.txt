@@ -1,0 +1,25 @@
+; AllowDeployControlledMCV of Phobos: a construction vehicle under mind control deploys, the construction yard is then the one under control,
+; and packs up again. When the controller dies, the vehicle goes back to the house that owned it.
+; Expected: "mind control of AMCV goes to GACNST" and, after action 511, "mind control of GACNST goes to AMCV". That AMCV belongs to the
+; player in the first list and to the computer in the last. Without the key the vehicle does not deploy.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-controlled-mcv.txt -Uncapped -StopAfterSteps -Seconds 120 -Filter "mind control|AUTOTEST   where|Exception"
+10 rules phobos-controlled-mcv.ini
+20 command CenterBase
+30 reveal
+31 select AMCV
+32 command DeployObject
+40 own YURI 60 50
+42 enemy AMCV 62 47
+45 wpset 5 62 55
+43 strike YURI 62 47
+90 move AMCV 62 47
+150 where AMCV
+160 select AMCV
+165 command DeployObject
+300 where GACNST
+310 trigactionline 1,510,0,0,1,0,0,0,A
+320 trigactionline 1,511,-10,<All>,0,0,0,0,F
+550 where AMCV
+560 kill YURI 1
+590 where AMCV
+600 quit

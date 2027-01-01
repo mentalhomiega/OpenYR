@@ -1,0 +1,19 @@
+; The hotkey Display Damage Numbers of Phobos: each hit and each repair rises as a number over its object, red and green, two at once side
+; by side, and a hit on a shield as type 1, in blue. A second press turns the numbers off, and so does DebugKeysEnabled=no.
+; Expected: two numbers from frame 40 with different offsets and one of type 1 from frame 50; none from frame 70 on; "is disabled" at 90.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-damage-numbers.txt -Country 0 -Width 800 -Height 600 -Seconds 60 -Uncapped -StopAfterSteps -Filter "AUTOTEST damage number|AUTOTEST flyingtexts|disabled|Exception"
+5 rules phobos-damage-numbers.ini
+10 command CenterBase
+20 grantunit MTNK 60 40
+21 grantunit HTNK 64 40
+30 command Display Damage Numbers
+40 damage MTNK 30
+41 damage MTNK 20
+45 flyingtexts
+50 damage HTNK 30
+60 command Display Damage Numbers
+70 damage MTNK 10
+80 rules phobos-damage-numbers-off.ini
+90 command Display Damage Numbers
+100 damage MTNK 10
+110 quit

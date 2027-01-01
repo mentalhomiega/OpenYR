@@ -36,9 +36,11 @@
 #include "vector.h"
 #include "watchview.h"
 
+#include "strutil.h"
 #include <algorithm>
 #include <cstdlib>
 #include <filesystem>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -750,6 +752,21 @@ void Apply_Sound_Mix(void)
 }
 
 
+// Names each sample of the sound list that no archive has in the debug log, as Phobos does for the makers of a mod.
+void Log_Missing_Samples(void)
+{
+	std::set<std::string> names;
+	for (int index = 0; index < Vocs.Count(); index++) {
+		AudioEventTypeClass const & type = Vocs[index]->Type;
+		for (unsigned sound = 0; sound < type.SoundCount; sound++) {
+			if (type.Sounds[sound][0] != '\0' && names.insert(Upper(type.Sounds[sound])).second && !AudioEngine.Has_Sample(type.Sounds[sound])) {
+				DebugString("Audio: sample %s of sound %s is missing\n", type.Sounds[sound], type.Name);
+			}
+		}
+	}
+}
+
+
 /// <summary>
 /// Creates the master sound effect list from the rules.
 /// This routine reads the channel budget and the defaults, then fetches every sound named
@@ -788,6 +805,7 @@ void Init_Vocs(CCINIClass const &ini)
 			}
 		}
 	}
+	Log_Missing_Samples();
 }
 
 

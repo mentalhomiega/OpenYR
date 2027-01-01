@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "ui/screens/briefing/uibriefing.h"
 #include "ui/uiscreen.h"
 
 #include <functional>
@@ -51,6 +52,7 @@ class UIRestatePresenterClass : public UIPresenterClass
 		bool More = false;
 		bool Done = false;
 		bool Video;
+		UIBriefingButton Button;
 		bool ChoseVideo = false;
 
 	private:
@@ -68,4 +70,5 @@ class UIRestatePresenterClass : public UIPresenterClass
 
 std::unique_ptr<UIViewClass> UI_Restate_View(UIRestatePresenterClass & presenter);
 
-bool UI_Restate_Mission(char const * text, bool video);
+// An empty caption of the button keeps the page's own.
+bool UI_Restate_Mission(char const * text, bool video, UIBriefingButton const & button = {});

@@ -61,6 +61,28 @@ class TagProgressTest(unittest.TestCase):
         self.assertEqual(lines[2], "| `Other` | c |")
         self.assertEqual(doubtful, ["BuildTime.Cost"])
 
+    def test_numbers_places_and_not_needed(self):
+        (self.code / "mapnumbers.h").write_text("""
+	inline constexpr RangeType PhobosActions[] = {
+		{501, 503, RUNS, "Edit"},
+		{800, 800, MISSING, "Create Banner"},
+	};
+	inline constexpr RangeType PhobosScriptLines[] = {
+		{10000, 10017, RUNS, "Attack"},
+	};
+""", encoding="latin-1")
+        places = {"Deploy search": ("code/read.cpp", "Flight.Read(ini"), "Gone": ("code/read.cpp", "No_Such_Call("),
+                  "BuildTime.Speed": (tag_progress.UNFINISHED, "only for units")}
+        reader = tag_progress.Reader(self.code, places, {"deadkey"})
+        self.assertTrue(reader.reads_name("Trigger action 502 (Generate random number)"))
+        self.assertFalse(reader.reads_name("Trigger action 800 (Display Banner (local variable))"))
+        self.assertFalse(reader.reads_name("Trigger event 501 (Local variable <)"))
+        self.assertTrue(reader.reads_name("Script action 10017"))
+        self.assertTrue(reader.reads_name("Deploy search"))
+        self.assertFalse(reader.reads_name("Gone"))
+        self.assertFalse(reader.reads_name("BuildTime.Speed"))
+        self.assertTrue(reader.reads_name("DeadKey"))
+
 
 if __name__ == "__main__":
     unittest.main()

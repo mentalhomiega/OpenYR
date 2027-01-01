@@ -32,6 +32,7 @@ class SaveManagerClass
 			None,       // the caller reports the outcome itself
 			Requested,  // a save the player asked for
 			Automatic,  // a save the game asked for, reported in place of its announcement
+			Trigger,    // a save that Save Game of Phobos asked for, reported likewise with the game's own texts
 		};
 
 		AutosaveClass Autosave;
@@ -39,6 +40,9 @@ class SaveManagerClass
 
 		bool Request_Save_Game(char const * file_name, char const * descr, bool quiet, NoticeType notice);
 		void Request_Quick_Save(void);
+
+		// Asks for a timed save at the next frame boundary. A text takes the place of the slot's number in the description.
+		void Request_Trigger_Save(std::string const & text);
 
 		// The file the running game's quick save is written to and read from.
 		std::string Quick_Save_File(void) const;
@@ -110,6 +114,7 @@ class SaveManagerClass
 		void Write_Automatic_Save(std::string const & file_name, std::string const & description, NoticeType notice);
 		void Process_Pending_Save_Game(void);
 		void Record_Save_Outcome(NoticeType notice, bool saved);
+		std::string TriggerSaveText;
 		void Post_Pending_Notice(void);
 		void Process_Pending_Load_Game(void);
 		bool Perform_Multiplayer_Load(char const * file_name);

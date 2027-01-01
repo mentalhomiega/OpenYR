@@ -1,0 +1,10 @@
+; VoxelLightSource and UseFixedVoxelLighting (Phobos): the place of the light that shades voxels.
+; Expected: the shade lines of 40 (the original light), 60 (light from the other side) and 80 (fixed lighting) differ.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-voxel-light.txt -Width 800 -Height 600 -Seconds 60 -Uncapped -StopAfterSteps -Filter "AUTOTEST   shade (16|80|96|112|127) |Exception"
+10 command CenterBase
+40 voxelshade 4
+50 rules phobos-voxel-light.ini
+60 voxelshade 4
+70 rules phobos-voxel-light-fixed.ini
+80 voxelshade 4
+90 quit

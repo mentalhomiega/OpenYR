@@ -168,6 +168,10 @@ class SideClass : public AbstractTypeClass
 		 */
 		std::string LoadingTheme;
 
+		// The theme of the page with which a mission starts when neither the mission nor MISSIONMD.INI names one (Phobos BriefingTheme).
+		// A saved game does without it, as the rules are read again for the next mission.
+		std::string BriefingTheme;
+
 		/*
 		 * The pictures of the superweapon sidebar (SuperWeaponSidebar.OnPCX, .OffPCX, .TopPCX, .CenterPCX
 		 * and .BottomPCX of the side's own section): the toggle button when the column is shown and when it

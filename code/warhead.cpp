@@ -252,7 +252,7 @@ WarheadTypeClass::WarheadTypeClass(char const * ininame) :
 	IsMindControlPermanent(false),
 	DamageAirThreshold(0),
 	SonarDuration(0),
-	IsPreventScatter(false),
+	PreventScatter(-1),
 	InfDeathAnim(NULL),
 	PreImpactAnim(NULL),
 	IsPreImpactAnimMoves(false),
@@ -278,6 +278,12 @@ WarheadTypeClass::~WarheadTypeClass(void)
 	Detach_This_From_All(this, true);
 	Warheads.Delete(this);
 	AbstractTypePtrTracker.Delete(this);
+}
+
+
+bool WarheadTypeClass::Is_Scatter_Prevented(void) const
+{
+	return(PreventScatter < 0 ? Rule->PhobosGeneral.IsScatterPrevented : PreventScatter != 0);
 }
 
 
@@ -374,7 +380,7 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		IsAirstrike = ini.Get_Bool(Name(), "Airstrike", IsAirstrike);
 		IsLocomotor = ini.Get_Bool(Name(), "IsLocomotor", IsLocomotor);
 		IsPenetratesBunker = ini.Get_Bool(Name(), "PenetratesBunker", IsPenetratesBunker);
-		Locomotor = ini.Get_ClassID(Name(), "Locomotor", Locomotor);
+		Locomotor = ini.Get_ClassID(Name(), "Locomotor", Locomotor_By_Name(ini, Name(), Locomotor));
 		IsPoison = ini.Get_Bool(Name(), "Poison", IsPoison);
 		ShakeXlo = ini.Get_Int(Name(), "ShakeXlo", ShakeXlo);
 		ShakeXhi = ini.Get_Int(Name(), "ShakeXhi", ShakeXhi);
@@ -422,7 +428,9 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		DeployedDamage = ini.Get_Float(Name(), "Damage.Deployed", DeployedDamage);
 		IsVeinhole = ini.Get_Bool(Name(), "Veinhole", IsVeinhole);
 		IsKillDriver = ini.Get_Bool(Name(), "KillDriver", IsKillDriver);
-		IsPreventScatter = ini.Get_Bool(Name(), "PreventScatter", IsPreventScatter);
+		if (ini.Is_Present(Name(), "PreventScatter")) {
+			PreventScatter = ini.Get_Bool(Name(), "PreventScatter", false) ? 1 : 0;
+		}
 		IsEffectsRequireDamage = ini.Get_Bool(Name(), "EffectsRequireDamage", IsEffectsRequireDamage);
 		IsRelativeDamage = ini.Get_Bool(Name(), "RelativeDamage", IsRelativeDamage);
 		RelativeDamageBuildings = std::clamp(ini.Get_Int(Name(), "RelativeDamage.Buildings", RelativeDamageBuildings), -100, 100);
@@ -613,7 +621,7 @@ void WarheadTypeClass::Compute_CRC(CRCEngine &crc) const
 	crc(KillDriverChance);
 	crc(IsKillDriverRemoveVeterancy);
 	crc(DamageAirThreshold);
-	crc(IsPreventScatter);
+	crc(Is_Scatter_Prevented());
 	KeyTable::Compute_CRC(Keys, crc);
 	Effects.Compute_CRC(crc);
 	KeyTable::Compute_CRC(Kills, crc);
@@ -1095,7 +1103,7 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(KillDriverChance);
 	stream.Serialize(IsKillDriverRemoveVeterancy);
 	stream.Serialize(DamageAirThreshold);
-	stream.Serialize(IsPreventScatter);
+	stream.Serialize(PreventScatter);
 	stream.Serialize(InfDeathAnim);
 	stream.Serialize(PreImpactAnim);
 	stream.Serialize(IsPreImpactAnimMoves);

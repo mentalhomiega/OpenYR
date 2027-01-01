@@ -137,6 +137,7 @@ class UIBriefingViewClass : public UIRmlViewClass
 				&& model.Bind("mission", &state.Mission)
 				&& model.Bind("rows", &state.Rows)
 				&& model.Bind("closecaption", &state.CloseCaption)
+				&& model.Bind("closetip", &state.CloseTip)
 				&& model.Bind("video", &state.Video));
 		}
 

@@ -1,0 +1,16 @@
+; ColorAddUse8BitRGB, IronCurtain.ExtraTintIntensity and ForceShield.ExtraTintIntensity (Phobos). A tank wears the
+; Iron Curtain, whose colour is 31,0,0.
+; Expected: windowred "five" has much more red than "eight", which reads the same colour as 31 of 255; "dark" is darker than "eight"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-tint-keys.txt -Country 0 -Width 800 -Height 600 -Seconds 60 -Uncapped -StopAfterSteps -Filter "AUTOTEST windowred|Exception"
+5 rules phobos-tint-keys.ini
+10 command CenterBase
+20 reveal
+31 own HTNK 64 42
+40 view 62 41
+51 ironcurtain HTNK 1000
+80 windowred five 408 312 52 44
+90 rules phobos-tint-keys-eight.ini
+110 windowred eight 408 312 52 44
+120 rules phobos-tint-keys-dark.ini
+140 windowred dark 408 312 52 44
+150 quit

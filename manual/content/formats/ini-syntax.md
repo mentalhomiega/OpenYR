@@ -67,6 +67,22 @@ The listed files are read in order, each over what the earlier ones wrote, and a
 
 This applies to every INI file the game reads after startup begins, such as the rules, art, AI and map files.
 
+With the launch option `-Include` the files are listed in a section named `[$Include]` instead, as in Phobos, and `[#include]` is an ordinary section. Each file is then read once, however many files name it.
+
+## Inheriting from other sections
+
+With the launch option `-Inheritance`, as in Phobos, an entry named `$Inherits` lists sections of the same file, with commas between them. An entry that the section lacks is looked for in them, from the first to the last, each with the sections it inherits from itself.
+
+```ini
+[BaseTank]
+Strength=300
+Speed=6
+
+[HeavyTank]
+$Inherits=BaseTank
+Strength=500 ; and Speed is 6
+```
+
 ## Malformed values
 
 What happens to a value the game cannot read depends on the kind of value its key expects.

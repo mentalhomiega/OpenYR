@@ -2294,9 +2294,10 @@ bool TActionClass::TAction_RESIZE_PLAYER_VIEW(HouseClass * , ObjectClass * , Tri
 /// <summary>
 /// Plays an animation at the trigger's waypoint.
 /// The animation is inert, so it is pure decoration -- whatever happens to be standing
-/// there takes no harm from it.
+/// there takes no harm from it. A third parameter (Phobos) makes it a real one of the trigger's
+/// house, which makes its sounds and does its damage.
 /// </summary>
-bool TActionClass::TAction_PLAY_ANIM(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
+bool TActionClass::TAction_PLAY_ANIM(HouseClass * house, ObjectClass * , TriggerClass * , Cell const & )
 {
 	if ((unsigned)Data.Anim >= (unsigned)AnimTypes.Count()) {
 		DebugString("TAction: play animation %d is not in the animation list\n", (int)Data.Anim);
@@ -2310,7 +2311,10 @@ bool TActionClass::TAction_PLAY_ANIM(HouseClass * , ObjectClass * , TriggerClass
 	}
 	AUTOTEST_LOG("  play animation %s\n", AnimTypes[Data.Anim]->Name());
 	AnimClass * anim = new AnimClass(AnimTypes[Data.Anim], coord);
-	anim->IsInert = true;
+	anim->IsInert = TriggerRect.X == 0;
+	if (!anim->IsInert && house != NULL) {
+		anim->OwnerHouse = (HousesType)house->HeapID;
+	}
 	return(true);
 }
 
@@ -3091,11 +3095,13 @@ bool TActionClass::TAction_DISABLE_ALLY_REVEAL(HouseClass * , ObjectClass * , Tr
 
 
 /// <summary>
-/// Requests an autosave after the frame has finished retiring dead objects.
+/// Requests an autosave after the frame has finished retiring dead objects. Save Game of Phobos names a text that goes into the
+/// description of the save, after the mission's name.
 /// </summary>
 bool TActionClass::TAction_CREATE_AUTOSAVE(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	SaveManager.Autosave.Arm();
+	bool const is_named = Text[0] != '\0' && strcmp(Text, "0") != 0;
+	SaveManager.Request_Trigger_Save(is_named ? Mission_UI_Text(Text).value_or(std::string(Text)) : std::string());
 	return(true);
 }
 
@@ -3300,6 +3306,8 @@ static bool Force_Create_Building(BuildingClass * building, Coord const & coord)
 /// Places the building the action names for the trigger's house at the action's waypoint, as
 /// Yuri's Revenge's action 125 does. The building goes straight up without a build-up. Soldiers
 /// and vehicles that stand on its foundation are moved aside; any other object there stops it.
+/// With Phobos, whose maps come with Ares rules, the building does build up unless the third parameter is above 0, and a fourth
+/// one above 0 has a computer house of a mission keep it repaired and build it again.
 /// </summary>
 /// <returns>bool; Was the building placed?</returns>
 bool TActionClass::TAction_CREATE_BUILDING(HouseClass * house, ObjectClass * , TriggerClass * , Cell const & )
@@ -3316,8 +3324,19 @@ bool TActionClass::TAction_CREATE_BUILDING(HouseClass * house, ObjectClass * , T
 	ScenarioInitScope const scope;
 	BuildingClass * building = new BuildingClass(BuildingTypes[type], house);
 	bool placed = building != nullptr && Force_Create_Building(building, Coord(Scen->Get_Waypoint_Cell(EffectLocation)));
-	if (!placed) delete building;
-	return(placed);
+	if (!placed) {
+		delete building;
+		return(false);
+	}
+	if (building->IsActive) {
+		if (Are_Ares_Rules() && TriggerRect.X <= 0) {
+			building->Start_Buildup();
+		}
+		if (Session.Type == GAME_NORMAL && !house->Is_Human_Player()) {
+			building->IsToRebuild = TriggerRect.Y > 0;
+		}
+	}
+	return(true);
 }
 
 

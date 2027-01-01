@@ -60,6 +60,159 @@ registered_commands:
     source: code/init.cpp
     class: MapSnapshotCommandClass
     guard: null
+- id: Display Damage Numbers
+  route_id: display-damage-numbers
+  kind: registered
+  title: Display Damage Dealt
+  description: Shows the damage and the repair that each unit and structure takes as a number over it,
+    in a game without other players.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: DamageNumbersCommandClass
+    guard: null
+- id: Dump ObjectInfo
+  route_id: dump-objectinfo
+  kind: registered
+  title: Dump Object Info
+  description: Shows what the object under the mouse or the selected one is doing and writes it to the
+    debug log, in a game without other players.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: ObjectInfoCommandClass
+    guard: null
+- id: Save Variables to File
+  route_id: save-variables-to-file
+  kind: registered
+  title: Save Variables to File
+  description: Writes the local and global variables of the map to locals.ini and globals.ini in the user
+    folder.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: SaveVariablesCommandClass
+    guard: null
+- id: FrameByFrame
+  route_id: framebyframe
+  kind: registered
+  title: Toggle Frame By Frame
+  description: Stops the game between frames, or lets it run again, in a game without other players.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: FrameByFrameCommandClass
+    guard: null
+- id: Step1Frames
+  route_id: step1frames
+  kind: registered
+  title: Step Forward 1 Frame
+  description: Lets that many frames run while the game stands still between frames.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: FrameStepCommandClass
+    guard: null
+- id: Step5Frames
+  route_id: step5frames
+  kind: registered
+  title: Step Forward 5 Frames
+  description: Lets that many frames run while the game stands still between frames.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: FrameStepCommandClass
+    guard: null
+- id: Step10Frames
+  route_id: step10frames
+  kind: registered
+  title: Step Forward 10 Frames
+  description: Lets that many frames run while the game stands still between frames.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: FrameStepCommandClass
+    guard: null
+- id: Step15Frames
+  route_id: step15frames
+  kind: registered
+  title: Step Forward 15 Frames
+  description: Lets that many frames run while the game stands still between frames.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: FrameStepCommandClass
+    guard: null
+- id: Step30Frames
+  route_id: step30frames
+  kind: registered
+  title: Step Forward 30 Frames
+  description: Lets that many frames run while the game stands still between frames.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: FrameStepCommandClass
+    guard: null
+- id: Step60Frames
+  route_id: step60frames
+  kind: registered
+  title: Step Forward 60 Frames
+  description: Lets that many frames run while the game stands still between frames.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: FrameStepCommandClass
+    guard: null
 - id: ReloadRules
   route_id: reloadrules
   kind: registered
@@ -3375,6 +3528,30 @@ launch_options:
   _provenance:
     source: code/init.cpp
     guard: null
+- id: launch:include
+  route_id: include
+  kind: launch
+  title: Phobos include sections
+  description: Reads the files listed in the [$Include] section of an INI file after it, as Phobos does,
+    in place of those in [#include].
+  audience: developer
+  availability: *id001
+  syntax: -Include
+  _provenance:
+    source: code/init.cpp
+    guard: null
+- id: launch:inheritance
+  route_id: inheritance
+  kind: launch
+  title: Phobos section inheritance
+  description: Lets a section of an INI file take the entries it lacks from the sections that its $Inherits
+    entry names, as Phobos does.
+  audience: developer
+  availability: *id001
+  syntax: -Inheritance
+  _provenance:
+    source: code/init.cpp
+    guard: null
 - id: launch:spawn
   route_id: spawn
   kind: launch
@@ -3537,6 +3714,29 @@ launch_options:
   audience: developer
   availability: *id001
   syntax: -DESYNCTEST=<frame>
+  _provenance:
+    source: code/init.cpp
+    guard: null
+- id: launch:exception-handler
+  route_id: exception-handler
+  kind: launch
+  title: Crash handler
+  description: With no, a crash is left to Windows and no crash folder is written. Without the option
+    the game writes one.
+  audience: developer
+  availability: *id001
+  syntax: -ExceptionHandler=<yes|no>
+  _provenance:
+    source: code/init.cpp
+    guard: null
+- id: launch:full-crash-dump
+  route_id: full-crash-dump
+  kind: launch
+  title: Full crash dump
+  description: Makes the minidump that a crash writes hold the whole address space of the game.
+  audience: developer
+  availability: *id001
+  syntax: -FullCrashDump
   _provenance:
     source: code/init.cpp
     guard: null

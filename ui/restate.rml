@@ -17,7 +17,7 @@
 	<div id="frame">
 		<div id="box"><div id="page"></div></div>
 		<button id="more" data-visible="more" data-event-click="queue('more')">[[TXT_MORE]]</button>
-		<button id="resume" data-visible="done" data-class-paired="video" data-event-click="queue('resume')">[[TXT_RESUME_MISSION]]</button>
+		<button id="resume" data-visible="done" data-class-paired="video" data-attr-title="resumetip" data-event-click="queue('resume')"><span data-if="resume == ''">[[TXT_RESUME_MISSION]]</span><span data-if="resume != ''">{{resume}}</span></button>
 		<button id="video" data-visible="done &amp;&amp; video" data-event-click="queue('video')">[[TXT_VIDEO]]</button>
 	</div>
 	<div id="skip" data-visible="typing" data-event-click="queue('skip')"></div>

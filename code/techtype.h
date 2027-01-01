@@ -32,6 +32,7 @@ class ShapeSet;
 #include "interceptor.h"
 #include "lasertrail.h"
 #include "passengerdeletion.h"
+#include "phobosinsignia.h"
 #include "objtype.h"
 #include "typelist.h"
 #include "warheadkeys.h"
@@ -522,11 +523,9 @@ class TechnoTypeClass : public ObjectTypeClass
 		// The credits paid for destroying this object as a rookie, veteran and elite (Ares Bounty.Value and its rank variants).
 		int BountyValue[3];
 
-		// The rank insignia per rank (rookie, veteran, elite): the shape file without extension, empty for
-		// the stock pips, its loaded shapes, and the frame, -1 for the stock frame (Ares and Phobos Insignia keys).
-		std::string InsigniaFile[3];
-		ShapeSet const * InsigniaShapes[3];
-		int InsigniaFrame[3];
+		// The rank insignia (Ares and Phobos Insignia keys), and those for its passengers and weapons (Phobos).
+		InsigniaSet Insignia;
+		InsigniaStates InsigniaByState;
 
 		// Whether players not allied with the owner see the insignia: 1, 0, or -1 to follow EnemyInsignia (Insignia.ShowEnemy).
 		signed char InsigniaShowEnemy;
@@ -1843,6 +1842,7 @@ class TechnoTypeClass : public ObjectTypeClass
 		void Read_Targeting_INI(CCINIClass const & ini);
 		void Read_Bounty_INI(CCINIClass const & ini);
 		void Read_Insignia_INI(CCINIClass const & ini);
+		void Read_Insignia_States_INI(CCINIClass const & ini);
 		void Read_Attach_Effect_INI(CCINIClass const & ini);
 		void Read_AutoDeath_INI(CCINIClass const & ini);
 		void Read_Interceptor_INI(CCINIClass const & ini);

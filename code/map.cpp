@@ -2728,7 +2728,11 @@ bool MapClass::Place_Random_Crate(void)
 	**	Give a good effort to scan for and place a crate down on the map.
 	*/
 	for (int index = 0; index < 1000; index++) {
-		Cell cell = Crate_Target_Cell(Map.Pick_Random_Location());
+		Cell const aim = Map.Pick_Random_Location();
+		if (Rule->PhobosGeneral.IsCrateOnlyOnLand && Map[aim].Land_Type() == LAND_WATER) {
+			continue;
+		}
+		Cell cell = Crate_Target_Cell(aim);
 
 		if (cell != CELL_NONE && Crates[crateindex].Create_Crate(cell)) {
 			return(true);

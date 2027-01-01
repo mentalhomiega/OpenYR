@@ -1,0 +1,24 @@
+; AdjacentWallDamage (Phobos): the damage a wall section deals to its neighbours when it falls apart, 200 unless set. 0 spares them.
+; Expected: the previewcell lines of 60 show damaged or missing neighbours of the wall at 61,40; those of 120 only whole ones (data below 16)
+; beside 61,44.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-adjacent-walls.txt -Country 0 -Width 800 -Height 600 -Seconds 60 -Uncapped -StopAfterSteps -Filter "AUTOTEST   previewcell|Exception"
+10 command CenterBase
+20 wall GAWALL 60 40
+21 wall GAWALL 61 40
+22 wall GAWALL 62 40
+30 rules phobos-adjacent-walls.ini
+40 blast SA:3000 61 40
+42 blast SA:3000 61 40
+60 previewcell 60 40
+61 previewcell 61 40
+62 previewcell 62 40
+70 wall GAWALL 60 44
+71 wall GAWALL 61 44
+72 wall GAWALL 62 44
+80 rules phobos-adjacent-walls-off.ini
+100 blast SA:3000 61 44
+102 blast SA:3000 61 44
+120 previewcell 60 44
+121 previewcell 61 44
+122 previewcell 62 44
+130 quit

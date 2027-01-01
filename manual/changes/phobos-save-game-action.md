@@ -9,4 +9,4 @@ targets:
 credit: [MentalHomiega]
 ---
 
-Trigger action 500, which Phobos calls Save Game, now saves the game as Create Autosave does. Before, a map's action 500 did nothing. The text label the action names is not put in the save's description.
+Trigger action 500, which Phobos calls Save Game, now saves the game as Create Autosave does. Before, a map's action 500 did nothing.

@@ -2581,7 +2581,9 @@ void BulletClass::Draw_Voxel(VoxelDataStruct const & voxeldata, Matrix3D const &
 
 	SurfaceRegion region = GpuDraw_Render_Prepared();
 	flags = ShapeFlags_Type(flags & ~SHAPE_REMAP);
-	Blit_Block(*LogicalSurface, *ColorSchemes[Class->Color]->Converter, *VoxelDrawSystem::Get_Surface(), region.Bounds, region.Point + drawpoint, cliprect, NULL, ColorSchemes[Class->Color]->Converter->Blitter_From_Flags(ShapeFlags_Type(flags)), 0, ZGRAD_90DEG, brightness);
+	// A type without a Color takes the scheme that AnimRemapDefaultColorScheme of Phobos names.
+	int const scheme = Class->Color != 0 ? (int)Class->Color : PhobosGeneralKeys::Scheme_Index(Rule->PhobosGeneral.AnimRemapScheme.c_str(), true, 0);
+	Blit_Block(*LogicalSurface, *ColorSchemes[scheme]->Converter, *VoxelDrawSystem::Get_Surface(), region.Bounds, region.Point + drawpoint, cliprect, NULL, ColorSchemes[scheme]->Converter->Blitter_From_Flags(ShapeFlags_Type(flags)), 0, ZGRAD_90DEG, brightness);
 	GpuDraw_Voxel_End();
 }
 

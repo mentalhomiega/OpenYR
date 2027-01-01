@@ -437,12 +437,22 @@ void OverlayClass::Read_INI(CCINIClass const & ini)
 				for (int x = 0; x < MAP_CELL_W; x++) {
 					Cell cell(x, y);
 
-					unsigned char value = 0xFF;
-					uncomp.Get(&value, sizeof(value));
-					if (value != 0xFF && Overlay_Index_From_Byte(value, OverlayTypes.Count()) < 0) {
+					OverlayType classid;
+					bool is_empty;
+					if (NewINIFormat >= 5) {
+						unsigned short value = 0xFFFF;
+						uncomp.Get(&value, sizeof(value));
+						classid = OverlayType(Overlay_Index_From_Word(value, OverlayTypes.Count()));
+						is_empty = value == 0xFFFF;
+					} else {
+						unsigned char value = 0xFF;
+						uncomp.Get(&value, sizeof(value));
+						classid = OverlayType(Overlay_Index_From_Byte(value, OverlayTypes.Count()));
+						is_empty = value == 0xFF;
+					}
+					if (classid == OVERLAY_NONE && !is_empty) {
 						rejected++;
 					}
-					OverlayType classid = OverlayType(Overlay_Index_From_Byte(value, OverlayTypes.Count()));
 
 					if (classid != OVERLAY_NONE && (OverlayTypes[classid]->Get_Image_Data() != NULL || OverlayTypes[classid]->CellAnim)) {
 

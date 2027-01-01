@@ -1,0 +1,18 @@
+; AIChronoSphereSW and AIChronoWarpSW of Phobos name the superweapons with which a computer player's team chronoshifts. The house has only
+; the two that the rules file adds, which are of no type the game looks for by itself.
+; Expected: the two Grizzlies of TPCHT stand near the player's base after line 0. Without the keys, or the weapons, they stay at 52,92.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/teams-phobos-chrono-supers.txt -Mods src-agent148/tests/autotest/teams-phobos-chrono-supers -AICountries 1 -Uncapped -StopAfterSteps -Seconds 150 -Filter "AUTOTEST   (variables|where MTNK)|TEAMTRACE|grantai|chronoshifts|Team |Super|Exception"
+30 command CenterBase
+40 select AMCV
+45 command DeployObject
+50 teamtrace 1
+300 spawn MTNK 52 92
+301 spawn MTNK 53 92
+305 grantai TestSphereSpecial
+306 grantai TestWarpSpecial
+310 teamini teams-phobos-chrono-ammo.ini
+320 team TPCHT
+330 where MTNK
+610 variables
+620 where MTNK
+630 quit

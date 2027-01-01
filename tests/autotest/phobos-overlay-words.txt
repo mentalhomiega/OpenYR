@@ -1,0 +1,11 @@
+; NewINIFormat=5 (Phobos): the overlay layer of the map has two bytes for each cell, so that it can name overlay types past 255. The mod adds 40
+; types to the list, and the map places the types 250 to 279 from the cell 30,44 on.
+; Expected: the cells 34,44 to 37,44 (types 254 to 257) and 50,44 (type 270) hold test types whose numbers follow one another.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-overlay-words.txt -Mods src-agent148/tests/autotest/phobos-map-keys -Campaign -Map LEVEL5.MAP -Width 800 -Height 600 -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST   (previewcell|radarcell)|previewcell|OverlayPack|Exception"
+ui briefing
+20 previewcell 34 44
+21 previewcell 35 44
+22 previewcell 36 44
+23 previewcell 37 44
+24 previewcell 50 44
+40 quit

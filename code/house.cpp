@@ -1072,7 +1072,7 @@ bool HouseClass::Has_Keep_Alive(bool explicit_only, bool buildings_only) const
 			continue;
 		}
 		signed char const keep = techno->TClass->KeepAlive;
-		if (keep > 0 || (!explicit_only && keep < 0 && is_building && !techno->TClass->IsInsignificant && !techno->TClass->IsDontScore)) {
+		if (keep > 0 || (!explicit_only && keep < 0 && Rule->PhobosGeneral.Is_Kept_Alive_By(*techno->TClass))) {
 			return(true);
 		}
 	}
@@ -2053,7 +2053,7 @@ void HouseClass::Check_Multiplayer_Defeat(void)
 	if (Session.Type != GAME_NORMAL && !IsDefeated && Frame > 0 && !Class->IsMultiplayPassive) {
 		bool defeated = false;
 		if (Session.Options.ShortGame) {
-			if (Rule->IsKeepAliveSet) {
+			if (Rule->IsKeepAliveSet || Rule->PhobosGeneral.IsKeepAliveSet) {
 				defeated = !Has_Keep_Alive_Object(false);
 			} else if (!CurBuildings && Count_Owned(UQuantity, Rule->BaseUnit) == 0) {
 				defeated = true;
@@ -5371,8 +5371,18 @@ int HouseClass::Expert_AI(void)
 	**	broke mode.
 	*/
 	if (State == STATE_ENDGAME) {
-		Fire_Sale();
-		All_To_Hunt();
+		PhobosGeneralKeys const & keys = Rule->PhobosGeneral;
+		if (keys.IsAIFireSale) {
+			if (keys.AIFireSaleDelay > 0 && FireSaleFrame < 0) {
+				FireSaleFrame = Frame + keys.AIFireSaleDelay;
+			}
+			if (keys.AIFireSaleDelay <= 0 || Frame >= FireSaleFrame) {
+				Fire_Sale();
+			}
+		}
+		if (keys.IsAIAllToHunt) {
+			All_To_Hunt();
+		}
 	} else {
 		if (State == STATE_BUILDUP) {
 			if (Available_Money() < 25) {
@@ -7697,7 +7707,9 @@ void HouseClass::Start_Computer_Base(BuildingClass const & yard)
 	IsStarted = true;
 	IsAITriggersOn = true;
 	IsBaseBuilding = true;
-	Gather_At_Base();
+	if (Rule->PhobosGeneral.IsGatheringOnDeploy) {
+		Gather_At_Base();
+	}
 }
 
 
@@ -9027,6 +9039,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	}
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		stream.Serialize(SuperWeaponTimer);
+		stream.Serialize(FireSaleFrame);
 	}
 }
 
@@ -9221,7 +9234,42 @@ void HouseClass::Force_Enemy(int enemy)
 /// </summary>
 int HouseClass::Frames_Between_Teams(void) const
 {
-	return(TeamDelay >= 0 ? TeamDelay : Rule->TeamDelays[Difficulty]);
+	if (TeamDelay >= 0) {
+		return(TeamDelay);
+	}
+	int const dynamic = Dynamic_Team_Delay();
+	return(dynamic > 0 ? dynamic : Rule->TeamDelays[Difficulty]);
+}
+
+
+/// <summary>
+/// The frames between two teams that TeamDelays.Count (Phobos) gives for the players of this match, or 0 when TeamDelays holds.
+/// A map whose header has fewer than two start positions, and a campaign mission, keep TeamDelays.
+/// </summary>
+int HouseClass::Dynamic_Team_Delay(void) const
+{
+	using Keys = PhobosGeneralKeys;
+	Keys const & keys = Rule->PhobosGeneral;
+	if (keys.TeamDelaysCounted == Keys::TEAM_DELAY_NONE || Session.Type == GAME_NORMAL || Scen->Phobos.StartingPoints < 2) {
+		return(0);
+	}
+
+	int players = Scen->Phobos.StartingPoints;
+	if (keys.TeamDelaysCounted != Keys::TEAM_DELAY_STARTING_POINT) {
+		Keys::TeamDelayKind const kind = keys.TeamDelaysCounted;
+		bool const is_alive = kind == Keys::TEAM_DELAY_ALIVE_COUNT || kind == Keys::TEAM_DELAY_ALIVE_ALLIES || kind == Keys::TEAM_DELAY_ALIVE_ENEMIES;
+		bool const is_ally = kind == Keys::TEAM_DELAY_ALLIES || kind == Keys::TEAM_DELAY_ALIVE_ALLIES;
+		bool const is_enemy = kind == Keys::TEAM_DELAY_ENEMIES || kind == Keys::TEAM_DELAY_ALIVE_ENEMIES;
+		players = 0;
+		for (int index = 0; index < Houses.Count(); index++) {
+			HouseClass const * house = Houses[index];
+			if ((!is_alive || !house->IsDefeated) && !house->IsObserver && !house->Class->IsMultiplayPassive
+				&& (!is_ally || (house != this && Is_Ally(house))) && (!is_enemy || !Is_Ally(house))) {
+				players++;
+			}
+		}
+	}
+	return(keys.Team_Delay(players, Difficulty));
 }
 
 
@@ -9242,7 +9290,7 @@ bool HouseClass::Is_Repairing_Base_Nodes(void) const
 void HouseClass::Set_Frames_Between_Teams(int frames)
 {
 	TeamDelay = std::max(frames, -1);
-	int const delay = Frames_Between_Teams();
+	int const delay = TeamDelay >= 0 ? TeamDelay : Rule->TeamDelays[Difficulty];
 	if (TeamTime > delay) {
 		TeamTime = delay;
 	}

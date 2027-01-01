@@ -77,6 +77,10 @@ The menus read the actions each time the player enters them, from the file read 
 
 `[UISettings]` also changes the campaign list. [`ShowDebugCampaigns`](/keys/showdebugcampaigns/) adds the campaigns marked `DebugOnly=yes` to it. When a campaign in `BATTLEMD.INI` has a [`Summary`](/keys/summary/#scope-campaign), the list shows its text under the difficulty unless [`ShowSummary=no`](/keys/showsummary/) turns that off. [`CampaignListSize`](/keys/campaignlistsize/) sets how many campaigns the list shows without scrolling.
 
+## Briefing page
+
+The page that a mission with [`ShowBriefing=yes`](/formats/missionmd-ini/) opens with takes two labels from `[UISettings]`, as with Phobos: `ShowBriefingResumeButtonLabel` for its button, `GUI:Resume` when omitted, and `ShowBriefingResumeButtonStatusLabel` for the button's tip, `STT:BriefingButtonReturn` when omitted.
+
 ## Dialog colors
 
 `[UISettings]` also sets the colors of the controls in the classic dialogs, as Ares does. A key the file leaves out keeps the color of the dialog's color scheme. Each value is written like the other colors, as red, green and blue from 0 to 255.

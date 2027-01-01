@@ -1,0 +1,15 @@
+; AircraftLevelLightMultiplier and JumpjetLevelLightMultiplier (Phobos): how much of the light that a map gives each level of height an aircraft
+; and a jumpjet take. The map gives 32 for a level.
+; Expected: the levellight lines have a light above that of the cell, for the aircraft by three times 32 for each 104 leptons of its height, and
+; for the jumpjet by 32.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-level-light.txt -Mods src-agent148/tests/autotest/phobos-map-keys -Campaign -Map LEVEL5.MAP -Width 800 -Height 600 -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST   levellight|Exception"
+ui briefing
+5 rules phobos-level-light.ini
+10 command CenterBase
+40 grantunit ORCA 30 40
+41 own JUMPJET 32 40
+50 move JUMPJET 36 40
+51 move ORCA 36 46
+110 levellight JUMPJET
+111 levellight ORCA
+120 quit

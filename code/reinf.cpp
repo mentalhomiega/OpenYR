@@ -45,6 +45,7 @@
 #include "_map.h"
 #include "aircraft.h"
 #include "airctype.h"
+#include "armortypes.h"
 #include "building.h"
 #include "cell.h"
 #include "classids.h"
@@ -294,7 +295,15 @@ static FootClass * _Create_Group(TeamTypeClass const * teamtype)
 	**	objects to be passengers on the transport.
 	*/
 	if (transport != NULL && object != NULL) {
+		FootClass * last = object;
+		while (last->Next != NULL && last->Next->Is_Foot()) {
+			last = static_cast<FootClass *>(static_cast<ObjectClass *>(last->Next));
+		}
 		transport->Cargo.Attach_Group(object);
+		// With Phobos, whose maps come with Ares rules, the vehicle takes its weapon from the gunner it arrives with.
+		if (Are_Ares_Rules() && transport->TClass->IsGunner) {
+			transport->Receive_Gunner(last);
+		}
 
 		/*
 		**	HACK ALERT! If the this team has an unload mission, then flag the transport
@@ -501,7 +510,7 @@ bool Do_Reinforcements(TeamTypeClass * teamtype, WAYPOINT wp)
 	// (Do_Reinforcements, 0x65D8E0). The plane enters from the house's map edge, or starts at the
 	// team's TransportWaypoint when UseTransportOrigin is set.
 	if (teamtype->IsDroppod) {
-		AircraftTypeClass const * plane = Paradrop_Plane_Type(teamtype->House);
+		AircraftTypeClass const * plane = teamtype->ParaDropAircraft != NULL ? teamtype->ParaDropAircraft : Paradrop_Plane_Type(teamtype->House);
 		Cell const start = (teamtype->UseTransportOrigin && teamtype->TransportWaypoint != -1) ? Scen->Get_Waypoint_Cell(teamtype->TransportWaypoint) : CELL_NONE;
 		if (plane != NULL && teamtype->House->Send_Plane(plane, MISSION_PARADROP_APPROACH, origin, NULL, 0, NULL, object, start) != NULL && teamtype->House->Is_Ally(PlayerPtr)) {
 			Push_Radar_Event_Cell(origin);

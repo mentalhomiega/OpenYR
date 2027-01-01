@@ -54,9 +54,9 @@ namespace MapNumbers
 		{609, 609, RUNS, "Set Radar Mode"},
 		{610, 610, RUNS, "Set House's TeamDelays Value"},
 		{611, 611, RUNS, "Set Next Scenario"},
-		{800, 800, MISSING, "Create Banner with Local Variable"},
-		{801, 801, MISSING, "Create Banner with Global Variable"},
-		{802, 802, MISSING, "Delete Banner"},
+		{800, 800, RUNS, "Create Banner with Local Variable"},
+		{801, 801, RUNS, "Create Banner with Global Variable"},
+		{802, 802, RUNS, "Delete Banner"},
 	};
 
 	inline constexpr RangeType PhobosEvents[] = {

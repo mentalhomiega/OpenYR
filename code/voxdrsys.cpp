@@ -163,14 +163,15 @@ void VoxelDrawSystem::Precalculate_Light(VoxelLibrary * voxlib, int layer, int i
 /// <param name="light_transform">The transform the light direction is expressed in.</param>
 /// <param name="view_transform">The transform the viewer direction is expressed in.</param>
 /// <param name="specular_strength">How hot the specular highlight should burn.</param>
+/// <param name="viewer">The direction of the viewer. With a length of zero the highlight follows the light alone.</param>
 /// <remarks>Call this routine before preparing the objects; every object drawn in the frame
 /// shades through the one table it builds.</remarks>
-void VoxelDrawSystem::Precalculate_Light(VoxelLibrary * voxlib, int layer, int info, Matrix3D const & light_transform, Matrix3D const & view_transform, Vector3 const & light, float specular_strength, float shade_scale)
+void VoxelDrawSystem::Precalculate_Light(VoxelLibrary * voxlib, int layer, int info, Matrix3D const & light_transform, Matrix3D const & view_transform, Vector3 const & light, float specular_strength, float shade_scale, Vector3 const & viewer)
 {
 	Matrix3D light_transform_inv = Matrix3D::Orthogonal_Inverse(light_transform);
 	Matrix3D view_transform_inv = Matrix3D::Orthogonal_Inverse(view_transform);
 	Vector3 light_tr = light_transform_inv.Rotate_Vector(light);
-	Vector3 viewer_tr = view_transform_inv.Rotate_Vector(Vector3(0, 0, 1));
+	Vector3 viewer_tr = view_transform_inv.Rotate_Vector(viewer);
 	int normal_type = voxlib->Get_Layer_Info(layer, info).NormalType;
 	Precalculate_Normal_Lookup(light_tr, viewer_tr, specular_strength, normal_type, shade_scale);
 }

@@ -16,12 +16,13 @@
 #include <utility>
 
 
-bool UI_Briefing_Dialog(std::string const & mission, std::string const & text, bool video, bool starting)
+bool UI_Briefing_Dialog(std::string const & mission, std::string const & text, bool video, bool starting, UIBriefingButton const & button)
 {
 	UIBriefingState state;
 	state.Mission = mission;
 	state.Rows = UI_Briefing_Rows(text);
-	state.CloseCaption = starting ? "Start" : "Back";
+	state.CloseCaption = !button.Caption.empty() ? button.Caption : starting ? "Start" : "Back";
+	state.CloseTip = button.Tip;
 	state.Video = video;
 
 	UIBriefingPresenterClass presenter(std::move(state));

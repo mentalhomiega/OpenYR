@@ -219,6 +219,10 @@ static thread_local std::vector<std::string> IncludeStack;
 static int const MAX_INCLUDE_DEPTH = 8;
 
 
+// The files merged through [$Include] into the database being loaded on this thread.
+static thread_local std::vector<std::string> IncludedFiles;
+
+
 void INIClass::Set_Include_Reader(IncludeReader reader)
 {
 	Reader = std::move(reader);
@@ -228,6 +232,32 @@ void INIClass::Set_Include_Reader(IncludeReader reader)
 static bool IncludeReader_Set(void)
 {
 	return((bool)Reader);
+}
+
+
+static bool AreDollarIncludesOn = false;
+static bool IsInheritanceOn = false;
+static char const INHERITS_ENTRY[] = "$Inherits";
+
+
+void INIClass::Set_Dollar_Includes(bool on)
+{
+	AreDollarIncludesOn = on;
+}
+
+
+void INIClass::Set_Inheritance(bool on)
+{
+	IsInheritanceOn = on;
+}
+
+
+/// <summary>
+/// The name of the section that lists files to merge: [#include] of Ares, or [$Include] of Phobos with the -Include option.
+/// </summary>
+static char const * Include_Section(void)
+{
+	return(AreDollarIncludesOn ? "$Include" : "#include");
 }
 
 
@@ -266,6 +296,14 @@ void INIClass::Load_Includes(std::vector<std::string> const & names, char const 
 	for (std::string const & name : names) {
 		std::string const key = Include_Key(name.c_str());
 
+		// An [$Include] file is merged once, whichever files name it.
+		if (AreDollarIncludesOn) {
+			if (std::find(IncludedFiles.begin(), IncludedFiles.end(), key) != IncludedFiles.end()) {
+				continue;
+			}
+			IncludedFiles.push_back(key);
+		}
+
 		if (std::find(IncludeStack.begin(), IncludeStack.end(), key) != IncludeStack.end() || IncludeStack.size() >= (std::size_t)MAX_INCLUDE_DEPTH) {
 			DebugString("INI: %s includes %s again; skipped.\n", source != NULL ? source : "", name.c_str());
 			continue;
@@ -291,6 +329,7 @@ void INIClass::Load_Includes(std::vector<std::string> const & names, char const 
 
 	if (outermost) {
 		IncludeStack.clear();
+		IncludedFiles.clear();
 	}
 }
 
@@ -369,7 +408,7 @@ int INIClass::Load(Straw & ffile, bool keepcomments, char const * source)
 			currentname = name;
 
 			// The names in an [#include] section are read once this file is, not stored.
-			inincludes = IncludeReader_Set() && stricmp(name, "#include") == 0;
+			inincludes = IncludeReader_Set() && stricmp(name, Include_Section()) == 0;
 			if (inincludes) {
 				current = NULL;
 				pending.clear();
@@ -715,13 +754,14 @@ int INIClass::Entry_Count(char const * section) const
 std::vector<std::string_view> INIClass::Entry_Names_With_Prefix(char const * section, std::string_view prefix) const
 {
 	std::vector<std::string_view> names;
-	INISection const * secptr = Find_Section(section);
-	if (secptr == NULL) {
-		return(names);
-	}
-	for (std::unique_ptr<INIEntry> const & entry : secptr->EntryList) {
-		if (entry->Entry.starts_with(prefix)) {
-			names.push_back(std::string_view(entry->Entry).substr(prefix.size()));
+	for (INISection const * secptr : Section_And_Parents(Find_Section(section))) {
+		for (std::unique_ptr<INIEntry> const & entry : secptr->EntryList) {
+			if (entry->Entry.starts_with(prefix)) {
+				std::string_view const name = std::string_view(entry->Entry).substr(prefix.size());
+				if (!IsInheritanceOn || std::find(names.begin(), names.end(), name) == names.end()) {
+					names.push_back(name);
+				}
+			}
 		}
 	}
 	return(names);
@@ -749,10 +789,47 @@ std::vector<std::string_view> INIClass::Entry_Names_With_Prefix(char const * sec
 INIClass::INIEntry * INIClass::Find_Entry(char const * section, char const * entry) const
 {
 	INISection * secptr = Find_Section(section);
-	if (secptr != NULL) {
-		return(secptr->Find_Entry(entry));
+	if (secptr == NULL) {
+		return(NULL);
+	}
+	INIEntry * entptr = secptr->Find_Entry(entry);
+	if (entptr != NULL || !IsInheritanceOn || entry == NULL || strcmp(entry, INHERITS_ENTRY) == 0 || secptr->Find_Entry(INHERITS_ENTRY) == NULL) {
+		return(entptr);
+	}
+	for (INISection const * parent : Section_And_Parents(secptr)) {
+		entptr = parent->Find_Entry(entry);
+		if (entptr != NULL) {
+			return(entptr);
+		}
 	}
 	return(NULL);
+}
+
+
+/// <summary>
+/// The section and, with -Inheritance, the sections that its $Inherits names, in the order in which they are searched: each
+/// parent with its own parents before the next one. A section that is named twice, or that leads back to itself, comes once.
+/// </summary>
+std::vector<INIClass::INISection const *> INIClass::Section_And_Parents(INISection const * section) const
+{
+	std::vector<INISection const *> order;
+	std::vector<INISection const *> waiting = {section};
+	while (!waiting.empty()) {
+		INISection const * const next = waiting.back();
+		waiting.pop_back();
+		if (next == NULL || std::find(order.begin(), order.end(), next) != order.end()) {
+			continue;
+		}
+		order.push_back(next);
+		INIEntry const * const inherits = IsInheritanceOn ? next->Find_Entry(INHERITS_ENTRY) : NULL;
+		if (inherits != NULL) {
+			std::vector<std::string> const names = Split_List(inherits->Value, ',', " \t", false);
+			for (auto name = names.rbegin(); name != names.rend(); ++name) {
+				waiting.push_back(Find_Section(name->c_str()));
+			}
+		}
+	}
+	return(order);
 }
 
 
