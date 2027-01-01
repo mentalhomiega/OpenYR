@@ -8622,6 +8622,8 @@ static void Killhouse_Step(StepType const & step)
 		if (techno->House != victim || techno->IsInLimbo || techno->Strength <= 0) continue;
 		if (kinds == 1 && !building) continue;
 		if (kinds == 2 && building) continue;
+		// A soldier killed by force while a temporal weapon holds him stays frozen at no strength and counts for his house, so he is left to that weapon.
+		if (techno->What_Am_I() == RTTI_INFANTRY && techno->IsBeingWarpedOut) continue;
 		// Kind 3 is a player's sweep: the units, infantry and aircraft on cells the player can see now.
 		if (kinds == 3 && (building || !Map[techno->Get_Cell()].IsVisible[PlayerPtr])) continue;
 		if (step.Words.size() > 4 && std::find(step.Words.begin() + 4, step.Words.end(), techno->TClass->Name()) != step.Words.end()) continue;
