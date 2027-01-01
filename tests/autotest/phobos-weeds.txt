@@ -1,0 +1,15 @@
+; UseWeeds (Phobos): the weapon is charged by the weeds that the house has stored. It needs 10 of them; the time does nothing.
+; Expected: LightningStormSpecial of the player is not ready at 100, ready at 200 after 12 weeds came in, of which 2 are left.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-weeds.txt -AIPlayers 1 -Seconds 60 -Uncapped -StopAfterSteps -Filter "AUTOTEST   super house Americans|AUTOTEST weeds|Exception"
+5 rules phobos-weeds.ini
+20 command CenterBase
+25 own GAPOWR 50 40
+26 own GAPOWR 50 44
+27 own GAPOWR 50 48
+30 own GAWEAT 62 40
+60 supers
+100 weeds 9
+120 supers
+150 weeds 3
+200 supers
+210 quit

@@ -51,6 +51,13 @@ struct PhobosSuperKeys
 	};
 
 	void Read(CCINIClass const & ini, char const * section);
+
+	// UseWeeds: the charge comes from the weeds that the house has stored, and not from time. Below 0 the amount is WeedCapacity.
+	bool IsWeedUsed = false;
+	int WeedAmount = -1;
+	bool IsWeedTimer = false;
+	double WeedReadyShare = 0.9;
+	int Weeds_Needed(void) const;
 	void Serialize(SaveStreamClass & stream);
 	void Compute_CRC(CRCEngine & crc) const;
 

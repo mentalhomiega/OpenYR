@@ -156,6 +156,11 @@ void PhobosSuperKeys::Read(CCINIClass const & ini, char const * section)
 	SuperKeyParse::Techno_List(ini.Get_String(section, "SW.NegTechnos"), NegTechnos);
 	TechLevel = ini.Get_Int(section, "SW.TechLevel", TechLevel);
 
+	IsWeedUsed = ini.Get_Bool(section, "UseWeeds", IsWeedUsed);
+	WeedAmount = ini.Get_Int(section, "UseWeeds.Amount", WeedAmount);
+	IsWeedTimer = ini.Get_Bool(section, "UseWeeds.StorageTimer", IsWeedTimer);
+	WeedReadyShare = ini.Get_Float(section, "UseWeeds.ReadinessAnimationPercentage", WeedReadyShare);
+
 	if (ini.Is_Present(section, "TabIndex")) {
 		TabIndex = ini.Get_Int(section, "TabIndex", 1);
 		if (TabIndex < 0 || TabIndex > 3) {
@@ -464,11 +469,21 @@ void PhobosSuperKeys::RandomPick::Serialize(SaveStreamClass & stream)
 }
 
 
+int PhobosSuperKeys::Weeds_Needed(void) const
+{
+	return(WeedAmount >= 0 ? WeedAmount : Rule->WeedCapacity);
+}
+
+
 void PhobosSuperKeys::Serialize(SaveStreamClass & stream)
 {
 	stream.Serialize(AuxTechnos);
 	stream.Serialize(NegTechnos);
 	stream.Serialize(TechLevel);
+	stream.Serialize(IsWeedUsed);
+	stream.Serialize(WeedAmount);
+	stream.Serialize(IsWeedTimer);
+	stream.Serialize(WeedReadyShare);
 	stream.Serialize(TabIndex);
 	stream.Serialize(LimboTypes);
 	stream.Serialize(LimboIDs);
@@ -508,6 +523,8 @@ void PhobosSuperKeys::Compute_CRC(CRCEngine & crc) const
 	crc(AuxTechnos.Count());
 	crc(NegTechnos.Count());
 	crc(TechLevel);
+	crc(IsWeedUsed);
+	crc(WeedAmount);
 	crc(LimboTypes.Count());
 	crc((int)LimboKillIDs.size());
 	crc(DetonateWarhead != NULL ? DetonateWarhead->Fetch_Heap_ID() : -1);

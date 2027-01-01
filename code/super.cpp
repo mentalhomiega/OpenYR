@@ -359,7 +359,7 @@ void SuperClass::Reset_Recharge_Time(void)
 /// <param name="percent">How charged the weapon is, from 0 to 100.</param>
 void SuperClass::Set_Charge(int percent)
 {
-	if (!IsPresent || percent < 0 || percent > 100) {
+	if (!IsPresent || percent < 0 || percent > 100 || Class->PhobosKeys.IsWeedUsed) {
 		return;
 	}
 
@@ -640,6 +640,9 @@ bool SuperClass::AI(bool player)
 				return(true);
 			}
 		} else {
+			if (Class->PhobosKeys.IsWeedUsed && !IsReady) {
+				Charge_From_Weeds();
+			}
 			Pay_Money_Drain(player);
 			if (Control == 0) {
 				if (Class->UseChargeDrain) {
@@ -673,6 +676,25 @@ bool SuperClass::AI(bool player)
 }
 
 
+/// <summary>
+/// Sets the charge of a weapon with UseWeeds (Phobos) by the weeds that its house has stored. Enough of them are spent, and it is ready.
+/// The time left only tells its structure when to show that it is about to be ready, which it does within a minute.
+/// </summary>
+void SuperClass::Charge_From_Weeds(void)
+{
+	int const needed = Class->PhobosKeys.Weeds_Needed();
+	int const held = House->Weed.Get_Total_Amount();
+	if (held >= needed) {
+		for (int slot = House->Weed.First_Used_Slot(), left = needed; slot != -1 && left > 0; slot = House->Weed.First_Used_Slot()) {
+			left -= House->Weed.Decrease_Amount(std::min(left, House->Weed.Get_Amount(slot)), slot);
+		}
+		Control = 0;
+	} else {
+		Control = held >= Class->PhobosKeys.WeedReadyShare * needed ? TICKS_PER_SECOND : TICKS_PER_SECOND * 61;
+	}
+}
+
+
 /***********************************************************************************************
  * SuperClass::Anim_Stage -- Fetches the animation stage for this super weapon.                *
  *                                                                                             *
@@ -694,6 +716,13 @@ int SuperClass::Anim_Stage(void) const
 {
 	if (IsPresent) {
 		int stage;
+		if (Class->PhobosKeys.IsWeedUsed) {
+			if (IsReady) {
+				return(ANIMATION_STAGES);
+			}
+			int const held = Class->PhobosKeys.IsWeedTimer ? House->Weed.Get_Total_Amount() : 0;
+			return(std::min<int>(held * ANIMATION_STAGES / std::max(Class->PhobosKeys.Weeds_Needed(), 1), ANIMATION_STAGES));
+		}
 		if (Class->UseChargeDrain) {
 			if (ChargeDrainState == FIRESTORM_ON) {
 				stage = static_cast<int>(ANIMATION_STAGES) * (1-double(Get_Recharge_Time()*Drain_Ratio()-Control.Value()) / (Get_Recharge_Time()*Drain_Ratio()));
