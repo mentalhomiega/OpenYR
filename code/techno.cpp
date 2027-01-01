@@ -6002,16 +6002,20 @@ int TechnoClass::Rearm_Delay(int which) const
 			delay = VeteranRules::Multiplied(delay, Rule->VeteranROF);
 		}
 
-		if (Is_Bunkered() && Rule->BunkerROFMultiplier != 0) {
-			delay = (int)(delay / Rule->BunkerROFMultiplier);
+		if (Is_Bunkered()) {
+			double const multiplier = Bunker_Multiplier(*this, &PhobosBuildingKeys::BunkerROFMultiplier, Rule->BunkerROFMultiplier);
+			if (multiplier != 0) {
+				delay = (int)(delay / multiplier);
+			}
 		}
 
 		// A garrison fires faster the more occupants it has, as TechnoClass::GetROF (0x6FCFA0) works it out.
 		BuildingClass const * garrison = RTTI == RTTI_BUILDING ? static_cast<BuildingClass const *>(this) : NULL;
 		if (garrison != NULL && garrison->Can_Occupy_Fire()) {
 			delay /= garrison->Occupants.Count();
-			if (Rule->OccupyROFMultiplier > 0) {
-				delay = (int)(delay / Rule->OccupyROFMultiplier);
+			double const multiplier = garrison->Class->PhobosKeys.OccupyROFMultiplier.value_or(Rule->OccupyROFMultiplier);
+			if (multiplier > 0) {
+				delay = (int)(delay / multiplier);
 			}
 		}
 		return(delay);
@@ -6231,11 +6235,11 @@ int TechnoClass::Fire_Damage(WeaponTypeClass const * weapon) const
 			firepower = VeteranRules::Multiplied(firepower, Rule->VeteranCombat);
 		}
 		if (Is_Bunkered()) {
-			firepower = (int)(firepower * Rule->BunkerDamageMultiplier);
+			firepower = (int)(firepower * Bunker_Multiplier(*this, &PhobosBuildingKeys::BunkerDamageMultiplier, Rule->BunkerDamageMultiplier));
 		}
 	}
 	if (Is_Firing_Garrison()) {
-		firepower = (int)(firepower * Rule->OccupyDamageMultiplier);
+		firepower = (int)(firepower * static_cast<BuildingClass const *>(this)->Class->PhobosKeys.OccupyDamageMultiplier.value_or(Rule->OccupyDamageMultiplier));
 	}
 	if (IsInOpenToppedTransport) {
 		// The transport's OpenTopped.DamageMultiplier and the passenger's OpenTransport.DamageMultiplier both apply (Phobos).

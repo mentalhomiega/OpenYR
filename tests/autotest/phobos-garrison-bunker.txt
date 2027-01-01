@@ -1,0 +1,30 @@
+; OccupyDamageMultiplier, OccupyROFMultiplier, BunkerDamageMultiplier, BunkerROFMultMultiplier, BunkerStateUpdateDelay, BunkerWallsUpSound,
+; BunkerWallsDownSound and BunkerableAnyway (Phobos), with the rules in tests/autotest/phobos-garrison-bunker/.
+; Expected:
+;   the garrison of NABNKR hits NAPOWR for raw 90, three times its usual shot.
+;   TNKD, which stock rules keep out of a tank bunker, enters NATBNK, whose walls move every 4 frames with the sound MIGMissionAborted.
+;   The tank in the bunker hits NAREFN for raw 300, twice its usual shot, and leaves it with the sound TextBleep.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-garrison-bunker.txt -Mods src-agent150/tests/autotest/phobos-garrison-bunker -Seconds 120 -Uncapped -Filter "damage|bunker|Sound: |Exception"
+20 reveal
+30 own NABNKR 60 50
+31 own E1 60 54
+32 own NATBNK 70 58
+33 own TNKD 70 62
+34 own GAPOWR 56 34
+40 occupy E1 60 50
+50 sounds 1
+60 enemy NAPOWR 64 50
+70 damagetrace NAPOWR
+80 strike NABNKR 64 50
+90 bunkers
+180 select TNKD
+181 clickon TNKD 70 58
+200 stop NABNKR
+260 bunkers
+300 enemy NAREFN 74 58
+301 damagetrace NAREFN
+305 strike TNKD 74 58
+450 select TNKD
+451 command DeployObject
+520 bunkers
+530 quit

@@ -28,6 +28,7 @@ class CRCEngine;
 class FootClass;
 class HouseClass;
 class SaveStreamClass;
+class TechnoClass;
 class TechnoTypeClass;
 class WeaponTypeClass;
 
@@ -78,6 +79,16 @@ struct PhobosBuildingKeys
 	// Is there any type with these keys? They spare the searches for such structures in a game without one.
 	static bool EnhancersExist;
 	static bool ExcludedFactoriesExist;
+
+	// The structure's own garrison and bunker multipliers of [CombatDamage], its bunker sounds of [AudioVisual], and the
+	// frames between the steps in which a bunker takes a vehicle in.
+	std::optional<double> OccupyDamageMultiplier;
+	std::optional<double> OccupyROFMultiplier;
+	std::optional<double> BunkerDamageMultiplier;
+	std::optional<double> BunkerROFMultiplier;
+	VocType BunkerWallsUpSound = VOC_NONE;
+	VocType BunkerWallsDownSound = VOC_NONE;
+	std::optional<int> BunkerStateUpdateDelay;
 };
 
 
@@ -92,6 +103,9 @@ PlantPowerType Enhanced_Power(BuildingTypeClass const & type, int output, Buildi
 
 // The house's working factories that count for no MultipleFactory bonus.
 int Factories_Without_Bonus(HouseClass const & house, RTTIType product, bool naval);
+
+// The multiplier of the bunker that holds the object, which its type sets or else the rules.
+double Bunker_Multiplier(TechnoClass const & bunkered, std::optional<double> PhobosBuildingKeys::* key, double fallback);
 
 // Does the grinder take the object, by its Grinding.* keys? An ally's object is refused only by Grinding.AllowAllies=no.
 bool Grinder_Takes(BuildingClass const & grinder, FootClass const & object);

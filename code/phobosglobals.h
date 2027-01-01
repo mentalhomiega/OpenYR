@@ -27,4 +27,7 @@ struct PhobosGlobalKeys
 	// The frames between the computer player's looks for a superweapon to fire, 0 and below for every frame. INT_MIN
 	// keeps the look with its other decisions.
 	int AISuperWeaponDelay = INT_MIN;
+
+	// BunkerStateUpdateDelay: the frames between the steps in which a tank bunker takes a vehicle in.
+	int BunkerStateUpdateDelay = 15;
 };

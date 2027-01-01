@@ -20,10 +20,12 @@ void PhobosGlobalKeys::Read(CCINIClass const & ini)
 	static char const * const GENERAL = "General";
 
 	AISuperWeaponDelay = ini.Get_Int(GENERAL, "AISuperWeaponDelay", AISuperWeaponDelay);
+	BunkerStateUpdateDelay = ini.Get_Int(GENERAL, "BunkerStateUpdateDelay", BunkerStateUpdateDelay);
 }
 
 
 void PhobosGlobalKeys::Serialize(SaveStreamClass & stream)
 {
 	stream.Serialize(AISuperWeaponDelay);
+	stream.Serialize(BunkerStateUpdateDelay);
 }

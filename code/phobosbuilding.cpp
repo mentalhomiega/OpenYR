@@ -86,6 +86,14 @@ void PhobosBuildingKeys::Read(CCINIClass const & ini, char const * section)
 	IsExcludedFromFactoryBonus = ini.Get_Bool(section, "ExcludeFromMultipleFactoryBonus", IsExcludedFromFactoryBonus);
 	EnhancersExist = EnhancersExist || Is_Enhancer();
 	ExcludedFactoriesExist = ExcludedFactoriesExist || IsExcludedFromFactoryBonus;
+	Read_Decimal(ini, section, "OccupyDamageMultiplier", OccupyDamageMultiplier);
+	Read_Decimal(ini, section, "OccupyROFMultiplier", OccupyROFMultiplier);
+	Read_Decimal(ini, section, "BunkerDamageMultiplier", BunkerDamageMultiplier);
+	// The doubled Mult is how Phobos spells the key.
+	Read_Decimal(ini, section, "BunkerROFMultMultiplier", BunkerROFMultiplier);
+	BunkerWallsUpSound = ini.Get_VocType(section, "BunkerWallsUpSound", BunkerWallsUpSound);
+	BunkerWallsDownSound = ini.Get_VocType(section, "BunkerWallsDownSound", BunkerWallsDownSound);
+	Read_Number(ini, section, "BunkerStateUpdateDelay", BunkerStateUpdateDelay);
 }
 
 
@@ -119,6 +127,13 @@ void PhobosBuildingKeys::Serialize(SaveStreamClass & stream)
 		EnhancersExist = EnhancersExist || Is_Enhancer();
 		ExcludedFactoriesExist = ExcludedFactoriesExist || IsExcludedFromFactoryBonus;
 	}
+	stream.Serialize(OccupyDamageMultiplier);
+	stream.Serialize(OccupyROFMultiplier);
+	stream.Serialize(BunkerDamageMultiplier);
+	stream.Serialize(BunkerROFMultiplier);
+	stream.Serialize(BunkerWallsUpSound);
+	stream.Serialize(BunkerWallsDownSound);
+	stream.Serialize(BunkerStateUpdateDelay);
 }
 
 
@@ -142,6 +157,13 @@ void PhobosBuildingState::Serialize(SaveStreamClass & stream)
 {
 	stream.Serialize(GrindingCredits);
 	stream.Serialize(GrindingShotFrame);
+}
+
+
+double Bunker_Multiplier(TechnoClass const & bunkered, std::optional<double> PhobosBuildingKeys::* key, double fallback)
+{
+	BuildingClass const * const bunker = bunkered.BunkerLinkedItem != NULL ? bunkered.BunkerLinkedItem->As_BuildingClass() : NULL;
+	return(bunker != NULL ? (bunker->Class->PhobosKeys.*key).value_or(fallback) : fallback);
 }
 
 

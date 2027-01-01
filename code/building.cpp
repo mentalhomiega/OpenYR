@@ -7109,10 +7109,11 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 		DURING
 	};
 
-	// A bunker steps its vehicle's entry every 15 frames (BuildingClass::Mission_Repair, 0x44B780).
+	// A bunker steps its vehicle's entry every 15 frames (BuildingClass::Mission_Repair, 0x44B780), or as BunkerStateUpdateDelay (Phobos) says.
 	if (Class->IsBunker) {
 		Update_Bunker();
-		return(15);
+		bool const under_way = BunkerState > BUNKER_IDLE && BunkerState < BUNKER_BUNKERED;
+		return(under_way ? std::max(1, Class->PhobosKeys.BunkerStateUpdateDelay.value_or(Rule->PhobosKeys.BunkerStateUpdateDelay)) : 15);
 	}
 
 	if (Class->IsConstructionYard) {
@@ -10905,6 +10906,10 @@ bool BuildingClass::Can_Bunker(FootClass const * object) const
 /// </summary>
 bool BuildingClass::Is_Bunkerable(FootClass const * object)
 {
+	// BunkerableAnyway (Phobos) lets a Bunkerable vehicle in without a turret or weapon, and a hovering one.
+	if (object != NULL && object->RTTI == RTTI_UNIT && object->TClass->IsBunkerable && object->TClass->IsBunkerableAnyway) {
+		return(object->ParasiteEatingMe == NULL);
+	}
 	return(object != NULL && object->RTTI == RTTI_UNIT && object->TClass->IsBunkerable && object->TClass->IsTurretEquipped && object->TClass->Speed != SPEED_HOVER &&
 		object->Get_Class_Weapon_Data(0)->Weapon != NULL && object->ParasiteEatingMe == NULL);
 }
@@ -11016,7 +11021,7 @@ void BuildingClass::Update_Bunker(void)
 			unit->Assign_Mission(MISSION_GUARD);
 			unit->Commence();
 			// gamemd plays the walls sounds at the structure's position, not its centre (0x45936F, 0x4594C8, 0x45960D).
-			Sound_Effect(Rule->BunkerWallsUpSound, PositionCoord);
+			Sound_Effect(Class->PhobosKeys.BunkerWallsUpSound != VOC_NONE ? Class->PhobosKeys.BunkerWallsUpSound : Rule->BunkerWallsUpSound, PositionCoord);
 			Mark(MARK_CHANGE);
 			break;
 
@@ -11063,7 +11068,7 @@ void BuildingClass::Empty_Bunker(void)
 	TechnoClass * leaving = BunkerLinkedItem;
 	Unload_Bunker();
 	Bunker_Walls_Down_Anims();
-	Sound_Effect(Rule->BunkerWallsDownSound, PositionCoord);
+	Sound_Effect(Class->PhobosKeys.BunkerWallsDownSound != VOC_NONE ? Class->PhobosKeys.BunkerWallsDownSound : Rule->BunkerWallsDownSound, PositionCoord);
 	Assign_Mission(MISSION_GUARD);
 	if (leaving != NULL && leaving->RTTI == RTTI_UNIT) {
 		Cell const outside = Map.Nearby_Location(PositionCell + Cell(-1, 1), leaving->TClass->Speed);
@@ -11091,7 +11096,7 @@ void BuildingClass::Bunker_Down(void)
 	}
 	Assign_Mission(MISSION_GUARD);
 	Bunker_Walls_Down_Anims();
-	Sound_Effect(Rule->BunkerWallsDownSound, PositionCoord);
+	Sound_Effect(Class->PhobosKeys.BunkerWallsDownSound != VOC_NONE ? Class->PhobosKeys.BunkerWallsDownSound : Rule->BunkerWallsDownSound, PositionCoord);
 	Mark(MARK_CHANGE);
 }
 
