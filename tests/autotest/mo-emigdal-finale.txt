@@ -3,11 +3,11 @@
 ; in the red, and then Libra walks into the Tower.
 ; Forced: objectives 1 to 5 as in mo-emigdal-win-play.txt; an Infiltrator is placed beside each of the three Conductors of objective 6; the player's
 ; units are invulnerable in objective 7; and the Engine is damaged until it goes for the Tower (01004551).
-; By orders: the Infiltrators enter the Conductors, Final Fury is used every 10 frames, and Libra (LIBRAE) walks to 188,222, with a new order
+; By orders: the Infiltrators enter the Conductors (one that drops its order on the long walk, as in the original game when a path search fails, gets it again), Final Fury is used every 10 frames, and Libra (LIBRAE) walks to 188,222, with a new order
 ; after the scene the map plays on her way.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent133 -Script src-agent133/tests/autotest/mo-emigdal-finale.txt -Mods MentalOmega -Map EMIGDAL.MAP -Campaign -Width 640 -Height 480 -Seconds 1200 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "trigger fired frame [0-9]+: (0100(4149|4420|4538|4551|4581|4599|4601|4602|4608)|E_[EIP]_)|AUTOTEST wait|Game end|Exception"
 ; Expected: 01004581 (the weapon is given), 01004601 "Paradox Critical", 01004599 "Used 30 Times", 01004602 "Ending", 01004608 "Crash into the Tower",
-; E_E_1__ to E_E_3__ and, near frame 68500, "Game end: PsiCorps House win".
+; E_E_1__ to E_E_3__ and, between frames 68400 and 75000, "Game end: PsiCorps House win".
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
@@ -153,6 +153,30 @@
 37630 waittrigger 01002831 6000
 37640 capture INTRUDER 130 310 1
 37650 waittrigger 01002841 6000
+37651 capture INTRUDER 115 241 1
+37651 waittrigger 01002836 3000
+37652 capture INTRUDER 95 256 1
+37652 waittrigger 01002831 3000
+37653 capture INTRUDER 130 310 1
+37653 waittrigger 01002841 3000
+37654 capture INTRUDER 115 241 1
+37654 waittrigger 01002836 3000
+37655 capture INTRUDER 95 256 1
+37655 waittrigger 01002831 3000
+37656 capture INTRUDER 130 310 1
+37656 waittrigger 01002841 3000
+37657 capture INTRUDER 115 241 1
+37657 waittrigger 01002836 3000
+37658 capture INTRUDER 95 256 1
+37658 waittrigger 01002831 3000
+37659 capture INTRUDER 130 310 1
+37659 waittrigger 01002841 3000
+37660 capture INTRUDER 115 241 1
+37660 waittrigger 01002836 3000
+37661 capture INTRUDER 95 256 1
+37661 waittrigger 01002831 3000
+37662 capture INTRUDER 130 310 1
+37662 waittrigger 01002841 3000
 47650 command DebugInvulnerable
 47700 kill GAWEAT
 47710 waittrigger S_I_3__ 15000
