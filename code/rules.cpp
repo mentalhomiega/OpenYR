@@ -1314,12 +1314,15 @@ static TypeReadMarks TypeMarks;
 
 
 /// <summary>
-/// Whether the [Tiberiums] list of the INI names the type.
-/// gamemd reads a tiberium type only from an INI whose [Tiberiums] section lists it
-/// (TiberiumClass::Process, 0x721D10), so a map without that section never changes a type.
+/// Whether the INI changes the tiberium type.
+/// gamemd reads a type only from an INI whose [Tiberiums] section lists it (TiberiumClass::Process, 0x721D10), so a map
+/// without that section never changes one. With Phobos, whose maps come with Ares rules, the type's own section is enough.
 /// </summary>
-static bool Tiberium_Is_Listed(CCINIClass const & ini, TiberiumClass const * tiberium)
+static bool Tiberium_Is_Changed(CCINIClass const & ini, TiberiumClass const * tiberium)
 {
+	if (Are_Ares_Rules() && ini.Is_Present(tiberium->Name())) {
+		return(true);
+	}
 	static char const * const TIBERIUMS = "Tiberiums";
 	char buffer[32];
 	int count = ini.Entry_Count(TIBERIUMS);
@@ -1342,7 +1345,7 @@ static int Read_Types_From(LIST & list, int & mark, CCINIClass const & ini)
 	int read = 0;
 	for (; mark < list.Count(); mark++) {
 		if constexpr (std::is_same_v<LIST, DynamicVectorClass<TiberiumClass *>>) {
-			if (!Tiberium_Is_Listed(ini, list[mark])) {
+			if (!Tiberium_Is_Changed(ini, list[mark])) {
 				continue;
 			}
 		}
@@ -4968,7 +4971,7 @@ bool RulesClass::Objects(CCINIClass const & ini)
 	TypeMarks.VoxelAnims = VoxelAnimTypes.Count();
 
 	for (int tibindex = 0; tibindex < Tiberiums.Count(); tibindex++) {
-		if (Tiberium_Is_Listed(ini, Tiberiums[tibindex])) {
+		if (Tiberium_Is_Changed(ini, Tiberiums[tibindex])) {
 			Tiberiums[tibindex]->Read_INI(ini);
 		}
 	}

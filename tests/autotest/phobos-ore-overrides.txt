@@ -1,0 +1,10 @@
+; With Ares rules a map or an overlay changes an ore type by its section alone, as Phobos has it; the original game reads only the types
+; that the same file lists under [Tiberiums], as tiberium-map-unlisted.txt shows.
+; Expected: the value of the ore is four times as high at 20 as at 2, and the same at 10, before the rules are of Ares.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/phobos-ore-overrides.txt -Map Lostlake.mmx -Seconds 60 -Uncapped -StopAfterSteps -Filter "AUTOTEST   ore|Exception"
+2 census ore
+5 rules phobos-ore-overrides-stock.ini
+10 census ore
+15 rules phobos-ore-overrides.ini
+20 census ore
+30 quit
