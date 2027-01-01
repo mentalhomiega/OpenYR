@@ -464,6 +464,11 @@ records:
   floating-credit-text: Phobos
   added-phobos-radiation-types: Phobos
   added-phobos-warhead-reach: Phobos
+  added-phobos-warhead-effects: Phobos
+  added-phobos-warhead-kills: Phobos
+  added-phobos-warhead-holds: Phobos
+  added-phobos-warhead-shots: Phobos
+  added-phobos-warhead-blasts: Phobos
   phobos-more-mo-keys: Phobos
 
 # Records whose keys gamemd reads. The index leaves them out.

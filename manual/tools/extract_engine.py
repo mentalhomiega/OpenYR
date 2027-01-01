@@ -1290,10 +1290,19 @@ KEY_TABLES = [
     ("radtype.h", "RadiationTypeKeys", {"group": "RadiationType"}),
     ("warheadkeys.h", "WarheadCombatDefaults", {"section": "CombatDamage"}),
     ("warheadkeys.h", "WarheadGeneralDefaults", {"section": "General"}),
+    ("warheadkeys.h", "WarheadVisualDefaults", {"section": "AudioVisual"}),
     ("warheadkeys.h", "WarheadKeys", {"group": "WarheadType"}),
+    ("warheadkeys.h", "WarheadEffectKeys", {"group": "WarheadType"}),
+    ("warheadkeys.h", "WarheadKillKeys", {"group": "WarheadType"}),
+    ("warheadkeys.h", "WarheadBlastKeys", {"group": "WarheadType"}),
+    ("warheadkeys.h", "DebrisKeys", {"group": "WarheadType"}),
+    ("warheadkeys.h", "DebrisKeys", {"group": "TechnoType"}),
+    ("warheadkeys.h", "WarheadHoldKeys", {"group": "WarheadType"}),
+    ("warheadkeys.h", "WarheadShotKeys", {"group": "WarheadType"}),
+    ("warheadkeys.h", "WarheadVictimKeys", {"group": "TechnoType"}),
 ]
 
-KEY_TABLE_VISIT_RE = re.compile(r'visit\("(?P<key>[^"]+)",\s*self\.(?P<member>\w+)\)')
+KEY_TABLE_VISIT_RE = re.compile(r'visit\("(?P<key>[^"]+)",\s*self\.(?:\w+\.)?(?P<member>\w+)\)')
 KEY_TABLE_TYPES = {
     "bool": "boolean",
     "int": "integer",
@@ -1333,7 +1342,7 @@ def extract_key_table(path, struct, opts):
     body = found.group(1)
     members = {
         match.group("name"): match for match in re.finditer(
-            r"^\t(?P<type>[\w:][\w:<>,&* ]*?[>*\w]) ?(?<![<,])\b(?P<name>[A-Za-z]\w*)(?:\s*=\s*(?P<default>[^;]+)|\{(?P<braced>[^;]*)\})?;",
+            r"^\t{1,2}(?P<type>[\w:][\w:<>,&* ]*?[>*\w]) ?(?<![<,])\b(?P<name>[A-Za-z]\w*)(?:\s*=\s*(?P<default>[^;]+)|\{(?P<braced>[^;]*)\})?;",
             body, re.M)}
     records = []
     defaults = {}

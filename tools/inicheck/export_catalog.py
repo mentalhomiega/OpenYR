@@ -52,6 +52,21 @@ PATTERN_SCOPES = [
     ("Convert{0-}.To", "rules.ini", "*", ["SuperWeaponType"], "string"),
     ("Convert{0-}.AffectsHouse", "rules.ini", "*", ["SuperWeaponType"], "string"),
     ("Convert{0-}.AffectedHouses", "rules.ini", "*", ["SuperWeaponType"], "string"),
+    # WarheadEffectKeys::Read: the crates a burst leaves, the pairs of types and, as for the other structures, the former names of keys.
+    ("SpawnsCrate.Type", "rules.ini", "*", ["WarheadType"], "string"),
+    ("SpawnsCrate.Weight", "rules.ini", "*", ["WarheadType"], "integer"),
+    ("SpawnsCrate{0-}.Type", "rules.ini", "*", ["WarheadType"], "string"),
+    ("SpawnsCrate{0-}.Weight", "rules.ini", "*", ["WarheadType"], "integer"),
+    ("Convert{0-}.From", "rules.ini", "*", ["WarheadType"], "string"),
+    ("Convert{0-}.To", "rules.ini", "*", ["WarheadType"], "string"),
+    ("Convert{0-}.AffectsHouse", "rules.ini", "*", ["WarheadType"], "string"),
+    ("Convert{0-}.AffectedHouses", "rules.ini", "*", ["WarheadType"], "string"),
+    ("KillWeapon.AffectsHouses", "rules.ini", "*", ["WarheadType"], "string"),
+    ("KillWeapon.Affects", "rules.ini", "*", ["WarheadType"], "string"),
+    ("KillWeapon.OnFirer.AffectsHouses", "rules.ini", "*", ["WarheadType"], "string"),
+    ("KillWeapon.OnFirer.Affects", "rules.ini", "*", ["WarheadType"], "string"),
+    ("DetonateOnAllMapObjects.AffectHouses", "rules.ini", "*", ["WarheadType"], "string"),
+    ("DetonateOnAllMapObjects.AffectTargets", "rules.ini", "*", ["WarheadType"], "string"),
     # PhobosBuildingKeys::Read: a facing for each dock, up to NumberOfDocks.
     ("AircraftDockingDir{0-}", "rules.ini", "*", ["BuildingType"], "integer"),
     # TechnoTypeClass::Read_Insignia_INI: a key for each rank.
