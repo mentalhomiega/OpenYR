@@ -534,6 +534,19 @@ namespace PhobosRules
 		return((ratio > 0.0 ? ratio > minimum : ratio >= minimum) && ratio <= maximum);
 	}
 
+	// The shorter way around between two directions of 65536 steps.
+	constexpr int Turn_Between(int first, int second)
+	{
+		int const turn = (first - second) & 0xFFFF;
+		return(turn > 0x8000 ? 0x10000 - turn : turn);
+	}
+
+	// The part of a weapon's ROF that belongs to the shots of a burst that were fired.
+	constexpr int Burst_Part_Delay(int shots, int burst, int rof, double multiplier)
+	{
+		return((int)((double)shots / burst * rof * multiplier));
+	}
+
 	// Takes one of two things, and the other one when that one does not exist.
 	template<class T>
 	constexpr T * Either_Of(T * first, T * second, bool takes_first)

@@ -12,11 +12,13 @@
 
 #include "phobostechno.h"
 
+#include "_map.h"
 #include "_rules.h"
 #include "aircraft.h"
 #include "airctype.h"
 #include "animtype.h"
 #include "ccini.h"
+#include "cell.h"
 #include "crc.h"
 #include "optionalkeys.h"
 #include "phobosrules.h"
@@ -27,6 +29,8 @@
 #include "foot.h"
 #include "globals.h"
 #include "house.h"
+#include "inline.h"
+#include "map.h"
 #include "houstype.h"
 #include "infatype.h"
 #include "rules.h"
@@ -160,6 +164,22 @@ void PhobosTechnoKeys::Visit(KEYS & keys, VISITOR && visit)
 	visit(keys.FiresFromMovingTransport);
 	visit(keys.DriverlessKeepsPassengers);
 	visit(keys.DriverlessKillsPassengers);
+	visit(keys.IsTargetingOwnPosition);
+	visit(keys.IsTargetingItself);
+	visit(keys.ExtraThreatOfDanger);
+	visit(keys.ExtraThreatInRange);
+	visit(keys.ExtraThreatByDistance);
+	visit(keys.ExtraThreatByFacing);
+	visit(keys.ExtraThreatByLastTarget);
+	visit(keys.IsAlwaysDangerous);
+	visit(keys.ComputerTargetingDelay);
+	visit(keys.HumanTargetingDelay);
+	visit(keys.ComputerAreaTargetingDelay);
+	visit(keys.HumanAreaTargetingDelay);
+	visit(keys.SpreadsTargeting);
+	visit(keys.AreaGuardRange);
+	visit(keys.MaxGuardRange);
+	visit(keys.ZoneScan);
 }
 
 
@@ -187,6 +207,18 @@ void PhobosTechnoGlobals::Visit(KEYS & keys, VISITOR && visit)
 	visit(keys.FiresFromMovingTransport);
 	visit(keys.IsDriverlessKeepingPassengers);
 	visit(keys.IsDriverlessKillingPassengers);
+	visit(keys.ExtraThreatOfDanger);
+	visit(keys.ExtraThreatInRange);
+	visit(keys.ExtraThreatByDistance);
+	visit(keys.ExtraThreatByFacing);
+	visit(keys.ExtraThreatByLastTarget);
+	visit(keys.ComputerTargetingDelay);
+	visit(keys.HumanTargetingDelay);
+	visit(keys.ComputerAreaTargetingDelay);
+	visit(keys.HumanAreaTargetingDelay);
+	visit(keys.IsSpreadingTargeting);
+	visit(keys.IsSpreadingComputerTargetingOnly);
+	visit(keys.IsSearchingFullRange);
 }
 
 
@@ -232,6 +264,30 @@ void PhobosTechnoKeys::Read(CCINIClass const & ini, char const * section, RTTITy
 	OptionalKeys::Read(ini, section, "OpenTransport.FireWhileMoving", FiresFromMovingTransport);
 	OptionalKeys::Read(ini, section, "DriverKilled.KeptPassengers", DriverlessKeepsPassengers);
 	OptionalKeys::Read(ini, section, "DriverKilled.KillPassengers", DriverlessKillsPassengers);
+
+	// Phobos still reads the former names of these two.
+	IsTargetingOwnPosition = ini.Get_Bool(section, "AutoFire", IsTargetingOwnPosition);
+	IsTargetingOwnPosition = ini.Get_Bool(section, "AutoTargetOwnPosition", IsTargetingOwnPosition);
+	IsTargetingItself = ini.Get_Bool(section, "AutoFire.TargetSelf", IsTargetingItself);
+	IsTargetingItself = ini.Get_Bool(section, "AutoTargetOwnPosition.Self", IsTargetingItself);
+
+	OptionalKeys::Read(ini, section, "ExtraThreat.IsThreat", ExtraThreatOfDanger);
+	OptionalKeys::Read(ini, section, "ExtraThreat.InRange", ExtraThreatInRange);
+	OptionalKeys::Read(ini, section, "ExtraThreatCoefficient.InRangeDistance", ExtraThreatByDistance);
+	OptionalKeys::Read(ini, section, "ExtraThreatCoefficient.Facing", ExtraThreatByFacing);
+	OptionalKeys::Read(ini, section, "ExtraThreatCoefficient.DistanceToLastTarget", ExtraThreatByLastTarget);
+	IsAlwaysDangerous = ini.Get_Bool(section, "AlwaysConsideredThreat", IsAlwaysDangerous);
+
+	OptionalKeys::Read(ini, section, "AINormalTargetingDelay", ComputerTargetingDelay);
+	OptionalKeys::Read(ini, section, "PlayerNormalTargetingDelay", HumanTargetingDelay);
+	OptionalKeys::Read(ini, section, "AIGuardAreaTargetingDelay", ComputerAreaTargetingDelay);
+	OptionalKeys::Read(ini, section, "PlayerGuardAreaTargetingDelay", HumanAreaTargetingDelay);
+	OptionalKeys::Read(ini, section, "DistributeTargetingFrame", SpreadsTargeting);
+	OptionalKeys::Read_Leptons(ini, section, "AreaGuardRange", AreaGuardRange);
+	MaxGuardRange = OptionalKeys::Get_Leptons(ini, section, "MaxGuardRange", MaxGuardRange);
+
+	static constexpr PhobosRules::FlagName ZONE_SCANS[] = {{"same", ZONE_SCAN_SAME}, {"any", ZONE_SCAN_ANY}, {"inrange", ZONE_SCAN_IN_RANGE}};
+	ZoneScan = (ZoneScanType)Get_Phobos_Choice(ini, section, "TargetZoneScanType", ZoneScan, ZONE_SCANS);
 }
 
 
@@ -283,6 +339,19 @@ void PhobosTechnoGlobals::Read(CCINIClass const & ini)
 	OptionalKeys::Read(ini, GENERAL, "OpenTransport.FireWhileMoving", FiresFromMovingTransport);
 	IsDriverlessKeepingPassengers = ini.Get_Bool(COMBAT, "DriverKilled.KeptPassengers", IsDriverlessKeepingPassengers);
 	IsDriverlessKillingPassengers = ini.Get_Bool(COMBAT, "DriverKilled.KillPassengers", IsDriverlessKillingPassengers);
+
+	ExtraThreatOfDanger = ini.Get_Double(GENERAL, "ExtraThreat.IsThreat", ExtraThreatOfDanger);
+	ExtraThreatInRange = ini.Get_Double(GENERAL, "ExtraThreat.InRange", ExtraThreatInRange);
+	ExtraThreatByDistance = ini.Get_Double(GENERAL, "ExtraThreatCoefficient.InRangeDistance", ExtraThreatByDistance);
+	ExtraThreatByFacing = ini.Get_Double(GENERAL, "ExtraThreatCoefficient.Facing", ExtraThreatByFacing);
+	ExtraThreatByLastTarget = ini.Get_Double(GENERAL, "ExtraThreatCoefficient.DistanceToLastTarget", ExtraThreatByLastTarget);
+	OptionalKeys::Read(ini, GENERAL, "AINormalTargetingDelay", ComputerTargetingDelay);
+	OptionalKeys::Read(ini, GENERAL, "PlayerNormalTargetingDelay", HumanTargetingDelay);
+	OptionalKeys::Read(ini, GENERAL, "AIGuardAreaTargetingDelay", ComputerAreaTargetingDelay);
+	OptionalKeys::Read(ini, GENERAL, "PlayerGuardAreaTargetingDelay", HumanAreaTargetingDelay);
+	IsSpreadingTargeting = ini.Get_Bool(GENERAL, "DistributeTargetingFrame", IsSpreadingTargeting);
+	IsSpreadingComputerTargetingOnly = ini.Get_Bool(GENERAL, "DistributeTargetingFrame.AIOnly", IsSpreadingComputerTargetingOnly);
+	IsSearchingFullRange = ini.Get_Bool(GENERAL, "DisableOveroptimizationInTargeting", IsSearchingFullRange);
 }
 
 
@@ -297,6 +366,156 @@ void PhobosTechnoState::Serialize(SaveStreamClass & stream)
 	stream.Serialize(OwnerAshore);
 	stream.Serialize(IsDeployConverted);
 	stream.Serialize(IsUndeployConverted);
+	stream.Serialize(HasLastTarget);
+	stream.Serialize(LastTargetX);
+	stream.Serialize(LastTargetY);
+	stream.Serialize(LastTargetZ);
+	stream.Serialize(LastTargetAge);
+	stream.Serialize(IsTargetingSpread);
+}
+
+
+struct ExtraThreatValues
+{
+	double Danger;
+	double InRange;
+	double ByDistance;
+	double ByFacing;
+	double ByLastTarget;
+
+	explicit ExtraThreatValues(TechnoTypeClass const & type) :
+		Danger(type.TechnoKeys->ExtraThreatOfDanger.value_or(Rule->TechnoKeys->ExtraThreatOfDanger)),
+		InRange(type.TechnoKeys->ExtraThreatInRange.value_or(Rule->TechnoKeys->ExtraThreatInRange)),
+		ByDistance(type.TechnoKeys->ExtraThreatByDistance.value_or(Rule->TechnoKeys->ExtraThreatByDistance)),
+		ByFacing(type.TechnoKeys->ExtraThreatByFacing.value_or(Rule->TechnoKeys->ExtraThreatByFacing)),
+		ByLastTarget(type.TechnoKeys->ExtraThreatByLastTarget.value_or(Rule->TechnoKeys->ExtraThreatByLastTarget))
+	{
+	}
+	bool Any(void) const {return(Danger != 0.0 || InRange != 0.0 || ByDistance != 0.0 || ByFacing != 0.0 || ByLastTarget != 0.0);}
+};
+
+
+// Could the other object hurt this one? A structure only counts while this object is in its range.
+static bool Is_Danger_To(TechnoClass const & object, TechnoClass & other)
+{
+	if (other.TClass->TechnoKeys->IsAlwaysDangerous) {
+		return(true);
+	}
+	AbstractClass * const target = const_cast<TechnoClass *>(&object);
+	int const which = other.What_Weapon_Should_I_Use(target);
+	if (other.Get_Class_Weapon_Data(which)->Weapon == NULL) {
+		return(false);
+	}
+	FireErrorType const error = other.Can_Fire(target, which);
+	return(error != FIRE_ILLEGAL && (error != FIRE_RANGE || other.RTTI != RTTI_BUILDING));
+}
+
+
+// How far the gun has to turn to face the target, from 0 to 32768 for half a turn.
+static int Turn_To_Target(TechnoClass const & object, ObjectClass const & target)
+{
+	bool const has_turret = object.RTTI == RTTI_AIRCRAFT || (object.RTTI == RTTI_UNIT && object.TClass->IsTurretEquipped);
+	DirType const facing = has_turret ? object.SecondaryFacing.Current() : object.PrimaryFacing.Current();
+	return(PhobosRules::Turn_Between(object.Direction(&target).As_Int(), facing.As_Int()));
+}
+
+
+double Extra_Threat(TechnoClass const & object, ObjectClass & target)
+{
+	ExtraThreatValues const values(*object.TClass);
+	if (!values.Any()) {
+		return(0.0);
+	}
+	double threat = 0.0;
+	if (values.Danger != 0.0 && target.Is_Techno() && Is_Danger_To(object, static_cast<TechnoClass &>(target))) {
+		threat += values.Danger;
+	}
+	double const in_range = values.InRange + object.Center_Coord().Gamemd_Distance_To(target.Center_Coord()) / 256.0 * values.ByDistance;
+	if (in_range != 0.0 && object.Is_Close_Enough_With_Selected_Weapon(&target)) {
+		threat += in_range;
+	}
+	if (values.ByFacing != 0.0 && object.RTTI != RTTI_INFANTRY) {
+		threat += Turn_To_Target(object, target) * values.ByFacing;
+	}
+	PhobosTechnoState const & state = *object.TechnoState;
+	if (values.ByLastTarget != 0.0 && state.HasLastTarget) {
+		Coord const last(state.LastTargetX, state.LastTargetY, state.LastTargetZ);
+		threat += target.Center_Coord().Gamemd_Distance_To(last) / 256.0 * values.ByLastTarget;
+	}
+	return(threat);
+}
+
+
+// Keeps where the target is, and forgets it 45 frames after the object has lost it.
+static void Remember_Last_Target(TechnoClass & object)
+{
+	PhobosTechnoState & state = *object.TechnoState;
+	if (object.TarCom != NULL) {
+		Coord const at = object.TarCom->Center_Coord();
+		state.HasLastTarget = true;
+		state.LastTargetX = at.X;
+		state.LastTargetY = at.Y;
+		state.LastTargetZ = at.Z;
+		state.LastTargetAge = 0;
+	} else if (state.HasLastTarget && ++state.LastTargetAge > 45) {
+		state.HasLastTarget = false;
+	}
+}
+
+
+int Targeting_Delay(TechnoClass const & object)
+{
+	bool const is_area = object.Mission == MISSION_GUARD_AREA;
+	int const delay = is_area ? Rule->GuardAreaTargetingDelay : Rule->NormalTargetingDelay;
+	if (object.Is_Attack_Moving()) {
+		int const attack_move_delay = object.Attack_Move_Targeting_Delay();
+		return(attack_move_delay >= 0 ? attack_move_delay : delay);
+	}
+	PhobosTechnoKeys const & keys = *object.TClass->TechnoKeys;
+	PhobosTechnoGlobals const & rules = *Rule->TechnoKeys;
+	if (object.House->Is_Human_Player()) {
+		return(is_area ? keys.HumanAreaTargetingDelay.value_or(rules.HumanAreaTargetingDelay.value_or(delay))
+			: keys.HumanTargetingDelay.value_or(rules.HumanTargetingDelay.value_or(delay)));
+	}
+	return(is_area ? keys.ComputerAreaTargetingDelay.value_or(rules.ComputerAreaTargetingDelay.value_or(delay))
+		: keys.ComputerTargetingDelay.value_or(rules.ComputerTargetingDelay.value_or(delay)));
+}
+
+
+void Spread_Targeting(TechnoClass & object)
+{
+	PhobosTechnoGlobals const & rules = *Rule->TechnoKeys;
+	if (object.TechnoState->IsTargetingSpread || !object.TClass->TechnoKeys->SpreadsTargeting.value_or(rules.IsSpreadingTargeting)
+		|| (rules.IsSpreadingComputerTargetingOnly && object.House->Is_Human_Player())) {
+		return;
+	}
+	object.TechnoState->IsTargetingSpread = true;
+	object.TargetingTimer = 45 + Random_Pick(0, 15);
+	AUTOTEST_LOG("first scan of %s in %d frames\n", object.TClass->Name(), (int)object.TargetingTimer.Value());
+}
+
+
+bool Zone_Allows_Target(TechnoClass const & object, TechnoClass const & target, int zone)
+{
+	if (zone == -1 || object.RTTI == RTTI_AIRCRAFT || object.TClass->TechnoKeys->ZoneScan == PhobosTechnoKeys::ZONE_SCAN_ANY) {
+		return(true);
+	}
+	MZoneType const movement = object.TClass->MZone;
+	Cell const target_cell = target.Center_Coord().As_Cell();
+	if (Map.Get_Cell_Zone(target_cell, movement, target.IsOnBridge) == zone) {
+		return(true);
+	}
+	if (object.TClass->TechnoKeys->ZoneScan == PhobosTechnoKeys::ZONE_SCAN_SAME) {
+		return(false);
+	}
+	// In another zone, a target counts when the weapon reaches it from the nearest cell that the object can stand on.
+	SpeedType const speed = object.TClass->Speed;
+	Cell const near_by = Map.Nearby_Location(target_cell, speed, -1, movement, false, Point2D(1, 1), true, false, false, speed != SPEED_FLOAT);
+	if (near_by == CELL_NONE) {
+		return(false);
+	}
+	WeaponTypeClass const * const weapon = object.Get_Class_Weapon_Data(object.What_Weapon_Should_I_Use(const_cast<TechnoClass *>(&target)))->Weapon;
+	return(weapon != NULL && Map[near_by].Center_Coord().Gamemd_Distance_To(target.Center_Coord()) <= weapon->Range);
 }
 
 
@@ -326,6 +545,9 @@ static void Convert_By_Health(FootClass & object)
 
 void Techno_Keys_AI(TechnoClass & object)
 {
+	if (ExtraThreatValues(*object.TClass).ByLastTarget != 0.0) {
+		Remember_Last_Target(object);
+	}
 	if (!object.Is_Foot()) {
 		return;
 	}

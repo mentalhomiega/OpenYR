@@ -1609,6 +1609,9 @@ bool FootClass::Convert_Class(TechnoTypeClass const * type, void (* set_class)(F
 	Ammo = std::min(Ammo, type->MaxAmmo);
 	IsCloakable = type->IsCloakable || IsCloakable;
 	Reset_Converted_Mind_Control(*this, *old_type);
+	if (old_type->TechnoKeys->IsTargetingOwnPosition && !type->TechnoKeys->IsTargetingOwnPosition) {
+		Assign_Target(NULL);
+	}
 	Mark(MARK_CHANGE);
 	if (IsSelected && House != NULL && House->Is_Player_Control()) {
 		Map.Flag_To_Redraw(GS_REDRAW_DIRTY);

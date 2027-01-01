@@ -27,6 +27,7 @@ class CRCEngine;
 class Coord;
 class SaveStreamClass;
 class TechnoClass;
+class ObjectClass;
 class TechnoTypeClass;
 class WeaponTypeClass;
 class FootClass;
@@ -103,6 +104,41 @@ struct PhobosTechnoKeys
 	std::optional<bool> DriverlessKeepsPassengers;
 	std::optional<bool> DriverlessKillsPassengers;
 
+	// AutoTargetOwnPosition: the object takes its own cell for its target, or itself with .Self, instead of looking for one.
+	bool IsTargetingOwnPosition = false;
+	bool IsTargetingItself = false;
+
+	// ExtraThreat: what a target gains for being able to hurt this object, for being in range, and by its distance, by the angle
+	// the turret has to turn and by its distance from the last target.
+	std::optional<double> ExtraThreatOfDanger;
+	std::optional<double> ExtraThreatInRange;
+	std::optional<double> ExtraThreatByDistance;
+	std::optional<double> ExtraThreatByFacing;
+	std::optional<double> ExtraThreatByLastTarget;
+	// AlwaysConsideredThreat: this object counts as one that can hurt others.
+	bool IsAlwaysDangerous = false;
+
+	// The frames between two looks for a target, outside an attack-move.
+	std::optional<int> ComputerTargetingDelay;
+	std::optional<int> HumanTargetingDelay;
+	std::optional<int> ComputerAreaTargetingDelay;
+	std::optional<int> HumanAreaTargetingDelay;
+	// DistributeTargetingFrame: do new objects start to look at different frames?
+	std::optional<bool> SpreadsTargeting;
+
+	// AreaGuardRange and MaxGuardRange, in leptons: the reach on area guard, and the most that twice the reach can be.
+	std::optional<int> AreaGuardRange;
+	int MaxGuardRange = DEFAULT_MAX_GUARD_RANGE;
+	static constexpr int DEFAULT_MAX_GUARD_RANGE = 4096;
+
+	// TargetZoneScanType: the targets that count by the zone of the map they are in.
+	enum ZoneScanType : int {
+		ZONE_SCAN_SAME,
+		ZONE_SCAN_ANY,
+		ZONE_SCAN_IN_RANGE
+	};
+	ZoneScanType ZoneScan = ZONE_SCAN_SAME;
+
 	template<class KEYS, class VISITOR>
 	static void Visit(KEYS & keys, VISITOR && visit);
 };
@@ -143,6 +179,20 @@ struct PhobosTechnoGlobals
 	bool IsDriverlessKeepingPassengers = false;
 	bool IsDriverlessKillingPassengers = false;
 
+	double ExtraThreatOfDanger = 0.0;
+	double ExtraThreatInRange = 0.0;
+	double ExtraThreatByDistance = 0.0;
+	double ExtraThreatByFacing = 0.0;
+	double ExtraThreatByLastTarget = 0.0;
+	std::optional<int> ComputerTargetingDelay;
+	std::optional<int> HumanTargetingDelay;
+	std::optional<int> ComputerAreaTargetingDelay;
+	std::optional<int> HumanAreaTargetingDelay;
+	bool IsSpreadingTargeting = false;
+	bool IsSpreadingComputerTargetingOnly = true;
+	// DisableOveroptimizationInTargeting: a search goes on to its full range when it has found a target nearby.
+	bool IsSearchingFullRange = false;
+
 	template<class KEYS, class VISITOR>
 	static void Visit(KEYS & keys, VISITOR && visit);
 };
@@ -163,6 +213,16 @@ struct PhobosTechnoState
 	// A soldier changes its type once for each time it deploys or undeploys.
 	bool IsDeployConverted = false;
 	bool IsUndeployConverted = false;
+
+	// Where the last target was, for ExtraThreatCoefficient.DistanceToLastTarget, and the frames since it was lost.
+	bool HasLastTarget = false;
+	int LastTargetX = 0;
+	int LastTargetY = 0;
+	int LastTargetZ = 0;
+	int LastTargetAge = 0;
+
+	// DistributeTargetingFrame sets the first look for a target once.
+	bool IsTargetingSpread = false;
 };
 
 
@@ -191,6 +251,18 @@ bool Passenger_Decloaks_Transport(TechnoClass const & passenger);
 
 // Do the passengers of the transport take over the target it is given?
 bool Passengers_Share_Target(TechnoClass const & transport);
+
+// The ExtraThreat keys: what the target is worth to the object beyond its usual threat.
+double Extra_Threat(TechnoClass const & object, ObjectClass & target);
+
+// The frames between two looks for a target, without the random part.
+int Targeting_Delay(TechnoClass const & object);
+
+// Delays the first look for a target of an object that is placed on the map (DistributeTargetingFrame).
+void Spread_Targeting(TechnoClass & object);
+
+// TargetZoneScanType: may the object pick the target, seen from the map zone it searches?
+bool Zone_Allows_Target(TechnoClass const & object, TechnoClass const & target, int zone);
 
 // Ends what passengers that hold their fire on the move do to another object as their transport gets an order to go somewhere.
 void Let_Go_Before_Move(FootClass & transport);

@@ -1,0 +1,16 @@
+; IronCurtain.KeptOnDeploy of Phobos in phobos-kept-on-deploy.ini.
+; Expected: the Yuri construction yard is still under the Iron Curtain after the vehicle deploys ("hit YACNST ... took 0 ... curtain 1"), and the Soviet one, whose type says no, takes the damage.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-kept-on-deploy.txt -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST (own|  hit)|Exception"
+0 rules phobos-kept-on-deploy.ini
+30 reveal
+40 own PCV 60 20
+41 own SMCV 60 40
+60 ironcurtain PCV 1000
+60 ironcurtain SMCV 1000
+70 select PCV
+71 command DeployObject
+72 select SMCV
+73 command DeployObject
+300 hit YACNST:TestPlainWH 50
+300 hit NACNST:TestPlainWH 50
+320 quit

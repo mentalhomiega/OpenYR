@@ -2243,6 +2243,8 @@ bool TechnoClass::Unlimbo(Coord const & coord, Dir256 dir)
 			ParasiteImUsing.emplace(this);
 		}
 
+		Spread_Targeting(*this);
+
 		House->Tracking_Active_Add(this, false);
 		PrimaryFacing.Set(dir);
 		BarrelPitch.Set(DIR_E << 8);
@@ -2885,7 +2887,7 @@ bool TechnoClass::Passes_Candidate_Tests(ThreatType method, int mask, int range,
 	**	If the object is not within the desired zone, then ignore it, but only if
 	**	zone checking is desired. Most candidates of a map-wide scan fail here, so the zone is judged first.
 	*/
-	if (zone != -1 && Map.Get_Cell_Zone(object->Center_Coord().As_Cell(), TClass->MZone, object->IsOnBridge) != zone) {
+	if (!Zone_Allows_Target(*this, *object, zone)) {
 		return(false);
 	}
 
@@ -3955,7 +3957,7 @@ bool TechnoClass::Scan_Threats_Ring(ThreatType method, int mask, int range, int 
 		**	Bail early if a target has already been found and the range is at
 		**	one of the breaking points (i.e., normal range or range * 2).
 		*/
-		if (bestobject != NULL) {
+		if (bestobject != NULL && !Rule->TechnoKeys->IsSearchingFullRange) {
 			if (radius == crange/4) {
 				found = (ObjectClass *)bestobject;
 				return(true);
@@ -11719,6 +11721,8 @@ int TechnoClass::Threat_Range(int control) const
 	*/
 	if (control == -1) return(-1);
 
+	int const guard_range = Mission == MISSION_GUARD_AREA ? TClass->TechnoKeys->AreaGuardRange.value_or(TClass->ThreatRange) : TClass->ThreatRange;
+
 	/*
 	**	If simple guard range is requested, then return "0" since
 	**	this is a special control value that is calculated as the object's
@@ -11730,8 +11734,8 @@ int TechnoClass::Threat_Range(int control) const
 		**	threat range value as specified by the object's type class.
 		*/
 		bool is_renovator = Is_Renovator();
-		if (TClass->ThreatRange != 0 && !is_renovator) {
-			return(TClass->ThreatRange);
+		if (guard_range != 0 && !is_renovator) {
+			return(guard_range);
 		}
 		return(0);
 	}
@@ -11740,17 +11744,13 @@ int TechnoClass::Threat_Range(int control) const
 	**	Area guard range is specified, so figure twice the weapon range of the
 	**	longest range weapon this object is equipped with.
 	*/
-	int range = TClass->ThreatRange;
+	int range = guard_range;
 	if (range == 0) {
 		range = std::max(Weapon_Range(0), Weapon_Range(1));
 	}
 
-	range *= 2;
-	if (control == 2) {
-		range = std::clamp(range, 7 * CELL_LEPTON, 16 * CELL_LEPTON);
-	} else {
-		range = std::clamp(range, 0, 16 * CELL_LEPTON);
-	}
+	int const least = control == 2 ? 7 * CELL_LEPTON : 0;
+	range = std::max(std::min(range * 2, TClass->TechnoKeys->MaxGuardRange), least);
 
 	return(range);
 }
@@ -12670,15 +12670,15 @@ bool TechnoClass::Target_Something_Nearby(Coord const & coord, ThreatType threat
 
 
 // Restarts the targeting timer, then takes the estimate-enabled target scan for an object without a target
-// (TechnoClass::TargetAndEstimateDamage, 0x709820). An attack-move targeting delay (Phobos) replaces the timer's delay
-// during an attack-move.
+// (TechnoClass::TargetAndEstimateDamage, 0x709820). The targeting delays of Phobos replace the timer's delay.
 bool TechnoClass::Target_And_Estimate_Damage(Coord const & coord, ThreatType threat)
 {
-	int delay = Mission == MISSION_GUARD_AREA ? Rule->GuardAreaTargetingDelay : Rule->NormalTargetingDelay;
-	if (Is_Attack_Moving() && Attack_Move_Targeting_Delay() >= 0) {
-		delay = Attack_Move_Targeting_Delay();
+	TargetingTimer = Targeting_Delay(*this) + Random_Pick(0, 2);
+
+	if (TClass->TechnoKeys->IsTargetingOwnPosition) {
+		Assign_Target(TClass->TechnoKeys->IsTargetingItself ? static_cast<AbstractClass *>(this) : Get_Cell_Ptr());
+		return(TarCom != NULL);
 	}
-	TargetingTimer = delay + Random_Pick(0, 2);
 
 	// A target the on-the-move scan chose is given up when the weapon cannot fire at it or reach it. A carrier
 	// whose weapon is merely disabled recalls its spawn and keeps the target.
@@ -14467,6 +14467,7 @@ double TechnoClass::Target_Threat(ObjectClass * target, Coord const & firing_coo
 	}
 
 	threat += std::max(0, dist - range) * target_distance_coefficient;
+	threat += Extra_Threat(*this, *target);
 
 	return(threat + 100000.0);
 }

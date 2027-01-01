@@ -572,6 +572,16 @@ void Test_Ammo_Limits(void)
 }
 
 
+void Test_Turn_Between(void)
+{
+	using namespace PhobosRules;
+	Check(Turn_Between(0x4000, 0x4000) == 0, "no turn");
+	Check(Turn_Between(0x1000, 0xF000) == 0x2000 && Turn_Between(0xF000, 0x1000) == 0x2000, "the shorter way around past north");
+	Check(Turn_Between(0x8000, 0) == 0x8000, "half a turn is the most");
+	Check(Turn_Between(-0x4000, 0x4000) == 0x8000, "a direction below zero");
+}
+
+
 void Test_Either_Of(void)
 {
 	using namespace PhobosRules;
@@ -590,6 +600,7 @@ int main(void)
 {
 	Test_Ammo_Limits();
 	Test_Either_Of();
+	Test_Turn_Between();
 	Test_Burst_Delay();
 	Test_Affected_Lists();
 	Test_Target_Filters();

@@ -75,6 +75,7 @@
 #include "session.h"
 #include "stats.h"
 #include "surface.h"
+#include "phobostechno.h"
 #include "techno.h"
 #include "unit.h"
 #include "voc.h"

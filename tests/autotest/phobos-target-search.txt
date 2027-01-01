@@ -1,0 +1,37 @@
+; How objects look for targets with the keys of Phobos in phobos-target-search.ini.
+; Expected "AUTOTEST fire" lines:
+;   MTNK and LTNK at "cell" from their first look on (AutoTargetOwnPosition, .Self). The engine turns an object that aims at itself to its cell.
+;   HTNK at E2 and not at the nearer TRUCKB (ExtraThreat.IsThreat), TTNK at the farther TRUCKB to the south, so from a y above 13000 (ExtraThreatCoefficient.InRangeDistance). Both need DisableOveroptimizationInTargeting to look that far.
+;   "first scan of FV in N frames" with N from 45 to 60, and FV at the TRUCKB that comes at frame 120 only more than 400 frames after that look (PlayerNormalTargetingDelay).
+;   APOC at GAPOWR (AutoTarget.NoThreatBuildings).
+;   At frame 260 TNKD on area guard has the TRUCKB six cells away for its target, and HTK (AreaGuardRange) and MGTK (MaxGuardRange) have none.
+; Without the keys MTNK and LTNK do not fire, HTNK and TTNK fire at the nearer TRUCKB, FV fires soon after frame 120, and APOC does not fire.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-target-search.txt -Seconds 90 -Uncapped -StopAfterSteps -Filter "first scan|AUTOTEST (fire|own|enemy)|AUTOTEST   where|Exception"
+0 rules phobos-target-search.ini
+30 reveal
+40 own MTNK 50 30
+41 own LTNK 50 40
+42 own HTNK 60 20
+43 own TTNK 60 50
+44 own FV 78 46
+45 own APOC 50 60
+46 own HTK 76 30
+47 own MGTK 50 50
+48 own TNKD 88 34
+60 enemy TRUCKB 62 20
+61 enemy E2 66 20
+62 enemy TRUCKB 62 50
+63 enemy TRUCKB 60 56
+64 enemy GAPOWR 54 60
+65 enemy TRUCKB 82 30
+66 enemy TRUCKB 56 50
+67 enemy TRUCKB 94 34
+70 firelog 1
+80 planguard HTK 76 30
+81 planguard MGTK 50 50
+82 planguard TNKD 88 34
+120 enemy TRUCKB 82 46
+260 where HTK
+260 where MGTK
+260 where TNKD
+560 quit

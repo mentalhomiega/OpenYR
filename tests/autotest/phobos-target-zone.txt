@@ -1,0 +1,18 @@
+; TargetZoneScanType of Phobos in phobos-target-zone.ini. The only vehicle of the player is a Destroyer, in the water away from the shore.
+; Expected: a search of the whole map for vehicles picks nothing for MTNK, which stays with its own zone, and the Destroyer for LTNK (any).
+;   With inrange it picks nothing for HTNK, whose gun reaches two cells, and the Destroyer for APOC, whose gun reaches twenty.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/phobos-target-zone.txt -Map XMP08T2.MAP -Seconds 60 -Uncapped -StopAfterSteps -Filter "threatscan|AUTOTEST (own|enemy)|Exception"
+0 rules phobos-target-zone.ini
+30 reveal
+40 own DEST 65 62
+50 enemy MTNK 74 60
+51 enemy LTNK 76 60
+52 enemy HTNK 78 60
+53 enemy APOC 80 60
+60 threatscan MTNK 16
+61 threatscan LTNK 16
+62 threatscan HTNK 16
+63 threatscan APOC 16
+65 landscan 60 50 36 26
+66 zonescan 1
+80 quit

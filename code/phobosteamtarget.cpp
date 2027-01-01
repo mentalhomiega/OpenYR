@@ -14,6 +14,7 @@
 #include "always.h"
 
 #include "phobosteamtarget.h"
+#include "phobostechno.h"
 
 #include "_map.h"
 #include "_rules.h"
@@ -329,7 +330,7 @@ bool Can_Be_Attacked(FootClass const & leader, TechnoClass const & object, bool 
 	}
 	MZoneType const zone = leader.TClass->MZone;
 	int const leader_zone = Map.Get_Cell_Zone(leader.Get_Cell(), zone, leader.IsOnBridge);
-	return(leader_zone == -1 || leader_zone == Map.Get_Cell_Zone(object.Center_Coord().As_Cell(), zone, object.IsOnBridge));
+	return(Zone_Allows_Target(leader, object, leader_zone));
 }
 
 
