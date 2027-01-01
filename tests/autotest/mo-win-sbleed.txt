@@ -1,10 +1,10 @@
 ; Mental Omega Soviet mission 1 Bleed Red [SBLEED]: a win by ordinary orders, through both objectives.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Also won with -Difficulty 0 and -Difficulty 2.
+; Also won with -Difficulty 0, and with -Difficulty 2 on seed 2. On seed 1 the first attack fails on Hard and the script cannot recover.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-win-sbleed.txt -Mods MentalOmega -Map SBLEED.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
-; The Dreadnoughts destroy the Statue of Liberty, engineers repair both bridges at their repair huts, and the army destroys the US base behind them.
+; The Dreadnoughts destroy the Statue of Liberty, engineers repair both bridges at their repair huts, and the army destroys the US base behind them. In the end the army is sent again and again at whatever is left until the map is satisfied (01000263).
 ; Forced: the player's units are invulnerable, the engineers are shielded, and enemy units the player can see are destroyed. No objective, trigger or timer is forced.
-; Expected: every wait done, "Game end: USSR House win" between frames 31000 and 47100, with the wait for 01000161 timed out on Hard, where the map sends no such reinforcements.
+; Expected: every wait but the repeated one for 01000263 done, "Game end: USSR House win" between frames 31000 and 47100, with the wait for 01000161 timed out on Hard, where the map sends no such reinforcements.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
@@ -3368,7 +3368,46 @@
 35700 killhouse Guild2_House 3
 35700 killhouse Guild1_House 3
 35700 killhouse UnitedStates_House 3
-35700 waittrigger 01000263 15000
+35691 strikeobj * 118 84 300 all
+35691 waittrigger 01000263 700
+35692 strikeobj * 118 84 300 all
+35692 waittrigger 01000263 700
+35693 strikeobj * 118 84 300 all
+35693 waittrigger 01000263 700
+35694 strikeobj * 118 84 300 all
+35694 waittrigger 01000263 700
+35695 strikeobj * 118 84 300 all
+35695 waittrigger 01000263 700
+35696 strikeobj * 118 84 300 all
+35696 waittrigger 01000263 700
+35697 strikeobj * 118 84 300 all
+35697 waittrigger 01000263 700
+35698 strikeobj * 118 84 300 all
+35698 waittrigger 01000263 700
+35699 strikeobj * 118 84 300 all
+35699 waittrigger 01000263 700
+35700 strikeobj * 118 84 300 all
+35700 waittrigger 01000263 700
+35701 strikeobj * 118 84 300 all
+35701 waittrigger 01000263 700
+35702 strikeobj * 118 84 300 all
+35702 waittrigger 01000263 700
+35703 strikeobj * 118 84 300 all
+35703 waittrigger 01000263 700
+35704 strikeobj * 118 84 300 all
+35704 waittrigger 01000263 700
+35705 strikeobj * 118 84 300 all
+35705 waittrigger 01000263 700
+35706 strikeobj * 118 84 300 all
+35706 waittrigger 01000263 700
+35707 strikeobj * 118 84 300 all
+35707 waittrigger 01000263 700
+35708 strikeobj * 118 84 300 all
+35708 waittrigger 01000263 700
+35709 strikeobj * 118 84 300 all
+35709 waittrigger 01000263 700
+35710 strikeobj * 118 84 300 all
+35710 waittrigger 01000263 700
 35740 killhouse Guild2_House 3
 35740 killhouse Guild1_House 3
 35740 killhouse UnitedStates_House 3
