@@ -1,0 +1,13 @@
+; Slaved.OwnerWhenMasterKilled and HarvesterDumpAmount (Phobos), with the rules of phobos-slave-heirs.ini, on the ore field of XMP08T2.
+; Expected: the slaves still belong to the Americans after their miner is killed. The harvester unloads 3 loads, 75 credits, at a time.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-slave-heirs.txt -Map XMP08T2.MAP -Seconds 120 -Uncapped -Filter "AUTOTEST +(where|sampleslaves)|AUTOTEST slaves|Slave: |Harvester: .*unloads|Exception"
+5 rules phobos-slave-heirs.ini
+30 command CenterBase
+35 reveal
+40 own YAREFN 42 72
+400 where SLAV
+410 kill YAREFN 1
+420 where SLAV
+500 own NAREFN 50 72
+501 own HARV 47 72
+2200 quit

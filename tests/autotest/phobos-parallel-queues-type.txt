@@ -1,0 +1,11 @@
+; ForbidParallelAIQueues of soldier types (Phobos): a computer house builds those types in one barracks at a time.
+; Expected: no census shows more than one factory line of a soldier. Without the keys up to four barracks build at once.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-parallel-queues-type.txt -Map XMP29U2.MAP -AICountries 5 -Seconds 300 -Uncapped -Filter "AUTOTEST +(census frame|factory)|Exception"
+10 rules phobos-parallel-queues-type.ini
+20 houseunit NAPOWR@Africans 46 90
+20 houseunit NAPOWR@Africans 46 94
+20 houseunit NAHAND@Africans 56 90
+20 houseunit NAHAND@Africans 56 95
+20 houseunit NAHAND@Africans 56 100
+2300 every 50 census
+3001 quit

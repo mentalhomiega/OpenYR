@@ -1,0 +1,18 @@
+; TeamMember.ConsideredAs and RevealHouses (Phobos), with the rules of phobos-team-stand-ins.ini.
+; A computer house has three Rhinos, which stand in for Grizzlies, and a team that calls for three Grizzlies is made.
+; Expected: the team has 3 members. The cell beside the GI, which reveals to no house, is not mapped, and the one beside the conscript is.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-team-stand-ins.txt -Seconds 60 -Uncapped -Filter "AUTOTEST +(team|cell|listhouse|seen|lacks)|AUTOTEST (visible|team)|Exception"
+5 rules phobos-team-stand-ins.ini
+30 command CenterBase
+40 enemy HTNK 80 40
+41 enemy HTNK 82 40
+42 enemy HTNK 84 40
+60 team 09B4F12C-G
+62 teams
+70 grantunit E1 60 24
+71 grantunit E2 60 54
+72 move E1 60 27
+73 move E2 60 57
+150 cell 60 26
+151 cell 60 56
+160 quit

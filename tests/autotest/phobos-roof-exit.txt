@@ -1,0 +1,26 @@
+; ExitThroughRoof (Phobos): the war factory opens its door for a Kirov and its roof for a Rhino.
+; Expected: the pictures of 70 to 120 show the war factory with its roof open, those of 265 to 290 with its door open and the Kirov above it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-roof-exit.txt -Seconds 90 -ShotDir <dir> -Width 1024 -Height 768 -Uncapped -Country 8 -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (sample|frame)|Exception"
+5 rules phobos-roof-exit.ini
+30 command DebugInfiniteMoney
+31 command DebugUnlockAll
+32 command DebugInstantBuild
+35 reveal
+40 own NAPOWR 56 40
+41 own NACNST 50 30
+42 own NATECH 44 38
+43 own NAWEAP 60 30
+49 view 62 31
+50 sample ZEP 5
+51 sample HTNK 5
+60 produce HTNK
+70 command ScreenCapture
+80 command ScreenCapture
+90 command ScreenCapture
+100 command ScreenCapture
+120 command ScreenCapture
+250 produce ZEP
+265 command ScreenCapture
+275 command ScreenCapture
+290 command ScreenCapture
+450 quit

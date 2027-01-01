@@ -1,0 +1,49 @@
+; UnitPowerDrain, PsychicDetectable, CrateGoodie.RerollChance, VoiceEnterGrinder, Explodes.DuringBuildup, TurretRecoil.Suppress and
+; Harvester.CanGuardArea (Phobos), with the rules of phobos-service-keys.ini.
+; Expected: the power is 200, then 220 with a drain of 70, then 220 without one. The order line of the IFV is seen and the Rhino's is not. Both unit crates
+;   that open give an SREF. The grinder plays GIAttackCommand. The Flak Track beside the destroyed unfinished reactor keeps its 180. The War Miner guards an area at 700.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-service-keys.txt -Seconds 90 -Uncapped -Filter "AUTOTEST +(powerbar|psychic|sell|where|givemission|owners|sample)|AUTOTEST (sample|sold)|Crate at|Voice: |Exception"
+5 rules phobos-service-keys.ini
+30 command CenterBase
+35 reveal
+40 own GAPOWR 56 40
+45 powerbar
+50 own E1 58 46
+51 own MTNK 62 46
+60 powerbar
+61 lose MTNK
+70 powerbar
+80 own NAPSIS 60 40
+81 own E2 63 40
+83 enemy HTNK 82 40
+84 enemy FV 82 44
+90 enemystrike HTNK 63 40
+91 enemystrike FV 63 40
+95 psychic HTNK
+95 psychic FV
+95 psychiclines
+96 deleteinside E2
+100 own APOC 66 56
+101 crate unit 68 56
+102 move APOC 68 56
+200 crate unit 66 56
+202 move APOC 66 56
+300 crate unit 68 56
+302 move APOC 68 56
+400 crate unit 66 56
+402 move APOC 66 56
+500 where SREF
+500 where MGTK
+500 where TNKD
+520 own YAGRND 74 56
+530 clickon E1 75 57
+560 own NANRCT 50 60
+561 own HTK 54 61
+562 where HTK
+570 sell 50 60
+575 kill NANRCT 1
+600 where HTK
+620 own HARV 46 46
+625 givemission HARV Area_Guard
+700 givemission HARV Area_Guard
+720 quit

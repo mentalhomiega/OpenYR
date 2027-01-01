@@ -1,0 +1,20 @@
+; TypeSelectUseIFVMode (Phobos): type select with two empty IFVs and one that carries a GI.
+; Expected: without the key all three IFVs are selected, with it the two empty ones.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-type-select-ifv.txt -Seconds 90 -Uncapped -Filter "AUTOTEST   selected|AUTOTEST frame|Exception"
+30 command CenterBase
+35 reveal
+40 own FV 56 40
+41 embark FV E1
+45 own FV 60 40
+46 own FV 62 44
+60 selectany FV 60 40
+61 command SelectType
+61 command SelectType
+62 selected
+70 rules phobos-type-select-ifv.ini
+79 select E2
+80 selectany FV 60 40
+81 command SelectType
+81 command SelectType
+82 selected
+100 quit

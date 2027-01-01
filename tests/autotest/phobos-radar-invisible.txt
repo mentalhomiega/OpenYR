@@ -1,0 +1,13 @@
+; RadarInvisibleToHouse (Phobos): enemy tanks with RadarInvisible=yes, hidden from their enemies, and another type hidden from its owner only.
+; Expected: the radar shows the player's Rhino and not the enemy's. It shows the enemy's Grizzly and not the player's.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-radar-invisible.txt -Seconds 90 -Uncapped -Filter "AUTOTEST   radarblip|AUTOTEST frame|Exception"
+5 rules phobos-radar-invisible.ini
+30 command CenterBase
+35 reveal
+40 own HTNK 56 40
+41 own MTNK 56 44
+42 enemy HTNK 66 40
+43 enemy MTNK 66 44
+60 radarblip HTNK
+61 radarblip MTNK
+70 quit
