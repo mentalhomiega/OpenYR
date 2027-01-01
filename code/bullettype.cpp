@@ -45,6 +45,7 @@
 #include "_map.h"
 #include "_rules.h"
 #include "animtype.h"
+#include "computerai.h"
 #include "findmake.h"
 #include "globals.h"
 #include "incdec.h"
@@ -217,6 +218,17 @@ bool BulletTypeClass::Read_INI(CCINIClass const & ini)
 		IsShadow = ini.Get_Bool(Name(), "Shadow", IsShadow);
 		IsDropping = ini.Get_Bool(Name(), "Dropping", IsDropping);
 		IsInvisible = ini.Get_Bool(Name(), "Inviso", IsInvisible);
+		if (ini.Is_Present(Name(), "Gravity")) {
+			Gravity = ini.Get_Double(Name(), "Gravity", 0.0);
+		}
+		TrajectoryRules::Read_INI(Trajectory, ini, Name());
+		if (Trajectory) {
+			// A trajectory replaces the game's own ways to fly.
+			IsArcing = false;
+			IsInvisible = false;
+			IsVertical = false;
+			ROT = 0;
+		}
 		IsProximityArmed = ini.Get_Bool(Name(), "Proximity", IsProximityArmed);
 		IsFueled = ini.Get_Bool(Name(), "Ranged", IsFueled);
 		IsInaccurate = ini.Get_Bool(Name(), "Inaccurate", IsInaccurate);
@@ -440,8 +452,17 @@ void BulletTypeClass::Compute_CRC(CRCEngine & crc) const
 	if (AirburstWeaponApplyFirepowerMult != -1) crc(AirburstWeaponApplyFirepowerMult);
 	if (AirburstWeaponSourceScatterMin != 0) crc(AirburstWeaponSourceScatterMin);
 	if (AirburstWeaponSourceScatterMax != 0) crc(AirburstWeaponSourceScatterMax);
+	if (Trajectory) Trajectory->Compute_CRC(crc);
+	if (Gravity) crc(*Gravity);
 	crc(SpawnDelay);
 	crc(IsScalable);
+}
+
+
+double BulletTypeClass::Pull(void) const
+{
+	double const gravity = Gravity.value_or(Rule->Gravity);
+	return(IsFloater ? gravity * 0.5 : gravity);
 }
 
 
@@ -564,6 +585,10 @@ void BulletTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AroundTarget);
 	stream.Serialize(BallisticScatterMin);
 	stream.Serialize(BallisticScatterMax);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(Trajectory);
+		stream.Serialize(Gravity);
+	}
 }
 
 

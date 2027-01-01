@@ -2596,8 +2596,7 @@ bool TechnoTypeClass::In_Range(Coord const & coord, AbstractClass * target, Weap
 				return(false);
 			}
 			int height = tcoord.Z - coord.Z;
-			double gravity = weapon->Bullet->IsFloater ? Get_Floater_Gravity() : Rule->Gravity;
-			if (!Is_Projectile_Trajectory_Valid(weapon->MaxSpeed, dist, height, gravity) || (Map[tcoord].IsUnderBridge && tcoord.Z - coord.Z >= 3 * LEVEL_LEPTON_H)) {
+			if (!Is_Projectile_Trajectory_Valid(weapon->MaxSpeed, dist, height, weapon->Bullet->Pull()) || (Map[tcoord].IsUnderBridge && tcoord.Z - coord.Z >= 3 * LEVEL_LEPTON_H)) {
 				return(false);
 			}
 		} else {

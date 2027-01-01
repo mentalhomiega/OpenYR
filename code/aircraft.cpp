@@ -1158,7 +1158,7 @@ BulletClass * AircraftClass::Fire_At(AbstractClass * target, int which)
 
 	if (bullet) {
 
-		if (bullet->Class->ROT == 0) {
+		if (bullet->Class->ROT == 0 && bullet->Trajectory == nullptr) {
 			bullet->Velocity.Set_Speed(Locomotion->Apparent_Speed());
 			bullet->Velocity.Set_Pitch(DIR_E);
 			bullet->Velocity.Set_Yaw(SecondaryFacing.Current());

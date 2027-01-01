@@ -6172,11 +6172,7 @@ DirType TechnoClass::Barrel_Pitch(AbstractClass * target) const
 		Coord predicted = Predict_Target_Coord();
 		Coord coord = predicted - Turret_Coord();
 		WeaponTypeClass const * weapon = PrimaryWeapon;
-		double gravity = Rule->Gravity;
-		BulletTypeClass const * bullet = weapon->Bullet;
-		if (bullet != NULL && bullet->IsFloater) {
-			gravity = Get_Floater_Gravity();
-		}
+		double const gravity = weapon->Bullet != NULL ? weapon->Bullet->Pull() : Rule->Gravity;
 		if (!Calculate_Projectile_Pitch(Should_Use_High_Arc(0), weapon->MaxSpeed, Gamemd_Length_2D(coord.X, coord.Y), coord.Z, gravity, pitch)) {
 			pitch = DIR_NW;
 		}
@@ -6543,11 +6539,7 @@ bool TechnoClass::Launch_Pitch(BulletClass const * bullet, int which, int max_sp
 {
 	bool valid_arc = true;
 	if (bullet->Class->IsArcing) {
-		double gravity = Rule->Gravity;
-		if (bullet->Class->IsFloater) {
-			gravity = Get_Floater_Gravity();
-		}
-
+		double const gravity = bullet->Class->Pull();
 		int planar = Point2D(displacement).Gamemd_Length();
 		valid_arc = Calculate_Projectile_Pitch(Should_Use_High_Arc(which), max_speed, planar, displacement.Z, gravity, pitch);
 	} else if (bullet->Class->IsVoxel) {
@@ -6775,8 +6767,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 	// degrees, as measured when it is fired, rather than the weapon's whole range (TechnoClass::Fire, 0x6FE53A, calls
 	// WeaponTypeClass 0x773070, which calls 0x48AB90).
 	if (weapon->Bullet != NULL && weapon->Bullet->ROT == 0) {
-		double const gravity = weapon->Bullet->IsFloater ? Get_Floater_Gravity() : Rule->Gravity;
-		max_speed = Calculate_Projectile_Speed(Point2D(target_coord - fire_coord).Gamemd_Length(), gravity);
+		max_speed = Calculate_Projectile_Speed(Point2D(target_coord - fire_coord).Gamemd_Length(), weapon->Bullet->Pull());
 	}
 	bullet = Create_Bullet(weapon->Bullet, target, this, firepower, weapon->WarheadPtr, max_speed, weapon->IsBright);
 	if (bullet == NULL) {

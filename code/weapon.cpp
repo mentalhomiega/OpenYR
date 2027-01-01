@@ -492,11 +492,7 @@ void WeaponTypeClass::Ensure_Defaults(void)
 void WeaponTypeClass::Init_Max_Speed(void)
 {
 	if (Bullet != NULL && Bullet->ROT == 0) {
-		double gravity = Rule->Gravity;
-		if (Bullet->IsFloater) {
-			gravity = Get_Floater_Gravity();
-		}
-		MaxSpeed = Calculate_Projectile_Speed(Range, gravity);
+		MaxSpeed = Calculate_Projectile_Speed(Range, Bullet->Pull());
 	}
 }
 

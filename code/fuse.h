@@ -58,7 +58,7 @@ class FuseClass {
 
 		void Arm_Fuse(Coord const & location, Coord const & target, int arming=0, int time=INT_MAX);
 		FuseResultType Fuse_Checkup(Coord const & newlocation);
-		Coord Fuse_Target(void) {return(HeadTo);}
+		Coord Fuse_Target(void) const {return(HeadTo);}
 
 		/*
 		**	Fuses can detonate if enough time has elapsed. This value counts

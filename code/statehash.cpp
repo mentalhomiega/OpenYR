@@ -19,6 +19,7 @@
 #include "house.h"
 #include "infantry.h"
 #include "scenario.h"
+#include "trajectory.h"
 #include "unit.h"
 
 
@@ -76,6 +77,7 @@ SimStateHash Compute_Sim_State_Hash(void)
 	for (int index = 0; index < Houses.Count(); index++) {
 		Hash_Value(hash, Houses[index]->Credits);
 	}
+	hash = Hash_Trajectories(hash);
 	hash = Fnv_Add_Bytes(hash, &Scen->RandomNumber, sizeof(Scen->RandomNumber));
 	result.State = hash;
 

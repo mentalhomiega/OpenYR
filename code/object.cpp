@@ -1532,6 +1532,18 @@ void ObjectClass::Start_Line_Trail(void)
 }
 
 
+void ObjectClass::Restart_Line_Trail(void)
+{
+	if (LineTrailer != NULL) {
+		LineTrailer->Detach_Owner();
+		LineTrailer = NULL;
+	}
+	if (Class_Of()->IsUseLineTrail) {
+		Start_Line_Trail();
+	}
+}
+
+
 /// <summary>
 /// Starts the lines of the units and projectiles on the map again. Call once a load has resolved the type pointers;
 /// a save holds no lines, and gamemd leaves these objects without one (ObjectClass::Load, 0x5F5EED).

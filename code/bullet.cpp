@@ -69,6 +69,7 @@
 #include "cell.h"
 #include "custompalette.h"
 #include "combat.h"
+#include "computerai.h"
 #include "crit.h"
 #include "convert.h"
 #include "draw.h"
@@ -102,6 +103,7 @@
 #include "tactical.h"
 #include "techno.h"
 #include "tracker.h"
+#include "trajectory.h"
 #include "unit.h"
 #include "vanim.h"
 #include "voxdrsys.h"
@@ -403,6 +405,11 @@ void BulletClass::AI(void)
 		}
 		Bullet_Explodes(false);
 		Delete_Me();
+		return;
+	}
+
+	if (Trajectory != nullptr && Trajectory->AI()) {
+		Set_Off(false);
 		return;
 	}
 
@@ -748,12 +755,10 @@ void BulletClass::Fly_Ballistic(Coord & coord, bool & forced, bool & collided, I
 
 	/*
 	 * Floating projectiles fall at half gravity, which is what gives them
-	 * their lazy drifting arc.
+	 * their lazy drifting arc. A trajectory (Phobos) moves its projectile by
+	 * the velocity alone.
 	 */
-	double gravity = Rule->Gravity;
-	if (Class->IsFloater) {
-		gravity = Get_Floater_Gravity();
-	}
+	double const gravity = Trajectory != nullptr ? 0.0 : Class->Pull();
 
 	TechnoClass * payback = Payback;
 	double elasticity = Class->Elasticity;
@@ -777,9 +782,10 @@ void BulletClass::Fly_Ballistic(Coord & coord, bool & forced, bool & collided, I
 	 * See if the arc carried the projectile through the deck of a bridge,
 	 * either dropping onto it from above or rising into it from below.
 	 */
+	bool const skips_bridges = Trajectory != nullptr && Trajectory->Skips_Bridges();
 	BridgeDeckCrossing crossing = Map.Cross_Bridge_Deck(old_coord, new_coord, bridge_height);
-	bool fell_through_bridge = (crossing == DECK_CROSSING_FELL_ONTO);
-	bool rose_through_bridge = (crossing == DECK_CROSSING_ROSE_INTO);
+	bool fell_through_bridge = !skips_bridges && (crossing == DECK_CROSSING_FELL_ONTO);
+	bool rose_through_bridge = !skips_bridges && (crossing == DECK_CROSSING_ROSE_INTO);
 
 	/*
 	 * Otherwise see if the projectile ran into a wall or a building on the
@@ -854,16 +860,17 @@ void BulletClass::Fly_Ballistic(Coord & coord, bool & forced, bool & collided, I
 
 	/*
 	 * A projectile low over its target's cell strikes the target, whatever it struck on the way. This
-	 * skips the checks below and leaves the velocity as it was (BulletClass::Update, 0x467840).
+	 * skips the checks below and leaves the velocity as it was (BulletClass::Update, 0x467840). A
+	 * trajectory decides by itself where its projectile goes off.
 	 */
-	if (Is_Over_Target_Cell(coord)) {
+	if (Trajectory == nullptr && Is_Over_Target_Cell(coord)) {
 		forced = true;
 		collided = true;
 		impact = IMPACT_NORMAL;
 		return;
 	}
 
-	if (Burst_On_Passed_Techno(coord, forced, impact)) {
+	if (Trajectory == nullptr && Burst_On_Passed_Techno(coord, forced, impact)) {
 		return;
 	}
 
@@ -963,7 +970,7 @@ void BulletClass::Resolve_Impact(Coord & coord, bool forced, bool collided, Impa
 			*/
 			// Ranged=yes projectiles (IsFueled) check their fuse as homing ones do, so a flak shell bursts near its aim
 			// point rather than falling to the ground (BulletClass::Update, 0x467C0C).
-			FuseResultType fuse = (Is_Homing() || Class->IsFueled) ? Fuse.Fuse_Checkup(coord) : FUSE_WAIT;
+			FuseResultType fuse = (Is_Homing() || (Class->IsFueled && Trajectory == nullptr)) ? Fuse.Fuse_Checkup(coord) : FUSE_WAIT;
 
 			// A far trip by a jump-jet infantry owner counts as close (BulletClass::Update, 0x467C3C).
 			if (fuse == FUSE_EXPLODE_FAR) {
@@ -1010,20 +1017,30 @@ void BulletClass::Resolve_Impact(Coord & coord, bool forced, bool collided, Impa
 						}
 					}
 				}
-				if (stricmp(Warhead->Name(), "NUKE") == 0) {
-					Submit_Radar_Event(RADAREVENT_SUPERWEAPON, Get_Coord().As_Cell());
-					if (Start_Nuke_Blast()) {
-						break;
-					}
-				} else if (Warhead->PreImpactAnim != NULL && Start_Pre_Impact_Anim()) {
-					break;
-				}
-				Bullet_Explodes(forced);
-				Delete_Me();
+				Set_Off(forced);
 			}
 			break;
 		}
 	}
+}
+
+
+// Ends the flight where the projectile is. Some warheads put an animation before the blast.
+void BulletClass::Set_Off(bool forced)
+{
+	if (Trajectory != nullptr) {
+		Trajectory->Prepare_Detonation();
+	}
+	if (stricmp(Warhead->Name(), "NUKE") == 0) {
+		Submit_Radar_Event(RADAREVENT_SUPERWEAPON, Get_Coord().As_Cell());
+		if (Start_Nuke_Blast()) {
+			return;
+		}
+	} else if (Warhead->PreImpactAnim != NULL && Start_Pre_Impact_Anim()) {
+		return;
+	}
+	Bullet_Explodes(forced);
+	Delete_Me();
 }
 
 
@@ -1334,6 +1351,15 @@ bool BulletClass::Unlimbo(Coord const & coord, TVelocity3D<double> const & veloc
 			Velocity.Set_Speed(1);
 		}
 
+		if (IsActive && Class->Trajectory) {
+			// Its blasts on the way count for the firer's house even when the firer is gone.
+			if (Payback != NULL) {
+				CreditedHouse = Payback->House;
+			}
+			Trajectory = TrajectoryClass::Create(*this);
+			Trajectory->Launch();
+		}
+
 		// Ares supports only smoke systems here; another kind of system is not attached.
 		if (IsActive && AttachedSystem == NULL && Class->AttachedSystem != NULL && Class->AttachedSystem->Behaves_Like() == PSYS_BEHAVIOR_SMOKE) {
 			Set_Ref(this, AttachedSystem, new ParticleSystemClass(Class->AttachedSystem, PositionCoord, NULL, this));
@@ -1446,7 +1472,7 @@ bool BulletClass::Is_Forced_To_Explode(Coord & coord) const
 	/*
 	**	Bullets are generally more effective when they are fired at aircraft.
 	*/
-	if (Class->IsAntiAircraft && Target_Is_Airborne() &&
+	if (Class->IsAntiAircraft && Trajectory == nullptr && Target_Is_Airborne() &&
 		Distance(TarCom) < CELL_LEPTON / 2) {
 
 		return(true);
@@ -1483,20 +1509,23 @@ void BulletClass::Bullet_Explodes(bool forced)
 		target = (TechnoClass *)TarCom;
 	}
 
+	// A trajectory has moved its projectile to the target if it is to strike it, so the looser rules below do not apply.
+	bool const keeps_place = Trajectory != nullptr && !Trajectory->IsSnappedToTarget;
+
 	if (TarCom != NULL) {
 		//if (::Distance(coord, TarCom->Center_Coord()) < 32) {
 		Coord c = coord - TarCom->Center_Coord();
 		if (c.Gamemd_Length() < 32) {
-			if (!Class->IsAirburst && !Class->IsInaccurate) {
+			if ((!Class->IsAirburst || keeps_place) && !Class->IsInaccurate) {
 				coord = TarCom->Center_Coord();
 			}
 		}
 	}
 
 	if (!Warhead->Is_EM_Pulse()) {
-		if (!Class->Detonates_Once()) {
+		if (!Class->Detonates_Once() || keeps_place) {
 			// Airburst and Inaccurate shells blast where they stand (BulletClass::Explode, 0x468DC7 and 0x468EB9).
-			if (!forced && !Class->IsArcing && !Is_Homing() && !Class->IsAirburst && !Class->IsInaccurate && Fuse.Fuse_Target() != COORD_NONE) {
+			if (!forced && !keeps_place && !Class->IsArcing && !Is_Homing() && !Class->IsAirburst && !Class->IsInaccurate && Fuse.Fuse_Target() != COORD_NONE) {
 				coord = Fuse.Fuse_Target();
 			}
 
@@ -2350,6 +2379,10 @@ void BulletClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(InterceptFlags);
 	stream.Serialize(IsDetonateOnIntercept);
 	stream.Serialize(InterceptStrength);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(CreditedHouse);
+		TrajectoryClass::Serialize_For(*this, stream);
+	}
 }
 
 

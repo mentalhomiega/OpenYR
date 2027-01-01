@@ -184,6 +184,7 @@ fixed-point class.
 | `Clip_Line_To_Rect(p1, p2, rect)`, `Blit_Clip(...)` | `xsurface.h` | Clips a line or a blit to a rectangle. |
 | `Binary_Search(array, n, target)` | `bsearch.h` | Pointer to the element equal to `target` in a sorted array, or `NULL`. |
 | `ARRAY_SIZE(x)` | `always.h` | Element count of an array, as an `int`. |
+| `TrajMath::...` | `trajmath.h` | The arithmetic of thrown and steered projectiles on plain numbers: cells around a way, the lead on a moving target, turning around an axis, slopes, and `To_Int`, which gives every processor the same integer. |
 
 ### Directions and facings
 
@@ -570,6 +571,8 @@ a default and returns it when the section or entry is missing.
 | `TechnoClass::Detonate_Weapon_On_Self(weapon, damage)` | `techno.h` | Sets off a weapon's projectile at the object's centre with the object as firer, as a death weapon or a shield's break weapon goes off. |
 | `BulletClass::Detonate_Lone_Warhead(coord, target, warhead, damage, full, bright)` | `bullet.h` | Sets off a warhead alone for a projectile's firer: a full detonation bursts an Invisible projectile, otherwise it deals blast damage only. Extra warheads and Crit.Warhead use it. |
 | `Detonate_Warhead_At(coord, target, warhead, damage, firer, house, full, bright, projectile)` | `bullet.h` | The same for any firer and house, with no projectile needed; the firer may be null. |
+| `BulletClass::Firer()`, `Source_Coord()`, `Fuse_Coord()`, `Set_Off(forced)` | `bullet.h` | Who fired a projectile, where it started, the point its fuse measures to, and the end of its flight with any animation the warhead puts first. |
+| `BulletTypeClass::Pull()` | `bullettype.h` | The gravity a projectile type falls under: its own or that of the rules, halved for a Floater. |
 | `Crit_Chance(warhead, firer)` | `crit.h` | A warhead's Phobos critical hit chance for a firer, with its VeteranCritChance when it has the CRITCHANCE ability. |
 | `TechnoClass::Clear_Disguise()` | `techno.h` | Drops a disguise and a Mirage vehicle's terrain look. |
 | `VeterancyClass::Set_Rank(rank)` | `veteran.h` | Sets experience to the start of rank 0 (rookie), 1 (veteran) or 2 (elite). |
