@@ -1,0 +1,64 @@
+; The Phobos keys that make a warhead do something to the objects it reaches or to the place where it goes off, with the rules of phobos-warhead-actions.ini.
+; Expected, by frame:
+;   90: TestTakeWH gives the TNKD to Americans. 92: TestControlWH gives the LTNK to Americans, and at 94 TestTakeWH leaves it there, as it counts as mind controlled.
+;   100: the HTNK on 62,34 becomes an APOC. 110: TestSellWH sells the GAPOWR. 112 and 114: the two GACNST pack up, the second for a place away from the tanks.
+;   120: the MTNK keeps 3 of 5 rounds. 125: Americans learn the HTNK by reverse engineering.
+;   130: TestReturnWH returns TestHurtWH to the MTNK, which loses 25 points. TestNeverWH at 131 does not.
+;   140: TestNeverWH hurts nobody inside the FV, TestThroughWH hurts the E1 in it for half of 40, and TestThroughAllWH kills it. The FV loses its gunner weapon.
+;   150: TestTauntWH makes the HTNK attack the MTNK. 160: TestFuseWH sets off the bomb on the SREF.
+;   170: a money crate appears at 48,40. 180: TestShroudWH covers cells of the Americans, and TestRevealWH uncovers cells for them.
+;   190: TestLateWH takes one round from the HTNK as it takes damage, and none when it only bursts beside it.
+;   Without the keys the warheads do nothing but damage, and no line starts with "warhead".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-warhead-actions.txt -Seconds 60 -Uncapped -Filter "AUTOTEST *(frame [0-9]+: (det|hit|ammo|react)|warhead |[A-Za-z]+ learns|hit |reaction|ammo|shroudhash|house .* learned|where [A-Z]+ of|crate|bomb)|Exception"
+10 rules phobos-warhead-actions.ini
+30 command CenterBase
+35 reveal
+40 own MTNK 54 40
+40 own E1 52 42
+41 enemy TNKD 62 30
+41 enemy LTNK 64 30
+42 enemy HTNK 62 34
+43 enemy GAPOWR 68 30
+44 enemy GACNST 36 50
+45 enemy GACNST 66 46
+46 own FV 50 44
+47 enemy SREF 30 50
+60 embark FV E1
+90 detonate TestTakeWH:1@MTNK 62 30
+92 detonate TestControlWH:1@MTNK 64 30
+94 detonate TestTakeWH:1@TNKD 64 30
+95 where LTNK
+100 detonate TestConvertWH:1@MTNK 62 34
+101 where APOC
+109 where GACNST
+110 detonate TestSellWH:1@MTNK 68 30
+112 detonate TestPackWH:1@MTNK 37 51
+114 detonate TestLeaveWH:1@MTNK 66 46
+120 detonate TestAmmoWH:1@MTNK 54 40
+121 ammo MTNK
+123 enemy HTNK 62 36
+125 detonate TestLearnWH:1@MTNK 62 36
+130 detonate TestReturnWH:1@MTNK 62 36
+131 detonate TestNeverWH:1@MTNK 62 36
+132 where MTNK
+140 detonate TestNeverWH:40@MTNK 50 44
+141 detonate TestThroughWH:40@MTNK 50 44
+142 detonate TestThroughAllWH:40@MTNK 50 44
+150 detonate TestTauntWH:1@MTNK 62 36
+151 reaction HTNK
+154 own E1 40 40
+155 plantbombany SREF
+160 detonate TestFuseWH:1@MTNK 30 50
+170 blast TestCrateWH:1 48 40
+175 detonate TestCrateWH:1@MTNK 48 40
+179 shroudhash
+180 detonate TestShroudWH:1@HTNK 30 60
+181 shroudhash
+182 detonate TestRevealWH:1@MTNK 30 60
+183 shroudhash
+189 ammo HTNK
+190 hit HTNK:TestLateWH@MTNK 10
+191 ammo HTNK
+192 detonate TestLateWH:0@MTNK 62 36
+193 ammo HTNK
+200 quit

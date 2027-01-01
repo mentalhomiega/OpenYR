@@ -16,6 +16,7 @@ class AnimTypeClass;
 class Coord;
 class TechnoClass;
 class WarheadTypeClass;
+struct WarheadBurst;
 
 
 // The Crit.* keys of a warhead (Phobos): chance-based extra damage or a warhead detonation on the objects it hits.
@@ -76,5 +77,11 @@ struct CritRules
 // VeteranCritChance, then the Crit.Multiplier and Crit.ExtraChance of the firer's Phobos attached effects.
 double Crit_Chance(WarheadTypeClass const * warhead, TechnoClass const * firer);
 
-// With Crit.AnimList.CreateAll, plays the rest of Crit.AnimList beside the chosen blast animation of a critical hit.
-void Create_Crit_Blast_Anims(WarheadTypeClass const * warhead, AnimTypeClass const * chosen, Coord const & coord);
+// Plays one of Crit.ActiveChanceAnims where the warhead goes off.
+void Play_Crit_Chance_Anim(WarheadBurst const & burst);
+
+// Whether critical hits of the warhead are being dealt right now.
+bool Crit_In_Progress(WarheadTypeClass const * warhead);
+
+// One critical hit of the burst on an object, when the roll lands and the object can take it. Returns whether it landed.
+bool Apply_Critical_Hit(WarheadBurst const & burst, TechnoClass * target, double chance, double roll);

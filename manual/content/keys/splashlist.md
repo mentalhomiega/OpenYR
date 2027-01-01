@@ -2,9 +2,6 @@
 key: SplashList
 summary: The animations played where something comes down in water.
 see_also: ["Wake", "Conventional", "IsMeteor"]
-when_omitted:
-  kind: value
-  value: ""
 ---
 
 ```ini title="rules.ini"

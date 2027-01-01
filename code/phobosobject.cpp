@@ -16,6 +16,7 @@
 #include "building.h"
 #include "globals.h"
 #include "house.h"
+#include "houstype.h"
 #include "phobostarget.h"
 #include "rules.h"
 #include "scenario.h"
@@ -29,6 +30,9 @@ bool Warhead_Affects_House(WarheadTypeClass const * warhead, TechnoClass const *
 {
 	if (attacker == NULL) {
 		return(true);
+	}
+	if (!warhead->Keys.IsAffectsNeutral && owner->House->Class->IsMultiplayPassive) {
+		return(false);
 	}
 	bool const allied = attacker->Is_Ally(owner->House);
 	if (WarheadRules::Warhead_Spares_House(owner->House == attacker, allied, warhead->IsAffectsOwner, warhead->IsAffectsAllies)) {

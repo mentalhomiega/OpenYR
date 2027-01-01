@@ -1,0 +1,43 @@
+; Warheads that burst on every object of the map or put their firer down where they burst, with the rules of phobos-warhead-shot.ini.
+; Expected, by frame:
+;   60: TestAllWH bursts on all enemy vehicles, so that the MTNK and the FV lose 10 each; the FV of the player and the enemy E2 lose nothing.
+;   80: TestTypesWH bursts on the enemy MTNK only, since IgnoreTypes takes the E2 out again.
+;   100: TestBlastWH bursts on all vehicles but those with heavy armor, without a projectile: both FV lose 10 and the MTNK nothing.
+;   120: TestImmuneWH names no houses, so it hits the enemy HTNK it is set off at, and no "bursts on" line follows.
+;   150: the TLEAP fires at the HTNK at 64,50, leaves the map, and lands on a free cell beside it, still selected and with its target.
+;   200: the TSTAY lands on the very cell of the HTNK at 64,60. It is not part of the selection.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-warhead-shot.txt -Seconds 90 -Uncapped -Filter "AUTOTEST *(frame [0-9]+: (where|deto|strike)|where|selected|[A-Za-z0-9]+ (bursts|lands) |[A-Z]+[0-9]? (at|of) )|Exception"
+10 rules phobos-warhead-shot.ini
+30 command CenterBase
+35 reveal
+40 own FV 50 50
+41 own E1 50 52
+42 enemy MTNK 54 50
+43 enemy FV 54 54
+44 enemy E2 58 50
+60 detonate TestAllWH:10@E1 52 50
+62 where MTNK
+62 where FV
+62 where E2
+80 detonate TestTypesWH:10@E1 52 50
+82 where MTNK
+82 where E2
+100 detonate TestBlastWH:10@E1 52 50
+102 where MTNK
+102 where FV
+110 enemy HTNK 64 50
+120 detonate TestImmuneWH:10@E1 64 50
+122 where HTNK
+122 where FV
+130 own TLEAP 60 50
+150 select TLEAP
+151 strike TLEAP 64 50
+180 where TLEAP
+180 selected
+190 enemy HTNK 64 60
+191 own TSTAY 60 60
+199 selectadd TSTAY
+200 strike TSTAY 64 60
+240 where TSTAY
+240 selected
+250 quit

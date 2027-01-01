@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <cctype>
 #include <climits>
 #include <cmath>
@@ -398,6 +399,38 @@ namespace PhobosRules
 		AREA_FIRE_SELF,
 		AREA_FIRE_RANDOM
 	};
+
+	// How a new number joins the one that is running, and the names of the ways. None keeps the way of the rules.
+	enum StackingType : unsigned {
+		STACKING_NONE,
+		STACKING_OVERRIDE,
+		STACKING_SET_IF_ZERO,
+		STACKING_MIN,
+		STACKING_MAX,
+		STACKING_ADD,
+		STACKING_SUBTRACT,
+		STACKING_MULTIPLY,
+		STACKING_DIVIDE,
+	};
+
+	inline constexpr FlagName STACKING_NAMES[] = {
+		{"override", STACKING_OVERRIDE}, {"setifzero", STACKING_SET_IF_ZERO}, {"min", STACKING_MIN}, {"max", STACKING_MAX},
+		{"add", STACKING_ADD}, {"subtract", STACKING_SUBTRACT}, {"multiply", STACKING_MULTIPLY}, {"divide", STACKING_DIVIDE}
+	};
+
+	inline int Stacked(int running, int added, unsigned mode)
+	{
+		switch (mode) {
+			case STACKING_SET_IF_ZERO: return(running == 0 ? added : running);
+			case STACKING_MIN: return(std::min(running, added));
+			case STACKING_MAX: return(std::max(running, added));
+			case STACKING_ADD: return((int)std::clamp<long long>((long long)running + added, INT_MIN, INT_MAX));
+			case STACKING_SUBTRACT: return((int)std::clamp<long long>((long long)running - added, INT_MIN, INT_MAX));
+			case STACKING_MULTIPLY: return((int)std::clamp<long long>((long long)running * added, INT_MIN, INT_MAX));
+			case STACKING_DIVIDE: return(added != 0 ? (int)((long long)running / added) : running);
+			default: return(added);
+		}
+	}
 
 	inline constexpr FlagName AREA_FIRE_TARGET_NAMES[] = {
 		{"base", AREA_FIRE_BASE}, {"self", AREA_FIRE_SELF}, {"random", AREA_FIRE_RANDOM}
@@ -1021,5 +1054,33 @@ namespace PhobosRules
 		int const step = count_increment < 1 ? 1 : count_increment;
 		size_t const index = count < 1 ? 0 : (size_t)((count - 1) / step);
 		return(index >= list_size ? list_size - 1 : index);
+	}
+
+	// A keyframe of an animation: the share of the animation at which its value starts to hold.
+	struct KeyframeStart
+	{
+		double Share;
+		int Value;
+	};
+
+	// The value of keyframes at a share of the animation, or 0 before the first. Linear moves evenly to the value of the next.
+	inline int Keyframe_Value(std::span<KeyframeStart const> frames, double share, bool linear)
+	{
+		KeyframeStart const * from = nullptr;
+		KeyframeStart const * to = nullptr;
+		for (KeyframeStart const & frame : frames) {
+			if (frame.Share <= share) {
+				if (from == nullptr || frame.Share > from->Share) from = &frame;
+			} else if (to == nullptr || frame.Share < to->Share) {
+				to = &frame;
+			}
+		}
+		if (from == nullptr) {
+			return(0);
+		}
+		if (!linear || to == nullptr) {
+			return(from->Value);
+		}
+		return((int)(from->Value + (to->Value - from->Value) * ((share - from->Share) / (to->Share - from->Share))));
 	}
 }

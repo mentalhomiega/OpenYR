@@ -339,7 +339,7 @@ bool AttachedEffectsClass::Is_Cloakable(void) const
 void AttachedEffectsClass::Update_Anim(TechnoClass * owner, EffectStruct & effect)
 {
 	AttachEffectTypeClass const & type = effect.Type();
-	bool const show = type.Animation != nullptr && !owner->IsInLimbo && owner->Cloak == UNCLOAKED
+	bool const show = type.Animation != nullptr && !owner->IsInLimbo && Status_Anim_Outlasts_Cloak(owner, type.Animation)
 		&& !(type.IsTemporalHidesAnim && owner->IsBeingWarpedOut);
 
 	if (show && effect.Anim == nullptr) {
@@ -362,6 +362,12 @@ void AttachedEffectsClass::Remove_Anim(EffectStruct & effect)
 }
 
 
+bool Status_Anim_Outlasts_Cloak(TechnoClass const * owner, AnimTypeClass const * type)
+{
+	return(owner->Cloak == UNCLOAKED || (type != nullptr && !type->Visibility.IsDetachedOnCloak));
+}
+
+
 AnimClass * Create_Status_Anim(TechnoClass * owner, AnimTypeClass * type, HouseClass const * house)
 {
 	AnimClass * const anim = AnimClass::Held(new AnimClass(type, owner->Center_Coord()), owner);
@@ -373,6 +379,7 @@ AnimClass * Create_Status_Anim(TechnoClass * owner, AnimTypeClass * type, HouseC
 		if (house != nullptr) {
 			anim->OwnerHouse = house->HeapID;
 		}
+		anim->Set_Invoker(owner);
 	}
 	return(anim);
 }

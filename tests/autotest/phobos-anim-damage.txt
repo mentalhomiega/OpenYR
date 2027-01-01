@@ -1,0 +1,18 @@
+; The Phobos keys for the damage of animations, with the rules and the art of the files named after this one.
+; Expected, by frame:
+;   50: the elite MTNK carries RING1, which deals 10 points times VeteranCombat to the E2 beside it once in each loop, in the name of the MTNK.
+;   150: EMP_FX01 takes its damage from its maker too, by AnimDamage.DealtByInvoker in the rules, in every frame and without the bonus.
+;   Without the keys the lines name no object, and the animations deal their damage in every frame.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-anim-damage.txt -Seconds 90 -Uncapped -Filter "AUTOTEST *(animdamage .* by|blast TestAnimWH .* hits E2)|Exception"
+10 rules phobos-anim-damage.ini
+10 art phobos-anim-damage-art.ini
+30 command CenterBase
+35 reveal
+40 own MTNK 50 40
+41 enemy E2 51 40
+42 rank MTNK 2
+50 animon RING1 50 40
+140 killanims RING1
+150 animon EMP_FX01 50 40
+156 killanims EMP_FX01
+160 quit

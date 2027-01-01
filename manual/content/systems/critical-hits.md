@@ -23,7 +23,7 @@ keys:
   - VeteranCritChance
 ---
 
-A warhead with a [`Crit.Chance`](/keys/crit.chance/) above 0 can deal a critical hit where its projectile bursts: [`Crit.ExtraDamage`](/keys/crit.extradamage/) more damage to each object it hits, or a [`Crit.Warhead`](/keys/crit.warhead/) set off on each of them. The keys follow the Phobos documentation's [critical hits](https://phobos.readthedocs.io/en/latest/New-or-Enhanced-Logics.html#chance-based-extra-damage-or-warhead-detonation-critical-hits) section; this page describes what this engine does with them. A warhead without `Crit.Chance` makes no random rolls, so rules without the keys play as before.
+A warhead with a [`Crit.Chance`](/keys/crit.chance/) above 0 can deal a critical hit where it bursts: [`Crit.ExtraDamage`](/keys/crit.extradamage/) more damage to each object it hits, or a [`Crit.Warhead`](/keys/crit.warhead/) set off on each of them. The keys follow the Phobos documentation's [critical hits](https://phobos.readthedocs.io/en/latest/New-or-Enhanced-Logics.html#chance-based-extra-damage-or-warhead-detonation-critical-hits) section; this page describes what this engine does with them. A warhead without `Crit.Chance` makes no random rolls, so rules without the keys play as before.
 
 ```ini title="rulesmd.ini"
 [MyArmorPiercer] ; example Warhead
@@ -33,7 +33,7 @@ Crit.AffectsTarget=units
 Crit.AnimList=TWLT026
 ```
 
-Critical hits come only from a projectile's burst. That includes a full detonation of an [`ExtraWarheads`](/keys/extrawarheads/) entry or of a `Crit.Warhead`, which bursts a projectile of its own. Warhead damage dealt without a projectile, such as an `ExtraWarheads` entry with `ExtraWarheads.FullDetonation=no` or an animation's damage, has no critical hits.
+Critical hits come from a projectile's burst and from area damage without a projectile, such as an `ExtraWarheads` entry with `ExtraWarheads.FullDetonation=no` or an animation's damage. With [`ApplyPerTargetEffectsOnDetonate`](/keys/applypertargeteffectsondetonate/)`=no` they come with the damage each object takes.
 
 ## Which objects can be hit
 

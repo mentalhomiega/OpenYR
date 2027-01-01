@@ -505,7 +505,10 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 			}
 		}
 
-		if (HeightAGL <= 10 && Map[(Coord const &)PositionCoord].Land_Type() == LAND_WATER && IsToExplode) {
+		// A soldier killed inside a transport shows nothing (Phobos).
+		if (IsInLimbo && Transporter != NULL) {
+			delthis = true;
+		} else if (HeightAGL <= 10 && Map[(Coord const &)PositionCoord].Land_Type() == LAND_WATER && IsToExplode) {
 			Spawn_Wake(PositionCoord);
 			new AnimClass(Rule->SplashList[0], PositionCoord + Coord(0,0,3));
 			delthis = true;
@@ -606,7 +609,12 @@ ResultType InfantryClass::Take_Damage(int & damage, int distance, WarheadTypeCla
 				// the virus animation beside it when the warhead is a virus.
 				bool const own_death = Class->IsNotHuman && Doing != DO_PARADROP;
 				if (own_death) {
-					Do_Action(DO_GUN_DEATH, true);
+					int const sequence = warhead != NULL ? warhead->Kills.NotHumanSequence : -1;
+					DoType const death = sequence > 0 ? (DoType)(DO_GUN_DEATH + std::min(sequence, 5) - 1) : DO_GUN_DEATH;
+					if (sequence > 0) {
+						AUTOTEST_LOG("death of %s with sequence %d\n", Class->Name(), death - DO_GUN_DEATH + 1);
+					}
+					Do_Action(death, true);
 					if (infdeath == 8) {
 						Spawn_Virus_Cloud(PositionCoord);
 					}
@@ -5831,7 +5839,8 @@ int InfantryClass::Do_Guard_Deploy(void)
 			WeaponTypeClass const * weapon = Get_Class_Weapon_Data(Class->DeployFireWeapon)->Weapon;
 			int const threshold = weapon != NULL ? weapon->RadLevel / 3 : 0;
 			Cell const cell = Get_Cell();
-			int const level = RadSiteClass::Level_Centered_On(cell);
+			int const spread = weapon != NULL && weapon->WarheadPtr != NULL ? (int)weapon->WarheadPtr->CellSpread : 0;
+			int const level = RadSiteClass::Level_Centered_On(cell, spread, weapon != NULL ? weapon->RadType : RadiationTypes::GENERAL);
 			if (level < 0 || level < threshold) {
 				Assign_Target(&Map[cell]);
 				if (Can_Fire(TarCom, Class->DeployFireWeapon) == FIRE_OK) {

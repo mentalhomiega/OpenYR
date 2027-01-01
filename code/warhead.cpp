@@ -95,6 +95,14 @@ float _Parse_Percentage(const char * string)
 }
 
 
+void WarheadDefaults::Read(CCINIClass const & ini)
+{
+	KeyTable::Read(Combat, ini, "CombatDamage");
+	KeyTable::Read(General, ini, "General");
+	KeyTable::Read(Visual, ini, "AudioVisual");
+}
+
+
 /***********************************************************************************************
  * WarheadTypeClass::WarheadTypeClass -- Default constructor for warhead objects.              *
  *                                                                                             *
@@ -448,6 +456,13 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		if (ini.Is_Present(Name(), "DecloakDamagedTargets")) {
 			DecloakDamagedTargets = ini.Get_Bool(Name(), "DecloakDamagedTargets", true) ? 1 : 0;
 		}
+		KeyTable::Read(Keys, ini, Name());
+		Effects.Read(ini, Name());
+		Kills.Read(ini, Name());
+		KeyTable::Read(Blast, ini, Name());
+		KeyTable::Read(Hold, ini, Name());
+		Shot.Read(ini, Name());
+		KeyTable::Read(Debris, ini, Name());
 		Read_Launch_SW_INI(ini);
 		Read_Money_INI(ini);
 		Read_Shield_INI(ini);
@@ -599,6 +614,13 @@ void WarheadTypeClass::Compute_CRC(CRCEngine &crc) const
 	crc(IsKillDriverRemoveVeterancy);
 	crc(DamageAirThreshold);
 	crc(IsPreventScatter);
+	KeyTable::Compute_CRC(Keys, crc);
+	Effects.Compute_CRC(crc);
+	KeyTable::Compute_CRC(Kills, crc);
+	KeyTable::Compute_CRC(Blast, crc);
+	KeyTable::Compute_CRC(Hold, crc);
+	KeyTable::Compute_CRC(Shot, crc);
+	KeyTable::Compute_CRC(Debris, crc);
 	crc(IsEffectsRequireDamage);
 	crc(IsEffectsRequireVerses);
 	crc(EMPDuration);
@@ -1145,6 +1167,14 @@ void WarheadTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsMindControlPermanent);
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		stream.Serialize(ElectricAssaultLevel);
+		KeyTable::Serialize(Keys, stream);
+		Effects.Serialize(stream);
+		KeyTable::Serialize(Kills, stream);
+		KeyTable::Serialize(Blast, stream);
+		KeyTable::Serialize(Hold, stream);
+		KeyTable::Serialize(Shot, stream);
+		KeyTable::Serialize(Debris, stream);
+		stream.Serialize(BlastAnimWait);
 	}
 }
 
@@ -1195,6 +1225,12 @@ void WarheadTypeClass::Detach(AbstractClass const * target, bool all)
 		Particle = NULL;
 	}
 	ExplosionSet.Delete((AnimTypeClass *)target);
+	KeyTable::Detach(Keys, target);
+	KeyTable::Detach(Effects, target);
+	KeyTable::Detach(Kills, target);
+	KeyTable::Detach(Blast, target);
+	KeyTable::Detach(Hold, target);
+	KeyTable::Detach(Shot, target);
 	if (target == (AbstractClass *)EMPSparkles) {
 		EMPSparkles = NULL;
 	}

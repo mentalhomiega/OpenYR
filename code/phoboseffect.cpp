@@ -490,6 +490,15 @@ bool PhobosEffectsClass::Target_Range_Discards(TechnoClass const * owner, Effect
 }
 
 
+// With Animation.UseInvokerAsOwner the animation counts as made by the invoker of the effect, rather than by the object it is on.
+static void Note_Effect_Invoker(AnimClass * anim, EffectTypeClass const & type, TechnoClass const * invoker, HouseClass const * house)
+{
+	if (anim != nullptr && type.IsAnimationUseInvokerAsOwner) {
+		anim->Set_Invoker(const_cast<TechnoClass *>(invoker), house);
+	}
+}
+
+
 /*
  * The animation shows while the effect runs and the object is on the map and uncloaked. Animation.OfflineAction and
  * Animation.TemporalAction hide it for Hides; their other values leave it showing.
@@ -501,7 +510,7 @@ void PhobosEffectsClass::Update_Anim(TechnoClass * owner, EffectStruct & effect,
 		Update_Cumulative_Anim(owner, effect, warped);
 		return;
 	}
-	bool const show = type.Animation != nullptr && Anim_Shows(owner, effect, warped);
+	bool const show = type.Animation != nullptr && Anim_Shows(owner, effect, type.Animation, warped);
 	if (!show) {
 		Remove_Status_Anim(effect.Anim);
 		return;
@@ -509,6 +518,7 @@ void PhobosEffectsClass::Update_Anim(TechnoClass * owner, EffectStruct & effect,
 	if (effect.Anim == nullptr) {
 		HouseClass const * const house = type.IsAnimationUseInvokerAsOwner && effect.InvokerHouse != nullptr ? effect.InvokerHouse : owner->House;
 		effect.Anim = Create_Status_Anim(owner, type.Animation, house);
+		Note_Effect_Invoker(effect.Anim, type, effect.Invoker, effect.InvokerHouse);
 	}
 	if (effect.Anim != nullptr) {
 		effect.Anim->DrawOffset = Anim_Offset(type);
@@ -519,10 +529,10 @@ void PhobosEffectsClass::Update_Anim(TechnoClass * owner, EffectStruct & effect,
 
 // Whether an effect's animation shows: the object is on the map and uncloaked, no effect in HideIfAttachedWith is
 // active, and the off-line and warped states of the object do not hide it.
-bool PhobosEffectsClass::Anim_Shows(TechnoClass const * owner, EffectStruct const & effect, bool warped) const
+bool PhobosEffectsClass::Anim_Shows(TechnoClass const * owner, EffectStruct const & effect, AnimTypeClass const * anim, bool warped) const
 {
 	EffectTypeClass const & type = effect.Kind();
-	return(!owner->IsInLimbo && owner->Cloak == UNCLOAKED
+	return(!owner->IsInLimbo && Status_Anim_Outlasts_Cloak(owner, anim)
 		&& (effect.IsOnline || type.AnimationOfflineAction != PhobosRules::EFFECT_ANIM_HIDES)
 		&& (!warped || type.AnimationTemporalAction != PhobosRules::EFFECT_ANIM_HIDES)
 		&& !Anim_Hidden_By_Other(type));
@@ -584,11 +594,11 @@ void PhobosEffectsClass::Update_Cumulative_Anim(TechnoClass * owner, EffectStruc
 		return;
 	}
 
-	if (!Anim_Shows(owner, effect, warped)) {
+	AnimTypeClass * const wanted = const_cast<AnimTypeClass *>(type.CumulativeAnimations[PhobosRules::Cumulative_Anim_Index(count, type.CumulativeAnimationsCountIncrement, (size_t)type.CumulativeAnimations.Count())]);
+	if (!Anim_Shows(owner, effect, wanted, warped)) {
 		Remove_Status_Anim(effect.Anim);
 		return;
 	}
-	AnimTypeClass * const wanted = const_cast<AnimTypeClass *>(type.CumulativeAnimations[PhobosRules::Cumulative_Anim_Index(count, type.CumulativeAnimationsCountIncrement, (size_t)type.CumulativeAnimations.Count())]);
 	int share_stage = -1;
 	int share_count = 1;
 	if (effect.Anim != nullptr && effect.Anim->Class != wanted) {
@@ -601,6 +611,7 @@ void PhobosEffectsClass::Update_Cumulative_Anim(TechnoClass * owner, EffectStruc
 	if (effect.Anim == nullptr) {
 		HouseClass const * const house = type.IsAnimationUseInvokerAsOwner && effect.InvokerHouse != nullptr ? effect.InvokerHouse : owner->House;
 		effect.Anim = Create_Status_Anim(owner, wanted, house);
+		Note_Effect_Invoker(effect.Anim, type, effect.Invoker, effect.InvokerHouse);
 		AUTOTEST_LOG("cumulative animation %s on %s for %d instances\n", wanted->Name(), owner->TClass->Name(), count);
 		if (effect.Anim != nullptr && share_stage >= 0) {
 			effect.Anim->Set_Stage(share_stage * effect.Anim->Stage_Count() / share_count);

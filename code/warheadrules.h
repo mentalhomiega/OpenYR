@@ -10,6 +10,8 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
+#include <cstdlib>
 #include <cmath>
 #include <numeric>
 #include <vector>
@@ -170,6 +172,48 @@ namespace WarheadRules
 	{
 		int const limit = threshold < 0 ? -threshold : threshold;
 		return(threshold != 0 && counter > limit && (threshold > 0 || in_air));
+	}
+
+	// Damage or healing times the multipliers of a hit, cut to a whole number that never becomes 0 (Phobos).
+	inline int Scaled_Damage(int damage, double multiplier)
+	{
+		if (multiplier == 1.0 || damage == 0) {
+			return(damage);
+		}
+		int const scaled = (int)(damage * multiplier);
+		return(scaled != 0 ? scaled : (damage > 0 ? 1 : -1));
+	}
+
+	// An object's ammo after a change, from none to the most its type holds (Phobos).
+	inline int Changed_Ammo(int ammo, int change, int most)
+	{
+		return(std::min(std::max(ammo + change, 0), most));
+	}
+
+	// The direction out of 16 with the most weight, where a neighbor counts for an eighth less with each step away from it, or -1
+	// when there is no weight at all (Phobos).
+	inline int Heaviest_Direction(std::array<int, 16> const & weights)
+	{
+		int best = -1;
+		int most = 0;
+		for (int direction = 0; direction < 16; direction++) {
+			int sum = 0;
+			for (int step = -7; step <= 7; step++) {
+				sum += (8 - std::abs(step)) * weights[(direction + step) & 15];
+			}
+			if (sum > most) {
+				most = sum;
+				best = direction;
+			}
+		}
+		return(best);
+	}
+
+	// The share of a blast's damage left at a distance, for a structure whose cells in reach are counted together (Phobos).
+	inline double Share_At_Distance(double percent_at_max, int distance, int range)
+	{
+		double const share = range > 0 ? 1.0 - (1.0 - percent_at_max) * distance / range : 1.0;
+		return(std::max(share, 0.0));
 	}
 
 	// The radius of an explosion's light flash, as gamemd's Combat_Lighting (0x48A620) works it out. A CombatLightSize

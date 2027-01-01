@@ -1467,6 +1467,9 @@ bool RulesClass::Addition(CCINIClass const & ini)
 	Radiation(ini);
 	Elevation_Model(ini);
 	PhobosKeys.Read(ini);
+	RadiationKinds.Read(ini);
+	WarheadDefault.Read(ini);
+	AnimDefault.Read(ini);
 
 	// A shield type's keys can name animations and weapons, so it is read after the object types and before the late types.
 	Read_Shield_Types(ini);
@@ -4637,6 +4640,9 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 		stream.Serialize(PhobosKeys);
 		ProjectileDefault.Serialize(stream);
 		WeaponDefault.Serialize(stream);
+		stream.Serialize(RadiationKinds);
+		stream.Serialize(WarheadDefault);
+		stream.Serialize(AnimDefault);
 	}
 }
 
@@ -4658,6 +4664,7 @@ static void Detach_Pointer(AbstractClass const * target, T *& slot)
 /// </summary>
 void RulesClass::Detach(AbstractClass const * target, bool all)
 {
+	RadiationKinds.Detach(target);
 	Detach_Pointer(target, LargeVisceroid);
 	Detach_Pointer(target, TiberiumExplosiveWarhead);
 	Detach_Pointer(target, TiberiumExplosiveAnim);

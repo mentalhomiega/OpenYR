@@ -17,6 +17,8 @@
 
 #include "vanim.hh"
 
+#include <optional>
+
 class AnimTypeClass;
 class WarheadTypeClass;
 class ParticleSystemTypeClass;
@@ -155,6 +157,10 @@ class VoxelAnimTypeClass : public ObjectTypeClass
 		 * trail of smoke.
 		 */
 		AnimTypeClass const * TrailerAnim;
+
+		// Trailer.SpawnDelay (Phobos): the frames between two puffs of the trail, counted from the first frame of the piece. Without the
+		// key a puff appears on every even frame of the game.
+		std::optional<int> TrailerDelay;
 
 		/*
 		 * This is the damage the debris deals -- to whatever it lands on as it bounces,

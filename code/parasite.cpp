@@ -29,6 +29,7 @@
 #include "globals.h"
 #include "house.h"
 #include "partsys.h"
+#include "phobostarget.h"
 #include "rules.h"
 #include "savestream.h"
 #include "techno.h"
@@ -244,10 +245,14 @@ void ParasiteClass::Update(void)
 
 	TechnoClass * victim = Victim;
 	Coord const where = victim->PositionCoord;
-	bool const infantry = victim->RTTI == RTTI_INFANTRY;
+	// A soldier dies at the first bite, and with Parasite.CullingTarget (Phobos) so does any victim of the kinds listed.
+	WarheadHoldKeys const * const keys = weapon->WarheadPtr != nullptr ? &weapon->WarheadPtr->Hold : nullptr;
+	bool const infantry = keys != nullptr ? Phobos_Techno_Allowed(victim, keys->ParasiteCulls.Flags) : victim->RTTI == RTTI_INFANTRY;
 	if (!infantry) {
-		if (Rule->DefaultSparkSystem != nullptr) {
-			new ParticleSystemClass(Rule->DefaultSparkSystem, where);
+		ParticleSystemTypeClass const * const sparks = keys != nullptr && keys->ParasiteSystem != nullptr ? keys->ParasiteSystem : Rule->DefaultSparkSystem;
+		bool const sparkless = keys != nullptr && keys->IsParasiteSparkless.value_or(Rule->WarheadDefault.Combat.IsParasiteSparkless);
+		if (sparks != nullptr && !sparkless) {
+			new ParticleSystemClass(sparks, where);
 		}
 		if (weapon->Anim.Count() > 0) {
 			AnimTypeClass const * anim = weapon->Anim[Eight_Facing_Entry(victim->PrimaryFacing.Current(), weapon->Anim.Count())];
@@ -297,9 +302,13 @@ void ParasiteClass::Update_Squid(void)
 		case GrappleStage::Start:
 			victim->AngleRotatedSideways = 0.0f;
 			{
-				AnimType const type = AnimTypeClass::From_Name("SQDG");
-				if (type != ANIM_NONE && AnimTypes[type] != nullptr) {
-					Set_Grapple_Anim(new AnimClass(AnimTypes[type], where));
+				AnimTypeClass const * grapple = warhead->Hold.GrappleAnim != nullptr ? warhead->Hold.GrappleAnim : Rule->WarheadDefault.Visual.GrappleAnim;
+				if (grapple == nullptr) {
+					AnimType const type = AnimTypeClass::From_Name("SQDG");
+					grapple = type != ANIM_NONE ? AnimTypes[type] : nullptr;
+				}
+				if (grapple != nullptr) {
+					Set_Grapple_Anim(new AnimClass(grapple, where));
 				}
 			}
 			Enter_Grapple_Stage(GrappleStage::Grab);
@@ -457,12 +466,24 @@ void ParasiteClass::Reset_Grapple(void)
 }
 
 
+static bool Is_Driven_Out(int damage, WarheadTypeClass const * warhead, TechnoTypeClass const * parasite)
+{
+	if (warhead == nullptr) {
+		return(damage < 0);
+	}
+	WarheadHoldKeys const & keys = warhead->Hold;
+	return(keys.IsParasiteRemoved.value_or(damage < 0) && !keys.KeptParasites.Is_In_List(parasite)
+		&& (keys.RemovedParasites.Count() == 0 || keys.RemovedParasites.Is_In_List(parasite)));
+}
+
+
 /// <summary>
 /// Notes a hit on the victim (FootClass::ReceiveDamage, 0x4D7330). Damage from anyone but the
 /// parasite above the owner type's SuppressionThreshold dooms the owner for twice the damage
-/// less the threshold, in frames; healing the victim dooms it for 50 frames and drives it out.
+/// less the threshold, in frames; healing the victim dooms it for 50 frames and drives it out. The Phobos key
+/// RemoveParasite makes every hit with the warhead do that, or none, and its lists pick the parasites.
 /// </summary>
-void ParasiteClass::Victim_Hit(int damage, TechnoClass const * source)
+void ParasiteClass::Victim_Hit(int damage, TechnoClass const * source, WarheadTypeClass const * warhead)
 {
 	if (Victim == nullptr) {
 		return;
@@ -470,7 +491,7 @@ void ParasiteClass::Victim_Hit(int damage, TechnoClass const * source)
 	if (source != Owner && damage > Owner->TClass->SuppressionThreshold) {
 		SuppressedUntil = Frame + damage * 2 - Owner->TClass->SuppressionThreshold;
 	}
-	if (damage < 0) {
+	if (Is_Driven_Out(damage, warhead, Owner->TClass)) {
 		SuppressedUntil = Frame + 50;
 		Exit_Unit();
 	}

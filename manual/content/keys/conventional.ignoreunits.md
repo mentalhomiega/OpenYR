@@ -1,0 +1,12 @@
+---
+key: Conventional.IgnoreUnits
+summary: "Whether a `Conventional=yes` warhead splashes when it hits a ship."
+see_also: [Conventional, SplashList, "system:warhead-effects"]
+---
+
+`Conventional.IgnoreUnits` is a Phobos key. With `no` a hit on a ship plays `AnimList`.
+
+```ini title="rulesmd.ini"
+[General]
+Conventional.IgnoreUnits=no
+```

@@ -36,6 +36,7 @@
 #include "attacheffect.h"
 #include "crit.h"
 #include "effecttype.h"
+#include "warheadkeys.h"
 #include "flyingtext.h"
 #include "shieldtype.h"
 #include "typelist.h"
@@ -282,6 +283,18 @@ class WarheadTypeClass : public AbstractTypeClass
 
 		// ElectricAssaultLevel (Phobos): how much one soldier with this warhead counts as it charges a structure.
 		int ElectricAssaultLevel = 1;
+
+		// The other keys Phobos adds to warheads.
+		WarheadKeys Keys;
+		WarheadEffectKeys Effects;
+		WarheadKillKeys Kills;
+		WarheadHoldKeys Hold;
+		WarheadShotKeys Shot;
+		WarheadBlastKeys Blast;
+		DebrisKeys Debris;
+
+		// The bursts without animations left of AnimList.CreationInterval, for bursts that no object fired.
+		mutable int BlastAnimWait = 0;
 
 		// The weapon calls its firer's airstrike planes onto the target instead of hitting it.
 		bool IsAirstrike;

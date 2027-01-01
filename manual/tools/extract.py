@@ -246,6 +246,13 @@ def _extract_all(manifest):
         records_by_class[key] = records
         defaults_by_class[key] = defaults
 
+    for filename, struct, options in _engine.KEY_TABLES:
+        path = os.path.join(_engine.CODE_DIR, filename)
+        records, defaults = _engine.extract_key_table(path, struct, options)
+        key = f"{struct}/{options.get('section', '')}/{options.get('group', '')}"
+        records_by_class[key] = records
+        defaults_by_class[key] = defaults
+
     for rows_file, table_file, cls, options in _engine.GENERATED_SETTING_TABLES:
         rows_path = os.path.join(_engine.CODE_DIR, rows_file)
         table_path = os.path.join(_engine.CODE_DIR, table_file)

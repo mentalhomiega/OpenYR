@@ -16,6 +16,14 @@ keys:
   - RadLightFactor
   - RadTintFactor
   - RadColor
+  - RadType
+  - UseGlobalRadApplicationDelay
+  - RadApplicationDelay.Building
+  - RadBuildingDamageMaxCount
+  - RadHasOwner
+  - RadHasInvoker
+  - RadSiteWarhead.Detonate
+  - RadSiteWarhead.Detonate.Full
 related:
   - type: system
     id: temporal-weapons
@@ -59,3 +67,28 @@ An object immune in either way also takes no damage from any warhead with [`Radi
 ## Glow
 
 A patch lights the ground as far as its radiation reaches, brightest at its center. The light's brightness is the patch's level times [`RadLightFactor`](/keys/radlightfactor/), and its tint is [`RadColor`](/keys/radcolor/) scaled so `255` means full strength, times [`RadTintFactor`](/keys/radtintfactor/); each is capped at `2000`. Every [`RadLightDelay`](/keys/radlightdelay/) frames the brightness drops by an equal step and the tint shrinks with the time the patch has left, so the glow fades out with the patch.
+
+## Radiation types
+
+[`RadType`](/keys/radtype/) gives a weapon its own kind of radiation, as in Phobos. The kinds are on the `[RadiationTypes]` list, and the section of each holds the same keys as `[Radiation]`. A key that a section leaves out has the value of `[Radiation]`.
+
+```ini title="rulesmd.ini"
+[RadiationTypes]
+0=MyRadiation
+
+[MyRadiation]
+RadLevelMax=150
+RadLevelFactor=0.1
+RadColor=255,0,0
+RadHasOwner=yes                 ; the damage counts for the house that fired
+RadApplicationDelay.Building=30 ; and structures take it as well
+
+[MyEruption]
+RadType=MyRadiation
+```
+
+With [`UseGlobalRadApplicationDelay=yes`](/keys/useglobalradapplicationdelay/), the default, every kind hurts at the pace set in `[Radiation]`.
+
+Each kind on a cell hurts an object by itself: the strongest patch of the kind first, then the others, until they add up to `RadLevelMax`. A structure takes damage for each of its cells in the radiation, and [`RadBuildingDamageMaxCount`](/keys/radbuildingdamagemaxcount/) limits the cells for each patch.
+
+These rules apply once a mod sets one of the Phobos keys. A new shot then joins a patch in its cell only when both have the same kind and reach, and the patch never goes above `RadLevelMax`.

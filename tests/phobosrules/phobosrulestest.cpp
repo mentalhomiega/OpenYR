@@ -13,6 +13,7 @@
 
 #include "phobosrules.h"
 
+#include <climits>
 #include <cstdio>
 #include <vector>
 
@@ -564,6 +565,33 @@ void Test_Attached_Effect_Rules(void)
 }
 
 
+void Test_Stacking_Modes(void)
+{
+	using namespace PhobosRules;
+
+	Check(Stacked(30, 50, STACKING_OVERRIDE) == 50, "override takes the new time");
+	Check(Stacked(30, 50, STACKING_SET_IF_ZERO) == 30 && Stacked(0, 50, STACKING_SET_IF_ZERO) == 50, "setifzero counts only without a running time");
+	Check(Stacked(30, 50, STACKING_MIN) == 30 && Stacked(30, 50, STACKING_MAX) == 50, "min and max pick one of the two");
+	Check(Stacked(30, 50, STACKING_ADD) == 80 && Stacked(30, 50, STACKING_SUBTRACT) == -20, "add and subtract");
+	Check(Stacked(INT_MAX, 50, STACKING_ADD) == INT_MAX, "a sum stays within the range of a number");
+	Check(Stacked(30, 50, STACKING_MULTIPLY) == 1500 && Stacked(30, 4, STACKING_DIVIDE) == 7, "multiply and divide");
+	Check(Stacked(30, 0, STACKING_DIVIDE) == 30, "a division by nothing changes nothing");
+}
+
+
+void Test_Keyframes(void)
+{
+	using namespace PhobosRules;
+
+	std::vector<KeyframeStart> const frames = {{0.5, 75}, {0.25, 25}};
+	Check(Keyframe_Value(frames, 0.0, false) == 0, "there is no value before the first keyframe");
+	Check(Keyframe_Value(frames, 0.25, false) == 25 && Keyframe_Value(frames, 0.49, false) == 25, "a value holds until the next keyframe");
+	Check(Keyframe_Value(frames, 0.9, false) == 75, "the last value holds to the end");
+	Check(Keyframe_Value(frames, 0.375, true) == 50, "linear keyframes move evenly");
+	Check(Keyframe_Value(frames, 0.9, true) == 75, "the last linear keyframe holds as well");
+}
+
+
 int main(void)
 {
 	Test_Burst_Delay();
@@ -588,6 +616,8 @@ int main(void)
 	Test_Interception();
 	Test_Critical_Hits();
 	Test_Attached_Effect_Rules();
+	Test_Stacking_Modes();
+	Test_Keyframes();
 
 	std::printf("%d of %d checks passed\n", Checked - Failures, Checked);
 	return(Failures == 0 ? 0 : 1);

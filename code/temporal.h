@@ -11,6 +11,7 @@
 class AbstractClass;
 class SaveStreamClass;
 class TechnoClass;
+class WeaponTypeClass;
 
 
 /*
@@ -46,6 +47,7 @@ class TemporalClass
 	private:
 		int Warp_Per_Step(int helpers);
 		int Own_Warp_Rate(void);
+		void Apply_Warp_Modifiers(WeaponTypeClass const & weapon);
 		void Clear(void);
 		static TemporalClass * Of(TechnoClass * owner);
 };

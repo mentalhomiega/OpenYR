@@ -36,8 +36,8 @@ The From column says where a key comes from:
 
 ## Contents
 
-- [Rules](#rules): 1390 entries
-- [Art](#art): 57 entries
+- [Rules](#rules): 1575 entries
+- [Art](#art): 102 entries
 - [Client settings](#client-settings): 100 entries
 - [UI.INI](#uiini): 52 entries
 - [Other game files](#other-game-files): 17 entries
@@ -300,7 +300,7 @@ Bounty.Value=200
 | [`Rubble.Destroyed.Strength`](../manual/content/keys/rubble.destroyed.strength--buildingtype.md) | 0, full strength | The strength the structure Rubble.Destroyed puts in this structure's place starts with. | Ares |
 | [`SecretLab.GenerateOnCapture`](../manual/content/keys/secretlab.generateoncapture.md) | `no` | With yes, this tech secret lab draws a new item each time a playing country takes it, under Ares rules. | Ares |
 | [`SecretLab.PossibleBoons`](../manual/content/keys/secretlab.possibleboons.md) | [General] SecretInfantry, SecretUnits and SecretBuildings | The items this tech secret lab may draw under Ares rules, in place of the [General] secret lists. | Ares |
-| [`SellBuildupLength`](../manual/content/keys/sellbuilduplength.md) | `23` | The buildup frames that this structure plays before it turns into its vehicle. | Phobos |
+| [`SellBuildupLength`](../manual/content/keys/sellbuilduplength.md) | `23` | How many frames of its buildup this structure plays in reverse when it is sold. | Phobos |
 | [`SellTime`](../manual/content/keys/selltime.md) | The construction animation's timing from BuildupTime | How long a structure of this type takes to play its sell animation, in game minutes. | Ares |
 | [`SolidHeight`](../manual/content/keys/solidheight.md) | 0, so the building is not solid | How many cells of a building's height stop a SubjectToBuildings projectile. | Ares |
 | [`SortCameoAsBaseDefense`](../manual/content/keys/sortcameoasbasedefense.md) | Follows `IsBaseDefense=` | Sorts a BuildingType's cameo into the base-defense group of the structures strip. | OpenTS |
@@ -749,6 +749,27 @@ Bounty.Value=200
 | --- | --- | --- | --- |
 | [`Palette`](../manual/content/keys/palette--particletype.md) | the animation palette | The palette file a gas, smoke or fire particle is drawn with. | Ares |
 
+### RadiationType
+
+| Key | Default | Effect | From |
+| --- | --- | --- | --- |
+| [`RadApplicationDelay`](../manual/content/keys/radapplicationdelay--radiationtype.md) | the value in `[Radiation]` | The frames between two doses of radiation. | Phobos |
+| [`RadApplicationDelay.Building`](../manual/content/keys/radapplicationdelay.building--radiationtype.md) | the value in `[Radiation]` | The frames between two doses of radiation for a structure. | Phobos |
+| [`RadBuildingDamageMaxCount`](../manual/content/keys/radbuildingdamagemaxcount--radiationtype.md) | the value in `[Radiation]` | The most cells of a structure that one patch of radiation hurts it through at a time. | Phobos |
+| [`RadColor`](../manual/content/keys/radcolor--radiationtype.md) | the value in `[Radiation]` | The color of the glow. | Phobos |
+| [`RadDurationMultiple`](../manual/content/keys/raddurationmultiple--radiationtype.md) | the value in `[Radiation]` | The frames a patch lasts for each point of its level. | Phobos |
+| [`RadHasInvoker`](../manual/content/keys/radhasinvoker--radiationtype.md) | the value in `[Radiation]` | Whether the damage of the radiation counts for the object that left it, while that object is alive. | Phobos |
+| [`RadHasOwner`](../manual/content/keys/radhasowner--radiationtype.md) | the value in `[Radiation]` | Whether the damage of the radiation counts for the house whose weapon left it. | Phobos |
+| [`RadLevelDelay`](../manual/content/keys/radleveldelay--radiationtype.md) | the value in `[Radiation]` | The frames between two steps in which the radiation fades. | Phobos |
+| [`RadLevelFactor`](../manual/content/keys/radlevelfactor--radiationtype.md) | the value in `[Radiation]` | The damage of each point of radiation. | Phobos |
+| [`RadLevelMax`](../manual/content/keys/radlevelmax--radiationtype.md) | the value in `[Radiation]` | The most radiation of this kind a cell counts when it does damage. | Phobos |
+| [`RadLightDelay`](../manual/content/keys/radlightdelay--radiationtype.md) | the value in `[Radiation]` | The frames between two steps in which the glow fades. | Phobos |
+| [`RadLightFactor`](../manual/content/keys/radlightfactor--radiationtype.md) | the value in `[Radiation]` | The brightness of the glow for each point of radiation. | Phobos |
+| [`RadSiteWarhead`](../manual/content/keys/radsitewarhead--radiationtype.md) | the value in `[Radiation]` | The warhead of the damage. | Phobos |
+| [`RadSiteWarhead.Detonate`](../manual/content/keys/radsitewarhead.detonate--radiationtype.md) | the value in `[Radiation]` | Whether the warhead goes off at each object in the radiation in place of plain damage. | Phobos |
+| [`RadSiteWarhead.Detonate.Full`](../manual/content/keys/radsitewarhead.detonate.full--radiationtype.md) | the value in `[Radiation]` | Whether the warhead set off at an object does all it can, or only its area damage. | Phobos |
+| [`RadTintFactor`](../manual/content/keys/radtintfactor--radiationtype.md) | the value in `[Radiation]` | The strength of the color of the glow. | Phobos |
+
 ### ShieldType
 
 | Key | Default | Effect | From |
@@ -1050,6 +1071,24 @@ Bounty.Value=200
 | [`Text.Preparing`](../manual/content/keys/text.preparing--superweapontype.md) | `none` | Reads a caption label for the weapon; it has no effect yet. | Ares |
 | [`Text.Ready`](../manual/content/keys/text.ready--superweapontype.md) | `Ready` | Names the cameo caption shown while the weapon is ready. | Ares |
 
+### TechnoType
+
+| Key | Default | Effect | From |
+| --- | --- | --- | --- |
+| [`PenetratesTransport.DamageMultiplier`](../manual/content/keys/penetratestransport.damagemultiplier--technotype.md) | `1.0` | The multiplier for the damage to passengers. | Phobos |
+| [`PenetratesTransport.FatalRateMultiplier`](../manual/content/keys/penetratestransport.fatalratemultiplier.md) | `1.0` | The multiplier for the `PenetratesTransport.FatalRate` of warheads that hit the object or the transport it is in. | Phobos |
+| [`PenetratesTransport.Level`](../manual/content/keys/penetratestransport.level--technotype.md) | the value in `[CombatDamage]` | Whether a warhead reaches the passengers of a transport. | Phobos |
+| [`PenetratesTransport.PassThroughMultiplier`](../manual/content/keys/penetratestransport.passthroughmultiplier.md) | `1.0` | The multiplier for the `PenetratesTransport.PassThrough` of warheads that hit the object or the transport it is in. | Phobos |
+| [`SuppressKillWeapons`](../manual/content/keys/suppresskillweapons.md) | `no` | Whether the object sets off no `KillWeapon` as it is destroyed. | Phobos |
+| [`SuppressKillWeapons.Types`](../manual/content/keys/suppresskillweapons.types.md) | every weapon | The weapons that `SuppressKillWeapons` holds back. | Phobos |
+
+### TechnoType, WarheadType
+
+| Key | Default | Effect | From |
+| --- | --- | --- | --- |
+| [`DebrisMinimums`](../manual/content/keys/debrisminimums.md) | 0 for each type | The least number of pieces of each type of `DebrisTypes`. | Phobos |
+| [`DebrisTypes.Limit`](../manual/content/keys/debristypes.limit.md) | yes with more than one entry in `DebrisTypes` | Whether the types of `DebrisTypes` are thrown once each at most, with `DebrisMaximums` pieces. | Phobos |
+
 ### Theater
 
 | Key | Default | Effect | From |
@@ -1109,13 +1148,38 @@ Bounty.Value=200
 | [`VoiceIFVRepair`](../manual/content/keys/voiceifvrepair--unittype.md) | [AudioVisual] VoiceIFVRepair for the FV type; VoiceAttack for other types | The voice a vehicle of this type answers an order to repair with. | Ares |
 | [`WreckReleasesPassengers`](../manual/content/keys/wreckreleasespassengers--unittype.md) | `yes` | A vehicle whose artwork sets `DeathFrames` above `0` becomes a wreck when it is destroyed, and stays on the map until its `MaxDeathCounter` passes. | OpenYR |
 
+### VoxelAnimType
+
+| Key | Default | Effect | From |
+| --- | --- | --- | --- |
+| [`Trailer.SpawnDelay`](../manual/content/keys/trailer.spawndelay.md) | every even frame of the game | The frames between two animations of the trail of voxel debris. | Phobos |
+
 ### WarheadType
 
 | Key | Default | Effect | From |
 | --- | --- | --- | --- |
+| [`AffectsAbovePercent`](../manual/content/keys/affectsabovepercent.md) | `0%` | The share of its strength a target must have more than. | Phobos |
+| [`AffectsAir`](../manual/content/keys/affectsair.md) | `yes` | Whether the warhead acts on objects in the air. | Phobos |
+| [`AffectsBelowPercent`](../manual/content/keys/affectsbelowpercent.md) | `100%` | The largest share of its strength a target can have left. | Phobos |
 | [`AffectsEnemies`](../manual/content/keys/affectsenemies.md) | `yes` | With no, the warhead does nothing to objects whose owner is not an ally of its attacker. | Ares |
+| [`AffectsGround`](../manual/content/keys/affectsground.md) | `yes` | Whether the warhead acts on objects on the ground. | Phobos |
+| [`AffectsInvokerOnly`](../manual/content/keys/affectsinvokeronly.md) | `no` | Whether the warhead acts only on the object that fired it. | Phobos |
+| [`AffectsInvokerOnly.IgnoreInvokerState`](../manual/content/keys/affectsinvokeronly.ignoreinvokerstate--warheadtype.md) | the value in `[CombatDamage]` | Whether a warhead with `AffectsInvokerOnly` does nothing when no object fired it. | Phobos |
+| [`AffectsInvokerOnly.Reverse`](../manual/content/keys/affectsinvokeronly.reverse.md) | `no` | Whether `AffectsInvokerOnly` works the other way round and spares only the firer. | Phobos |
+| [`AffectsNeutral`](../manual/content/keys/affectsneutral.md) | `yes` | Whether the warhead acts on objects of neutral houses. | Phobos |
 | [`AffectsOwner`](../manual/content/keys/affectsowner--warheadtype.md) | The value of AffectsAllies | Whether a warhead affects the objects of the house that fired it. | Ares |
+| [`AffectsUnderground`](../manual/content/keys/affectsunderground.md) | `no` | Whether the warhead hurts vehicles that are digging underground. | Phobos |
+| [`AffectsVeterancy`](../manual/content/keys/affectsveterancy.md) | ``all`` | The ranks of the objects the warhead acts on. | Phobos |
+| [`AllowDamageOnSelf`](../manual/content/keys/allowdamageonself--warheadtype.md) | the value in `[General]` | Whether the area damage of the warhead also hurts the object that fired it. | Phobos |
 | [`AllowZeroDamage`](../manual/content/keys/allowzerodamage--warheadtype.md) | no, so a blast with no damage does nothing | Lets a blast with no damage still reach the objects in its spread. | Ares |
+| [`Ammo`](../manual/content/keys/ammo--warheadtype.md) | `0` | The rounds the targets gain, or lose with a number below 0. | Phobos |
+| [`AnimList.CreateAll`](../manual/content/keys/animlist.createall.md) | `no` | Whether all animations of `AnimList` play. | Phobos |
+| [`AnimList.CreationInterval`](../manual/content/keys/animlist.creationinterval.md) | `0` | How many bursts of a shooter go by without an animation after one with it. | Phobos |
+| [`AnimList.PickRandom`](../manual/content/keys/animlist.pickrandom.md) | `no` | Whether the animation is picked from `AnimList` at random. | Phobos |
+| [`AnimList.ScatterMax`](../manual/content/keys/animlist.scattermax.md) | `0` | The largest distance in cells of the animation from the burst. | Phobos |
+| [`AnimList.ScatterMin`](../manual/content/keys/animlist.scattermin.md) | `0` | The least distance in cells of the animation from the burst. | Phobos |
+| [`AnimZAdjust`](../manual/content/keys/animzadjust.md) | ``WarheadAnimZAdjust`` | The `ZAdjust` of the warhead's animations. | Phobos |
+| [`ApplyPerTargetEffectsOnDetonate`](../manual/content/keys/applypertargeteffectsondetonate--warheadtype.md) | the value in `[CombatDamage]` | Whether the effects on targets come when the projectile bursts. | Phobos |
 | [`AttachEffect.Animation`](../manual/content/keys/attacheffect.animation--warheadtype.md) | `none` | The animation shown on an object while an attached effect lasts. | Ares |
 | [`AttachEffect.AnimResetOnReapply`](../manual/content/keys/attacheffect.animresetonreapply--warheadtype.md) | `no` | `AttachEffect.AnimResetOnReapply=yes` restarts the effect animation when a hit restarts an effect the object already carries. | Ares |
 | [`AttachEffect.ArmorMultiplier`](../manual/content/keys/attacheffect.armormultiplier--warheadtype.md) | `1.0` | Divides the damage an object takes while an attached effect lasts. | Ares |
@@ -1141,9 +1205,25 @@ Bounty.Value=200
 | [`AttachEffect.SpeedMultiplier`](../manual/content/keys/attacheffect.speedmultiplier--warheadtype.md) | `1.0` | Multiplies the movement speed of an object while an attached effect lasts. | Ares |
 | [`AttachEffect.TemporalHidesAnim`](../manual/content/keys/attacheffect.temporalhidesanim--warheadtype.md) | `no` | Whether an attached effect's animation is hidden while a temporal weapon warps the object out. | Ares |
 | [`BridgeAbsoluteDestroyer`](../manual/content/keys/bridgeabsolutedestroyer.md) | yes for the warhead `[CombatDamage]` `IonCannonWarhead` names, no for every other | With yes, this warhead damages a bridge without the BridgeStrength roll. | Ares |
+| [`BuildingSell`](../manual/content/keys/buildingsell.md) | `no` | Whether the targets that are structures are sold. | Phobos |
+| [`BuildingSell.IgnoreUnsellable`](../manual/content/keys/buildingsell.ignoreunsellable.md) | `no` | Whether `BuildingSell` also sells structures with `Unsellable=yes`. | Phobos |
+| [`BuildingUndeploy`](../manual/content/keys/buildingundeploy.md) | `no` | Whether the targets with `UndeploysInto` turn back into their vehicle. | Phobos |
+| [`BuildingUndeploy.Leave`](../manual/content/keys/buildingundeploy.leave.md) | `no` | Whether the vehicle drives away after `BuildingUndeploy`. | Phobos |
+| [`CanKill`](../manual/content/keys/cankill.md) | `yes` | Whether the warhead can destroy its target. | Phobos |
+| [`CellSpread.Cylinder`](../manual/content/keys/cellspread.cylinder.md) | `no` | Whether the reach of the warhead ignores height. | Phobos |
 | [`CellSpread.MaxAffect`](../manual/content/keys/cellspread.maxaffect--warheadtype.md) | -1, so an object takes every hit | The most hits one object takes from one blast of this warhead. | Ares |
+| [`ChangeOwner`](../manual/content/keys/changeowner.md) | `no` | Whether the targets join the firer's house. | Phobos |
+| [`ChangeOwner.MindControlAnim`](../manual/content/keys/changeowner.mindcontrolanim.md) | ``ControlledAnimationType`` | The animation shown on a target that `ChangeOwner.SetAsMindControl` took over. | Phobos |
+| [`ChangeOwner.SetAsMindControl`](../manual/content/keys/changeowner.setasmindcontrol.md) | `no` | Whether `ChangeOwner` counts as mind control, which can be undone. | Phobos |
+| [`CLIsBlack`](../manual/content/keys/clisblack.md) | `no` | Whether the flash darkens its place instead of lighting it. | Phobos |
 | [`CombatAlert.Suppress`](../manual/content/keys/combatalert.suppress.md) | yes when Malicious=no, else no | With yes, a hit from this warhead raises no combat alert. | Phobos |
+| [`CombatLightChance`](../manual/content/keys/combatlightchance.md) | `100%` | The chance that the warhead flashes. | Phobos |
+| [`CombatLightDetailLevel`](../manual/content/keys/combatlightdetaillevel--warheadtype.md) | the value in `[AudioVisual]` | The lowest detail level at which the flash of the warhead shows. | Phobos |
+| [`CombatLightDetailLevel.CheckColored`](../manual/content/keys/combatlightdetaillevel.checkcolored--warheadtype.md) | the value in `[AudioVisual]` | Whether `CombatLightDetailLevel` also counts for the flash of warheads that set `CLDisableRed`, `CLDisableGreen` or `CLDisableBlue`. | Phobos |
 | [`CombatLightSize`](../manual/content/keys/combatlightsize.md) | 0, so the damage sets the size | The size of the light flash this warhead's explosion makes, as a share of the largest flash. | Ares |
+| [`Conventional.IgnoreUnits`](../manual/content/keys/conventional.ignoreunits--warheadtype.md) | the value in `[General]` | Whether a `Conventional=yes` warhead splashes when it hits a ship. | Phobos |
+| [`CreateAnimsOnZeroDamage`](../manual/content/keys/createanimsonzerodamage--warheadtype.md) | the value in `[General]` | Whether the animation of the warhead also plays for a damage of 0. | Phobos |
+| [`CreateGap`](../manual/content/keys/creategap.md) | `0` | The cells around the burst that are covered with the shroud for the other houses. | Phobos |
 | [`Crit.ActiveChanceAnims`](../manual/content/keys/crit.activechanceanims.md) | `none` | Animations the burst always shows while the warhead has a critical hit chance. | Phobos |
 | [`Crit.AffectsAbovePercent`](../manual/content/keys/crit.affectsabovepercent.md) | `0` | The share of health, from 0 to 1, an object must be above for the warhead's critical hits to land on it. | Phobos |
 | [`Crit.AffectsBelowPercent`](../manual/content/keys/crit.affectsbelowpercent.md) | `1` | The highest share of health, from 0 to 1, an object can have for the warhead's critical hits to land on it. | Phobos |
@@ -1170,10 +1250,27 @@ Bounty.Value=200
 | [`Culling.VeteranChance`](../manual/content/keys/culling.veteranchance.md) | Culling.Chance | The percent chance that a veteran firer's Culling warhead culls a weak victim. | Ares |
 | [`Damage.Deployed`](../manual/content/keys/damage.deployed.md) | `100%` | The share of this warhead's damage that a deployed infantryman takes. | Ares |
 | [`DamageAirThreshold`](../manual/content/keys/damageairthreshold.md) | `0` | How far above the ground a blast of this warhead must be to damage objects in the air. | Ares |
+| [`DamageAlliesMultiplier`](../manual/content/keys/damagealliesmultiplier--warheadtype.md) | the value in `[CombatDamage]` | The multiplier for the damage to objects of houses allied with the firer. | Phobos |
+| [`DamageAlliesMultiplier.Berzerk`](../manual/content/keys/damagealliesmultiplier.berzerk--warheadtype.md) | the value in `[CombatDamage]` | The multiplier for the damage to objects of allied houses when the firer is berzerk. | Phobos |
+| [`DamageEnemiesMultiplier`](../manual/content/keys/damageenemiesmultiplier--warheadtype.md) | the value in `[CombatDamage]` | The multiplier for the damage to objects of other houses. | Phobos |
+| [`DamageEnemiesMultiplier.Berzerk`](../manual/content/keys/damageenemiesmultiplier.berzerk--warheadtype.md) | the value in `[CombatDamage]` | The multiplier for the damage to objects of other houses when the firer is berzerk. | Phobos |
+| [`DamageOwnerMultiplier`](../manual/content/keys/damageownermultiplier--warheadtype.md) | the value in `[CombatDamage]` | The multiplier for the damage to objects of the same house as the firer. | Phobos |
+| [`DamageOwnerMultiplier.Berzerk`](../manual/content/keys/damageownermultiplier.berzerk--warheadtype.md) | the value in `[CombatDamage]` | The multiplier for the damage to objects of the same house when the firer is berzerk. | Phobos |
+| [`DamageSourceHealthMultiplier`](../manual/content/keys/damagesourcehealthmultiplier.md) | `0` | How much the strength the firer has left adds to the damage. | Phobos |
+| [`DamageTargetHealthMultiplier`](../manual/content/keys/damagetargethealthmultiplier.md) | `0` | How much the strength the target has left adds to the damage. | Phobos |
 | [`DeathWeapon.Suppress`](../manual/content/keys/deathweapon.suppress--warheadtype.md) | `none` | Object types whose death weapon does not go off when this warhead kills them. | Ares |
 | [`DeathWeapon.SuppressInfantry`](../manual/content/keys/deathweapon.suppressinfantry--warheadtype.md) | `no` | With yes, infantry this warhead kills set off no death weapon. | Ares |
 | [`DeathWeapon.SuppressVehicles`](../manual/content/keys/deathweapon.suppressvehicles--warheadtype.md) | `no` | With yes, vehicles this warhead kills set off no death weapon. | Ares |
+| [`Debris.Conventional`](../manual/content/keys/debris.conventional--warheadtype.md) | the value in `[General]` | Whether the warhead throws no debris when it bursts on water. | Phobos |
+| [`DebrisAnims`](../manual/content/keys/debrisanims--warheadtype.md) | ``MetallicDebris`` | The debris animations of a warhead without `DebrisTypes`. | Phobos |
 | [`DecloakDamagedTargets`](../manual/content/keys/decloakdamagedtargets--warheadtype.md) | the [General] value | With no, a cloaked object hit by this warhead stays cloaked. | Phobos |
+| [`DetonateOnAllMapObjects`](../manual/content/keys/detonateonallmapobjects.md) | `no` | Whether the shot bursts on every object of the map that the other keys name, instead of at its target. | Phobos |
+| [`DetonateOnAllMapObjects.AffectsHouse`](../manual/content/keys/detonateonallmapobjects.affectshouse.md) | ``none`` | The owners of the objects the shot bursts on. | Phobos |
+| [`DetonateOnAllMapObjects.AffectsTarget`](../manual/content/keys/detonateonallmapobjects.affectstarget.md) | ``none`` | The kinds of objects the shot bursts on. | Phobos |
+| [`DetonateOnAllMapObjects.AffectTypes`](../manual/content/keys/detonateonallmapobjects.affecttypes.md) | every type | The types of object the shot bursts on. | Phobos |
+| [`DetonateOnAllMapObjects.Full`](../manual/content/keys/detonateonallmapobjects.full.md) | `yes` | Whether the shot bursts on each object as if it was fired at it. | Phobos |
+| [`DetonateOnAllMapObjects.IgnoreTypes`](../manual/content/keys/detonateonallmapobjects.ignoretypes.md) | `none` | The types of object the shot does not burst on. | Phobos |
+| [`DetonateOnAllMapObjects.RequireVerses`](../manual/content/keys/detonateonallmapobjects.requireverses.md) | `no` | Whether the shot leaves out objects whose armor its `Verses` makes immune. | Phobos |
 | [`DieSound.Override`](../manual/content/keys/diesound.override--warheadtype.md) | none, so the type's DieSound= plays | The sound played where this warhead destroys an object, in place of the object type's DieSound. | Ares |
 | [`DisableWeapons.Duration`](../manual/content/keys/disableweapons.duration--warheadtype.md) | 0, so the warhead jams nothing | Keeps the objects a warhead hits from firing for this many frames. | Ares |
 | [`EffectsRequireDamage`](../manual/content/keys/effectsrequiredamage.md) | `no` | With yes, the extra effects of a warhead reach an object only when the hit damages it by at least one point. | Ares |
@@ -1194,21 +1291,63 @@ Bounty.Value=200
 | [`IronCurtain.Cap`](../manual/content/keys/ironcurtain.cap--warheadtype.md) | -1, so a hit sets the curtain to its duration unless the object already has more | How an IronCurtain.Duration hit combines with the curtain time an object already has. | Ares |
 | [`IronCurtain.Duration`](../manual/content/keys/ironcurtain.duration--warheadtype.md) | 0, so the warhead puts nothing under the Iron Curtain | Puts the objects a warhead hits under the Iron Curtain for this many frames, or shortens their curtain when negative. | Ares |
 | [`IronCurtain.Flash`](../manual/content/keys/ironcurtain.flash--warheadtype.md) | [AudioVisual] IronCurtainFlash, which defaults to yes | Whether this warhead's hits on Iron Curtained or force-shielded objects make a flash over them. | Ares |
+| [`IvanBomb.Detonate`](../manual/content/keys/ivanbomb.detonate.md) | `no` | Whether the warhead sets off the Ivan bombs on its targets. | Phobos |
+| [`IvanBomb.Detonate.AffectsParasite`](../manual/content/keys/ivanbomb.detonate.affectsparasite.md) | `no` | Whether `IvanBomb.Detonate` also sets off the bomb on a parasite in the target. | Phobos |
+| [`IvanBomb.Detonate.AffectTypes`](../manual/content/keys/ivanbomb.detonate.affecttypes.md) | every type | The object types whose bombs `IvanBomb.Detonate` sets off, by the type that planted the bomb. | Phobos |
+| [`IvanBomb.Detonate.PenetratesGarrison`](../manual/content/keys/ivanbomb.detonate.penetratesgarrison.md) | `no` | Whether `IvanBomb.Detonate` also sets off bombs on soldiers in a structure. | Phobos |
+| [`IvanBomb.Detonate.PenetratesTransport`](../manual/content/keys/ivanbomb.detonate.penetratestransport.md) | `no` | Whether `IvanBomb.Detonate` also sets off bombs on passengers. | Phobos |
+| [`IvanBomb.Detonate.SameInvokerOnly`](../manual/content/keys/ivanbomb.detonate.sameinvokeronly.md) | `yes` | Whether `IvanBomb.Detonate` sets off only the bombs that its firer planted. | Phobos |
+| [`JumpjetAccel`](../manual/content/keys/jumpjetaccel--warheadtype.md) | the value of the vehicle | The `JumpjetAccel` of vehicles that the warhead lifts. | Phobos |
+| [`JumpjetClimb`](../manual/content/keys/jumpjetclimb--warheadtype.md) | the value of the vehicle | The `JumpjetClimb` of vehicles that the warhead lifts. | Phobos |
+| [`JumpjetCrash`](../manual/content/keys/jumpjetcrash--warheadtype.md) | the value of the vehicle | The `JumpjetCrash` of vehicles that the warhead lifts. | Phobos |
+| [`JumpjetDeviation`](../manual/content/keys/jumpjetdeviation--warheadtype.md) | the value of the vehicle | The `JumpjetDeviation` of vehicles that the warhead lifts. | Phobos |
+| [`JumpjetHeight`](../manual/content/keys/jumpjetheight--warheadtype.md) | the value of the vehicle | The `JumpjetHeight` of vehicles that the warhead lifts. | Phobos |
+| [`JumpjetNoWobbles`](../manual/content/keys/jumpjetnowobbles--warheadtype.md) | the value of the vehicle | The `JumpjetNoWobbles` of vehicles that the warhead lifts. | Phobos |
+| [`JumpjetSpeed`](../manual/content/keys/jumpjetspeed--warheadtype.md) | the value of the vehicle | The `JumpjetSpeed` of vehicles that the warhead lifts. | Phobos |
+| [`JumpjetTurnRate`](../manual/content/keys/jumpjetturnrate--warheadtype.md) | the value of the vehicle | The `JumpjetTurnRate` of vehicles that the warhead lifts. | Phobos |
+| [`JumpjetWobbles`](../manual/content/keys/jumpjetwobbles--warheadtype.md) | the value of the vehicle | The `JumpjetWobbles` of vehicles that the warhead lifts. | Phobos |
 | [`KillDriver`](../manual/content/keys/killdriver.md) | `no` | With yes, a hit takes the driver of a vehicle in place of damaging it. | Ares |
 | [`KillDriver.Chance`](../manual/content/keys/killdriver.chance.md) | `100%` | The chance that a hit takes the driver of a vehicle that has met every other condition. | Ares |
 | [`KillDriver.KillBelowPercent`](../manual/content/keys/killdriver.killbelowpercent.md) | `100%` | The share of its health a vehicle must be at or below for the warhead to take its driver. | Ares |
 | [`KillDriver.Owner`](../manual/content/keys/killdriver.owner.md) | `special` | The house that takes a vehicle whose driver a KillDriver warhead killed. | Ares |
 | [`KillDriver.RemoveVeterancy`](../manual/content/keys/killdriver.removeveterancy.md) | `no` | With yes, a vehicle whose driver was killed goes back to the rookie rank. | Ares |
+| [`KillWeapon`](../manual/content/keys/killweapon.md) | `none` | A weapon that goes off on each object the warhead destroys. | Phobos |
+| [`KillWeapon.AffectsHouse`](../manual/content/keys/killweapon.affectshouse.md) | ``all`` | The owners of destroyed objects that `KillWeapon` goes off on. | Phobos |
+| [`KillWeapon.AffectsTarget`](../manual/content/keys/killweapon.affectstarget.md) | ``all`` | The kinds of destroyed objects that `KillWeapon` goes off on. | Phobos |
+| [`KillWeapon.OnFirer`](../manual/content/keys/killweapon.onfirer.md) | `none` | A weapon that goes off on the firer for each object the warhead destroys. | Phobos |
+| [`KillWeapon.OnFirer.AffectsHouse`](../manual/content/keys/killweapon.onfirer.affectshouse.md) | ``all`` | The owners of destroyed objects that `KillWeapon.OnFirer` answers. | Phobos |
+| [`KillWeapon.OnFirer.AffectsTarget`](../manual/content/keys/killweapon.onfirer.affectstarget.md) | ``all`` | The kinds of destroyed objects that `KillWeapon.OnFirer` answers. | Phobos |
 | [`LaunchSW`](../manual/content/keys/launchsw.md) | no superweapon is launched | Lists the superweapons that go off at the cell where this warhead bursts. | Phobos |
 | [`LaunchSW.IgnoreDesignators`](../manual/content/keys/launchsw.ignoredesignators.md) | `yes` | With no, the superweapons of LaunchSW fire only where one of the firing house's designators covers the cell. | Phobos |
 | [`LaunchSW.IgnoreInhibitors`](../manual/content/keys/launchsw.ignoreinhibitors.md) | `no` | With yes, the superweapons of LaunchSW fire even where an enemy inhibitor covers the cell. | Phobos |
 | [`LaunchSW.RealLaunch`](../manual/content/keys/launchsw.reallaunch.md) | `yes` | With no, the superweapons of LaunchSW fire even when the firing house does not own them or has them uncharged. | Phobos |
 | [`Malicious`](../manual/content/keys/malicious.md) | `yes` | With no, a hit by this warhead does not raise the harvester or base under attack alert. | Ares |
+| [`MergeBuildingDamage`](../manual/content/keys/mergebuildingdamage--warheadtype.md) | the value in `[CombatDamage]` | Whether a structure takes the damage to all its cells in reach as one hit. | Phobos |
+| [`MindControl.Anim`](../manual/content/keys/mindcontrol.anim.md) | ``ControlledAnimationType`` | The animation shown on objects that the warhead controls. | Phobos |
 | [`MindControl.Permanent`](../manual/content/keys/mindcontrol.permanent--warheadtype.md) | `no` | With yes, a mind control warhead takes its target for good, as the psychic dominator does. | Ares |
+| [`MindControl.ThreatDelay`](../manual/content/keys/mindcontrol.threatdelay--warheadtype.md) | the value in `[General]` | The frames in which units do not pick an object that was just mind controlled as their target. | Phobos |
+| [`Nonprovocative`](../manual/content/keys/nonprovocative.md) | `no` | Whether the warhead goes unanswered. | Phobos |
+| [`NotHuman.DeathSequence`](../manual/content/keys/nothuman.deathsequence.md) | the usual sequence | The death sequence, from 1 to 5, of a soldier with `NotHuman=yes`. | Phobos |
 | [`NukeFlash.Duration`](../manual/content/keys/nukeflash.duration--warheadtype.md) | 30 for the warhead named NUKE, 0 for any other warhead | Frames the map-wide nuclear flash lasts when a projectile with this warhead explodes; 0 for no flash. | Ares |
+| [`Parasite.CullingTarget`](../manual/content/keys/parasite.cullingtarget.md) | ``infantry`` | The kinds of victim that the first bite kills. | Phobos |
+| [`Parasite.DisableParticleSystem`](../manual/content/keys/parasite.disableparticlesystem--warheadtype.md) | the value in `[CombatDamage]` | Whether the bites of the parasite make no sparks. | Phobos |
+| [`Parasite.GrappleAnim`](../manual/content/keys/parasite.grappleanim--warheadtype.md) | the value in `[AudioVisual]` | The animation of a naval parasite that holds a ship. | Phobos |
+| [`Parasite.ParticleSystem`](../manual/content/keys/parasite.particlesystem.md) | ``DefaultSparkSystem`` | The particle system of the parasite's bites. | Phobos |
+| [`PenetratesTransport.CleanSound`](../manual/content/keys/penetratestransport.cleansound.md) | `none` | The sound of a shot that kills the last passenger. | Phobos |
+| [`PenetratesTransport.DamageAll`](../manual/content/keys/penetratestransport.damageall.md) | `no` | Whether the damage goes to all passengers. | Phobos |
+| [`PenetratesTransport.DamageMultiplier`](../manual/content/keys/penetratestransport.damagemultiplier--warheadtype.md) | `1.0` | The multiplier for the damage to passengers. | Phobos |
+| [`PenetratesTransport.FatalRate`](../manual/content/keys/penetratestransport.fatalrate.md) | `0%` | The chance that a passenger who is reached dies at once. | Phobos |
+| [`PenetratesTransport.Level`](../manual/content/keys/penetratestransport.level--warheadtype.md) | `0` | Whether a warhead reaches the passengers of a transport. | Phobos |
+| [`PenetratesTransport.PassThrough`](../manual/content/keys/penetratestransport.passthrough.md) | `100%` | The chance that `PenetratesTransport.Level` reaches a passenger. | Phobos |
+| [`PlayAnimAboveSurface`](../manual/content/keys/playanimabovesurface.md) | `no` | Whether the animation of a burst under the ground plays on the ground above it. | Phobos |
+| [`PlayAnimUnderground`](../manual/content/keys/playanimunderground.md) | `yes` | Whether the animation plays for a burst under the ground. | Phobos |
 | [`PreImpactAnim`](../manual/content/keys/preimpactanim.md) | `NUKEBALL` for the warhead named `NUKE`, otherwise none, so the blast goes off at once | An animation played where a projectile with this warhead hits, before the blast goes off. | Ares |
 | [`PreImpactAnim.Moves`](../manual/content/keys/preimpactanim.moves.md) | `no` | With yes, a projectile with this warhead goes off where its PreImpactAnim ends. | Ares |
+| [`PreventCrewEscape`](../manual/content/keys/preventcrewescape.md) | `no` | Whether the crew of a vehicle or structure the warhead destroys dies with it. | Phobos |
+| [`PreventOccupantEscape`](../manual/content/keys/preventoccupantescape.md) | `no` | Whether the soldiers in a structure the warhead destroys die with it. | Phobos |
+| [`PreventPassengerEscape`](../manual/content/keys/preventpassengerescape.md) | `no` | Whether the passengers of a transport the warhead destroys die with it. | Phobos |
 | [`PreventScatter`](../manual/content/keys/preventscatter.md) | `no` | With yes, an object this warhead damages does not scatter because of the hit. | Ares |
+| [`Psychedelic.StackingMode`](../manual/content/keys/psychedelic.stackingmode--warheadtype.md) | the value in `[CombatDamage]` | How a hit changes the time a target is still berzerk. | Phobos |
 | [`RelativeDamage`](../manual/content/keys/relativedamage--warheadtype.md) | no, so the warhead hurts by the damage its shot carries | Makes the warhead hurt by a share of the victim's strength. | Ares |
 | [`RelativeDamage.Aircraft`](../manual/content/keys/relativedamage.aircraft--warheadtype.md) | 0, so a aircraft takes no damage | The percentage a RelativeDamage warhead takes from a aircraft. | Ares |
 | [`RelativeDamage.Buildings`](../manual/content/keys/relativedamage.buildings--warheadtype.md) | 0, so a structure takes no damage | The percentage a RelativeDamage warhead takes from a structure. | Ares |
@@ -1218,7 +1357,22 @@ Bounty.Value=200
 | [`RemoveDisguise`](../manual/content/keys/removedisguise.md) | `no` | With yes, a hit from this warhead strips the disguise of a soldier or vehicle, a permanent one included. | Phobos |
 | [`RemoveMindControl`](../manual/content/keys/removemindcontrol.md) | `no` | With yes, a hit from this warhead frees an object from conventional mind control. | Phobos |
 | [`RemoveMindControl.Silent`](../manual/content/keys/removemindcontrol.silent--warheadtype.md) | the [AudioVisual] value | With yes, an object this warhead frees from mind control plays no release sound. | Phobos |
+| [`RemoveParasite`](../manual/content/keys/removeparasite.md) | yes for damage below 0 | Whether a hit removes the parasite from the target. | Phobos |
+| [`RemoveParasite.Allow`](../manual/content/keys/removeparasite.allow.md) | every type | The parasites that `RemoveParasite` removes. | Phobos |
+| [`RemoveParasite.Disallow`](../manual/content/keys/removeparasite.disallow.md) | `none` | The parasites that `RemoveParasite` leaves alone. | Phobos |
+| [`ReturnWarhead`](../manual/content/keys/returnwarhead.md) | `none` | A warhead that each target turns on the firer. | Phobos |
+| [`ReturnWarhead.AffectsHouse`](../manual/content/keys/returnwarhead.affectshouse.md) | ``all`` | The houses whose firers `ReturnWarhead` strikes, as seen from the target. | Phobos |
+| [`ReturnWarhead.AffectsTarget`](../manual/content/keys/returnwarhead.affectstarget.md) | ``all`` | The kinds of firer that `ReturnWarhead` strikes. | Phobos |
+| [`ReturnWarhead.ApplyChancePerTarget`](../manual/content/keys/returnwarhead.applychancepertarget--warheadtype.md) | the value in `[CombatDamage]` | Whether the chance of `ReturnWarhead` is rolled for each target. | Phobos |
+| [`ReturnWarhead.Chance`](../manual/content/keys/returnwarhead.chance.md) | `100%` | The chance of `ReturnWarhead`. | Phobos |
+| [`ReturnWarhead.Damage`](../manual/content/keys/returnwarhead.damage.md) | `0` | The damage of `ReturnWarhead`. | Phobos |
+| [`ReturnWarhead.FullDetonation`](../manual/content/keys/returnwarhead.fulldetonation.md) | `yes` | Whether `ReturnWarhead` bursts as if it was fired. | Phobos |
+| [`Reveal`](../manual/content/keys/reveal.md) | `0` | The cells around the burst that are revealed to the firer's house. | Phobos |
+| [`ReverseEngineer`](../manual/content/keys/reverseengineer.md) | `no` | Whether the firer's house learns to build the types of the targets. | Phobos |
 | [`Ripple.Radius`](../manual/content/keys/ripple.radius.md) | 0, so the warhead shows no shockwave | The older name of IonCannon.Ripple: the frames of the ion cannon's shockwave a warhead shows. | Ares |
+| [`Rocker.AmplitudeMultiplier`](../manual/content/keys/rocker.amplitudemultiplier.md) | `1.0` | The multiplier for how hard a `Rocker` warhead rocks vehicles. | Phobos |
+| [`Rocker.AmplitudeOverride`](../manual/content/keys/rocker.amplitudeoverride.md) | the damage of the blast | The damage that sets how hard a `Rocker` warhead rocks vehicles. | Phobos |
+| [`ShakeIsLocal`](../manual/content/keys/shakeislocal--warheadtype.md) | the value in `[General]` | Whether the warhead shakes the screen only when its burst is on the screen. | Phobos |
 | [`Shield.AbsorbPercent`](../manual/content/keys/shield.absorbpercent--warheadtype.md) | The hit shield type's AbsorbPercent | The AbsorbPercent this warhead's hits use, in place of the shield type's. | Phobos |
 | [`Shield.AffectTypes`](../manual/content/keys/shield.affecttypes--warheadtype.md) | `none` | The shield types the warhead's Shield keys apply to; empty for every type. | Phobos |
 | [`Shield.AttachTypes`](../manual/content/keys/shield.attachtypes--warheadtype.md) | `none` | Shield types the warhead gives to the objects it hits. | Phobos |
@@ -1259,15 +1413,28 @@ Bounty.Value=200
 | [`Shield.SelfHealing.Types`](../manual/content/keys/shield.selfhealing.types--warheadtype.md) | Shield.AffectTypes | Shield types the warhead’s self-healing keys affect. | Phobos |
 | [`Shield.SkipHitAnim`](../manual/content/keys/shield.skiphitanim--warheadtype.md) | `no` | With yes, this warhead's hits on a shield play no hit animation. | Phobos |
 | [`Sonar.Duration`](../manual/content/keys/sonar.duration.md) | 0, which has no effect | The frames an object hit by the warhead is kept from cloaking. | Ares |
+| [`SplashList`](../manual/content/keys/splashlist--warheadtype.md) | the `SplashList` in `[CombatDamage]` | The animations of a `Conventional=yes` warhead that bursts on water. | Phobos |
+| [`SplashList.CreateAll`](../manual/content/keys/splashlist.createall.md) | `no` | Whether all animations of `SplashList` play. | Phobos |
+| [`SplashList.CreationInterval`](../manual/content/keys/splashlist.creationinterval.md) | `0` | How many bursts of a shooter go by without an animation after one with it. | Phobos |
+| [`SplashList.PickRandom`](../manual/content/keys/splashlist.pickrandom.md) | `no` | Whether the animation is picked from `SplashList` at random. | Phobos |
+| [`SplashList.ScatterMax`](../manual/content/keys/splashlist.scattermax.md) | `0` | The largest distance in cells of the animation from the burst. | Phobos |
+| [`SplashList.ScatterMin`](../manual/content/keys/splashlist.scattermin.md) | `0` | The least distance in cells of the animation from the burst. | Phobos |
 | [`SuppressReflectDamage`](../manual/content/keys/suppressreflectdamage.md) | `no` | With yes, damage this warhead deals is not reflected. | Phobos |
 | [`SuppressReflectDamage.Groups`](../manual/content/keys/suppressreflectdamage.groups.md) | `none` | The attached effect groups whose types do not reflect damage from this warhead, with SuppressReflectDamage=yes. | Phobos |
 | [`SuppressReflectDamage.Types`](../manual/content/keys/suppressreflectdamage.types.md) | `none` | The attached effect types that do not reflect damage from this warhead, with SuppressReflectDamage=yes. | Phobos |
 | [`SuppressRevengeWeapons`](../manual/content/keys/suppressrevengeweapons.md) | `no` | With yes, objects this warhead destroys set off no RevengeWeapon. | Phobos |
 | [`SuppressRevengeWeapons.Types`](../manual/content/keys/suppressrevengeweapons.types.md) | `none` | The revenge weapons that SuppressRevengeWeapons=yes stops. | Phobos |
+| [`Taunt`](../manual/content/keys/taunt.md) | `no` | Whether the targets attack the firer. | Phobos |
+| [`Temporal.ApplyMultiplier`](../manual/content/keys/temporal.applymultiplier--warheadtype.md) | the value in `[CombatDamage]` | Whether the firepower of the firer and the armor bonuses of the target change the speed of the warp. | Phobos |
+| [`Temporal.ApplyVersus`](../manual/content/keys/temporal.applyversus--warheadtype.md) | the value in `[CombatDamage]` | Whether the armor of the target slows down the warp of a temporal warhead. | Phobos |
 | [`Temporal.HealthFactor`](../manual/content/keys/temporal.healthfactor--warheadtype.md) | 0, so the warp does not depend on health | How far the health an object has lost shortens the warp it takes to erase it. | Ares |
 | [`TransactMoney`](../manual/content/keys/transactmoney--warheadtype.md) | `0` | The credits the firing house gains where the warhead bursts; a negative number takes them. | Phobos |
 | [`TransactMoney.Display.AtFirer`](../manual/content/keys/transactmoney.display.atfirer--warheadtype.md) | `no` | With yes, the TransactMoney text shows over the firer instead of the burst point. | Phobos |
 | [`UnitLost.Suppress`](../manual/content/keys/unitlost.suppress--warheadtype.md) | no, so a killed unit is announced | Stops the unit-lost announcement for a unit this warhead kills. | Ares |
+| [`UnlimboDetonate`](../manual/content/keys/unlimbodetonate.md) | `no` | Whether a firer that left the map with its shot comes back where the shot bursts. | Phobos |
+| [`UnlimboDetonate.ForceLocation`](../manual/content/keys/unlimbodetonate.forcelocation.md) | `no` | Whether the firer is put down exactly where the shot bursts. | Phobos |
+| [`UnlimboDetonate.KeepSelected`](../manual/content/keys/unlimbodetonate.keepselected.md) | `yes` | Whether the firer is selected again if it was before. | Phobos |
+| [`UnlimboDetonate.KeepTarget`](../manual/content/keys/unlimbodetonate.keeptarget.md) | `yes` | Whether the firer keeps its target. | Phobos |
 | [`VoiceDie.Override`](../manual/content/keys/voicedie.override--warheadtype.md) | none, so the type's VoiceDie= plays | The voice played where this warhead destroys an object, in place of the object type's VoiceDie. | Ares |
 
 ### WeaponType
@@ -1347,6 +1514,7 @@ Bounty.Value=200
 | [`IvanBomb.TickingSound`](../manual/content/keys/ivanbomb.tickingsound.md) | `BombTickingSound` from `[AudioVisual]` | The sound a bomb this weapon plants makes while it counts down. | Ares |
 | [`IvanBomb.Warhead`](../manual/content/keys/ivanbomb.warhead.md) | `IvanWarhead` from `[CombatDamage]` | The warhead a bomb this weapon plants goes off with. | Ares |
 | [`LaserThickness`](../manual/content/keys/laserthickness--weapontype.md) | 1, the stock single line | The width in pixels of the laser this weapon draws. | Ares |
+| [`RadType`](../manual/content/keys/radtype.md) | `Radiation`, the keys of `[Radiation]` | The kind of radiation the weapon leaves. | Phobos |
 | [`Strafing.Shots`](../manual/content/keys/strafing.shots--weapontype.md) | `5` | How many shots an aircraft fires with this weapon in one strafing run. | Phobos |
 | [`Wave.Color`](../manual/content/keys/wave.color--weapontype.md) | Computed; see the page | What a wave of this weapon adds to the colour of the pixels it covers. | Ares |
 | [`Wave.Intensity`](../manual/content/keys/wave.intensity--weapontype.md) | The stock intensity of the kind of wave | What share of its own colour a wave of this weapon adds to each pixel it covers. | Ares |
@@ -1394,6 +1562,8 @@ Bounty.Value=200
 | [`CombatAlert.UseAttackVoice`](../manual/content/keys/combatalert.useattackvoice--global-rules.md) | `yes` | Whether a combat alert plays the object's attack voice, when its type does not say. | Phobos |
 | [`CombatAlert.UseEVA`](../manual/content/keys/combatalert.useeva--global-rules.md) | `yes` | Whether a combat alert speaks an EVA line when no voice played, for types that do not say. | Phobos |
 | [`CombatAlert.UseFeedbackVoice`](../manual/content/keys/combatalert.usefeedbackvoice--global-rules.md) | `yes` | Whether a combat alert plays the object's feedback voice, when its type does not say. | Phobos |
+| [`CombatLightDetailLevel`](../manual/content/keys/combatlightdetaillevel--global-rules.md) | `1` | The lowest detail level at which the flash of the warhead shows. | Phobos |
+| [`CombatLightDetailLevel.CheckColored`](../manual/content/keys/combatlightdetaillevel.checkcolored--global-rules.md) | `no` | Whether `CombatLightDetailLevel` also counts for the flash of warheads that set `CLDisableRed`, `CLDisableGreen` or `CLDisableBlue`. | Phobos |
 | [`DecloakSound`](../manual/content/keys/decloaksound--global-rules.md) | [AudioVisual] CloakSound | The sound played at an object's position as it starts to reappear from cloaking. | Ares |
 | [`DisplayCreditsDelay`](../manual/content/keys/displaycreditsdelay--global-rules.md) | 0.02, about 18 game frames | The minutes between the floating cash texts of one structure. | Ares |
 | [`DisplayIncome.AllowAI`](../manual/content/keys/displayincome.allowai--global-rules.md) | `yes` | Whether income text also shows for computer players' structures. | Phobos |
@@ -1406,6 +1576,7 @@ Bounty.Value=200
 | [`KeepMoviesPlaying`](../manual/content/keys/keepmoviesplaying--global-rules.md) | auto, so the player decides | Keeps movies playing, or pauses them, when the game window loses focus, for every player. | OpenYR |
 | [`MindControl.Permanent.ReplaceSilent`](../manual/content/keys/mindcontrol.permanent.replacesilent.md) | `no` | With yes, a permanent capture that takes an object from a conventional controller plays no release sound. | Phobos |
 | [`NoAlphaImageOnBuildup`](../manual/content/keys/noalphaimageonbuildup--global-rules.md) | `no` | Whether structures show their `AlphaImage` only once they are built. | Phobos |
+| [`Parasite.GrappleAnim`](../manual/content/keys/parasite.grappleanim--global-rules.md) | ``SQDG`` | The animation of a naval parasite that holds a ship. | Phobos |
 | [`Pips.Shield`](../manual/content/keys/pips.shield--global-rules.md) | frame 16 | The pips.shp frames of a shield strength bar on an object that is not a building, for shield types that do not say. | Phobos |
 | [`Pips.Shield.Background`](../manual/content/keys/pips.shield.background--global-rules.md) | `PIPBRD.SHP` | The SHP file drawn behind a shield strength bar, for shield types that do not say. | Phobos |
 | [`Pips.Shield.Building`](../manual/content/keys/pips.shield.building--global-rules.md) | frame 5 | The pips.shp frames of a shield strength bar beside a structure, for shield types that do not say. | Phobos |
@@ -1422,6 +1593,7 @@ Bounty.Value=200
 | [`VoxelShadeScale`](../manual/content/keys/voxelshadescale--global-rules.md) | `16` | Sets how many palette shade rows a voxel's diffuse and highlight brightness spans. | OpenYR |
 | [`VoxelSpecularFromView`](../manual/content/keys/voxelspecularfromview--global-rules.md) | `no` | Takes the viewer direction for the voxel highlight from the isometric view alone, not from the voxel's own transform. | OpenYR |
 | [`VoxelSpecularStrength`](../manual/content/keys/voxelspecularstrength--global-rules.md) | `3` | Sets the strength of the highlight that units, aircraft and buildings drawn as voxels take from the viewer's direction. | OpenYR |
+| [`WarheadAnimZAdjust`](../manual/content/keys/warheadanimzadjust.md) | `-15` | The `ZAdjust` of the animations of warheads without an `AnimZAdjust`. | Phobos |
 
 ### [Basic]
 
@@ -1433,10 +1605,14 @@ Bounty.Value=200
 
 | Key | Default | Effect | From |
 | --- | --- | --- | --- |
+| [`AffectsInvokerOnly.IgnoreInvokerState`](../manual/content/keys/affectsinvokeronly.ignoreinvokerstate--global-rules.md) | `yes` | Whether a warhead with `AffectsInvokerOnly` does nothing when no object fired it. | Phobos |
 | [`Airburst.TargetAsSource.SkipHeight`](../manual/content/keys/airburst.targetassource.skipheight--global-rules.md) | `no` | Whether Airburst.TargetAsSource keeps the projectile's height, for projectiles that do not say. | Phobos |
 | [`Airburst.UseCluster`](../manual/content/keys/airburst.usecluster--global-rules.md) | `no` | Whether Airburst projectiles fire at only Cluster cells, for projectiles that do not say. | Phobos |
 | [`AirburstWeapon.ApplyFirepowerMult`](../manual/content/keys/airburstweapon.applyfirepowermult--global-rules.md) | `no` | Whether bomblets carry the firer's firepower, for projectiles that do not say. | Phobos |
 | [`AlliedSolidTransparency`](../manual/content/keys/alliedsolidtransparency.md) | `no` | Lets SubjectToBuildings shots fly through solid buildings owned by the firer's allies. | Ares |
+| [`AnimDamage.ApplyFirepowerMult`](../manual/content/keys/animdamage.applyfirepowermult.md) | `no` | The `Damage.ApplyFirepowerMult` of animations without their own. | Phobos |
+| [`AnimDamage.DealtByInvoker`](../manual/content/keys/animdamage.dealtbyinvoker.md) | `no` | The `Damage.DealtByInvoker` of animations without their own. | Phobos |
+| [`ApplyPerTargetEffectsOnDetonate`](../manual/content/keys/applypertargeteffectsondetonate--global-rules.md) | `yes` | Whether the effects on targets come when the projectile bursts. | Phobos |
 | [`AutoDeath.AllowLimboed`](../manual/content/keys/autodeath.allowlimboed--global-rules.md) | `yes` | Whether AutoDeath conditions are checked for passengers, for types that do not say. | Phobos |
 | [`AutoDeath.TechnosDontExist.AllowLimboed`](../manual/content/keys/autodeath.technosdontexist.allowlimboed--global-rules.md) | `no` | Whether objects off the map count for AutoDeath.TechnosDontExist, for types that do not say. | Phobos |
 | [`AutoDeath.TechnosExist.AllowLimboed`](../manual/content/keys/autodeath.technosexist.allowlimboed--global-rules.md) | `no` | Whether objects off the map count for AutoDeath.TechnosExist, for types that do not say. | Phobos |
@@ -1447,19 +1623,34 @@ Bounty.Value=200
 | [`Crit.ExtraDamage.ApplyFirepowerMult`](../manual/content/keys/crit.extradamage.applyfirepowermult--global-rules.md) | `no` | Whether critical hit damage takes the firer's firepower bonuses, for warheads that do not say. | Phobos |
 | [`Crit.SuppressWhenIntercepted`](../manual/content/keys/crit.suppresswhenintercepted--global-rules.md) | `no` | Whether shot down projectiles deal critical hits, for warheads that do not say. | Phobos |
 | [`CrushSpeed`](../manual/content/keys/crushspeed.md) | `1.0` | The fraction of its full speed an accelerating vehicle is held to while it crushes sandbags. | OpenYR |
+| [`DamageAlliesMultiplier`](../manual/content/keys/damagealliesmultiplier--global-rules.md) | `1.0` | The multiplier for the damage to objects of houses allied with the firer. | Phobos |
+| [`DamageAlliesMultiplier.Berzerk`](../manual/content/keys/damagealliesmultiplier.berzerk--global-rules.md) | ``DamageAlliesMultiplier`` | The multiplier for the damage to objects of allied houses when the firer is berzerk. | Phobos |
+| [`DamageAlliesMultiplier.NotAffectsEnemies`](../manual/content/keys/damagealliesmultiplier.notaffectsenemies.md) | ``DamageAlliesMultiplier`` | The `DamageAlliesMultiplier` of warheads with `AffectsEnemies=no`. | Phobos |
+| [`DamageEnemiesMultiplier`](../manual/content/keys/damageenemiesmultiplier--global-rules.md) | `1.0` | The multiplier for the damage to objects of other houses. | Phobos |
+| [`DamageEnemiesMultiplier.Berzerk`](../manual/content/keys/damageenemiesmultiplier.berzerk--global-rules.md) | ``DamageEnemiesMultiplier`` | The multiplier for the damage to objects of other houses when the firer is berzerk. | Phobos |
+| [`DamageOwnerMultiplier`](../manual/content/keys/damageownermultiplier--global-rules.md) | `1.0` | The multiplier for the damage to objects of the same house as the firer. | Phobos |
+| [`DamageOwnerMultiplier.Berzerk`](../manual/content/keys/damageownermultiplier.berzerk--global-rules.md) | ``DamageOwnerMultiplier`` | The multiplier for the damage to objects of the same house when the firer is berzerk. | Phobos |
+| [`DamageOwnerMultiplier.NotAffectsEnemies`](../manual/content/keys/damageownermultiplier.notaffectsenemies.md) | ``DamageOwnerMultiplier`` | The `DamageOwnerMultiplier` of warheads with `AffectsEnemies=no`. | Phobos |
 | [`EMPAIRecoverMission`](../manual/content/keys/empairecovermission.md) | Hunt with Ares rules; otherwise no mission, so the object keeps the one it had | The mission a computer player's object takes up again when an EMP wears off. | Ares |
 | [`Interceptor.ApplyFirepowerMult`](../manual/content/keys/interceptor.applyfirepowermult--global-rules.md) | `yes` | Whether shots at projectiles carry the firer's firepower bonuses, for interceptors that do not say. | Phobos |
 | [`Interceptor.GuardRange.IsCylindrical`](../manual/content/keys/interceptor.guardrange.iscylindrical--global-rules.md) | `no` | Whether guard ranges ignore height, for interceptors that do not say. | Phobos |
+| [`MergeBuildingDamage`](../manual/content/keys/mergebuildingdamage--global-rules.md) | `no` | Whether a structure takes the damage to all its cells in reach as one hit. | Phobos |
 | [`OpenTransport.DamageMultiplier`](../manual/content/keys/opentransport.damagemultiplier--global-rules.md) | `1.0` | `OpenTransport.DamageMultiplier` in `[CombatDamage]` multiplies the damage of a passenger's shots from an `OpenTopped=yes` transport, unless the passenger's own type sets ... | Phobos |
 | [`OpenTransport.RangeBonus`](../manual/content/keys/opentransport.rangebonus--global-rules.md) | `0` | `OpenTransport.RangeBonus` in `[CombatDamage]` is the range bonus, in whole cells, that a passenger adds for itself when firing from an `OpenTopped=yes` transport, unless its own ... | Phobos |
+| [`Parasite.DisableParticleSystem`](../manual/content/keys/parasite.disableparticlesystem--global-rules.md) | `no` | Whether the bites of the parasite make no sparks. | Phobos |
+| [`PenetratesTransport.Level`](../manual/content/keys/penetratestransport.level--global-rules.md) | `10` | Whether a warhead reaches the passengers of a transport. | Phobos |
 | [`PlayerAutoRepel`](../manual/content/keys/playerautorepel.md) | `no` | With yes, a human player's units pick a civilian that attacks them or an ally as a target. | Ares |
 | [`ProjectileInterceptable`](../manual/content/keys/projectileinterceptable--global-rules.md) | `no` | Whether interceptors can shoot at projectiles that do not say. | Phobos |
+| [`Psychedelic.StackingMode`](../manual/content/keys/psychedelic.stackingmode--global-rules.md) | ``override`` | How a hit changes the time a target is still berzerk. | Phobos |
+| [`ReturnWarhead.ApplyChancePerTarget`](../manual/content/keys/returnwarhead.applychancepertarget--global-rules.md) | `no` | Whether the chance of `ReturnWarhead` is rolled for each target. | Phobos |
 | [`ShieldApplyArmorMult`](../manual/content/keys/shieldapplyarmormult--global-rules.md) | `no` | Whether shields are divided by their object's armor multipliers, for shield types that do not say. | Phobos |
 | [`Shrapnel.AffectsBuildings`](../manual/content/keys/shrapnel.affectsbuildings--global-rules.md) | `no` | Whether shrapnel goes off on a structure, for projectiles that do not say. | Phobos |
 | [`Shrapnel.AffectsGround`](../manual/content/keys/shrapnel.affectsground--global-rules.md) | `no` | Whether shrapnel goes off on a cell with no object on it, for projectiles that do not say. | Phobos |
 | [`Splits.AllowRepeatTargets`](../manual/content/keys/splits.allowrepeattargets--global-rules.md) | `no` | Whether split bomblets can target an object more than once, for projectiles that do not say. | Phobos |
 | [`Splits.TargetingDistance.Cylindrical`](../manual/content/keys/splits.targetingdistance.cylindrical--global-rules.md) | `no` | Whether split candidate searches ignore height, for projectiles that do not say. | Phobos |
 | [`Splits.UseWeaponTargeting`](../manual/content/keys/splits.useweapontargeting--global-rules.md) | `no` | Whether split candidates are filtered by the AirburstWeapon's targeting, for projectiles that do not say. | Phobos |
+| [`Temporal.ApplyMultiplier`](../manual/content/keys/temporal.applymultiplier--global-rules.md) | `no` | Whether the firepower of the firer and the armor bonuses of the target change the speed of the warp. | Phobos |
+| [`Temporal.ApplyVersus`](../manual/content/keys/temporal.applyversus--global-rules.md) | `no` | Whether the armor of the target slows down the warp of a temporal warhead. | Phobos |
 | [`TiberiumExplosiveAnim`](../manual/content/keys/tiberiumexplosiveanim.md) | `none` | The animation of the blast a destroyed harvester's ore sets off, under Ares rules. | Ares |
 | [`TiberiumExplosiveWarhead`](../manual/content/keys/tiberiumexplosivewarhead.md) | none, so the blast does no damage | The warhead of the blast a destroyed harvester's ore sets off, under Ares rules. | Ares |
 
@@ -1481,8 +1672,10 @@ Bounty.Value=200
 | [`AircraftWaypointReload`](../manual/content/keys/aircraftwaypointreload--global-rules.md) | `yes` | Lets an armed aircraft with limited ammunition take planned orders in planning mode, and resume them after it rearms at a dock. | OpenYR |
 | [`AirstrikeRechargeAnyTarget`](../manual/content/keys/airstrikerechargeanytarget--global-rules.md) | `yes` | Whether a recharging airstrike refuses a call on any target, or only on the last strike's target. | OpenYR |
 | [`AISuperWeaponDelay`](../manual/content/keys/aisuperweapondelay.md) | it looks when it makes its other decisions | The frames between the times at which a computer player looks whether it can fire a superweapon. | Phobos |
+| [`AllowDamageOnSelf`](../manual/content/keys/allowdamageonself--global-rules.md) | `no` | Whether the area damage of the warhead also hurts the object that fired it. | Phobos |
 | [`AmphibiousEnter`](../manual/content/keys/amphibiousenter--global-rules.md) | `no` | Whether passengers can board vehicle transports that stand on water, for types that do not say. | Phobos |
 | [`AmphibiousUnload`](../manual/content/keys/amphibiousunload--global-rules.md) | `no` | Whether vehicle transports unload onto cells their passengers' speed type can cross, for types that do not say. | Phobos |
+| [`AnimCraterDestroyTiberium`](../manual/content/keys/animcraterdestroytiberium.md) | `yes` | The `Crater.DestroyTiberium` of animations without their own. | Phobos |
 | [`ApproachTarget.StopWhenInRange`](../manual/content/keys/approachtarget.stopwheninrange--global-rules.md) | `no` | Whether objects stop as soon as their target is in range, for types that do not say. | Phobos |
 | [`AttachEffect.ReplaceLongerDuration`](../manual/content/keys/attacheffect.replacelongerduration--global-rules.md) | `no` | Whether attaching an effect again restarts it even when it has more time left, for weapons and warheads that do not say. | Phobos |
 | [`AttachEffects.AttachOnOwnerChange`](../manual/content/keys/attacheffects.attachonownerchange.md) | `no` | Whether an object a house takes over gets its new country's attached effects, for countries that do not say. | Phobos |
@@ -1498,7 +1691,10 @@ Bounty.Value=200
 | [`ChronoErasedSuperWeapons`](../manual/content/keys/chronoerasedsuperweapons--global-rules.md) | `no` | Whether a superweapon that a structure grants stays usable while a Chrono Legionnaire erases that structure. | OpenYR |
 | [`ChronoInfantryCrush`](../manual/content/keys/chronoinfantrycrush.md) | `yes` | Sets whether a chronoshifted infantryman destroys a vehicle or aircraft on its landing cell, or dies instead. | Ares |
 | [`CloningFacilityIgnoresFactories`](../manual/content/keys/cloningfacilityignoresfactories.md) | `yes` | Whether a cloning structure that also builds objects is passed over when vehicles are copied. | OpenYR |
+| [`Conventional.IgnoreUnits`](../manual/content/keys/conventional.ignoreunits--global-rules.md) | `yes` | Whether a `Conventional=yes` warhead splashes when it hits a ship. | Phobos |
+| [`CreateAnimsOnZeroDamage`](../manual/content/keys/createanimsonzerodamage--global-rules.md) | `no` | Whether the animation of the warhead also plays for a damage of 0. | Phobos |
 | [`DamageAirConsiderBridges`](../manual/content/keys/damageairconsiderbridges.md) | `no` | With yes, a blast on a bridge deck measures its height from the deck when deciding whether it reaches objects in the air. | Ares |
+| [`Debris.Conventional`](../manual/content/keys/debris.conventional--global-rules.md) | `no` | Whether the warhead throws no debris when it bursts on water. | Phobos |
 | [`DecloakDamagedTargets`](../manual/content/keys/decloakdamagedtargets--global-rules.md) | `yes` | Whether hits uncloak the objects they damage, for warheads that do not say. | Phobos |
 | [`Degrade.AmountConsumer`](../manual/content/keys/degrade.amountconsumer.md) | `1` | Hitpoints a structure that needs power loses at each low-power wear step. | Ares |
 | [`Degrade.AmountNormal`](../manual/content/keys/degrade.amountnormal.md) | `0` | Hitpoints a structure that needs no power loses at each low-power wear step. | Ares |
@@ -1529,6 +1725,7 @@ Bounty.Value=200
 | [`MenuBattleViewHeight`](../manual/content/keys/menubattleviewheight.md) | `1080` | The height, in map pixels, that the main menu's background battle shows. | OpenYR |
 | [`Message.SilosNeeded`](../manual/content/keys/message.silosneeded.md) | `none` | The CSF label printed with the silos needed warning. | Ares |
 | [`MindControl.IgnoreSize`](../manual/content/keys/mindcontrol.ignoresize--global-rules.md) | `yes` | Whether mind controllers count every unit as one slot, for types that do not say. | Phobos |
+| [`MindControl.ThreatDelay`](../manual/content/keys/mindcontrol.threatdelay--global-rules.md) | `0` | The frames in which units do not pick an object that was just mind controlled as their target. | Phobos |
 | [`MindControlLink.VisibleToHouse`](../manual/content/keys/mindcontrollink.visibletohouse--global-rules.md) | `all` | Which players see mind control links, for controller types that do not say. | Phobos |
 | [`MissileLaunchHoldsMove`](../manual/content/keys/missilelaunchholdsmove.md) | `yes` | Holds a spawner's move while the missile it launched is still on its pad or taking off. | OpenYR |
 | [`MoveToCellWide`](../manual/content/keys/movetocellwide--global-rules.md) | yes when the rules declare any armor type in an Ares `[ArmorTypes]` section, otherwise no | Whether a Move to Cell team script line on a map with `NewINIFormat=4` or higher gives its cell as `1000 * Y + X`. | OpenYR |
@@ -1553,6 +1750,7 @@ Bounty.Value=200
 | [`SelfHealCap`](../manual/content/keys/selfhealcap.md) | `-1` | The share of maximum strength at which self-healing stops. | OpenTS |
 | [`SelfHealRate`](../manual/content/keys/selfhealrate.md) | `-1` | The interval between self-healing ticks. | OpenTS |
 | [`SelfHealStep`](../manual/content/keys/selfhealstep.md) | `1` | The strength one self-healing tick restores. | OpenTS |
+| [`ShakeIsLocal`](../manual/content/keys/shakeislocal--global-rules.md) | `no` | Whether the warhead shakes the screen only when its burst is on the screen. | Phobos |
 | [`SortCameoByName`](../manual/content/keys/sortcameobyname.md) | `no` | With yes, cameos that tie on every other sidebar rule are ordered by their type IDs before the names shown. | Phobos |
 | [`TiberiumDamageEnabled`](../manual/content/keys/tiberiumdamageenabled.md) | `no` | Hurts objects that are not tiberium-proof when they enter a tiberium cell. | Ares |
 | [`TiberiumHealEnabled`](../manual/content/keys/tiberiumhealenabled.md) | `no` | Lets objects that heal on tiberium mend while they stand on it. | Ares |
@@ -1580,6 +1778,18 @@ Bounty.Value=200
 | --- | --- | --- | --- |
 | [`ComputerAI`](../manual/content/keys/computerai.md) | `Classic` | Sets the AI of the first computer player added in a lobby. | OpenYR |
 
+### [Radiation]
+
+| Key | Default | Effect | From |
+| --- | --- | --- | --- |
+| [`RadApplicationDelay.Building`](../manual/content/keys/radapplicationdelay.building--global-rules.md) | 0, structures take no damage | The frames between two doses of radiation for a structure. | Phobos |
+| [`RadBuildingDamageMaxCount`](../manual/content/keys/radbuildingdamagemaxcount--global-rules.md) | -1, no limit | The most cells of a structure that one patch of radiation hurts it through at a time. | Phobos |
+| [`RadHasInvoker`](../manual/content/keys/radhasinvoker--global-rules.md) | `no` | Whether the damage of the radiation counts for the object that left it, while that object is alive. | Phobos |
+| [`RadHasOwner`](../manual/content/keys/radhasowner--global-rules.md) | `no` | Whether the damage of the radiation counts for the house whose weapon left it. | Phobos |
+| [`RadSiteWarhead.Detonate`](../manual/content/keys/radsitewarhead.detonate--global-rules.md) | `no` | Whether the warhead goes off at each object in the radiation in place of plain damage. | Phobos |
+| [`RadSiteWarhead.Detonate.Full`](../manual/content/keys/radsitewarhead.detonate.full--global-rules.md) | `yes` | Whether the warhead set off at an object does all it can, or only its area damage. | Phobos |
+| [`UseGlobalRadApplicationDelay`](../manual/content/keys/useglobalradapplicationdelay.md) | `yes` | Whether every kind of radiation hurts objects at the pace set in `[Radiation]`. | Phobos |
+
 ### [Sidebar]
 
 | Key | Default | Effect | From |
@@ -1594,6 +1804,12 @@ Bounty.Value=200
 
 | Key | Default | Effect | From |
 | --- | --- | --- | --- |
+| [`AltPalette.ApplyLighting`](../manual/content/keys/altpalette.applylighting.md) | the first color scheme, lit by the map | Whether the map lights an animation with `AltPalette=yes`, which takes the color of its owner with this key. | Phobos |
+| [`AttachedAnimPosition`](../manual/content/keys/attachedanimposition.md) | ``default`` | Where the animation sits on its object. | Phobos |
+| [`AttachedSystem`](../manual/content/keys/attachedsystem--animtype.md) | `none` | A particle system that goes along with the animation and ends with it. | Phobos |
+| [`AttachFireAnimsToParent`](../manual/content/keys/attachfireanimstoparent.md) | yes with `Scorch=yes`, otherwise no | Whether the fires stay on the object the animation is on. | Phobos |
+| [`ConstrainFireAnimsToCellSpots`](../manual/content/keys/constrainfireanimstocellspots.md) | `yes` | Whether the fires of the animation stand on the places a soldier can take in a cell. | Phobos |
+| [`Crater.DestroyTiberium`](../manual/content/keys/crater.destroytiberium.md) | `AnimCraterDestroyTiberium` in `[General]` | Whether the crater of an animation with `Crater=yes` destroys ore. | Phobos |
 | [`CreateUnit`](../manual/content/keys/createunit.md) | `no` | Turns the animation into this vehicle, soldier or aircraft when it ends. | Phobos |
 | [`CreateUnit.AIMission`](../manual/content/keys/createunit.aimission.md) | the CreateUnit.Mission value | The mission a computer house's created unit starts with. | Phobos |
 | [`CreateUnit.AlwaysSpawnOnGround`](../manual/content/keys/createunit.alwaysspawnonground.md) | `no` | The unit is created on the ground even when the animation is in the air. | Phobos |
@@ -1610,12 +1826,51 @@ Bounty.Value=200
 | [`CreateUnit.SpawnHeight`](../manual/content/keys/createunit.spawnheight.md) | `-1` | The height above the ground the unit is created at. | Phobos |
 | [`CreateUnit.SpawnParachutedInAir`](../manual/content/keys/createunit.spawnparachutedinair.md) | `no` | An airborne animation creates its unit under a parachute. | Phobos |
 | [`CustomPalette`](../manual/content/keys/custompalette.md) | none; the animation is drawn through the shared animation palette | Names a palette file that an animation, or a projectile showing the same picture, is drawn through. | Ares |
+| [`Damage.ApplyFirepowerMult`](../manual/content/keys/damage.applyfirepowermult.md) | `AnimDamage.ApplyFirepowerMult` in `[CombatDamage]` | Whether the firepower bonuses of the object that made the animation multiply its damage. | Phobos |
+| [`Damage.ApplyOncePerLoop`](../manual/content/keys/damage.applyonceperloop.md) | `no` | Whether the animation deals its `Damage` once in each loop. | Phobos |
+| [`Damage.DealtByInvoker`](../manual/content/keys/damage.dealtbyinvoker.md) | `AnimDamage.DealtByInvoker` in `[CombatDamage]` | Whether the damage of the animation comes from the object that made it. | Phobos |
 | [`Damage.Delay`](../manual/content/keys/damage.delay.md) | 0, so the damage applies on every animation frame | The animation frames between two applications of an animation's Damage. | Ares, Phobos |
+| [`DetachedReport`](../manual/content/keys/detachedreport.md) | `none` | A sound that plays where the animation starts and stays there. | Phobos |
+| [`DetachOnCloak`](../manual/content/keys/detachoncloak.md) | `yes` | Whether an animation on an object is removed when the object cloaks. | Phobos |
 | [`Emissive`](../manual/content/keys/emissive--animtype.md) | Computed; see the page | `Emissive` sets how strongly the animation's picture can rise above paper white on HDR output. | OpenYR |
+| [`ExplodeOnWater`](../manual/content/keys/explodeonwater.md) | `no` | Whether flying debris explodes on water as it does on land. | Phobos |
+| [`ExtraShadow`](../manual/content/keys/extrashadow.md) | `yes` | Whether flying debris has a shadow on the ground. | Phobos |
+| [`FireAnimDisallowedLandTypes`](../manual/content/keys/fireanimdisallowedlandtypes.md) | water,rock,beach,ice with `Scorch=yes`, otherwise none | The kinds of land on which the animation lights no fire. | Phobos |
+| [`HideIfNoOre.Threshold`](../manual/content/keys/hideifnoore.threshold.md) | `0` | The value of the ore in the cell up to which `HideIfNoOre` hides the animation. | Phobos |
+| [`LargeFireAnims`](../manual/content/keys/largefireanims.md) | the `LargeFire` in `[AudioVisual]` | The animations of the large fires. | Phobos |
+| [`LargeFireChances`](../manual/content/keys/largefirechances.md) | `0.5` | The chance of each large fire. | Phobos |
+| [`LargeFireCount`](../manual/content/keys/largefirecount.md) | `1` | The number of large fires. | Phobos |
+| [`LargeFireDistances`](../manual/content/keys/largefiredistances.md) | `0.4375` | The distance in cells of each large fire from the animation. | Phobos |
+| [`Layer.UseObjectLayer`](../manual/content/keys/layer.useobjectlayer.md) | the ground layer | The layer of an animation on an object. | Phobos |
 | [`MakeInfantryOwner`](../manual/content/keys/makeinfantryowner--animtype.md) | `invoker` | The house that owns the soldier a MakeInfantry animation makes. | Ares |
+| [`RestrictVisibilityIfCloaked`](../manual/content/keys/restrictvisibilityifcloaked.md) | `no` | Whether enemies do not see the animation while its object is cloaked. | Phobos |
+| [`SmallFireAnims`](../manual/content/keys/smallfireanims.md) | the `SmallFire` in `[AudioVisual]` | The animations of the small fires. | Phobos |
+| [`SmallFireChances`](../manual/content/keys/smallfirechances.md) | 0.5,1.0 with `Flamer=yes`, otherwise 1.0 | The chance of each small fire. | Phobos |
+| [`SmallFireCount`](../manual/content/keys/smallfirecount.md) | 2 with `Flamer=yes`, otherwise 1 | The number of small fires. | Phobos |
+| [`SmallFireDistances`](../manual/content/keys/smallfiredistances.md) | 0.25,0.625 with `Flamer=yes`, otherwise 0 | The distance in cells of each small fire from the animation. | Phobos |
 | [`SpawnsParticle.RangeMaximum`](../manual/content/keys/spawnsparticle.rangemaximum.md) | `0.0` | The greatest distance in cells from the animation's centre at which its spawned particles appear. | Ares |
 | [`SpawnsParticle.RangeMinimum`](../manual/content/keys/spawnsparticle.rangeminimum.md) | `0.0` | The least distance in cells from the animation's centre at which its spawned particles appear. | Ares |
+| [`SplashAnims`](../manual/content/keys/splashanims.md) | the `SplashList` in `[CombatDamage]` | The splashes of flying debris that falls into water. | Phobos |
+| [`SplashAnims.PickRandom`](../manual/content/keys/splashanims.pickrandom.md) | `no` | Whether the splash is picked from `SplashAnims` at random. | Phobos |
+| [`TheaterPalette`](../manual/content/keys/theaterpalette.md) | yes for the animations of terrain tiles, otherwise no | Whether the animation uses the palette of the terrain. | Phobos |
+| [`Tiled.AlignToCenter`](../manual/content/keys/tiled.aligntocenter.md) | `no` | Whether the middle of the first picture of a `Tiled=yes` animation is at its place. | Phobos |
+| [`Tiled.Interval`](../manual/content/keys/tiled.interval.md) | the height of the first frame | The pixels between two pictures of an animation with `Tiled=yes`. | Phobos |
+| [`Translucency.Cloaked`](../manual/content/keys/translucency.cloaked.md) | ``Translucency`` | The translucency of the animation while its object is cloaked: 0, 25, 50 or 75 percent. | Phobos |
+| [`VisibleTo`](../manual/content/keys/visibleto.md) | ``all`` | The players who see the animation, as seen from its owner. | Phobos |
+| [`VisibleTo.ConsiderInvokerAsOwner`](../manual/content/keys/visibleto.considerinvokerasowner.md) | `no` | Whether `VisibleTo` counts from the object that made the animation instead of its owner. | Phobos |
+| [`WakeAnim`](../manual/content/keys/wakeanim.md) | the `Wake` in `[General]`, and none for a meteor | The animation played where flying debris falls into water. | Phobos |
+| [`Warhead.Detonate`](../manual/content/keys/warhead.detonate.md) | `no` | Whether the warhead of flying debris bursts with all its effects. | Phobos |
 | [`Weapon`](../manual/content/keys/weapon--animtype.md) | none, so the animation deals its Damage as stock | The weapon whose projectile detonates where the animation is each time its Damage applies. | Phobos |
+| [`XDrawOffset`](../manual/content/keys/xdrawoffset.md) | `0` | The pixels the animation is drawn to the right of its place. | Phobos |
+| [`XDrawOffset.ApplyBracketHeight`](../manual/content/keys/xdrawoffset.applybracketheight.md) | `no` | Another name of `XDrawOffset.ApplyBracketWidth`. | Phobos |
+| [`XDrawOffset.ApplyBracketWidth`](../manual/content/keys/xdrawoffset.applybracketwidth.md) | `no` | Whether the animation is drawn at the right side of the selection bracket of its object. | Phobos |
+| [`XDrawOffset.BracketAdjust`](../manual/content/keys/xdrawoffset.bracketadjust.md) | `0` | The pixels that are added to the place given by `XDrawOffset.ApplyBracketWidth`. | Phobos |
+| [`XDrawOffset.BracketAdjust.Buildings`](../manual/content/keys/xdrawoffset.bracketadjust.buildings.md) | ``XDrawOffset.BracketAdjust`` | The `XDrawOffset.BracketAdjust` on structures. | Phobos |
+| [`XDrawOffset.InvertBracketShift`](../manual/content/keys/xdrawoffset.invertbracketshift.md) | `no` | Whether `XDrawOffset.ApplyBracketWidth` takes the left side. | Phobos |
+| [`YDrawOffset.ApplyBracketHeight`](../manual/content/keys/ydrawoffset.applybracketheight.md) | `no` | Whether the animation is drawn at the top of the selection bracket of its object. | Phobos |
+| [`YDrawOffset.BracketAdjust`](../manual/content/keys/ydrawoffset.bracketadjust.md) | `0` | The pixels that are added to the place given by `YDrawOffset.ApplyBracketHeight`. | Phobos |
+| [`YDrawOffset.BracketAdjust.Buildings`](../manual/content/keys/ydrawoffset.bracketadjust.buildings.md) | ``YDrawOffset.BracketAdjust`` | The `YDrawOffset.BracketAdjust` on structures. | Phobos |
+| [`YDrawOffset.InvertBracketShift`](../manual/content/keys/ydrawoffset.invertbracketshift.md) | `no` | Whether `YDrawOffset.ApplyBracketHeight` counts for brackets that are moved down instead of up. | Phobos |
 
 ### BuildingType
 

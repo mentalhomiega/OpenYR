@@ -132,6 +132,8 @@
 #include "always.h"
 #include "perfstat.h"
 
+#include "conquer.h"
+#include "jumpjet.h"
 #include "playerdisplay.h"
 #include "agentbridge.h"
 #include "techno.h"
@@ -173,6 +175,7 @@
 #include "mixfile.h"
 #include "computerai.h"
 #include "combat.h"
+#include "computerai.h"
 #include "data.h"
 #include "dbgprint.h"
 #include "debugmode.h"
@@ -245,6 +248,10 @@
 #include "projectilerules.h"
 #include "armortypes.h"
 #include "warhead.h"
+#include "warheadeffects.h"
+#include "warheadblast.h"
+#include "warheadhit.h"
+#include "warheadkill.h"
 #include "warheadrules.h"
 #include "wave.h"
 #include "weapon.h"
@@ -2924,6 +2931,9 @@ bool TechnoClass::Passes_Candidate_Tests(ThreatType method, int mask, int range,
 	**	object is a friend.  Unless we're a medic, of course.  But then,
 	**	only consider it a target if it's injured.
 	*/
+	if (object->Is_Spared_After_Capture(this)) {
+		return(false);
+	}
 	if (!IsBerzerk && House->Is_Ally(object) && !Attacks_Friends(object)) {
 		if (Weapons_Heal(this) || engineer) {
 			if (object->HealthRatio == Rule->ConditionGreen) {
@@ -5283,7 +5293,9 @@ void TechnoClass::Cloaking_AI(bool)
 									}
 								}
 							}
+							AnimClass::CloakingObject = this;
 							Detach_All(false);
+							AnimClass::CloakingObject = NULL;
 							for (i = targeting_me.Count() - 1; i >= 0; i--) {
 								targeting_me[i]->Assign_Target(this);
 							}
@@ -6336,6 +6348,28 @@ int TechnoClass::Fire_Damage(WeaponTypeClass const * weapon) const
 
 
 /// <summary>
+/// Returns what the firepower of this object multiplies damage by, for the keys of Phobos that apply it to something other than a shot:
+/// the bonuses of Fire_Damage as one number, of which only one of the garrison, the bunker and the open transport counts.
+/// </summary>
+double TechnoClass::Firepower_Multiplier(void) const
+{
+	double multiplier = House->FirepowerBias * FirepowerBias * AttachedEffects.Firepower_Multiplier();
+	if (Has_Ability(ABILITY_FIREPOWER)) {
+		multiplier *= Rule->VeteranCombat;
+	}
+	if (Is_Firing_Garrison()) {
+		multiplier *= static_cast<BuildingClass const *>(this)->Class->PhobosKeys.OccupyDamageMultiplier.value_or(Rule->OccupyDamageMultiplier);
+	} else if (Is_Bunkered()) {
+		multiplier *= Bunker_Multiplier(*this, &PhobosBuildingKeys::BunkerDamageMultiplier, Rule->BunkerDamageMultiplier);
+	} else if (IsInOpenToppedTransport && Transporter != NULL) {
+		multiplier *= Transporter->TClass->OpenToppedDamageMultiplier.value_or(Rule->OpenToppedDamageMultiplier)
+			* TClass->OpenTransportDamageMultiplier.value_or(Rule->OpenTransportDamageMultiplier);
+	}
+	return(multiplier);
+}
+
+
+/// <summary>
 /// Returns the damage this object's shot with the weapon is estimated to deal to the target,
 /// which is subtracted from the target's EstimatedHealth (TechnoClass::ApplyDamage_Calc, 0x6FDB80).
 /// </summary>
@@ -6833,6 +6867,11 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		return(NULL);
 	}
 
+	// A firer that rides its shot and comes back with it does not leave while it moves (Phobos UnlimboDetonate).
+	if (weapon->IsLimboLaunch && weapon->WarheadPtr != NULL && weapon->WarheadPtr->Shot.IsFirerLanded && !weapon->WarheadPtr->IsParasite
+		&& Is_Foot() && static_cast<FootClass *>(this)->Locomotion->Is_Really_Moving_Now()) {
+		return(NULL);
+	}
 	if (weapon->Bullet != NULL && FiringState.Is_Shot_Delayed(*this, *weapon, which)) {
 		return(NULL);
 	}
@@ -7033,6 +7072,9 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		// A shot that fails this test leaves OldTeam as it was (TechnoClass::Fire, 0x6FDD50).
 		if (TClass->IsRejoinTeamIfLimboed && ((FootClass *)this)->Team != NULL && target != NULL && target->What_Am_I() == RTTI_INFANTRY) {
 			OldTeam = ((FootClass *)this)->Team;
+		}
+		if (weapon->WarheadPtr != NULL && weapon->WarheadPtr->Shot.IsFirerLanded && !weapon->WarheadPtr->IsParasite) {
+			SelectionAtShot = IsSelected && weapon->WarheadPtr->Shot.IsFirerSelectionKept ? SelectionClears : -1;
 		}
 		Limbo();
 
@@ -8544,8 +8586,16 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 		bool const ally = source != NULL && House->Is_Ally(source->House);
 		if (!ally && !Is_Immune_To_Berserk() && RTTI != RTTI_BUILDING) {
 			// Zero frames would never run out.
-			BerzerkDuration = std::max(Modify_Damage(damage, warhead, TClass->Armor, distance), 1);
-			if (!IsBerzerk) {
+			int const added = std::max(Modify_Damage(damage, warhead, TClass->Armor, distance), 1);
+			unsigned const stacking = warhead->Hold.BerzerkStacking.Value != PhobosRules::STACKING_NONE ? warhead->Hold.BerzerkStacking.Value : Rule->WarheadDefault.Combat.BerzerkStacking.Value;
+			BerzerkDuration = PhobosRules::Stacked(IsBerzerk ? BerzerkDuration : 0, added, stacking);
+			if (stacking != PhobosRules::STACKING_OVERRIDE) {
+				AUTOTEST_LOG("berzerk %s for %d frames\n", TClass->Name(), BerzerkDuration);
+			}
+			if (BerzerkDuration <= 0) {
+				// The way the durations stack can end the madness (Phobos); the next frame sees to what ends with it.
+				BerzerkDuration = IsBerzerk ? 1 : 0;
+			} else if (!IsBerzerk) {
 				IsBerzerk = true;
 				if (Is_Foot() && ((FootClass *)this)->Team != NULL) {
 					((FootClass *)this)->Team->Remove((FootClass *)this);
@@ -8619,10 +8669,10 @@ void TechnoClass::Spawn_Death_Debris(void)
 	 * animations come from DebrisAnims, or from MetallicDebris when the type has neither.
 	 */
 	if (TClass->MaxDebris > 0) {
-		int remaining = Scen->RandomNumber(TClass->MinDebris, TClass->MaxDebris - 1);
+		int remaining = Debris_Count(TClass->Debris, TClass->MinDebris, TClass->MaxDebris);
 
 		if (TClass->DebrisTypes.Count() > 0) {
-			Throw_Voxel_Debris(TClass->DebrisTypes, TClass->DebrisMaximums, remaining, Center_Coord(), House);
+			Throw_Counted_Debris(TClass->Debris, TClass->DebrisTypes, TClass->DebrisMaximums, remaining, Center_Coord(), House);
 		}
 
 		TypeList<AnimTypeClass const *> const & anims = TClass->DebrisAnims.Count() > 0 ? TClass->DebrisAnims : Rule->MetallicDebris;
@@ -8721,6 +8771,25 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 		}
 	};
 
+	// The conditions and multipliers of a Phobos warhead come before everything else a hit meets.
+	if (warhead != NULL) {
+		if (!Warhead_Accepts_Target(warhead, this, source)) {
+			damage = 0;
+			trace("spared");
+			return(RESULT_NONE);
+		}
+		if (Has_Burst_Effects(warhead)) {
+			Apply_Effects_With_Damage(warhead, this, damage, distance, source, sourcehouse);
+			if (!IsActive || Strength <= 0) {
+				trace("gone by its effects");
+				return(RESULT_DESTROYED);
+			}
+		}
+		if (!forced && damage != 0) {
+			damage = Warhead_Scaled_Damage(damage, warhead, this, source, sourcehouse);
+		}
+	}
+
 	if (Rule->IsCombatAlert && damage > 1) {
 		Raise_Combat_Alert(warhead, source, sourcehouse);
 	}
@@ -8750,8 +8819,10 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 		}
 	}
 
-	// A Phobos Unkillable effect leaves an object that the hit would kill with 1 point of strength and takes the hit away.
-	if (!negative && damage != 0 && Strength > 0 && AttachedEffects.Phobos.Any_Active(&EffectTypeClass::IsUnkillable)
+	// A Phobos Unkillable effect, or an unforced hit of a CanKill=no warhead, leaves an object that the hit would kill with
+	// 1 point of strength and takes the hit away.
+	if (!negative && damage != 0 && Strength > 0
+		&& ((!forced && warhead != NULL && !warhead->Keys.IsDeadly) || AttachedEffects.Phobos.Any_Active(&EffectTypeClass::IsUnkillable))
 		&& (forced ? damage : Modify_Damage(damage, warhead, TClass->Armor, distance)) >= Strength) {
 		Strength = 1;
 		damage = 0;
@@ -8822,6 +8893,9 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 			((UnitClass *)this)->MirageBlockedUntil = Frame + std::max(damage, 0) * 2;
 		}
 	}
+
+	// A Nonprovocative warhead (Phobos) draws no answer from the victim or its house.
+	bool const provokes_nothing = warhead != NULL && warhead->Keys.IsNonprovocative;
 
 	/*
 	 * If the object's strength has reached zero it is destroyed regardless of the
@@ -8931,25 +9005,29 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 			 * Protected or rescue-needing AI objects notify their base when attacked.
 			 */
 			if ((TClass->IsToProtect || IsNeedingRescue) && !House->Is_Human_Player()) {
-				if (source != NULL) {
+				if (source != NULL && !provokes_nothing) {
 					Base_Is_Attacked(source);
 				}
 			}
 			break;
 	}
 
-	if (source != NULL && result != RESULT_NONE && House->AdvancedAI != nullptr) {
+	if (source != NULL && result != RESULT_NONE && !provokes_nothing && House->AdvancedAI != nullptr) {
 		House->AdvancedAI->Shot_By(*source);
 	}
 
 	// The switch above calls for help on ordinary damage only. The Improved Computer AI also does so when the hit halves the
 	// object's strength or leaves it critical, which a harvester's attacker often does in its first hits.
-	if ((result == RESULT_HALF || result == RESULT_MAJOR) && source != NULL && (TClass->IsToProtect || IsNeedingRescue) && House->Is_Improved_AI()) {
+	if ((result == RESULT_HALF || result == RESULT_MAJOR) && source != NULL && !provokes_nothing && (TClass->IsToProtect || IsNeedingRescue) && House->Is_Improved_AI()) {
 		Base_Is_Attacked(source);
 	}
 
-	// A destroyed object sets off its RevengeWeapon keys on the object that destroyed it (Phobos).
+	// A destroyed object first sets off the KillWeapon keys of the warhead, then its own RevengeWeapon keys on the object that
+	// destroyed it (Phobos).
 	if (result == RESULT_DESTROYED) {
+		if (warhead != NULL && warhead->Kills.Is_Set()) {
+			Apply_Kill_Effects(warhead, this, source, sourcehouse);
+		}
 		AttachedEffects.Phobos.Revenge(this, source, warhead);
 	}
 
@@ -9518,7 +9596,9 @@ void TechnoClass::Play_Cloak_Sound(bool decloaking) const
 void TechnoClass::Do_Cloak(bool silent)
 {
 	if (Cloak == UNCLOAKED || Cloak == UNCLOAKING) {
+		AnimClass::CloakingObject = this;
 		Detach_All(false);
+		AnimClass::CloakingObject = NULL;
 		Cloak = CLOAKING;
 		CloakingDevice.Set_Stage(0);
 		CloakingDevice.Set_Rate(TClass->CloakingSpeed);
@@ -12076,10 +12156,14 @@ bool TechnoClass::Is_Allowed_To_Retaliate(TechnoClass const * source, WarheadTyp
 		return(true);
 	}
 
+	if (warhead != NULL && warhead->Keys.IsNonprovocative) return(false);
+
 	/*
 	**	If there is no source of the damage, then retaliation cannot occur.
 	*/
 	if (source == NULL) return(false);
+
+	if (source->Is_Spared_After_Capture(this)) return(false);
 
 	/*
 	**	If the mission precludes retaliation, then don't retaliate.
@@ -14066,6 +14150,10 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	// BodyShape
 	stream.Serialize(TurretRecoil);
 	stream.Serialize(BarrelRecoil);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(BlastAnimWait);
+		stream.Serialize(ControlledThreatFrame);
+	}
 }
 
 
@@ -15950,18 +16038,47 @@ void TechnoClass::Explode_On_Landing(void)
 }
 
 
+bool TechnoClass::Is_Selected_When_Landed(void)
+{
+	bool const selected = SelectionAtShot == SelectionClears;
+	SelectionAtShot = -1;
+	return(selected);
+}
+
+
+double TechnoClass::Armor_Multiplier_Against(WarheadTypeClass const * warhead, HouseClass const * attacker)
+{
+	double const armor = House->Country_Armor_Multiplier(TClass) * ArmorBias * AttachedEffects.Armor_Multiplier(this, warhead, attacker);
+	return(Has_Ability(ABILITY_STRONGER) ? armor * Rule->VeteranArmor : armor);
+}
+
+
+/// <summary>
+/// Whether MindControl.ThreatDelay still keeps the shooter, an ally of the house this unit was taken from, from aiming at it on its
+/// own (Phobos).
+/// </summary>
+bool TechnoClass::Is_Spared_After_Capture(TechnoClass const * shooter) const
+{
+	if (ControlledThreatFrame <= Frame || MindControlledBy == NULL || shooter->IsBerzerk) {
+		return(false);
+	}
+	HouseClass const * const original = Original_Owner();
+	return(original != NULL && shooter->House->Is_Ally(original));
+}
+
+
 /// <summary>
 /// Puts this vehicle under the source's control: the locomotor named carries it, with its own
 /// locomotor riding along until it is let go (FootClass::ImbueLocomotor, 0x710000). Nothing
 /// happens when the named locomotor cannot carry another.
 /// </summary>
-void TechnoClass::Imbue_Locomotor(TechnoClass * source, ClassID const & locomotor)
+void TechnoClass::Imbue_Locomotor(TechnoClass * source, WarheadTypeClass const * warhead)
 {
 	if (!Is_Foot() || source == NULL) {
 		return;
 	}
 	FootClass * foot = (FootClass *)this;
-	std::unique_ptr<ILocomotion> carrier = Create_Locomotor(locomotor);
+	std::unique_ptr<ILocomotion> carrier = Create_Locomotor(warhead->Locomotor);
 	IPiggyback * piggy = carrier != nullptr ? Piggyback_Of(carrier.get()) : NULL;
 	if (piggy == NULL) {
 		return;
@@ -15974,6 +16091,9 @@ void TechnoClass::Imbue_Locomotor(TechnoClass * source, ClassID const & locomoto
 	foot->Locomotion->Stop_Moving();
 	foot->Drop_Step();
 	Mark(MARK_UP);
+	if (JumpjetLocomotionClass * const jumpjet = dynamic_cast<JumpjetLocomotionClass *>(carrier.get())) {
+		jumpjet->Lifter = warhead;
+	}
 	carrier->Link_To_Object(this);
 	std::unique_ptr<ILocomotion> own = std::move(foot->Locomotion);
 	piggy->Begin_Piggyback(own);

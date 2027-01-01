@@ -6305,6 +6305,46 @@ static void Animemissive_Step(StepType const & step)
 }
 
 
+// animkeys <TypeID>: logs what the Phobos keys of that animation type come to for each live animation of it.
+static void Animkeys_Step(StepType const & step)
+{
+	for (int index = 0; index < Anims.Count(); index++) {
+		AnimClass const * anim = Anims[index];
+		if (anim == NULL || anim->Class == NULL || stricmp(anim->Class->Name(), step.Argument.c_str()) != 0) continue;
+		Cell const at = anim->Center_Coord().As_Cell();
+		std::string palette;
+		DebugString("AUTOTEST   animkeys %s at %d,%d stage %d shown %d translucency %d invoker %s layer %d offset %d,%d height %d hidden %d scheme %d\n", anim->Class->Name(), at.X, at.Y, (int)anim->Fetch_Stage(), (int)anim->Is_Shown_To_View(),
+			AnimClass::Translucency_Percent(*anim->Class, anim->Fetch_Stage(), anim->Is_On_Cloaked()), anim->Invoker != NULL ? anim->Invoker->TClass->Name() : "-",
+			(int)anim->In_Which_Layer(), anim->Offset_By_Keys().X, anim->Offset_By_Keys().Y, anim->Center_Coord().Z - Map.Get_Height_GL(anim->Center_Coord()), (int)anim->Is_Hidden_By_Type(), Scheme_Drawer_Source(anim->Draw_Converter(), palette));
+	}
+}
+
+
+// animon <AnimTypeID> x y|<TypeID>: puts an animation on the object on that cell, or on the first object of that type.
+static void Animon_Step(StepType const & step)
+{
+	AnimTypeClass const * const type = AnimTypeClass::Find_Or_Make(step.Argument.c_str());
+	TechnoClass * techno = NULL;
+	if (step.Words.size() > 3 && std::isalpha((unsigned char)step.Words[3][0])) {
+		for (int index = 0; techno == NULL && index < Technos.Count(); index++) {
+			if (stricmp(Technos[index]->TClass->Name(), step.Words[3].c_str()) == 0) {
+				techno = Technos[index];
+			}
+		}
+	} else {
+		techno = Map[Cell(step.X, step.Y)].Cell_Techno();
+	}
+	if (type == NULL || techno == NULL) {
+		DebugString("AUTOTEST   animon %s %d,%d: nothing there\n", step.Argument.c_str(), step.X, step.Y);
+		return;
+	}
+	AnimClass * const anim = new AnimClass(type, techno->Center_Coord());
+	anim->OwnerHouse = (HousesType)techno->House->HeapID;
+	anim->Set_Invoker(techno);
+	anim->Attach_To(techno);
+}
+
+
 // animpalette <TypeID>: logs each live animation of that type with its CustomPalette key, whether the palette file was found (loose or in an archive), whether an AttachEffect or a cell holds it and whether it draws through the palette's converter.
 static void Animpalette_Step(StepType const & step)
 {
@@ -8458,6 +8498,44 @@ static void Blast_Step(StepType const & step)
 	} else {
 		DebugString("AUTOTEST   blast %s: no such warhead\n", step.Argument.c_str());
 	}
+}
+
+
+// detonate <Warhead>[:damage][@<FirerTypeID>] x y [area]: sets the warhead off on the cell at the object there, as the burst of a projectile
+// of the first object of the firer's type on the map, or of no firer. area deals its area damage only.
+static void Detonate_Step(StepType const & step)
+{
+	size_t const at = step.Argument.find('@');
+	std::string const head = step.Argument.substr(0, at);
+	size_t const colon = head.find(':');
+	WarheadTypeClass const * const warhead = WarheadTypeClass::From_Name(head.substr(0, colon).c_str());
+	int const damage = colon == std::string::npos ? 100 : std::atoi(head.c_str() + colon + 1);
+	TechnoClass * firer = NULL;
+	for (int index = 0; at != std::string::npos && index < Technos.Count() && firer == NULL; index++) {
+		if (Is_Techno_On_Map_Named(Technos[index], step.Argument.substr(at + 1))) {
+			firer = Technos[index];
+		}
+	}
+	CellClass & cell = Map[Cell(step.X, step.Y)];
+	AbstractClass * target = &cell;
+	Coord where = cell.Center_Coord();
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass * const techno = Technos[index];
+		if (techno->IsActive && !techno->IsInLimbo && techno->Strength > 0 && techno->Center_Coord().As_Cell() == Cell(step.X, step.Y)) {
+			target = techno;
+			where = techno->Center_Coord();
+			break;
+		}
+	}
+	if (warhead == NULL) {
+		DebugString("AUTOTEST   detonate %s: no such warhead\n", step.Argument.c_str());
+		return;
+	}
+	std::string const last = Word(step.Words, 5);
+	where.Z += std::atoi(last.c_str());
+	DebugString("AUTOTEST   detonate %s at %d,%d damage %d by %s on %s\n", warhead->Name(), step.X, step.Y, damage, firer != NULL ? firer->TClass->Name() : "-",
+		target->As_TechnoClass() != NULL ? target->As_TechnoClass()->TClass->Name() : "the ground");
+	Detonate_Warhead_At(where, target, warhead, damage, firer, firer != NULL ? firer->House : NULL, last != "area", warhead->IsBright);
 }
 
 
@@ -14250,6 +14328,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"beams", Beams_Step},
 		{"lasers", Lasers_Step},
 		{"animemissive", Animemissive_Step},
+		{"animkeys", Animkeys_Step},
+		{"animon", Animon_Step},
 		{"animpalette", Animpalette_Step},
 		{"buildingpalette", Buildingpalette_Step},
 		{"objectpalette", Objectpalette_Step},
@@ -14395,6 +14475,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"canfire", Canfire_Step},
 		{"cloakcell", Cloakcell_Step},
 		{"blast", Blast_Step},
+		{"detonate", Detonate_Step},
 		{"shake", Shake_Step},
 		{"screen", Screen_Step},
 		{"kill", Kill_Step},

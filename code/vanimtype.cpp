@@ -157,6 +157,9 @@ bool VoxelAnimTypeClass::Read_INI(CCINIClass const & ini)
 		BounceAnim = TGet_Class(ini, IniName, "BounceAnim", BounceAnim);
 		ExpireAnim = TGet_Class(ini, IniName, "ExpireAnim", ExpireAnim);
 		TrailerAnim = TGet_Class(ini, IniName, "TrailerAnim", TrailerAnim);
+		if (ini.Is_Present(IniName, "Trailer.SpawnDelay")) {
+			TrailerDelay = ini.Get_Int(IniName, "Trailer.SpawnDelay", 0);
+		}
 
 		Damage = ini.Get_Int(IniName, "Damage", Damage);
 		DamageRadius = ini.Get_Int(IniName, "DamageRadius", DamageRadius);
@@ -304,6 +307,9 @@ void VoxelAnimTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DamageRadius);
 	stream.Serialize(Warhead);
 	stream.Serialize(AttachedSystem);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(TrailerDelay);
+	}
 	stream.Serialize(IsTiberium);
 }
 

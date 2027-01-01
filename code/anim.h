@@ -42,9 +42,11 @@
 #include "draw.hh"
 #include "layer.hh"
 
+class BuildingClass;
 class BulletClass;
 class ConvertClass;
 class WeaponTypeClass;
+class ParticleSystemClass;
 struct AnimRenderItem;
 
 
@@ -106,6 +108,50 @@ class AnimClass : public ObjectClass, public StageClass
 		Point2D DrawOffset{0, 0};
 
 		unsigned char Emissive_Strength(void) const { return(IsStatusEffect && !Class->IsEmissiveKeyed ? (unsigned char)0 : Class->EmissiveStrength); }
+		// The object and the house that made the animation (Phobos), for the keys that ask for them. They are noted only while a key does.
+		TechnoClass * Invoker = NULL;
+		HousesType InvokerHouse = HOUSE_NONE;
+		bool IsTechnoTrailer = false;	// a puff that an aircraft leaves behind
+		void Set_Invoker(TechnoClass * techno, HouseClass const * house = NULL);
+		void Copy_Invoker(AnimClass const & from);
+		HouseClass * Invoker_House(void) const;
+
+		// The structure whose animation this is, or NULL.
+		BuildingClass * Owning_Building(void) const;
+
+		// Gives the damage of the animation to its invoker for Damage.DealtByInvoker (Phobos), with the firepower taken in the first round.
+		TechnoClass * Take_Invoker_Damage(int & damage, bool is_first, HouseClass * & house);
+		double FirepowerMultiplier = 1.0;
+
+		// Ends the flight of a bouncing piece by the keys of its type (Phobos). Returns false when it has none of them.
+		bool Impact_By_Keys(bool is_wet);
+
+		// Lights the fires of a Flamer or Scorch animation by the fire keys of its type (Phobos).
+		void Light_Fires(void);
+		void Light_Fires(int count, TypeList<AnimTypeClass const *> const & fires, AnimTypeClass const * fallback, std::vector<double> const & chances,
+			std::vector<double> const & distances, std::pair<double, int> first, std::pair<double, int> rest);
+
+		// The pixels that the draw offset keys of the type move the picture by (Phobos).
+		Point2D Offset_By_Keys(void) const;
+
+		// Does HideIfNoOre hide the animation now?
+		bool Is_Hidden_By_Type(void) const {return(IsInvisible);}
+
+		// The particle system of the type's AttachedSystem key, which goes with the animation (Phobos).
+		ParticleSystemClass * AttachedSystem = NULL;
+		void Update_Attached_System(void);
+		void Delete_Attached_System(void);
+
+		// Does the person at the screen see the animation, by its type's VisibleTo and RestrictVisibilityIfCloaked (Phobos)?
+		bool Is_Shown_To_View(void) const;
+
+		// The translucency of the type's picture at a stage, and whether the animation is on a cloaked object that changes it (Phobos).
+		static int Translucency_Percent(AnimTypeClass const & type, int stage, bool on_cloaked);
+		bool Is_On_Cloaked(void) const;
+
+		// The object that leaves its attached animations behind as it cloaks, while it does. Those with DetachOnCloak=no stay (Phobos).
+		static TechnoClass const * CloakingObject;
+
 		void Play_Backward(void);
 		void Make_Invisible(void) {IsInvisible = true;};
 		void Make_Visible(void) {IsInvisible = false;};
@@ -144,7 +190,7 @@ class AnimClass : public ObjectClass, public StageClass
 
 		void Attach_To_Cell(int zadjust)
 		{
-			IsAttachedToCell = true;
+			IsAttachedToCell = Class->Place.IsTheaterPalette.value_or(true);
 			ZAdjust = zadjust;
 			IsToDeleteOnOverpass = true;
 		}
