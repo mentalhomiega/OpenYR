@@ -94,6 +94,13 @@ void Remove_Terrain(TerrainClass * terrain)
 }
 
 
+bool Terrain_Animation_Repeats(TerrainTypeClass const & type)
+{
+	// PHOBOS-GATE: Phobos does this for every type, so add "|| Are_Phobos_Rules()" here.
+	return(type.PhobosKeys.AnimationLength || type.PhobosKeys.HasDamagedFrames || type.PhobosKeys.HasCrumblingFrames);
+}
+
+
 int Terrain_Animation_Length(TerrainTypeClass const & type, int frame_count)
 {
 	return(type.PhobosKeys.AnimationLength.value_or(frame_count / (type.PhobosKeys.HasDamagedFrames ? 4 : 2)));

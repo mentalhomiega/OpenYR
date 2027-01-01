@@ -113,6 +113,9 @@ TerrainClass * Buildable_Terrain(CellClass const & cell);
 // Takes a terrain object off the map.
 void Remove_Terrain(TerrainClass * terrain);
 
+// Does an animated terrain type that spawns no ore start its animation over?
+bool Terrain_Animation_Repeats(TerrainTypeClass const & type);
+
 // The frames of one run of the animation of an animated terrain type, for artwork with that many frames.
 int Terrain_Animation_Length(TerrainTypeClass const & type, int frame_count);
 

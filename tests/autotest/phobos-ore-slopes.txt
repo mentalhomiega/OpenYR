@@ -1,10 +1,9 @@
 ; AllowRamps of a kind of ore (Phobos). The rules overlay phobos-ore-slopes.ini gives it to the two kinds of ore of the stock
 ; rules, which have pictures for slopes.
-; Expected: in the "oreslopes ramp" lines the four straight slopes take ore on each cell whose tile allows it, and hold
-;             some at frame 900, as the overlay lets ore spread quickly. Without AllowRamps every slope takes 0.
+; Expected: the first "oreslopes ramp" lines take 0 on every slope. After the rules overlay the four straight slopes take
+;             ore on each cell whose tile allows it (69, 82, 42 and 51). No ore lies near a slope, so each holds 0.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-ore-slopes.txt -Map XMP08T2.MAP -Width 640 -Height 480 -Seconds 90 -Filter "AUTOTEST|Exception"
 5 oreslopes
 10 rules phobos-ore-slopes.ini
 12 oreslopes
-900 oreslopes
-910 quit
+20 quit

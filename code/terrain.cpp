@@ -693,8 +693,8 @@ void TerrainClass::AI(void)
 			return;
 		}
 
-		// An animated type that spawns no ore starts over as well (Phobos); its stage would run on into the shadows.
-		if (Class->IsAnimated && !IsCrumbling && (shape == NULL || Fetch_Stage() == Terrain_Animation_Length(*Class, shape->Get_Count()))) {
+		// An animated type with Phobos animation keys starts over as well when it spawns no ore.
+		if (Class->IsAnimated && !(IsCrumbling && Class->PhobosKeys.HasCrumblingFrames) && (Class->IsTiberiumSpawn || Terrain_Animation_Repeats(*Class)) && (shape == NULL || Fetch_Stage() == Terrain_Animation_Length(*Class, shape->Get_Count()))) {
 			Set_Stage(0);
 			Set_Rate(0);
 			if (Class->IsTiberiumSpawn) {
