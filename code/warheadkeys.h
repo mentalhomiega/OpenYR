@@ -22,11 +22,6 @@ class WarheadTypeClass;
 class WeaponTypeClass;
 
 
-inline constexpr PhobosRules::FlagName RANK_NAMES[] = {
-	{"all", 7}, {"none", 0}, {"rookie", 1}, {"veteran", 2}, {"elite", 4}
-};
-
-
 // The [CombatDamage] keys that a warhead without its own value follows.
 struct WarheadCombatDefaults
 {
@@ -182,7 +177,7 @@ struct WarheadKeys
 
 	// Which of them the warhead acts on.
 	bool IsAffectsNeutral = true;
-	KeyTable::Choices<RANK_NAMES> AffectsVeterancy;
+	KeyTable::Choices<PhobosRules::RANK_NAMES> AffectsVeterancy;
 	double AffectsAbovePercent = 0.0;
 	double AffectsBelowPercent = 1.0;
 	bool IsAffectsInvokerOnly = false;

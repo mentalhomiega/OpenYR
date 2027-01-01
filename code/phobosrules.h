@@ -262,6 +262,10 @@ namespace PhobosRules
 		{"all", TARGET_ALL}, {"none", TARGET_NONE}
 	};
 
+	inline constexpr FlagName RANK_NAMES[] = {
+		{"all", 7}, {"none", 0}, {"rookie", 1}, {"veteran", 2}, {"elite", 4}
+	};
+
 	inline constexpr FlagName HOUSE_NAMES[] = {
 		{"owner", HOUSE_OWNER}, {"self", HOUSE_OWNER}, {"allies", HOUSE_ALLIES}, {"ally", HOUSE_ALLIES},
 		{"enemies", HOUSE_ENEMIES}, {"enemy", HOUSE_ENEMIES}, {"neutral", HOUSE_NEUTRAL},

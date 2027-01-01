@@ -31,10 +31,6 @@
 
 namespace {
 
-constexpr PhobosRules::FlagName RANK_NAMES[] = {
-	{"rookie", RANK_ROOKIE}, {"veteran", RANK_VETERAN}, {"elite", RANK_ELITE}, {"all", RANK_ALL}, {"none", 0}
-};
-
 constexpr PhobosRules::FlagName LASER_FOLLOW_NAMES[] = {
 	{"none", LASER_FOLLOW_NONE}, {"firer", LASER_FOLLOW_FIRER}, {"target", LASER_FOLLOW_TARGET}, {"all", LASER_FOLLOW_ALL}
 };
@@ -143,7 +139,7 @@ void WeaponKeys::Read_INI(CCINIClass const & ini, char const * section)
 
 	TargetMinHealth = ini.Get_Float(section, "CanTarget.MinHealth", TargetMinHealth);
 	TargetMaxHealth = ini.Get_Float(section, "CanTarget.MaxHealth", TargetMaxHealth);
-	TargetRanks = Get_Phobos_Flags(ini, section, "CanTargetVeterancy", TargetRanks, RANK_NAMES);
+	TargetRanks = Get_Phobos_Flags(ini, section, "CanTargetVeterancy", TargetRanks, PhobosRules::RANK_NAMES);
 	IsForDriverless = ini.Get_Bool(section, "CanTarget.DriverKilled", IsForDriverless);
 	OptionalKeys::Read(ini, section, "CanTarget.IronCurtained", IsTargetingCurtained);
 	OptionalKeys::Read(ini, section, "AutoTarget.IronCurtained", IsAcquiringCurtained);
