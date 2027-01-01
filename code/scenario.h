@@ -222,6 +222,9 @@ class ScenarioClass {
 		char OverParTitle[32];
 		char OverParMessage[32];
 
+		// The lines of the message board in the order they came (messageboard.h). They are text on one PC and no part of the match.
+		std::vector<std::string> MessageRecords;
+
 	private:
 		ScenarioFlagType * Find_Variable(bool is_global, int index);
 		ScenarioFlagType * Declare_Variable(bool is_global, int index);

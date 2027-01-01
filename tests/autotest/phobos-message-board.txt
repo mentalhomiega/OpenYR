@@ -1,0 +1,30 @@
+; The mission texts in the middle of the screen, which MessageDisplayInCenter of the player's file asks for (Phobos).
+; Expected: after three texts with LabelsCount=2 the board shows the last two and keeps three; at frame 40 the last two stand on a dark
+; plate a sixth of the map's width from its left, and the list at the top left has none. The command opens the list with room for four
+; lines at frame 60. After twelve more texts the list keeps 15, and a wheel step with the pointer over it scrolls it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-message-board.txt -Width 640 -Height 480 -Seconds 90 -Settings "[Phobos]`r`nMessageDisplayInCenter=yes`r`nMessageDisplayInCenter.LabelsCount=2`r`nMessageDisplayInCenter.RecordsCount=6`r`nMessageApplyHoverState=yes" -Filter "message board|messageboard|messagelines|Exception"
+9 rules phobos-message-board.ini
+20 messageboard trigger First line of the mission.
+21 messageboard trigger Second line of the mission.
+22 messageboard trigger Third line, which is long enough to take more than one row of the board because it goes on about nothing for quite a while.
+40 messagelines
+42 windowshot phobos-board-lines
+60 command ToggleMessageList
+64 messageboard
+71 messageboard trigger Order number 1
+72 messageboard trigger Order number 2
+73 messageboard trigger Order number 3
+74 messageboard trigger Order number 4
+75 messageboard trigger Order number 5
+76 messageboard trigger Order number 6
+77 messageboard trigger Order number 7
+78 messageboard trigger Order number 8
+79 messageboard trigger Order number 9
+80 messageboard trigger Order number 10
+81 messageboard trigger Order number 11
+82 messageboard trigger Order number 12
+90 windowmove 200 380
+92 messageboard wheel 3
+96 windowshot phobos-board-open
+100 messageboard toggle
+110 quit

@@ -162,6 +162,9 @@ class VoxelAnimTypeClass : public ObjectTypeClass
 		// key a puff appears on every even frame of the game.
 		std::optional<int> TrailerDelay;
 
+		// LaserTrail.Types (Phobos): the numbers of the laser trail types the animation draws.
+		std::vector<int> LaserTrailTypes;
+
 		/*
 		 * This is the damage the debris deals -- to whatever it lands on as it bounces,
 		 * and as a blast at the point where it finally expires.

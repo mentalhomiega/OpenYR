@@ -49,11 +49,21 @@ LaserTrail1.IsOnTurret=yes
 
 ## Trail types
 
-A laser trail type is a section of `artmd.ini` that `[LaserTrailTypes]` lists. A key that names a type the list does not hold is ignored. Only [`DrawType=laser`](/keys/drawtype/), the default, draws anything; a trail of the `ebolt` or `radbeam` kind draws nothing.
+A laser trail type is a section of `artmd.ini` that `[LaserTrailTypes]` lists. A key that names a type the list does not hold is ignored. [`DrawType`](/keys/drawtype/) picks a laser, an electric bolt or a radiation beam.
+
+| Key | Effect |
+|---|---|
+| `Bolt.Color1` to `Bolt.Color3`, `Bolt.Disable1` to `Bolt.Disable3` | The colors of the three strands of a bolt, and the strands that do not show. |
+| `Bolt.Arcs`, `Bolt.ZAdjust`, `IsAlternateColor` | The number of arcs of a bolt, its drawing depth and the second set of stock colors. |
+| `Beam.Color`, `Beam.Amplitude` | The color of a beam, `RadColor` by default, and the height of its waves, 40 by default. |
+| `DropPodOnly` | The object draws the trail only while it falls in a drop pod. |
+| `IsHideable` | With `no`, the trail stays for a player who set `HideLaserTrailEffects=yes` in `[Phobos]` of the settings file. |
+
+A bolt segment lasts 17 frames and a beam segment 15 without `FadeDuration`.
 
 ## Who draws a trail
 
-A projectile draws one trail of each type its art's [`LaserTrail.Types`](/keys/lasertrail.types/) lists, from the point it was fired from to the point where it bursts.
+A projectile draws one trail of each type its art's [`LaserTrail.Types`](/keys/lasertrail.types/) lists, from the point it was fired from to the point where it bursts. A voxel animation does the same with the `LaserTrail.Types` of its section in the rules.
 
 An object type's art gives trails with numbered entries, starting at 0:
 

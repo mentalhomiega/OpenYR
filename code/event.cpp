@@ -64,6 +64,7 @@
 #include "gamedlg.h"
 #include "goptions.h"
 #include "house.h"
+#include "houstype.h"
 #include "language/language.h"
 #include "mouse.h"
 #include "netsemantic.h"
@@ -1428,6 +1429,13 @@ void EventClass::Execute(void)
 
 		case CAMERA_MOVES:
 			Watch_Note_Camera(ID, Data.General.Value);
+			break;
+
+		case AUTO_REPAIR:
+			if (Rule->InterfaceKeys.General.IsRepairToggle) {
+				house->IsAutoRepair = !house->IsAutoRepair;
+				DebugString("%s %s the repair of structures\n", house->Class->Name(), house->IsAutoRepair ? "starts" : "stops");
+			}
 			break;
 
 		case BEACON_DELETE:

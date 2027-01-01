@@ -39,7 +39,7 @@
 // Revision 1: LAN games of up to 16 people and computer players.
 // Revision 2: a join request, a refusal and a peer check name the sender's build.
 // Revision 3: the orders of a match include CAMERA_MOVES.
-constexpr unsigned int NETWORK_REVISION = 3;
+constexpr unsigned int NETWORK_REVISION = 4;
 
 enum CommProtocolType {
 	COMM_PROTOCOL_SINGLE_NO_COMP = 0,   // single frame with no compression

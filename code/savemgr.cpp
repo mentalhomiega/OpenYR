@@ -40,6 +40,7 @@
 #include "nettiming.h"
 #include "netdlg.h"
 #include "netglobal.h"
+#include "phobosplayer.h"
 #include "rawfile.h"
 #include "rules.h"
 #include "saveload.h"
@@ -739,6 +740,7 @@ void SaveManagerClass::Begin_Objective_Saves(bool is_start)
 {
 	MissionObjectives.Reset(is_start);
 	PendingObjective.clear();
+	IsStartSavePending = is_start && PhobosPlayer.IsSaveOnStart && Session.Type == GAME_NORMAL;
 }
 
 
@@ -754,6 +756,12 @@ void SaveManagerClass::Objective_Save_Service(void)
 		PendingObjective = !completed->Text.empty() ? completed->Text : completed->IsSecondary ? Fetch_String(TXT_SECONDARY_OBJECTIVE_COMPLETE)
 			: completed->Number > 0 ? number : Fetch_String(TXT_OBJECTIVE_COMPLETE);
 	}
+	auto const file_name = [](int slot) {return(Objective_Save_File_Name(slot, Save_Game_Owner()));};
+	if (IsStartSavePending && Quick_Save_Allowed()) {
+		IsStartSavePending = false;
+		Write_Automatic_Save(file_name(Oldest_Save(OBJECTIVE_SAVE_SLOTS, file_name)), Save_Title(), NoticeType::Automatic);
+		return;
+	}
 	if (PendingObjective.empty()) {
 		return;
 	}
@@ -766,7 +774,6 @@ void SaveManagerClass::Objective_Save_Service(void)
 	if (Quick_Save_Allowed()) {
 		std::string const description = Objective_Save_Title(Short_Mission_Title(), std::exchange(PendingObjective, std::string()), SaveVersionInfo::DESCRIPTION_LENGTH - 1);
 		Finish_Automatic_Save();
-		auto const file_name = [](int slot) {return(Objective_Save_File_Name(slot, Save_Game_Owner()));};
 		Write_Automatic_Save(file_name(Oldest_Save(OBJECTIVE_SAVE_SLOTS, file_name)), description, NoticeType::Requested);
 	}
 }

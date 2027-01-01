@@ -1,0 +1,65 @@
+; The guest of lan-return-closed-host.txt: ends each match after the host is gone from it.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -BinDir <copy of bin\Release> -Script src-agent125/tests/autotest/lan-return-closed-guest.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 600 -Filter "AUTOTEST|Lobby|StartState|out of sync|Exception" -Settings "[Options]<newline>SyncLog=yes<newline>[MultiPlayer]<newline>Handle=Guesty"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1; each guest runs from a copy of the build folder (-BinDir), started together with the host.
+0 continuewin
+0 continuelose
+0 keepscore
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 500
+ui waittext Hosty's Game 240
+ui wait 1000
+ui choose Hosty's Game
+ui wait 500
+ui press Join
+ui waitfor accept 30
+ui wait 3000
+ui press Accept
+40 select AMCV
+60 command DeployObject
+300 log after return frame 300 of match 1
+900 command Options
+ui waitfor abort 120
+ui wait 800
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+900 waitgame 600000
+ui waittext The host closed the room. 60
+ui wait 500
+ui shot lan-return-closed-message
+ui press OK
+ui waitfor new 20
+ui wait 1000
+ui shot lan-return-closed-guest-list
+ui waittext Hosty's Game 240
+ui wait 1000
+ui choose Hosty's Game
+ui wait 500
+ui press Join
+ui waitfor accept 30
+ui wait 3000
+ui press Accept
+40 select AMCV
+60 command DeployObject
+300 log after return frame 300 of match 2
+1500 command Options
+ui waitfor abort 120
+ui wait 800
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui waitfor accept 60
+ui wait 2000
+ui text #startnote
+ui waittext The connection to the host was lost. 60
+ui press OK
+ui waitfor new 20
+ui wait 1000
+ui quit

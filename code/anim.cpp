@@ -1475,12 +1475,12 @@ void AnimClass::AI(void)
 
 
 /// <summary>
-/// The color scheme of an animation with AltPalette. With Phobos, whose rules come with those of Ares, it is the owner's. Without an
+/// The color scheme of an animation with AltPalette. With Phobos rules it is the owner's. Without an
 /// owner it is the one that AnimRemapDefaultColorScheme names, or the first.
 /// </summary>
 int AnimClass::Remap_Scheme(void) const
 {
-	if (Are_Ares_Rules() && OwnerHouse >= 0 && OwnerHouse < Houses.Count()) {
+	if (Are_Phobos_Rules() && OwnerHouse >= 0 && OwnerHouse < Houses.Count()) {
 		return(PhobosGeneralKeys::Scheme_Index(ColorSchemes[House_Display_Scheme(Houses[OwnerHouse])]->Name, false, 0));
 	}
 	return(PhobosGeneralKeys::Scheme_Index(Rule->PhobosGeneral.AnimRemapScheme.c_str(), false, 0));

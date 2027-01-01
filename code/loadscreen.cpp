@@ -13,12 +13,15 @@
 
 #include "loadscreen.h"
 
+#include "boxblur.h"
+
 #include "loadscreennative.h"
 
 #include "_map.h"
 #include "_mixfile.h"
 #include "_pk.h"
 #include "_tactica.h"
+#include "_uicontrol.h"
 #include "armortypes.h"
 #include "campaign.h"
 #include "ccfile.h"
@@ -61,6 +64,7 @@
 #include "theme.h"
 #include "truecolour.h"
 #include "options.h"
+#include "uicontrol.h"
 #include "utf8.h"
 
 #include <algorithm>
@@ -632,37 +636,6 @@ Rect Cover_Rect(Point2D const & screen, int width, int height)
 	int const covered_width = std::max(screen.X, (int)(width * scale + 0.5));
 	int const covered_height = std::max(screen.Y, (int)(height * scale + 0.5));
 	return(Rect((screen.X - covered_width) / 2, (screen.Y - covered_height) / 2, covered_width, covered_height));
-}
-
-
-// Blurs one colour of a picture held as numbers, with three passes of a box blur that reach the radius given, each way.
-// The edges repeat their own pixels.
-void Blur_Channel(std::vector<float> & values, int width, int height, int radius)
-{
-	std::vector<float> line(std::max(width, height));
-	float const weight = 1.0f / (2 * radius + 1);
-
-	for (int pass = 0; pass < 6; pass++) {
-		bool const across = (pass % 2) == 0;
-		int const length = across ? width : height;
-		int const lines = across ? height : width;
-		int const step = across ? 1 : width;
-		int const lead = across ? width : 1;
-
-		for (int index = 0; index < lines; index++) {
-			float * first = &values[index * lead];
-			for (int at = 0; at < length; at++) {
-				float sum = 0;
-				for (int offset = -radius; offset <= radius; offset++) {
-					sum += first[std::clamp(at + offset, 0, length - 1) * step];
-				}
-				line[at] = sum * weight;
-			}
-			for (int at = 0; at < length; at++) {
-				first[at * step] = line[at];
-			}
-		}
-	}
 }
 
 
@@ -2029,7 +2002,7 @@ void LoadScreenClass::Show_Start_Positions(bool mark_houses)
 			marked++;
 		}
 	}
-	for (int waypoint = 0; waypoint < marked; waypoint++) {
+	for (int waypoint = 0; waypoint < marked && !UIControls.LoadingKeys.IsEmptyStartsHidden; waypoint++) {
 		if (Scen->Is_Valid_Waypoint(waypoint)) {
 			Point2D const pixel = preview_pixel(Scen->Get_Waypoint_Cell(waypoint));
 			picture.Fill_Rect(Rect(pixel.X - 1, pixel.Y - 1, 4, 4), 0);

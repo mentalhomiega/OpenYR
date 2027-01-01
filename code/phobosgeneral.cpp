@@ -12,6 +12,8 @@
 
 #include "phobosgeneral.h"
 
+#include "_rules.h"
+
 #include "_voxel.h"
 #include "builtype.h"
 #include "ccini.h"
@@ -103,6 +105,26 @@ ClassID Locomotor_By_Name(CCINIClass const & ini, char const * section, ClassID 
 		}
 	}
 	return(fallback);
+}
+
+
+/// <summary>
+/// Notes whether an INI makes the rules Phobos rules. PhobosRules in [General] decides over the lists of types.
+/// </summary>
+void PhobosGeneralKeys::Read_Kind(CCINIClass const & ini)
+{
+	static char const * const LISTS[] = {"AttachEffectTypes", "BannerTypes", "DigitalDisplayTypes", "InsigniaTypes", "LaserTrailTypes", "RadiationTypes",
+		"SelectBoxTypes", "ShieldTypes"};
+	HasPhobosLists = HasPhobosLists || std::ranges::any_of(LISTS, [&](char const * list) {return(ini.Entry_Count(list) > 0);});
+	if (ini.Is_Present("General", "PhobosRules")) {
+		PhobosChoice = ini.Get_Bool("General", "PhobosRules", false);
+	}
+}
+
+
+bool Are_Phobos_Rules(void)
+{
+	return(Rule != NULL && Rule->PhobosGeneral.IsPhobos());
 }
 
 
@@ -255,6 +277,8 @@ void PhobosGeneralKeys::Read(CCINIClass const & ini)
 
 void PhobosGeneralKeys::Serialize(SaveStreamClass & stream)
 {
+	stream.Serialize(HasPhobosLists);
+	stream.Serialize(PhobosChoice);
 	stream.Serialize(TeamDelaysCounted);
 	for (TeamDelayType & delay : TeamDelays) {
 		stream.Serialize(delay);

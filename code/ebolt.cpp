@@ -92,6 +92,24 @@ EBoltClass * EBoltClass::Fire_For_Weapon(WeaponTypeClass const * weapon, Coord c
 }
 
 
+void EBoltClass::Fire_Look(EBoltLookType const & look, Coord const & start, Coord const & end, int duration)
+{
+	EBoltClass * bolt = new EBoltClass;
+	bolt->IsAlternateColor = look.IsAlternateColor;
+	for (int strand = 0; strand < 3; strand++) {
+		if (look.IsHidden[strand]) {
+			bolt->HiddenStrands |= 1 << strand;
+		} else if (look.Colors[strand]) {
+			bolt->ColorMask |= 1 << strand;
+			bolt->Colors[strand] = *look.Colors[strand];
+		}
+	}
+	bolt->Arcs = std::clamp(look.Arcs, 0, ARC_LIMIT);
+	bolt->Lifetime = 1 << (std::clamp(duration, 1, 31) - 1);
+	bolt->Fire(start, end, look.ZAdjust, NULL);
+}
+
+
 void EBoltClass::Fire(Coord const & start, Coord const & end, int zadjust, ParticleSystemTypeClass const * sparks)
 {
 	Start = start;

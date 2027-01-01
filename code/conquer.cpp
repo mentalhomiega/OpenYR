@@ -764,6 +764,10 @@ void IPX_Call_Back(void)
 							Process_Global_Packet(&Session.GPacket, &Session.GAddress);
 							break;
 
+						case NET_ROOM_WORD:
+							Net2_Hear_Room_Word();
+							break;
+
 						case NET_PROPOSE_KICK:
 							error = Kick_Packet_Received(sender->Player.ID, static_cast<int>(Session.GPacket.Kick.KickeeID));
 							if (error != NetGlobal::DecodeError::NONE) {

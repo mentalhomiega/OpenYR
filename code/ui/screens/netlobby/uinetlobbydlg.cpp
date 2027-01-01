@@ -397,6 +397,15 @@ static int Map_Start_Count(void)
 static std::string Host_Start_Problem(std::string const & note, int starts, SeatCounts const & seats, bool & can_force)
 {
 	can_force = false;
+	std::vector<std::string> away;
+	for (int index = 0; index < Session.Players.Count(); index++) {
+		if (Net2Is_Away(index)) {
+			away.push_back(Session.Players[index]->Name);
+		}
+	}
+	if (!away.empty()) {
+		return("Waiting for " + Force_Start_Names(away) + " to come back from the match. Remove opens a seat.");
+	}
 	int const people = Net2Playing_Count();
 	int const computers = Session.Options.AIPlayers;
 	std::string const one_side = Net2_Sides_Problem();
@@ -515,6 +524,9 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 				who->Player.Status = 1;
 			}
 			row.Set_Standing(hosts, who->Player.Status != 0);
+			if (Net2Is_Away(index)) {
+				row.Set_Away();
+			}
 
 			state.Players.push_back(row);
 		}
@@ -562,6 +574,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	state.Side = 0;
 	bool const watching = Net2Is_Watching(0);
 	state.Watching = watching;
+	state.RowLocked = Net2_Waits_For_Host();
 	UI_Fill_Multiplay_Sides(state.Sides, watching ? -1 : Session.House, &state.Side);
 	UI_Net_Bar_Sides(state, layout);
 	if (in_lobby) {

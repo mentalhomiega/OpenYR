@@ -110,6 +110,7 @@
 #include "building.h"
 #include "bullet.h"
 #include "bullettype.h"
+#include "interfaceoverlay.h"
 #include "lightcon.h"
 #include "linetrail.h"
 #include "builtype.h"
@@ -1140,6 +1141,7 @@ bool ObjectClass::Select(void)
 
 	IsSelected = true;
 	TypeSelectCycle = false;
+	Object_Was_Selected(*this);
 
 	return(true);
 }

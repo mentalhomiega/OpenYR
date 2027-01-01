@@ -43,6 +43,7 @@
 #include "_rules.h"
 #include "_tactica.h"
 #include "aircraft.h"
+#include "alphashp.h"
 #include "anim.h"
 #include "autotest.h"
 #include "building.h"
@@ -730,6 +731,8 @@ static void Apply_Blast_Terrain_Effects(Coord const & coord, CellClass * cellptr
 	}
 
 	if (warhead->Particle) {
+		// The light of the particle counts as a flash under AlphaImageIsLightFlash (Phobos).
+		AlphaShapeClass::IsMakingFlash = warhead->Blast.IsParticleAlphaFlash.value_or(Rule->WarheadDefault.Visual.IsParticleAlphaFlash);
 		// Only the global system holds the poison cloud. Any other gas-type system (a mod's light, rage or barrier effect)
 		// gets a system of its own, which retires when its particles are gone, as it holds a different particle type.
 		ParticleSystemClass * psys;
@@ -745,6 +748,7 @@ static void Apply_Blast_Terrain_Effects(Coord const & coord, CellClass * cellptr
 		if (particle != NULL) {
 			particle->SourceHouse = sourcehouse;
 		}
+		AlphaShapeClass::IsMakingFlash = false;
 	}
 
 	if ((warhead->IsWallDestroyer || warhead->IsFire) && !(Map[coord].IsUnderBridge && coord.Z >= BRIDGE_LEPTON_HEIGHT + Map.Get_Height_GL(coord))) {

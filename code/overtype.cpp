@@ -60,6 +60,7 @@
 #include "animtype.h"
 #include "ccfile.h"
 #include "ccini.h"
+#include "computerai.h"
 #include "data.h"
 #include "dbgprint.h"
 #include "draw.h"
@@ -372,6 +373,11 @@ bool OverlayTypeClass::Read_INI(CCINIClass const & ini)
 			ImageData = MFCD::Retrieve(fullname);
 		}
 
+		ZAdjust = ArtINI.Get_Int(GraphicName, "ZAdjust", ZAdjust);
+		if (ArtINI.Is_Present(GraphicName, "Palette")) {
+			PaletteName = ArtINI.Get_String(GraphicName, "Palette");
+		}
+
 		RadarColor = ini.Get_RGBClass(IniName, "RadarColor", RadarColor);
 		IsNoUseTileLandType = ini.Get_Bool(IniName, "NoUseTileLandType", IsNoUseTileLandType);
 		IsVeinholeMonster = ini.Get_Bool(IniName, "IsVeinholeMonster", IsVeinholeMonster);
@@ -491,6 +497,10 @@ void OverlayTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsOverrides);
 	stream.Serialize(IsDrawFlat);
 	stream.Serialize(IsRubble);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(ZAdjust);
+		stream.Serialize(PaletteName);
+	}
 	stream.Serialize(IsARock);
 	stream.Serialize(IsBuildableOver);
 	stream.Serialize(RadarColor);

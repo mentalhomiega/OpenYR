@@ -37,6 +37,7 @@
 #include "ipxmgr.h"
 #include "lanjoin.h"
 #include "lanlobbymode.h"
+#include "lanreturn.h"
 #include "language/language.h"
 #include "mapgen.h"
 #include "modsync.h"
@@ -59,6 +60,7 @@
 #include "sendfile.h"
 #include "spectators.h"
 #include "stimer.h"
+#include "strutil.h"
 #include "timer.h"
 #include "ui/screens/msgbox/uimsgbox.h"
 #include "ui/screens/netlobby/uinetlobby.h"
@@ -73,6 +75,8 @@
 #include <chrono>
 #include <cstring>
 #include <map>
+#include <optional>
+#include <random>
 #include <set>
 #include <string>
 #include <utility>
@@ -88,6 +92,15 @@ static int Request_To_Join(int join_index);
 static void Unjoin_Game(int game_index);
 static void Host_Remove_Player(int index);
 static void Say_Player_Left(NodeNameType const & player);
+static void Leave_Lost_Host(char const * why);
+static void Return_To_Room(void);
+static void Keep_Room(void);
+static void Leave_Room(void);
+static void Ask_For_Room(void);
+static void Take_Seat_Again(void);
+static void Meet_Again(NodeNameType & player);
+static bool Met_Returned_Player(void);
+static void Confirm_Join(NodeNameType const & player);
 static void Send_Join_Queries(int gamenow, int playernow, int chatnow, int init = 0);
 static void Get_Join_Responses(void);
 
@@ -141,6 +154,31 @@ bool Net2IsGameListActive = true;
 bool Net2GameStarted = false;
 
 Net2LobbyPhaseType Net2LobbyPhase = NET2_LOBBY_NONE;
+
+// The LAN room this machine is in, and what of it a match can change, as the match started.
+static LanReturn::RoomClass Room;
+
+struct KeptRoomType
+{
+	GameOptionsType Options;
+	int BuildLevel = 0;
+	int ExtraSeats = 0;
+	ComputerSeatListType Computers;
+	std::string Map;
+	std::string Digest;
+	unsigned int MapLength = 0;
+	bool IsOfficial = false;
+	std::map<std::string, IPXAddressClass> Addresses;
+	MapPreviewClass * Preview = NULL;		// A guest's picture of the map, which may have come from the host.
+};
+
+static KeptRoomType Kept;
+
+// This guest is back from the match before the host.
+static bool WaitsForHost = false;
+
+// The players that the host, as it last said, still waits for.
+static std::set<std::string> AwayNames;
 
 // The address of the host we asked to take us in. A guest acts on host-only packets only from it.
 static IPXAddressClass Lobby_Host_Address;
@@ -298,6 +336,12 @@ void Net2Kick(char const * name)
 
 	for (int index = 0; index < Session.Players.Count(); index++) {
 		if (strcmp(name, Session.Players[index]->Name) == 0) {
+			if (Session.Players[index]->Player.IsAway) {
+				// The player hears it on coming back.
+				Room.Remove(name);
+				Host_Remove_Player(index);
+				break;
+			}
 			memset(&Session.GPacket, 0, sizeof(Session.GPacket));
 			Session.GPacket.Command = NET_REJECT_JOIN;
 			Session.GPacket.Reject.Why = (int)REJECT_BY_OWNER;
@@ -684,8 +728,12 @@ void Net2Send_Chat(char const * text)
 	gpacket.Message.Color = Session.ColorIdx;
 	gpacket.Message.NameCRC = Compute_Name_CRC(Session.GameName);
 
-	DynamicVectorClass<NodeNameType *> & who = (JoinState == JOIN_CONFIRMED) ? Session.Players : Session.Chat;
+	bool const in_room = JoinState == JOIN_CONFIRMED || WaitsForHost;
+	DynamicVectorClass<NodeNameType *> & who = in_room ? Session.Players : Session.Chat;
 	for (int index = 1; index < who.Count(); index++) {
+		if (in_room && who[index]->Player.IsAway) {
+			continue;
+		}
 		Ipx.Send_Global_Message(&gpacket, sizeof(gpacket), 1, &who[index]->Address);
 		Call_Back();
 	}
@@ -897,6 +945,7 @@ void Net2Host_Game(void)
 		Session.Players.Add(who);
 
 		JoinState = JOIN_CONFIRMED;
+		Room.Enter(std::random_device{}() | 1u);
 
 		NodeNameType * game = new NodeNameType;
 		strcpy(game->Name, Session.Handle);
@@ -968,7 +1017,9 @@ bool Net2Can_Start(bool allow_unaccepted)
 
 	bool ok = true;
 	int const playing = Net2Playing_Count();
-	if (std::string const one_side = Net2_Sides_Problem(); !one_side.empty()) {
+	if (!Net2_Away_Text().empty()) {
+		ok = false;
+	} else if (std::string const one_side = Net2_Sides_Problem(); !one_side.empty()) {
 		PMessagePrintf(-1, "%s", one_side.c_str());
 		ok = false;
 	} else if (Session.Players.Count() == 1 && Session.Options.AIPlayers == 0) {
@@ -1057,7 +1108,7 @@ static std::string Unmet_Names(void)
 	for (std::string const & name : RoomNames) {
 		bool met = false;
 		for (int index = 0; index < Session.Players.Count(); index++) {
-			met = met || name == Session.Players[index]->Name;
+			met = met || (name == Session.Players[index]->Name && (!Session.Players[index]->Player.IsAway || Net2Is_Away(index)));
 		}
 		if (!met) {
 			unmet.push_back(name);
@@ -1071,6 +1122,9 @@ std::string Net2_Guest_Problem(void)
 {
 	if (Net2LobbyPhase != NET2_LOBBY_GUEST) {
 		return(std::string());
+	}
+	if (WaitsForHost) {
+		return("Waiting for " + std::string(Session.GameName) + " to come back from the match.");
 	}
 	std::string const unmet = Unmet_Names();
 	if (!unmet.empty()) {
@@ -1119,6 +1173,7 @@ bool Net2_Service_Lobby(void)
 
 	if (Net2LobbyPhase != NET2_LOBBY_NONE) {
 		Net2_Report_Playable();
+		Ask_For_Room();
 		Send_Join_Queries(false, false, false, false);
 		Get_Join_Responses();
 		if (Net2LobbyPhase == NET2_LOBBY_HOST) {
@@ -1295,6 +1350,15 @@ static void Host_Remove_Player(int index)
 }
 
 
+static void Leave_Lost_Host(char const * why)
+{
+	WaitsForHost = false;
+	JoinState = JOIN_REJECTED;
+	UI_Network_Message_Box(why, UI_NETWORK_MESSAGE_OK, Net2Callback);
+	_netresponse = UI_NET_CANCEL;
+}
+
+
 /// <summary>
 /// Notices the machine that went away without a sign-off, as one that crashed or lost its network does. A guest asks for the
 /// players and the game about once a second and the host answers, so a silence of LOST_TIME is a machine that is gone. The host
@@ -1303,6 +1367,8 @@ static void Host_Remove_Player(int index)
 static void Drop_Silent_Players(void)
 {
 	constexpr unsigned int LOST_TIME = 20 * TIMER_SECOND;
+	// A machine can be busy for a while between a match and its room.
+	constexpr unsigned int AWAY_TIME = 40 * TIMER_SECOND;
 	static unsigned int last_pass = 0;
 
 	// After a pause of our own, such as a map being made, nobody could be heard.
@@ -1315,7 +1381,11 @@ static void Drop_Silent_Players(void)
 			NodeNameType & player = *Session.Players[index];
 			if (paused || player.Player.LastTime == 0) {
 				player.Player.LastTime = now;
-			} else if (now - player.Player.LastTime > LOST_TIME) {
+			} else if (player.Player.IsAway && now - player.Player.LastTime > AWAY_TIME) {
+				DebugString("[Lobby] %s has not been heard from since the match; the seat is open.\n", player.Name);
+				PMessagePrintf(ColorSystem, "%s did not come back from the match.", player.Name);
+				Host_Remove_Player(index);
+			} else if (!player.Player.IsAway && now - player.Player.LastTime > LOST_TIME) {
 				DebugString("[Lobby] %s has not been heard from and is dropped.\n", player.Name);
 				PMessagePrintf(ColorSystem, "%s lost the connection.", player.Name);
 				Net2Kick(std::string(player.Name).c_str());
@@ -1323,15 +1393,16 @@ static void Drop_Silent_Players(void)
 		}
 	}
 
-	if (Net2LobbyPhase == NET2_LOBBY_GUEST && JoinState == JOIN_CONFIRMED && NetSemantic::Index_Is_Valid(CurGame, Session.Games.Count())) {
+	if (Net2LobbyPhase == NET2_LOBBY_GUEST && (JoinState == JOIN_CONFIRMED || WaitsForHost) && NetSemantic::Index_Is_Valid(CurGame, Session.Games.Count())) {
 		NodeNameType & game = *Session.Games[CurGame];
 		if (paused) {
 			game.Game.LastTime = now;
-		} else if (now - game.Game.LastTime > LOST_TIME) {
+		} else if (WaitsForHost && Room.Is_Host_Gone()) {
+			DebugString("[Lobby] The host left the room; leaving it too.\n");
+			Leave_Lost_Host("The host closed the room.");
+		} else if (now - game.Game.LastTime > (WaitsForHost ? AWAY_TIME : LOST_TIME)) {
 			DebugString("[Lobby] The host has not been heard from; leaving its room.\n");
-			JoinState = JOIN_REJECTED;
-			UI_Network_Message_Box("The connection to the host was lost.", UI_NETWORK_MESSAGE_OK, Net2Callback);
-			_netresponse = UI_NET_CANCEL;
+			Leave_Lost_Host("The connection to the host was lost.");
 		}
 	}
 }
@@ -1610,6 +1681,11 @@ bool Net2Remote_Connect(void)
 	CurGame = 0;
 	JoinState = JOIN_NOTHING;
 	Net2IsGameListActive = true;
+	WaitsForHost = false;
+
+	if (Room.Has_Match()) {
+		Return_To_Room();
+	}
 
 	while (true) {
 		UINetChoice choice = UI_Net_Lobby_Run();
@@ -1633,6 +1709,7 @@ bool Net2Remote_Connect(void)
 				return(false);
 			}
 
+			Leave_Room();
 			if (Net2LobbyPhase == NET2_LOBBY_HOST) {
 				Lan_Lobby_Give_Back_Computers();
 				Unjoin_Game(CurGame);
@@ -1682,7 +1759,7 @@ bool Net2Remote_Connect(void)
 
 		if (answer == UI_NET_STARTED && Net2LobbyPhase == NET2_LOBBY_GUEST) {
 			Net2_Close_Lobby();
-			delete MultiplayerMapPreview;
+			Kept.Preview = MultiplayerMapPreview;
 			MultiplayerMapPreview = NULL;
 
 			Net2_Set_Start_Timing();
@@ -1707,6 +1784,7 @@ bool Net2Remote_Connect(void)
 				MultiplayerMapPreview = NULL;
 			}
 
+			Keep_Room();
 			Net2_Set_Start_Timing();
 			Lan_Lobby_Commit(true);
 			Net2_Apply_Teams();
@@ -1719,6 +1797,7 @@ bool Net2Remote_Connect(void)
 			gpacket.ResponseTime.OneWay = Session.MaxAhead;
 			gpacket.ResponseTime.Options = NetTiming::Pack_Host_Options(Lan_Network_Options);
 			gpacket.ResponseTime.AutosaveFrames = AutosaveClass::Match_Interval(Options.AutoSaveMinutes, NetTiming::Game_Speed_Frame_Rate(Session.Options.GameSpeed));
+			gpacket.ResponseTime.RoomID = Room.ID();
 			Set_Match_Autosave(gpacket.ResponseTime.AutosaveFrames);
 			for (int i = 1; i < Session.Players.Count(); i++) {
 				Ipx.Send_Global_Message(&gpacket, sizeof(gpacket), 1, &(Session.Players[i]->Address));
@@ -1756,6 +1835,7 @@ bool Net2Remote_Connect(void)
 									responses[i] = Session.GPacket.Command;
 									num_responses++;
 									PMessagePrintf(ColorSystem, "%s could not start the match and left it.", Session.Players[i]->Name);
+									Room.Hear(Room.ID(), Session.Players[i]->Name, LanReturn::Word::LEFT);
 								}
 							}
 						}
@@ -2087,7 +2167,7 @@ static void Send_Join_Queries(int gamenow, int playernow, int chatnow, int init)
 	//------------------------------------------------------------------------
 	// Send the chat announcement
 	//------------------------------------------------------------------------
-	if ((!chat_timer && JoinState<JOIN_CONFIRMED) || chatnow) {
+	if ((!chat_timer && JoinState<JOIN_CONFIRMED && !WaitsForHost) || chatnow) {
 
 		chat_timer = CHAT_ANNOUNCE_TIME;
 
@@ -2269,12 +2349,31 @@ static std::string Refused_For_Build(RejectType why, BuildIdentity const & host)
 }
 
 
-/// <summary>Judges the join request in Session.GPacket against our room and what we run.</summary>
+// The seat that waits for the player who sent the join request in Session.GPacket, or -1.
+static int Held_Seat(void)
+{
+	for (int index = 1; index < Session.Players.Count(); index++) {
+		NodeNameType const & player = *Session.Players[index];
+		if (player.Player.IsAway && strcmp(player.Name, Session.GPacket.Name) == 0 && player.Address.Get_IP() == Session.GAddress.Get_IP()) {
+			return(index);
+		}
+	}
+	return(-1);
+}
+
+
+/// <summary>
+/// Judges the join request in Session.GPacket against our room and what we run. The seat held for the player who asks does
+/// not count as taken.
+/// </summary>
 static LanJoinDecision Judge_Join_Request(void)
 {
 	std::vector<LanSeat> room;
+	int const held = Held_Seat();
 	for (int i = 0; i < Session.Players.Count(); i++) {
-		room.push_back({Session.Players[i]->Name, i > 0 && Session.Players[i]->Address == Session.GAddress});
+		if (i != held) {
+			room.push_back({Session.Players[i]->Name, i > 0 && Session.Players[i]->Address == Session.GAddress});
+		}
 	}
 
 	// Spectators fill the room past its seats.
@@ -2393,6 +2492,11 @@ static void Get_Join_Responses(void)
 			continue;
 		}
 
+		if (Session.GPacket.Command==NET_ROOM_WORD) {
+			Net2_Hear_Room_Word();
+			continue;
+		}
+
 		if (Session.GPacket.Command==NET_REQ_PREVIEW) {
 			if (Net2LobbyPhase == NET2_LOBBY_HOST && Lobby_Packet_Allowed()) {
 				Send_Preview_To_Guests();
@@ -2441,7 +2545,7 @@ static void Get_Join_Responses(void)
 						// If we're in chat mode, print a message that the state of
 						// this game has changed.
 						//............................................................
-						if (JoinState < JOIN_CONFIRMED) {
+						if (JoinState < JOIN_CONFIRMED && !WaitsForHost) {
 							if (Session.Games[i]->Game.IsOpen) {
 								snprintf(txt, sizeof(txt), Fetch_String(TXT_S_FORMED_NEW_GAME),
 									Session.GPacket.Name);
@@ -2492,7 +2596,7 @@ static void Get_Join_Responses(void)
 				// If this game is open, display a message stating that it's
 				// now available.
 				//..................................................................
-				if (Session.GPacket.GameInfo.IsOpen && JoinState < JOIN_CONFIRMED) {
+				if (Session.GPacket.GameInfo.IsOpen && JoinState < JOIN_CONFIRMED && !WaitsForHost) {
 					snprintf(txt, sizeof(txt), Fetch_String(TXT_S_FORMED_NEW_GAME),
 						Session.GPacket.Name);
 					PMessagePrintf(ColorSystem, "%s", txt);
@@ -2508,6 +2612,10 @@ static void Get_Join_Responses(void)
 		// it to our player list box & the Player Vector if it's new
 		//------------------------------------------------------------------------
 		if (Session.GPacket.Command==NET_ANSWER_PLAYER) {
+			if (Met_Returned_Player()) {
+				continue;
+			}
+
 			//.....................................................................
 			// See if this name is unique
 			//.....................................................................
@@ -2606,6 +2714,10 @@ static void Get_Join_Responses(void)
 		// as being confirmed, and start answering queries from other systems
 		//------------------------------------------------------------------------
 		if (Session.GPacket.Command==NET_CONFIRM_JOIN) {
+			if (WaitsForHost && Lobby_Packet_Allowed()) {
+				Take_Seat_Again();
+				continue;
+			}
 			if ( JoinState != JOIN_CONFIRMED && Lobby_Packet_Allowed()) {
 				JoinState = JOIN_CONFIRMED;
 				Session.HostAddress = Session.GAddress;
@@ -2688,6 +2800,7 @@ static void Get_Join_Responses(void)
 			else if (JoinState == JOIN_WAIT_CONFIRM) {
 				why = (RejectType)Session.GPacket.Reject.Why;
 				JoinState = JOIN_REJECTED;
+				WaitsForHost = false;
 			}
 			//..................................................................
 			// If we've been rejected, clear any messages we may have been
@@ -2834,6 +2947,15 @@ static void Get_Join_Responses(void)
 		// both the game list & player list, & remove it if found
 		//------------------------------------------------------------------------
 		if (Session.GPacket.Command==NET_SIGN_OFF) {
+			// Whoever signs off from the match is still awaited in the room; a player who leaves that says so itself.
+			bool from_match = false;
+			for (i = 1; i < Session.Players.Count(); i++) {
+				from_match = from_match || (Session.Players[i]->Player.IsAway && Session.Players[i]->Address == Session.GAddress);
+			}
+			if (WaitsForHost || from_match) {
+				continue;
+			}
+
 			//.....................................................................
 			// Remove this name from the list of games
 			//.....................................................................
@@ -2959,6 +3081,9 @@ static void Get_Join_Responses(void)
 				// A start from the host (Lobby_Packet_Allowed) plays even when this player has not accepted, since the host can force it.
 				// A machine that cannot play the host's game leaves instead, so the host is not left waiting for it.
 				std::string const problem = Net2_Guest_Problem();
+				if (Session.GPacket.Command == NET_GO) {
+					Room.Enter(Session.GPacket.ResponseTime.RoomID);
+				}
 				if (Session.GPacket.Command == NET_GO && !problem.empty()) {
 					DebugString("[Lobby] The host started the match; this machine cannot play it: %s\n", problem.c_str());
 					PMessagePrintf(ColorSystem, "The host started the match, but this machine cannot play it: %s", problem.c_str());
@@ -3013,8 +3138,10 @@ static void Get_Join_Responses(void)
 				_netresponse = UI_NET_STARTED;
 				bool const loads = Session.GPacket.Command == NET_LOADGAME;
 				JoinState = loads ? JOIN_GAME_START_LOAD : JOIN_GAME_START;
+				Keep_Room();
 				bool const ready = Net2ReadyToGo(loads);
 				if (!ready) {
+					Room.End_Match();
 					_netresponse = UI_NET_CANCEL;
 				}
 				if (!loads) {
@@ -3105,7 +3232,7 @@ static void Get_Join_Responses(void)
 			//.....................................................................
 			// If we're in a game, the sender must be in our game.
 			//.....................................................................
-			if ( JoinState==JOIN_CONFIRMED) {
+			if (JoinState == JOIN_CONFIRMED || WaitsForHost) {
 				if (Lobby_Packet_Allowed() && Session.GPacket.Message.NameCRC ==
 					Compute_Name_CRC(Session.GameName)) {
 					PMessagePrintf(ColorUser, "[%s] %s", Session.GPacket.Name, Session.GPacket.Message.Buf);
@@ -3126,8 +3253,6 @@ static void Get_Join_Responses(void)
 		// NET_QUERY_JOIN:
 		//------------------------------------------------------------------------
 		if (Session.GPacket.Command==NET_QUERY_JOIN) {
-			GlobalPacketType packet = {};
-
 			if (!Lobby_Packet_Allowed()) {
 				continue;
 			}
@@ -3137,6 +3262,7 @@ static void Get_Join_Responses(void)
 				continue;
 			}
 
+			int const held = Held_Seat();
 			LanJoinDecision const decision = Judge_Join_Request();
 			if (decision.Answer == LanJoinAnswer::REPEAT) {
 				// The player must have received my CONFIRM_JOIN packet, since it was sent with an ACK required.
@@ -3161,6 +3287,13 @@ static void Get_Join_Responses(void)
 			version = VerNum.Clip_Version(Session.GPacket.PlayerInfo.MinVersion, Session.GPacket.PlayerInfo.MaxVersion);
 			Session.PlayingAgainstVersion = version;
 			Session.CommProtocol = VerNum.Version_Protocol(version);
+
+			if (held >= 0) {
+				Session.Players[held]->Player.Status = 0;
+				Meet_Again(*Session.Players[held]);
+				Confirm_Join(*Session.Players[held]);
+				continue;
+			}
 
 			//..................................................................
 			// Add node to the Vector list
@@ -3190,26 +3323,8 @@ static void Get_Join_Responses(void)
 				}
 			}
 
-			//..................................................................
-			// Send a confirmation packet
-			//..................................................................
-			memset (&packet, 0, sizeof(GlobalPacketType));
-
-			packet.Command = NET_CONFIRM_JOIN;
-			strcpy(packet.Name,Session.Handle);
-			packet.PlayerInfo.House = who->Player.House;
-			packet.PlayerInfo.Color = who->Player.Color;
-			packet.PlayerInfo.CustomColor = who->Player.CustomColor;
-
-			Ipx.Send_Global_Message (&packet, sizeof (GlobalPacketType),
-				1, &Session.GAddress);
-
-			//..................................................................
-			// Play a special sound.
-			//..................................................................
 			Sound_Effect(Rule->PlayerJoined);
-
-			PumpGameopts(true);
+			Confirm_Join(*who);
 		}
 
 		//------------------------------------------------------------------------
@@ -3255,7 +3370,9 @@ static void Net2_Sign_Off(void)
 
 void Net2_Leave_Lobby_Now(void)
 {
+	Leave_Room();
 	if (Net2LobbyPhase == NET2_LOBBY_NONE) {
+		Ipx.Service();
 		return;
 	}
 
@@ -3354,4 +3471,379 @@ bool Net2ReadyToGo(int load_game)
 	Ipx.Set_External_Timing(TIMER_SECOND, -1, 10 * TIMER_SECOND);
 
 	return(true);
+}
+
+
+/// <summary>Keeps the room as it is now, for everybody to come back to after the match that starts.</summary>
+static void Keep_Room(void)
+{
+	std::vector<LanReturn::Seat> seats;
+	Kept.Addresses.clear();
+	for (int index = 0; index < Session.Players.Count(); index++) {
+		NodeNameType const & player = *Session.Players[index];
+		seats.push_back({player.Name, player.Player.House, player.Player.Color, player.Player.CustomColor, player.Player.Team, player.Player.SpawnChoice,
+			player.Player.IsObserver});
+		Kept.Addresses[player.Name] = player.Address;
+	}
+	Room.Start_Match(Session.GameName, std::move(seats));
+
+	Kept.Options = Session.Options;
+	Kept.BuildLevel = BuildLevel;
+	Kept.ExtraSeats = Session.ExtraSeats;
+	Kept.Computers = Session.ComputerSeats;
+	Kept.Map = Session.ScenarioFileName;
+	Kept.Digest = Session.ScenarioDigest;
+	Kept.MapLength = Session.ScenarioFileLength;
+	Kept.IsOfficial = Session.ScenarioIsOfficial;
+	delete Kept.Preview;
+	Kept.Preview = NULL;
+}
+
+
+/// <summary>
+/// Opens the room the last match started from instead of the list of games, with its settings and everybody's seat. The host
+/// holds the seats of the others until they are back, and a guest waits for the host.
+/// </summary>
+static void Return_To_Room(void)
+{
+	bool const hosts = Room.Is_Host();
+	std::vector<LanReturn::Seat> const people = Room.People();
+
+	Session.Options = Kept.Options;
+	BuildLevel = Kept.BuildLevel;
+	Session.ExtraSeats = Kept.ExtraSeats;
+	Session.ComputerSeats = Kept.Computers;
+	UTF8::Copy(Session.ScenarioFileName, sizeof(Session.ScenarioFileName), Kept.Map.c_str());
+	UTF8::Copy(Session.ScenarioDigest, sizeof(Session.ScenarioDigest), Kept.Digest.c_str());
+	Session.ScenarioFileLength = Kept.MapLength;
+	Session.ScenarioIsOfficial = Kept.IsOfficial;
+
+	LanReturn::Seat const & own = people.front();
+	UTF8::Copy(Session.Handle, sizeof(Session.Handle), own.Name.c_str());
+	UTF8::Copy(Session.GameName, sizeof(Session.GameName), Room.Host().c_str());
+	Session.Set_Local_Look(own.House, own.Color, own.CustomColor);
+	Session.PrefColor = own.Color;
+	Session.PrefCustomColor = own.CustomColor;
+
+	Clear_Vector(&Session.Players);
+	for (LanReturn::Seat const & seat : people) {
+		NodeNameType * const who = new NodeNameType;
+		UTF8::Copy(who->Name, sizeof(who->Name), seat.Name.c_str());
+		who->Address = Kept.Addresses[seat.Name];
+		who->Player.House = seat.House;
+		who->Player.Color = seat.Color;
+		who->Player.CustomColor = seat.CustomColor;
+		who->Player.Team = seat.Team;
+		who->Player.SpawnChoice = seat.Start;
+		who->Player.IsObserver = seat.IsObserver;
+		who->Player.LastTime = TickCount;
+		who->Player.IsAway = Session.Players.Count() > 0;
+		Session.Players.Add(who);
+	}
+
+	NodeNameType * const game = new NodeNameType;
+	strcpy(game->Name, Session.GameName);
+	game->Game.IsOpen = hosts;
+	game->Game.LastTime = TickCount;
+	game->Game.Addon = Addon_Enabled(ADDON_FIRESTORM);
+	Session.Games.Add(game);
+	CurGame = Session.Games.Count() - 1;
+
+	CannotPlayNames.clear();
+	AwayNames.clear();
+	RoomNames.clear();
+	Net2IsGameListActive = false;
+	DebugString("[Lobby] Back in the room of %s with %d people, map %s.\n", Session.GameName, Session.Players.Count(), Session.ScenarioFileName);
+
+	if (hosts) {
+		Room.End_Match();
+		JoinState = JOIN_CONFIRMED;
+		Net2LobbyPhase = NET2_LOBBY_HOST;
+		Session.PlayingAgainstVersion = VerNum.Version_Number();
+		VerNum.Init_Clipping();
+		Seed = NonCriticalRandomNumber(1, 0x7FFF);
+
+		// The list of maps can have changed since.
+		int const index = Find_Available_Scenario(Session.ScenarioFileName);
+		if (index >= 0) {
+			Session.Options.ScenarioIndex = index;
+			Select_Scenario_Session(index);
+		} else {
+			Restore_Lan_Map();
+		}
+		Net2Refresh_Preview();
+		Lan_Lobby_Settle_Host();
+		return;
+	}
+
+	JoinState = JOIN_WAIT_CONFIRM;
+	Net2LobbyPhase = NET2_LOBBY_GUEST;
+	WaitsForHost = true;
+	if (Find_Local_Scenario(Session.ScenarioFileName, Session.ScenarioFileLength, Session.ScenarioDigest, Session.ScenarioIsOfficial)) {
+		Update_Network_Dialog_Preview();
+	} else {
+		delete MultiplayerMapPreview;
+		MultiplayerMapPreview = std::exchange(Kept.Preview, static_cast<MapPreviewClass *>(NULL));
+	}
+}
+
+
+/// <summary>Tells the whole network what this machine does in a room, or one machine when an address is given.</summary>
+static void Say_Room_Word(std::uint32_t id, LanReturn::Word word, IPXAddressClass * address = NULL, bool sure = false)
+{
+	GlobalPacketType packet = {};
+	packet.Command = NET_ROOM_WORD;
+	strcpy(packet.Name, Session.Handle);
+	packet.Room.ID = id;
+	packet.Room.Word = static_cast<int>(word);
+	Ipx.Send_Global_Message(&packet, sizeof(packet), sure, address);
+}
+
+
+/// <summary>Leaves the LAN room for good and says so, so that nobody waits for this player after a match.</summary>
+static void Leave_Room(void)
+{
+	std::uint32_t const id = Room.Leave();
+	WaitsForHost = false;
+	if (id == 0) {
+		return;
+	}
+	for (int index = 1; index < Session.Players.Count() && Net2LobbyPhase == NET2_LOBBY_HOST; index++) {
+		if (Session.Players[index]->Player.IsAway) {
+			Say_Room_Word(id, LanReturn::Word::LEFT, &Session.Players[index]->Address, true);
+		}
+	}
+	Say_Room_Word(id, LanReturn::Word::LEFT);
+}
+
+
+void Net2_Forget_Room(void)
+{
+	Room.Leave();
+}
+
+
+/// <summary>Asks the network once a second for those who are not back from the match.</summary>
+static void Ask_For_Room(void)
+{
+	static CDTimerClass<SystemTimerClass> next_ask;
+	bool const incomplete = WaitsForHost || (Net2LobbyPhase == NET2_LOBBY_HOST && !Net2_Away_Text().empty());
+	if (!incomplete || next_ask) {
+		return;
+	}
+	next_ask = TIMER_SECOND;
+	Say_Room_Word(Room.ID(), WaitsForHost ? LanReturn::Word::WAITING : LanReturn::Word::OPEN);
+}
+
+
+/// <summary>A player of the room, whose packet is in Session.GPacket, is back from the match.</summary>
+static void Meet_Again(NodeNameType & player)
+{
+	player.Address = Session.GAddress;
+	player.Player.IsAway = false;
+	player.Player.LastTime = TickCount;
+	DebugString("[Lobby] %s is back in the room.\n", player.Name);
+	PMessagePrintf(ColorSystem, "%s is back in the room.", player.Name);
+	Sound_Effect(Rule->PlayerJoined);
+
+	// Nobody accepts again for a player who comes back, so that player has to be told who has.
+	if (Net2LobbyPhase == NET2_LOBBY_GUEST && Session.Players[0]->Player.Status == 1) {
+		SendPublicGameopts("A1");
+	}
+}
+
+
+/// <summary>
+/// Takes the player answer in Session.GPacket for one from a player of this guest's room who has come back from the match,
+/// if the host no longer waits for that player. Returns whether it was.
+/// </summary>
+static bool Met_Returned_Player(void)
+{
+	if (Net2LobbyPhase != NET2_LOBBY_GUEST || JoinState != JOIN_CONFIRMED || Session.GPacket.PlayerInfo.NameCRC != Compute_Name_CRC(Session.GameName)) {
+		return(false);
+	}
+	for (int index = 1; index < Session.Players.Count(); index++) {
+		NodeNameType & player = *Session.Players[index];
+		if (player.Player.IsAway && strcmp(player.Name, Session.GPacket.Name) == 0 && AwayNames.count(player.Name) == 0) {
+			Meet_Again(player);
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+/// <summary>Tells a player this machine, the host, has taken in, and sends everybody the room.</summary>
+static void Confirm_Join(NodeNameType const & player)
+{
+	GlobalPacketType packet = {};
+	packet.Command = NET_CONFIRM_JOIN;
+	strcpy(packet.Name, Session.Handle);
+	packet.PlayerInfo.House = player.Player.House;
+	packet.PlayerInfo.Color = player.Player.Color;
+	packet.PlayerInfo.CustomColor = player.Player.CustomColor;
+	IPXAddressClass address = player.Address;
+	Ipx.Send_Global_Message(&packet, sizeof(packet), 1, &address);
+	PumpGameopts(true);
+}
+
+
+/// <summary>The host is back and has given this guest the seat again.</summary>
+static void Take_Seat_Again(void)
+{
+	WaitsForHost = false;
+	Room.End_Match();
+	JoinState = JOIN_CONFIRMED;
+	Session.HostAddress = Session.GAddress;
+	for (int index = 1; index < Session.Players.Count(); index++) {
+		NodeNameType & player = *Session.Players[index];
+		if (strcmp(player.Name, Session.GameName) == 0) {
+			Meet_Again(player);
+		} else if (player.Player.IsAway) {
+			// Until the host says who is back.
+			AwayNames.insert(player.Name);
+		}
+	}
+	Send_Join_Queries(1, 1, 1, 0);
+}
+
+
+// The host's answer to a guest or a passer-by who asks for the room, and what it makes of the words of those it waits for.
+static void Host_Hear_Room_Word(LanReturn::Word word)
+{
+	if (word == LanReturn::Word::WAITING && Room.Is_Removed(Session.GPacket.Name)) {
+		Refuse_Join(REJECT_BY_OWNER);
+		return;
+	}
+	for (int index = Session.Players.Count() - 1; index > 0; index--) {
+		NodeNameType & player = *Session.Players[index];
+		if (!player.Player.IsAway || strcmp(player.Name, Session.GPacket.Name) != 0) {
+			continue;
+		}
+		if (word == LanReturn::Word::LEFT) {
+			Say_Player_Left(player);
+			Host_Remove_Player(index);
+			return;
+		}
+		player.Address = Session.GAddress;
+		player.Player.LastTime = TickCount;
+	}
+	if (word == LanReturn::Word::WAITING) {
+		Say_Room_Word(Room.ID(), LanReturn::Word::OPEN, &Session.GAddress);
+	}
+}
+
+
+// What a guest who waits for the host makes of a word about the room.
+static void Waiting_Guest_Hear_Room_Word(LanReturn::Word word)
+{
+	Room.Hear(Session.GPacket.Room.ID, Session.GPacket.Name, word);
+
+	NodeNameType & game = *Session.Games[CurGame];
+	if (strcmp(Session.GPacket.Name, Session.GameName) == 0) {
+		game.Game.LastTime = TickCount;
+		if (word == LanReturn::Word::OPEN) {
+			game.Address = Session.GAddress;
+			game.Game.IsOpen = true;
+			Request_To_Join(CurGame);
+		}
+		return;
+	}
+
+	for (int index = Session.Players.Count() - 1; index > 0; index--) {
+		NodeNameType & player = *Session.Players[index];
+		if (strcmp(player.Name, Session.GPacket.Name) != 0) {
+			continue;
+		}
+		if (word == LanReturn::Word::LEFT) {
+			Say_Player_Left(player);
+			delete &player;
+			Session.Players.Delete_Index(index);
+		} else if (word == LanReturn::Word::WAITING && player.Player.IsAway) {
+			Meet_Again(player);
+		}
+	}
+}
+
+
+void Net2_Hear_Room_Word(void)
+{
+	using LanReturn::Word;
+	std::uint32_t const id = Session.GPacket.Room.ID;
+	Word const word = static_cast<Word>(Session.GPacket.Room.Word);
+	bool const asks = word == Word::OPEN || word == Word::WAITING;
+	if (strcmp(Session.GPacket.Name, Session.Handle) == 0) {
+		return;
+	}
+
+	if (id != 0 && id == Room.ID() && Net2LobbyPhase == NET2_LOBBY_HOST) {
+		Host_Hear_Room_Word(word);
+	} else if (id != 0 && id == Room.ID() && WaitsForHost) {
+		Waiting_Guest_Hear_Room_Word(word);
+	} else if (id != Room.ID() || Net2LobbyPhase == NET2_LOBBY_NONE) {
+		// Only the host answers for a match when a guest asks, and only a guest when the host does.
+		bool const concerns = id != Room.ID() || Room.Is_Host() == (word == Word::WAITING);
+		Room.Hear(id, Session.GPacket.Name, word);
+		std::optional<Word> const answer = Room.Answer(id, Word::PLAYING);
+		if (asks && concerns && answer.has_value()) {
+			Say_Room_Word(id, *answer, &Session.GAddress);
+		}
+	}
+}
+
+
+bool Net2Is_Away(int index)
+{
+	if (!NetSemantic::Index_Is_Valid(index, Session.Players.Count())) {
+		return(false);
+	}
+	NodeNameType const & player = *Session.Players[index];
+	bool const known = Net2LobbyPhase == NET2_LOBBY_HOST || WaitsForHost;
+	return(player.Player.IsAway && (known || AwayNames.count(player.Name) != 0));
+}
+
+
+bool Net2_Waits_For_Host(void)
+{
+	return(WaitsForHost);
+}
+
+
+std::string Net2_Away_Text(void)
+{
+	std::string text;
+	for (int index = 1; index < Session.Players.Count(); index++) {
+		if (Session.Players[index]->Player.IsAway) {
+			text += std::string(text.empty() ? "" : ",") + Session.Players[index]->Name;
+		}
+	}
+	return(text);
+}
+
+
+void Net2_Take_Away_Text(char const * text)
+{
+	if (Net2LobbyPhase != NET2_LOBBY_GUEST) {
+		return;
+	}
+	AwayNames.clear();
+	for (std::string_view name : Split_Views(text, ',')) {
+		if (!name.empty()) {
+			AwayNames.emplace(name);
+		}
+	}
+
+	// A player who joins while others are still in the match has not met them; they get a row, which the host's next options fill.
+	for (std::string const & name : AwayNames) {
+		bool listed = false;
+		for (int index = 0; index < Session.Players.Count(); index++) {
+			listed = listed || name == Session.Players[index]->Name;
+		}
+		if (!listed && NetGlobal::Roster_Has_Room(Session.Players.Count(), MAX_NETWORK_PLAYERS)) {
+			NodeNameType * const who = new NodeNameType;
+			UTF8::Copy(who->Name, sizeof(who->Name), name.c_str());
+			who->Player.IsAway = true;
+			Session.Players.Add(who);
+		}
+	}
 }

@@ -16,11 +16,15 @@
 #include "_tactica.h"
 #include "building.h"
 #include "builtype.h"
+#include "computerai.h"
 #include "crc.h"
 #include "globals.h"
+#include "goptions.h"
 #include "isotype.h"
 #include "object.h"
 #include "objtype.h"
+#include "options.h"
+#include "phobosplayer.h"
 #include "rules.h"
 #include "savestream.h"
 #include "shapeset.h"
@@ -34,6 +38,7 @@
 DynamicVectorClass<AlphaShapeClass *> AlphaShapes;
 
 unsigned char AlphaShapeClass::BrightnessTable[256][256];
+bool AlphaShapeClass::IsMakingFlash = false;
 static bool BrightnessCalculated = false;
 
 
@@ -50,7 +55,8 @@ AlphaShapeClass::AlphaShapeClass(ObjectClass * owner, int x, int y) :
 	BASECLASS(),
 	Owner(owner),
 	ImageData(NULL),
-	IsToDelete(false)
+	IsToDelete(false),
+	IsLightFlash(IsMakingFlash)
 {
 	ShapeSet const * image = (ShapeSet const *)owner->Class_Of()->AlphaImageData;
 	ImageData = image;
@@ -74,7 +80,8 @@ AlphaShapeClass::AlphaShapeClass(void) :
 	Owner(NULL),
 	DrawRect(0, 0, 0, 0),
 	ImageData(NULL),
-	IsToDelete(false)
+	IsToDelete(false),
+	IsLightFlash(false)
 {
 	AlphaShapes.Add(this);
 	Track_Object_Holder(this);
@@ -141,6 +148,9 @@ void AlphaShapeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DrawRect);
 	// ImageData -- fetched again from the owner's type the next time the shape is drawn.
 	stream.Serialize(IsToDelete);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(IsLightFlash);
+	}
 	// BrightnessTable -- a blending table built once and shared by every shape.
 }
 
@@ -190,6 +200,17 @@ static bool Is_Hidden_By_Buildup(ObjectClass const * owner)
 }
 
 
+// Whether a shape is left out of the picture. HideLightFlashEffects and LightFlashAlphaImageDetailLevel (Phobos) leave out
+// the flash of a warhead's particle on this PC; the object is there on every PC, as its number is part of the sync check.
+bool AlphaShapeClass::Is_Left_Out(void) const
+{
+	if (IsLightFlash && (PhobosPlayer.IsLightFlashHidden || Rule->WarheadDefault.Visual.FlashAlphaDetailLevel > Options.DetailLevel)) {
+		return(true);
+	}
+	return(Is_Hidden_By_Buildup(Owner));
+}
+
+
 /// <summary>
 /// Draws the alpha shapes that fall across a single map tile.
 /// This routine is the per cell counterpart to Draw_All. Each shape's light is blended
@@ -214,7 +235,7 @@ void AlphaShapeClass::Draw_In_Area(Point2D const & point, Rect const & cliprect)
 
 			if (r4.Is_Valid()) {
 				ShapeSet const * shape = AlphaShapes[i]->ImageData;
-				if (shape == NULL || Is_Hidden_By_Buildup(AlphaShapes[i]->Owner)) {
+				if (shape == NULL || AlphaShapes[i]->Is_Left_Out()) {
 					continue;
 				}
 				Rect shape_rect = shape->Get_Rect(0);
@@ -300,7 +321,7 @@ void AlphaShapeClass::Draw_All(Rect const & cliprect)
 					AlphaShapes[i]->ImageData = (ShapeSet const *)AlphaShapes[i]->Owner->Class_Of()->AlphaImageData;
 					shape = AlphaShapes[i]->ImageData;
 				}
-				if (shape == NULL || Is_Hidden_By_Buildup(AlphaShapes[i]->Owner)) {
+				if (shape == NULL || AlphaShapes[i]->Is_Left_Out()) {
 					continue;
 				}
 				Rect shape_rect = shape->Get_Rect(0);

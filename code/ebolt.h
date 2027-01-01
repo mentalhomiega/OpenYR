@@ -19,6 +19,18 @@ class ParticleSystemTypeClass;
 class TechnoClass;
 class WeaponTypeClass;
 
+// How a bolt looks that no weapon fires, as the keys of a Phobos laser trail say.
+struct EBoltLookType
+{
+	// The strands with a colour of their own, and those that are not drawn.
+	std::optional<RGBClass> Colors[3];
+	bool IsHidden[3] = {};
+	bool IsAlternateColor = false;
+	int Arcs = 8;
+	int ZAdjust = 0;
+};
+
+
 /*
  * An electric bolt, as Yuri's Revenge draws for an IsElectricBolt=yes weapon: three jagged
  * strands between the mounting and the target, redrawn with fresh jitter every frame for 17
@@ -38,6 +50,9 @@ class EBoltClass
 		 * alternate color, emissive strength and sparks. It has no owner until the caller sets one.
 		 */
 		static EBoltClass * Fire_For_Weapon(WeaponTypeClass const * weapon, Coord const & start, Coord const & end, int zadjust);
+
+		// Fires a bolt with that look, for duration frames of 1 to 31 and without sparks.
+		static void Fire_Look(EBoltLookType const & look, Coord const & start, Coord const & end, int duration);
 
 		static void Update_All(void);
 		static void Draw_All(void);

@@ -69,6 +69,11 @@ CategoryRule const Category_Rules[] = {
 	{ "ToggleRadar", HOTKEY_CATEGORY_PRODUCTION },
 	{ "GridBuild", HOTKEY_CATEGORY_PRODUCTION },
 
+	{ "CycleSelection", HOTKEY_CATEGORY_SELECTION },
+	{ "CycleTypeSelection", HOTKEY_CATEGORY_SELECTION },
+	{ "Deselect", HOTKEY_CATEGORY_SELECTION },
+	{ "NextIdleHarvester", HOTKEY_CATEGORY_SELECTION },
+
 	{ "AllToCheer", HOTKEY_CATEGORY_COMMANDS },
 	{ "DeployObject", HOTKEY_CATEGORY_COMMANDS },
 	{ "GuardObject", HOTKEY_CATEGORY_COMMANDS },

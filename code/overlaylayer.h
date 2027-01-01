@@ -23,9 +23,11 @@ constexpr int Overlay_Index_From_Byte(unsigned char value, int type_count)
 }
 
 
-/// <summary>
-/// The same for the layer of a map with NewINIFormat=5 (Phobos), which has two bytes for each cell. 65535 marks a cell without an overlay.
-/// </summary>
+// The NewINIFormat from which a scenario keeps two bytes for the overlay type of a cell (Phobos), low byte first.
+constexpr int WIDE_OVERLAY_FORMAT = 5;
+
+
+// The same for the two bytes of a cell in the wide layer, where 65535 marks a cell without an overlay.
 constexpr int Overlay_Index_From_Word(unsigned short value, int type_count)
 {
 	return(value != 0xFFFF && value < type_count ? value : -1);

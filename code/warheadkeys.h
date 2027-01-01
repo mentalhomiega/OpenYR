@@ -104,8 +104,14 @@ struct WarheadVisualDefaults
 		visit("Parasite.GrappleAnim", self.GrappleAnim);
 		visit("CombatLightDetailLevel", self.LightDetailLevel);
 		visit("CombatLightDetailLevel.CheckColored", self.IsLightDetailForColored);
+		visit("WarheadParticleAlphaImageIsLightFlash", self.IsParticleAlphaFlash);
+		visit("LightFlashAlphaImageDetailLevel", self.FlashAlphaDetailLevel);
 	}
 
+	// Whether the AlphaImage of a warhead's Particle counts as a flash of light, which a player can hide, and the detail
+	// level such an image needs.
+	bool IsParticleAlphaFlash = false;
+	int FlashAlphaDetailLevel = 0;
 	int AnimZAdjust = -15;
 	// The animation named SQDG without the key.
 	AnimTypeClass const * GrappleAnim = nullptr;
@@ -402,6 +408,7 @@ struct WarheadBlastKeys
 		visit("CombatLightDetailLevel", self.LightDetailLevel);
 		visit("CombatLightDetailLevel.CheckColored", self.IsLightDetailForColored);
 		visit("CombatLightChance", self.LightChance);
+		visit("Particle.AlphaImageIsLightFlash", self.IsParticleAlphaFlash);
 		visit("CLIsBlack", self.IsLightBlack);
 		visit("Debris.Conventional", self.IsDebrisConventional);
 		visit("DebrisAnims", self.DebrisAnims);
@@ -433,6 +440,7 @@ struct WarheadBlastKeys
 	bool IsAnimRaised = false;
 	std::optional<int> AnimZAdjust;
 	std::optional<bool> IsShakeLocal;
+	std::optional<bool> IsParticleAlphaFlash;
 	std::optional<int> LightDetailLevel;
 	std::optional<bool> IsLightDetailForColored;
 	double LightChance = 1.0;

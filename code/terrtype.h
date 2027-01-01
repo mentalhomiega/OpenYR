@@ -18,6 +18,7 @@
 #include "rgb.h"
 
 #include "bsize.hh"
+#include "terrainkeys.h"
 #include "terrain.hh"
 #include "theater.hh"
 
@@ -110,6 +111,8 @@ class TerrainTypeClass : public ObjectTypeClass
 		 * on the tactical map even though no house owns it.
 		 */
 		bool IsVeinhole;
+
+		TerrainTypeKeys PhobosKeys;
 
 		//----------------------------------------------------------------
 		TerrainTypeClass(char const * ininame = NULL);

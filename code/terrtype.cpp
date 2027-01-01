@@ -52,10 +52,13 @@
 #include "_mixfile.h"
 #include "_rules.h"
 #include "_theater.h"
+#include "animtype.h"
+#include "computerai.h"
 #include "findmake.h"
 #include "globals.h"
 #include "incdec.h"
 #include "mixfile.h"
+#include "ptype.h"
 #include "rules.h"
 #include "savestream.h"
 #include "shapeset.h"
@@ -351,6 +354,7 @@ bool TerrainTypeClass::Read_INI(CCINIClass const & ini)
 		SnowOccupationBits = ini.Get_Int(IniName, "SnowOccupationBits", SnowOccupationBits);
 		YDrawFudge = ini.Get_Int(IniName, "YDrawFudge", YDrawFudge);
 		TiberiumToSpawn = ini.Get_Int(IniName, "TiberiumToSpawn", TiberiumToSpawn);
+		KeyTable::Read(PhobosKeys, ini, Name());
 
 		return(true);
 	}
@@ -390,6 +394,7 @@ void TerrainTypeClass::Compute_CRC(CRCEngine &crc) const
 	crc(IsAnimated);
 	crc(AnimationRate);
 	crc(AnimationProbability);
+	KeyTable::Compute_CRC(PhobosKeys, crc);
 }
 
 
@@ -419,6 +424,9 @@ void TerrainTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(HeapID);
 	stream.Serialize(Foundation);
 	stream.Serialize(RadarColor);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		KeyTable::Serialize(PhobosKeys, stream);
+	}
 	stream.Serialize(AnimationRate);
 	stream.Serialize(AnimationProbability);
 	stream.Serialize(YDrawFudge);

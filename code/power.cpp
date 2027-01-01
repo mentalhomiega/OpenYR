@@ -63,6 +63,7 @@
 #include "mixfile.h"
 #include "savestream.h"
 #include "scheme.h"
+#include "sidebar.h"
 #include "surface.h"
 
 #include "bench.hh"
@@ -124,7 +125,10 @@ void PowerClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(GreenPipCount);
 	stream.Serialize(YellowPipCount);
 	stream.Serialize(RedPipCount);
-	stream.Serialize(HasChanged);
+	// The bar moves by the system clock, so two copies of one game state can differ here.
+	if (!stream.Is_Steady()) {
+		stream.Serialize(HasChanged);
+	}
 	stream.Serialize(RecordedDrain);
 	stream.Serialize(RecordedPower);
 	// PowerPipShape -- artwork fetched by One_Time.
@@ -280,7 +284,7 @@ Rect PowerClass::Bar_Rect(void) const
 	if (Modern_Interface()) {
 		return(Hud_Layout().Power);
 	}
-	bool const first = PlayerPtr == NULL || PlayerPtr->Class->Side == SIDE_FIRST;
+	bool const first = Sidebar_Is_First_Layout();
 	int const x = first ? POWER_X_ALLIED : 0;
 	return(Rect(x, SidebarRect.Y + SidebarClass::GRID_Y, POWER_WIDTH, Max_Power_Height() * POWER_PIP_HEIGHT));
 }

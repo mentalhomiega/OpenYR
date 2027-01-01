@@ -115,9 +115,12 @@
 #include "hudart.h"
 #include "incdec.h"
 #include "init.h"
+#include "interfaceoverlay.h"
+#include "interfacetips.h"
 #include "language/language.h"
 #include "mainloop.h"
 #include "map.h"
+#include "messageboard.h"
 #include "mixfile.h"
 #include "movie.h"
 #include "mpmode.h"
@@ -128,6 +131,7 @@
 #include "scheme.h"
 #include "session.h"
 #include "shapeset.h"
+#include "side.h"
 #include "super.h"
 #include "suprtype.h"
 #include "swrules.h"
@@ -1346,6 +1350,10 @@ void SidebarClass::Draw_It(bool complete)
 	if (IsSidebarActive) {
 		Column[ActiveTab].Draw_It(complete);
 	}
+	ProgressChange const progress = IsSidebarActive && !Modern_Interface() ? Draw_Producing_Progress(*SidebarSurface) : ProgressChange::NONE;
+	if (progress != ProgressChange::NONE) {
+		IsToBlitSidebar = true;
+	}
 	Draw_Power_Bar(complete || body_drawn);
 	auto const blit_if_drawn = [](auto & button) {
 		if (button.IsDrawn) {
@@ -1361,7 +1369,7 @@ void SidebarClass::Draw_It(bool complete)
 		ToolTips->Draw_Current(true);
 	}
 	IsToRedraw = false;
-	IsForceCompleteRedraw = false;
+	IsForceCompleteRedraw = progress == ProgressChange::GONE;
 
 	Blit_Sidebar(complete);
 	LogicalSurface = old;
@@ -1638,7 +1646,7 @@ void SidebarClass::AI(KeyNumType & input, Point2D const & xy)
 
 		if (input == (BUTTON_REPAIR|KN_BUTTON)) {
 			if (!Modern_Interface()) Sound_Effect(Rule->GUIMainButtonSound);
-			Repair_Mode_Control(-1);
+			Press_Repair();
 		}
 
 		// Toggles beacon placement, as the PlaceBeacon command does.
@@ -1696,7 +1704,7 @@ void SidebarClass::AI(KeyNumType & input, Point2D const & xy)
 			}
 		}
 	};
-	light(Repair, IsRepairMode);
+	light(Repair, Rule->InterfaceKeys.General.IsRepairToggle && PlayerPtr != NULL ? PlayerPtr->IsAutoRepair : IsRepairMode);
 	light(Upgrade, IsSellMode);
 	light(Power, IsPowerMode);
 	light(Waypoint, IsWaypointMode);
@@ -1851,6 +1859,7 @@ bool SidebarClass::Activate(int control)
 			RadarButton.Zap();
 			Add_A_Button(RadarButton);
 			Super_Bar_Activate(true);
+			Message_Board_Activate(true);
 		} else {
 			Stop_Ingame_Movie();
 			Remove_A_Button(Repair);
@@ -1869,6 +1878,7 @@ bool SidebarClass::Activate(int control)
 			Column[ActiveTab].Deactivate();
 			Remove_A_Button(RadarButton);
 			Super_Bar_Activate(false);
+			Message_Board_Activate(false);
 		}
 
 		/*
@@ -2223,7 +2233,7 @@ int SidebarClass::StripClass::Column_Step(void)
 		return(OBJECT_WIDTH);
 	}
 	// With no player the strip is laid out as the first side's, as in Reposition_Sidebar and Max_Visible.
-	bool const first = PlayerPtr == NULL || PlayerPtr->Class->Side == SIDE_FIRST;
+	bool const first = Sidebar_Is_First_Layout();
 	return(first ? 63 : 64);
 }
 
@@ -2565,6 +2575,10 @@ char const * SidebarClass::StripClass::Help_Text(int id)
 				// A weapon that costs credits to fire shows the cost, as a build cameo does.
 				SuperWeaponTypeClass const * special = SuperWeaponTypes[Buildables[i].BuildableID];
 				int const price = -special->Keys.MoneyAmount;
+				if (Extended_Tips_On()) {
+					_text = Extended_Tip(*special);
+					return(_text.c_str());
+				}
 				if (price <= 0) {
 					return(special->Full_Name());
 				}
@@ -2600,6 +2614,11 @@ char const * SidebarClass::StripClass::Help_Text(int id)
 				if (!block.empty()) {
 					_text += "\n" + block;
 				}
+				_text += Description_Lines(choice->InterfaceKeys.Description);
+				return(_text.c_str());
+			}
+			if (Extended_Tips_On()) {
+				_text = Extended_Tip(*choice);
 				return(_text.c_str());
 			}
 
@@ -3770,7 +3789,7 @@ void SidebarClass::Reposition_Sidebar(void)
 	 * Yuri's Revenge lays the first side's sidebar out a little differently from the others'
 	 * (FUN_006a5090 and FUN_006a5130 in gamemd).
 	 */
-	bool const first = PlayerPtr == NULL || PlayerPtr->Class->Side == SIDE_FIRST;
+	bool const first = Sidebar_Is_First_Layout();
 	int const repair_x = first ? 20 : 33;
 	int const repair_y = first ? 8 : 7;
 	int const sell_step = first ? 64 : 52;
@@ -4437,6 +4456,32 @@ const char * SidebarClass::Help_Text(int id)
 }
 
 
+bool Sidebar_Is_First_Layout(void)
+{
+	if (PlayerPtr == NULL) {
+		return(true);
+	}
+	SideClass const * const side = PlayerPtr->Acted_Side();
+	return(side != NULL && side->InterfaceKeys.IsGDIPositions ? *side->InterfaceKeys.IsGDIPositions : PlayerPtr->Class->Side == SIDE_FIRST);
+}
+
+
+void SidebarClass::Press_Repair(void)
+{
+	if (Rule->InterfaceKeys.General.IsRepairToggle && PlayerPtr != NULL) {
+		OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::AUTO_REPAIR));
+	} else {
+		Map.Repair_Mode_Control(-1);
+	}
+}
+
+
+bool SidebarClass::Is_Cameo_Id(int id)
+{
+	return(id >= GADGET_CAMEO && (id - GADGET_CAMEO) >> 8 < COLUMNS);
+}
+
+
 /// <summary>
 /// Determines how many cameos a sidebar strip can show.
 /// The answer follows from the height of the sidebar, so it varies with the screen
@@ -4451,7 +4496,7 @@ int SidebarClass::Max_Visible(void)
 		return(Hud_Layout().Rows * HUD_GRID_COLUMNS);
 	}
 	if (SidebarSurface != NULL) {
-		bool const first = PlayerPtr == NULL || PlayerPtr->Class->Side == SIDE_FIRST;
+		bool const first = Sidebar_Is_First_Layout();
 		int const rows = (SidebarRect.Height - GRID_Y - (first ? 26 : 18) - 7) / StripClass::OBJECT_HEIGHT;
 		return(std::clamp(rows * int(StripClass::SLOT_COLUMNS), int(StripClass::SLOT_COLUMNS), int(StripClass::MAX_SLOTS)));
 	}

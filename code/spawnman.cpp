@@ -155,6 +155,23 @@ int SpawnManagerClass::Alive_Count(void) const
 }
 
 
+int SpawnManagerClass::Regen_Time_Left(int place) const
+{
+	int shortest = -1;
+	for (size_t index = 0; index < Nodes.size(); index++) {
+		NodeType const & node = Nodes[index];
+		int const left = std::max(node.Timer.Start + node.Timer.Length - Frame, 0);
+		if ((int)index + 1 == place) {
+			return(left);
+		}
+		if (node.Status == NODE_DEAD && (shortest < 0 || left < shortest)) {
+			shortest = left;
+		}
+	}
+	return(shortest);
+}
+
+
 int SpawnManagerClass::Docked_Count(void) const
 {
 	int count = 0;

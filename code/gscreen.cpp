@@ -46,6 +46,7 @@
 #include "autotest.h"
 #include "phobosbanner.h"
 #include "perfstat.h"
+#include "phobosplayer.h"
 
 #include "gscreen.h"
 
@@ -73,6 +74,8 @@
 #include "cctooltip.h"
 #include "dialog.h"
 #include "drawpure.h"
+#include "interfaceoverlay.h"
+#include "messageboard.h"
 #include "renderscene.h"
 #include "gadget.h"
 #include "globals.h"
@@ -957,6 +960,8 @@ void GScreenClass::Render(void)
 			if (!UIHud.Replaces("messages")) {
 				Held_Messages_Draw(*LogicalSurface, keyed);
 			}
+			Message_Board_Draw(*LogicalSurface);
+			Draw_Game_Time(*LogicalSurface);
 			Super_Bar_Draw_Hover(*LogicalSurface);
 			if (!UIHud.Replaces("timers")) {
 				TacticalMap->Draw_Super_Timers();
@@ -1034,8 +1039,9 @@ void Update_Visible_Surface(Surface *surface, Rect *rect)
 	Rect dest_rect(0, 0, surface->Get_Width(), surface->Get_Height());
 
 	// With screen shake off, the picture is drawn unshaken; the map keeps the offsets for the simulation.
-	int const shake_x = Options.ScreenShake ? Map.ScreenX : 0;
-	int const shake_y = Options.ScreenShake ? Map.ScreenY : 0;
+	bool const shakes = Options.ScreenShake && !PhobosPlayer.IsShakeHidden;
+	int const shake_x = shakes ? Map.ScreenX : 0;
+	int const shake_y = shakes ? Map.ScreenY : 0;
 
 	/// Screen shake handling
 	if (shake_x == 0 && shake_y == 0) {

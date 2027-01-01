@@ -47,6 +47,10 @@ class SpawnManagerClass
 		int Node_Status(int index) const { return Nodes[index].Status; }
 		AircraftClass const * Node_Unit(int index) const { return Nodes[index].Unit; }
 		int Alive_Count(void) const;
+		// The frames until a lost spawn is replaced: that of one place, counted from 1, or with 0 the first to come.
+		// -1 when no spawn is lost.
+		int Regen_Time_Left(int place) const;
+		int Regen_Rate(void) const { return RegenRate; }
 		// Whether the launch is over and no unit is starting or on its way back.
 		bool Is_Only_Reloading(void) const;
 		void Serialize(SaveStreamClass & stream);

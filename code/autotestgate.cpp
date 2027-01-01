@@ -41,7 +41,7 @@ static std::string_view const VIEW_STEPS[] = {
 	"typesread", "desynctest", "every", "quit",
 	"cameradir", "commandbuttons", "commanddisable", "gpurefuse", "hudart", "hudclasses", "hudfont", "hudframework", "hudlayout", "hudmove", "hudpreview",
 	"replayskip", "watchpage", "watchview", "watchmenu", "watchscroll", "watchstats",
-	"debugconsole", "debugview", "debugparts", "hudrevert", "hudtexts", "chatshow", "message", "messageclose", "messageedit", "messagelines", "minimap", "panelframes", "panelparts",
+	"debugconsole", "debugview", "debugparts", "hudrevert", "hudtexts", "chatshow", "message", "messageboard", "messageclose", "messageedit", "messagelines", "minimap", "panelframes", "panelparts",
 	"powerbar", "radaranim", "radarping", "radarbox", "radarwell", "reducemotion", "sidebarstate", "timerlines", "tooltip", "tooltips",
 };
 
@@ -64,7 +64,7 @@ static std::string_view const STATE_STEPS[] = {
 	"wpstate", "padstate", "wpcell", "wpset", "swaim", "speed", "sample", "sampletrace", "sampletarget",
 	"samplechanges", "samplevisible", "spawntrack", "sampleprod", "samplevet", "samplesuper", "samplebullets", "sampleslaves",
 	"samplecrates", "sampleai", "sampleharvest", "scatter", "chrono", "liveanims", "animcolors", "animkeys", "typeart", "killanims", "landed",
-	"vanims", "movesounds", "particles", "veinholes", "treehit", "trees", "randommap", "terrainonore",
+	"vanims", "movesounds", "particles", "veinholes", "treehit", "trees", "randommap", "terrainonore", "terrainat", "terrainstate", "oreslopes", "overlaypack",
 	"triggercoverage", "trigaction", "tagactions", "tagevent", "tagtype", "trigactionline", "spyon", "infiltrate", "iq",
 	"crate", "crateat", "cratecensus", "occupy", "rank", "veterancy", "credits", "weeds", "levellight", "uimd", "ally", "transfer",
 	"beacontext", "savefields", "factories", "psychic", "psychiclines", "produceai", "findpath",

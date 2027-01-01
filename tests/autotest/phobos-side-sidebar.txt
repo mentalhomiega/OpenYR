@@ -1,0 +1,25 @@
+; The sidebar keys that Phobos reads from a side: colours, places and the alignment of the counters, HideMaxValue, OnlyMaxValue and
+; GDIPositions, with the weeds counter, the progress bars of the tabs (the mod folder phobos-side-sidebar brings TAB00PP.SHP to
+; TAB03PP.SHP), Harvester.Counted and CreditsIndicator.Smooth=no.
+; Expected: at frame 60 the power counter is 0,255,255, the harvester counter is 0 in 255,0,255, as the one harvester is not counted,
+; and the weeds counter is 0 in 255,255,0. At frame 120 the harvester counter is 1, the largest number alone. The picture at frame 62
+; shows a part-filled bar under the first tab and another under the third while a power plant and a GI are built, and the credits at
+; their value at once. The tabs, the repair and sell buttons and the bars stand where the sidebar of the second side has them (rules.ini of the mod).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-side-sidebar.txt -Mods src-agent125/tests/autotest/phobos-side-sidebar -Width 640 -Height 480 -Seconds 90 -Settings "[Options]`r`nInterfaceStyle=Classic" -Filter "sidecounter|Exception"
+; Run, modern: the same with InterfaceStyle=Modern. The counters are in the strip under the radar; the bars and the places are the classic sidebar's alone.
+8 uimd phobos-side-sidebar-uimd.ini
+9 rules phobos-side-sidebar.ini
+20 own GACNST 60 34
+21 own GAPILE 66 34
+22 own GAPOWR 60 42
+23 grantunit HARV 66 42
+24 reveal
+25 view 62 36
+30 produce GAPOWR
+31 produce E1
+60 sidecounters
+62 windowshot phobos-side-first
+110 rules phobos-side-sidebar-second.ini
+120 sidecounters
+122 windowshot phobos-side-second
+140 quit

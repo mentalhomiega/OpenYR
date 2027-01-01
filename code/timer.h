@@ -460,6 +460,9 @@ class CDTimerClass : public BasicTimerClass<T> {
 		// Queries whether the timer is currently active.
 		bool Is_Active(void) const;
 
+		// The ticks the countdown started with when it was last set or resumed.
+		int Total(void) const {return(DelayTime);}
+
 		// How many ticks ago the countdown reached zero, or a large number while it is stopped or still counting.
 		int Ticks_Past_Zero(void) const;
 

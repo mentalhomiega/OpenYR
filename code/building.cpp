@@ -2600,8 +2600,8 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 			Map.Flag_To_Redraw();
 		}
 
-		// With Phobos, whose maps come with Ares rules, a structure of the map has none.
-		if (Class->NaturalParticleSystem != NULL && ParticleSystems[ATTACHED_PARTICLE_NATURAL] == NULL && !(IsReadFromMap && Are_Ares_Rules())) {
+		// With Phobos rules a structure of the map has none.
+		if (Class->NaturalParticleSystem != NULL && ParticleSystems[ATTACHED_PARTICLE_NATURAL] == NULL && !(IsReadFromMap && Are_Phobos_Rules())) {
 			Coord sysloc = Class->NaturalParticleLocation;
 			Set_Ref(this, ParticleSystems[ATTACHED_PARTICLE_NATURAL], new ParticleSystemClass(Class->NaturalParticleSystem, sysloc + PositionCoord, &Map[(Coord const &)PositionCoord], NULL));
 		}
@@ -9693,7 +9693,12 @@ void BuildingClass::Charging_AI(void)
  *=============================================================================================*/
 void BuildingClass::Repair_AI(void)
 {
-	if (House->IQ >= Rule->IQRepairSell && Mission != MISSION_CONSTRUCTION && Mission != MISSION_DECONSTRUCTION) {
+	// ExtendedPlayerRepair (Phobos) leaves the repair of a person's structures to one switch.
+	bool const is_switched = Rule->InterfaceKeys.General.IsRepairToggle && House->Is_Human_Player();
+	if (is_switched && !House->IsAutoRepair && IsRepairing) {
+		Repair(0);
+	}
+	if ((is_switched ? House->IsAutoRepair : House->IQ >= Rule->IQRepairSell) && Mission != MISSION_CONSTRUCTION && Mission != MISSION_DECONSTRUCTION) {
 		/*
 		**	Possibly start repair process if the building is below half strength.
 		*/

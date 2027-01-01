@@ -41,6 +41,7 @@
 #include "_map.h"
 #include "_rules.h"
 #include "_surface.h"
+#include "_uicontrol.h"
 #include "bench.h"
 #include "dialog.h"
 #include "dsurface.h"
@@ -54,6 +55,7 @@
 #include "scheme.h"
 #include "sidecounters.h"
 #include "tab.h"
+#include "uicontrol.h"
 #include "voc.h"
 #include "vox.h"
 
@@ -279,7 +281,7 @@ void CreditClass::AI(bool forced)
 
 	if (Current == Credits) return;
 
-	if (forced) {
+	if (forced || !UIControls.SidebarKeys.IsCreditsSmooth) {
 		IsAudible = false;
 		Current = Credits;
 	} else {
@@ -303,7 +305,8 @@ void CreditClass::AI(bool forced)
 		adder >>= 3;
 //		adder >>= 4;
 //		adder >>= 5;
-		adder = std::clamp(adder, 1, 71+72);
+		int const most = UIControls.SidebarKeys.CreditsMaxStep;
+		adder = std::clamp(adder, 1, most > 0 ? most : INT_MAX);
 		if (Current > Credits) adder = -adder;
 		Current += adder;
 		if (Current-adder != Current) {

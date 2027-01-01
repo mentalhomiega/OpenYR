@@ -1812,7 +1812,7 @@ Bounty.Value=200
 | [`ChronoSphereDelay`](../manual/content/keys/chronospheredelay--global-rules.md) | `0` | The default of `ChronoSphereDelay` for the types that do not set it. | Phobos |
 | [`ChronoSpherePreDelay`](../manual/content/keys/chronospherepredelay--global-rules.md) | `60` | The default of `ChronoSpherePreDelay` for the types that do not set it. | Phobos |
 | [`CloningFacilityIgnoresFactories`](../manual/content/keys/cloningfacilityignoresfactories.md) | `yes` | Whether a cloning structure that also builds objects is passed over when vehicles are copied. | OpenYR |
-| [`Conventional.IgnoreUnits`](../manual/content/keys/conventional.ignoreunits--global-rules.md) | `yes` | Whether a `Conventional=yes` warhead splashes when it hits a ship. | Phobos |
+| [`Conventional.IgnoreUnits`](../manual/content/keys/conventional.ignoreunits--global-rules.md) | `no` | Whether a `Conventional=yes` warhead splashes when it hits a ship. | Phobos |
 | [`CreateAnimsOnZeroDamage`](../manual/content/keys/createanimsonzerodamage--global-rules.md) | `no` | Whether the animation of the warhead also plays for a damage of 0. | Phobos |
 | [`CrushSlowdownMultiplier`](../manual/content/keys/crushslowdownmultiplier--global-rules.md) | `1.0` | The default of `CrushSlowdownMultiplier` for the types that do not set it. | Phobos |
 | [`DamageAirConsiderBridges`](../manual/content/keys/damageairconsiderbridges.md) | `no` | With yes, a blast on a bridge deck measures its height from the deck when deciding whether it reaches objects in the air. | Ares |
@@ -2300,11 +2300,11 @@ SystemCursor=no
 | [`HarvesterCounter.ConditionYellow`](../manual/content/keys/harvestercounter.conditionyellow.md) | `99%` | The share of all harvesters that must be at work, or fewer, for the harvester counter to turn yellow. | Phobos |
 | [`HarvesterCounter.Force`](../manual/content/keys/harvestercounter.force--ui-controls.md) | `no` | `HarvesterCounter.Force=yes` shows the harvester counter whatever the player's `ShowSidebarCounters` says, and whatever HarvesterCounter.Show says. | OpenYR |
 | [`HarvesterCounter.Label`](../manual/content/keys/harvestercounter.label.md) | (none) | The string-table label whose text comes before the numbers of the harvester counter. | Phobos |
-| [`HarvesterCounter.Show`](../manual/content/keys/harvestercounter.show.md) | `yes` | With no, the sidebar does not show the harvester counter, even for a player who turned the counters on. | Phobos |
+| [`HarvesterCounter.Show`](../manual/content/keys/harvestercounter.show.md) | `yes` | Shows the harvester counter to every player with yes, and hides it with no. | Phobos |
 | [`PowerDelta.ConditionRed`](../manual/content/keys/powerdelta.conditionred.md) | `100%` | The share of the power made that the power used must exceed for the power counter to turn red. | Phobos |
 | [`PowerDelta.ConditionYellow`](../manual/content/keys/powerdelta.conditionyellow.md) | `75%` | The share of the power made that the power used must exceed for the power counter to turn yellow. | Phobos |
 | [`PowerDelta.Force`](../manual/content/keys/powerdelta.force--ui-controls.md) | `no` | `PowerDelta.Force=yes` shows the power surplus counter whatever the player's `ShowSidebarCounters` says, and whatever PowerDelta.Show says. | OpenYR |
-| [`PowerDelta.Show`](../manual/content/keys/powerdelta.show.md) | `yes` | With no, the sidebar does not show the power surplus counter, even for a player who turned the counters on. | Phobos |
+| [`PowerDelta.Show`](../manual/content/keys/powerdelta.show.md) | `yes` | Shows the power surplus counter to every player with yes, and hides it with no. | Phobos |
 | [`SuperWeaponSidebar`](../manual/content/keys/superweaponsidebar.md) | `no` | With yes, the player's superweapon cameos also appear in columns at the left edge of the map area. | Phobos |
 | [`SuperWeaponSidebar.CameoHeight`](../manual/content/keys/superweaponsidebar.cameoheight.md) | `48` | The pixels from the top of one superweapon sidebar cameo to the top of the next in its column. | Phobos |
 | [`SuperWeaponSidebar.Interval`](../manual/content/keys/superweaponsidebar.interval.md) | `0` | The pixels between one column of the superweapon sidebar and the next. | Phobos |

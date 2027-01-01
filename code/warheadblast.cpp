@@ -12,6 +12,8 @@
 
 #include "warheadblast.h"
 
+#include "phobosplayer.h"
+
 #include "_map.h"
 #include "globals.h"
 #include "_rand.h"
@@ -135,6 +137,9 @@ bool Combat_Light_Shows(WarheadTypeClass const * warhead, bool is_colored)
 		}
 		level = keys.LightDetailLevel.value_or(level);
 		for_colored = keys.IsLightDetailForColored.value_or(for_colored);
+	}
+	if (PhobosPlayer.IsLightFlashHidden) {
+		return(false);
 	}
 	return((is_colored && !for_colored) || (Options.DetailLevel >= level && Detail_Min_Frame_Rate() <= LastFramesPerSecond));
 }

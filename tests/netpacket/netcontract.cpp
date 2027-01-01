@@ -159,7 +159,7 @@ void Test_Event_Contract(void)
 {
 	Check(EventClass::LATENCYFUDGE == 35, "the last inherited event keeps numeric ID 35");
 	Check(EventClass::NETWORK_REPORT == 36 && EventClass::ABANDON_COUNT == 37 && EventClass::DETONATE == 38 && EventClass::ALL_CHEER == 39, "the timing report, the multi-abandon, the bomb detonation and the all-cheer keep their inherited numbers");
-	Check(EventClass::PLAN_ORDER == 40 && EventClass::PLAN_COMMIT == 41 && EventClass::BEACON_PLACE == 42 && EventClass::BEACON_DELETE == 43 && EventClass::BEACON_TEXT == 44 && EventClass::PLAN_LOOP == 45 && EventClass::CAMERA_MOVES == 46 && EventClass::LAST_EVENT == 47, "the planned orders, the beacon and the camera events append after the inherited events");
+	Check(EventClass::PLAN_ORDER == 40 && EventClass::PLAN_COMMIT == 41 && EventClass::BEACON_PLACE == 42 && EventClass::BEACON_DELETE == 43 && EventClass::BEACON_TEXT == 44 && EventClass::PLAN_LOOP == 45 && EventClass::CAMERA_MOVES == 46 && EventClass::AUTO_REPAIR == 47 && EventClass::LAST_EVENT == 48, "the planned orders, the beacon, the camera and the repair events append after the inherited events");
 	Check(EventClass::EventLength[EventClass::BEACON_PLACE] == sizeof(xCoord), "BEACON_PLACE carries its location");
 	Check(EventClass::EventLength[EventClass::BEACON_DELETE] == sizeof(int), "BEACON_DELETE carries its slot");
 	Check(EventClass::EventLength[EventClass::BEACON_TEXT] == sizeof(unsigned int) && EventClass::Has_Variable_Payload(EventClass::BEACON_TEXT), "BEACON_TEXT carries a variable payload behind its size");
@@ -862,6 +862,22 @@ void Test_Global_Packets(void)
 	Check_Global_Error(packet, packet_size, outsider, NetGlobal::DecodeError::UNTERMINATED_NAME,
 		"player discovery requires a terminated game name");
 
+	packet = Global_Packet(NET_ROOM_WORD);
+	packet.Room.Word = 2;
+	Check(NetGlobal::Send_Length(&packet, packet_size) == offsetof(GlobalPacketType, Room) + sizeof(GlobalPacketType::Room),
+		"a word about a LAN room is sent as its header, the room and the word");
+	Check_Global_Error(packet, packet_size, outsider, NetGlobal::DecodeError::NONE,
+		"a word about a LAN room is heard from anybody during a match");
+	for (int word : {0, 5, -1}) {
+		packet.Room.Word = word;
+		Check_Global_Error(packet, packet_size, outsider, NetGlobal::DecodeError::INVALID_ROOM_WORD,
+			"an unknown word about a LAN room is rejected");
+	}
+	packet.Room.Word = 2;
+	std::memset(packet.Name, 'x', sizeof(packet.Name));
+	Check_Global_Error(packet, packet_size, outsider, NetGlobal::DecodeError::UNTERMINATED_NAME,
+		"a word about a LAN room requires a terminated name");
+
 	for (NetCommandType command : {
 		NET_SIGN_OFF, NET_MESSAGE, NET_PROGRESS_REPORT, NET_READY_TO_GO, NET_PROPOSE_KICK, NET_MOVIE_SKIP}) {
 		packet = Global_Packet(command);
@@ -1083,6 +1099,10 @@ void Test_Global_Wire_Lengths(void)
 	packet.ResponseTime.AutosaveFrames = 36000;
 	Check(NetGlobal::Send_Length(&packet, sizeof(packet)) == HEADER + sizeof(GlobalPacketType::ResponseTime),
 		"a start with timed saves carries their interval");
+	packet.ResponseTime.AutosaveFrames = 0;
+	packet.ResponseTime.RoomID = 77;
+	Check(NetGlobal::Send_Length(&packet, sizeof(packet)) == HEADER + sizeof(GlobalPacketType::ResponseTime),
+		"a start from a room carries its number");
 	Check(NetGlobal::Required_Length(&packet, HEADER + sizeof(int)) == HEADER + sizeof(int),
 		"a short start is not read past its end");
 
@@ -1304,6 +1324,7 @@ Check_Text("C", NetGlobal::DecodeError::NONE, "computer players at the default a
 	Check(NetGlobal::Late_Spectator_Text(limited) == "W1,3600", "without a lifted limit the text is as it was before there was one");
 	Check(read("W1,180,0") == NetGlobal::LateSpectators{true, false, 180} && read("W1,180,1,5,x") == unlimited && !read("W1,180,12").Unlimited,
 		"what a later build adds is skipped");
+	Check_Text("RAlpha,Beta", NetGlobal::DecodeError::NONE, "the players who are not back from the match are accepted");
 	Check_Text("P0123abcd,Alpha,1,2,-1,-1,", NetGlobal::DecodeError::NONE, "the players that found no room in the options text are accepted");
 	Check_Text("P0123abcd,Alpha,4,2,-1,-1,", NetGlobal::DecodeError::INVALID_HOUSE, "and their countries are checked");
 	Check_Text("P0123abcd,Alpha,1,99,-1,-1,", NetGlobal::DecodeError::INVALID_COLOR, "and their colors");

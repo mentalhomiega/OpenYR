@@ -21,6 +21,7 @@
 #include "banim.hh"
 #include "bsize.hh"
 #include "bstate.hh"
+#include "interfacekeys.h"
 #include "struct.hh"
 #include "super.hh"
 
@@ -1276,6 +1277,7 @@ class BuildingTypeClass : public TechnoTypeClass
 
 		// The structure keys Phobos adds (Grinding.*, PowerPlantEnhancer.*, Units.*, TurretAnim.* and others).
 		PhobosBuildingKeys PhobosKeys;
+		BuildingInterfaceKeys PlacementKeys;
 		int DisplayIncomeDelay = 0;
 
 		// A SecretLab=yes structure offers one item, named by the first type below that is set or else drawn at game start.

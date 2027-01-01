@@ -11,6 +11,7 @@
 //
 // Needs no game data.
 
+#include "objectdisplayrules.h"
 #include "phobosbanner.h"
 #include "phobosrules.h"
 
@@ -32,6 +33,32 @@ void Check(bool passed, char const * what)
 		Failures++;
 		std::printf("FAILED: %s\n", what);
 	}
+}
+
+
+void Test_Object_Numbers(void)
+{
+	using namespace ObjectDisplayRules;
+	Check(Text(150, 300, FormatType{}) == "150/300", "a number shows its maximum");
+	Check(Text(150, 300, FormatType{false, false, true}) == "150", "HideMaxValue leaves the maximum out");
+	Check(Text(100, 300, FormatType{false, true, true}) == "33%", "a percentage drops its fraction");
+	Check(Text(75, 300, FormatType{true, true, false}) == "1:15", "a timer counts minutes and seconds");
+	Check(Text(3725, 9999, FormatType{true, false, false}) == "1:02:05", "a timer over an hour has three parts");
+	int value = 7;
+	int maximum = 100;
+	Scale(15, value, maximum);
+	Check(value == 1 && maximum == 6, "a small value stays at least 1 when it is divided");
+	value = 0;
+	Scale(15, value, maximum);
+	Check(value == 0 && maximum == 1, "a maximum stays at least 1 when it is divided");
+	Check(Condition(0.51, 0.5, 0.25) == 0 && Condition(0.5, 0.5, 0.25) == 1 && Condition(0.25, 0.5, 0.25) == 2, "a condition starts at its ratio");
+	Check(Digit_Frame('7', 2) == 27 && Digit_Frame('/', 1) == 32 && Digit_Frame('%', 0) == 31 && Digit_Frame(':', 2) == 35 && Digit_Frame('x', 0) == -1, "each condition has digits and signs of its own");
+	Check(Share_Frame(0.5, 11) == 5 && Share_Frame(2.0, 11) == 10, "a share picks a frame of the file");
+	Place const soldier = Foot_Place(true, 2, 0);
+	Place const vehicle = Foot_Place(false, 0, 2);
+	Check(soldier.X == 10 && soldier.Y == -27 && vehicle.X == -16 && vehicle.Y == 23, "the anchors of a soldier and a vehicle");
+	Place const bottom = Structure_Place(CORNER_BOTTOM, 2, 3, 24);
+	Check(bottom.X == 0 && bottom.Y == 30 + 44 + 24, "the bottom corner of a structure");
 }
 
 
@@ -721,6 +748,7 @@ int main(void)
 	Test_Either_Of();
 	Test_Burst_Part_Delay();
 	Test_Build_Group();
+	Test_Object_Numbers();
 	Test_Eaten_Ore();
 	Test_Turn_Between();
 	Test_Burst_Delay();

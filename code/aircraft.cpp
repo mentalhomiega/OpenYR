@@ -476,7 +476,7 @@ void AircraftClass::Draw_It(Point2D const & xpoint, Rect const & cliprect) const
 
 		brightness *= (HeightAGL / (2 * LEVEL_LEPTON_H));
 		brightness += Map[coord].Brightness;
-		if (Rule->PhobosGeneral.AircraftLevelLight || Are_Ares_Rules()) {
+		if (Rule->PhobosGeneral.AircraftLevelLight || Are_Phobos_Rules()) {
 			brightness = Level_Brightness(Rule->PhobosGeneral.AircraftLevelLight.value_or(1.0), false);
 		}
 		int newbrightness = Iron_Curtain_Brightness(brightness + Rule->ExtraAircraftLight);

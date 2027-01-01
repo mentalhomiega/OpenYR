@@ -20,6 +20,7 @@
 #include "suprphobos.h"
 
 #include "action.hh"
+#include "interfacekeys.h"
 #include "mouse.hh"
 #include "overlay.hh"
 #include "super.hh"
@@ -229,6 +230,7 @@ class SuperWeaponTypeClass : public AbstractTypeClass
 
 		// The keys Phobos adds to a superweapon (LimboDelivery.*, SW.Next, SW.Link, Detonate.*, Convert.* and others).
 		PhobosSuperKeys PhobosKeys;
+		SuperInterfaceKeys InterfaceKeys;
 
 		// Does any superweapon type in the rules behave as a Battery? Power calculations skip their search when none does.
 		static bool BatteryTypesExist;

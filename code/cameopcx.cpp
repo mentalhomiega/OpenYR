@@ -11,14 +11,18 @@
 
 #include "cameopcx.h"
 
+#include "_mixfile.h"
+#include "_rules.h"
 #include "bsurface.h"
 #include "ccfile.h"
 #include "custompalette.h"
 #include "dbgprint.h"
 #include "draw.h"
 #include "dsurface.h"
+#include "mixfile.h"
 #include "palette.h"
 #include "pcx.h"
+#include "rules.h"
 #include "shapeset.h"
 #include "strutil.h"
 #include "suprtype.h"
@@ -133,6 +137,20 @@ bool Draw_Type_Cameo(Surface & surface, TechnoTypeClass const & type, Point2D co
 	}
 	Draw_Shape(surface, *Cameo_Palette_Drawer(type.CameoPalette), shape, 0, at, window, ShapeFlags_Type(SHAPE_WIN_REL));
 	return(true);
+}
+
+
+ShapeSet const * Missing_Cameo(std::string & pcx)
+{
+	std::string const & name = Rule->InterfaceKeys.Visual.MissingCameo;
+	if (Ends_With_No_Case(name, ".pcx")) {
+		if (pcx.empty()) {
+			pcx = name;
+		}
+	} else if (void const * const shape = MFCD::Retrieve(name.c_str())) {
+		return((ShapeSet const *)shape);
+	}
+	return((ShapeSet const *)MFCD::Retrieve("XXICON.SHP"));
 }
 
 

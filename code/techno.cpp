@@ -168,6 +168,7 @@
 #include "custompalette.h"
 #include "empulse.h"
 #include "envswitch.h"
+#include "objectdisplay.h"
 #include "objectkeyrules.h"
 #include "cell.h"
 #include "custompalette.h"
@@ -237,6 +238,8 @@
 #include "tag.h"
 #include "team.h"
 #include "techtype.h"
+#include "terrain.h"
+#include "terrtype.h"
 #include "typeconvert.h"
 #include "tracker.h"
 #include "uicontrol.h"
@@ -1753,12 +1756,14 @@ void TechnoClass::Draw_Post_Render(Point2D const & point, Rect const & cliprect)
 
 		// Selectable=no only withholds selection; the hover bar still shows (TechnoClass::DrawExtras, 0x6F5190).
 		bool hovered = Map.HoverObject == this && !IsALoaner;
+		// HealthBar.Permanent (Phobos) shows the bar without the pointer, and the pips with HealthBar.Permanent.PipScale.
+		bool const permanent = !hovered && TClass->Display.IsHealthBarPermanent;
 
-		if (hovered && Is_Decoration_Visible()) {
+		if ((hovered || permanent) && Is_Decoration_Visible()) {
 			if (!TClass->IsHealthBarHidden) {
 				Draw_Health_Bar(point, cliprect);
 			}
-			if (pips_shown) {
+			if (pips_shown && (hovered || TClass->Display.IsPipScalePermanent)) {
 				Draw_Pips(Pip_Origin(point), point, cliprect);
 			}
 		}
@@ -1995,9 +2000,12 @@ void TechnoClass::Draw_Health_Bar(Point2D const & xpoint, Rect const & cliprect)
 		Point2D point;
 		int index;
 
+		Draw_Select_Box(*this, xpoint, cliprect, true);
+
+		bool const pips_hidden = TClass->Display.IsHealthPipsHidden;
 		int yoff = 0;
 		int xoff = 0;
-		for (index = 0; index < n; index++) {
+		for (index = 0; index < n && !pips_hidden; index++) {
 			point.X = xpoint.X + p0.X + 4 * barlen + 3;
 			point.Y = xpoint.Y + p0.Y + ybase + 2;
 			point.X -= xoff;
@@ -2009,7 +2017,7 @@ void TechnoClass::Draw_Health_Bar(Point2D const & xpoint, Rect const & cliprect)
 
 		yoff = -2 * n;
 		xoff = 4 * n;
-		for (index = n; index < barlen; index++) {
+		for (index = n; index < barlen && !pips_hidden; index++) {
 			point.X = xpoint.X + p0.X + 4 * barlen + 3;
 			point.Y = xpoint.Y + p0.Y + ybase + 2;
 			point.X -= xoff;
@@ -2021,8 +2029,11 @@ void TechnoClass::Draw_Health_Bar(Point2D const & xpoint, Rect const & cliprect)
 
 		// A Phobos shield draws its pips beside the first health pip, six pixels left and three up.
 		Shield.Draw_Building_Bar(Point2D(xpoint.X + p0.X + 4 * barlen + 3 - 6, xpoint.Y + p0.Y + ybase + 2 - 3), barlen, cliprect);
+		Draw_Object_Numbers(*this, xpoint, cliprect);
 
 	} else {
+
+		Draw_Select_Box(*this, xpoint, cliprect, true);
 
 		int delta = TClass->PixelSelectionBracketDelta;
 		Point2D offset;
@@ -2059,7 +2070,7 @@ void TechnoClass::Draw_Health_Bar(Point2D const & xpoint, Rect const & cliprect)
 		}
 
 		Point2D point;
-		for (int index = 0; index < n; index++) {
+		for (int index = 0; index < n && !TClass->Display.IsHealthPipsHidden; index++) {
 			point.X = xpoint.X + offset.X;
 			point.Y = offset.Y + xpoint.Y;
 			point.X += 2 * index;
@@ -2067,6 +2078,7 @@ void TechnoClass::Draw_Health_Bar(Point2D const & xpoint, Rect const & cliprect)
 		}
 
 		Shield.Draw_Bar(this, xpoint, cliprect);
+		Draw_Object_Numbers(*this, xpoint, cliprect);
 	}
 }
 
@@ -7441,6 +7453,9 @@ ActionType TechnoClass::What_Action(ObjectClass const * object, bool disallow_fo
 
 		// A terrain object takes the attack cursor under TreeTargeting, or when the weapon that would fire at it has TerrainFire=yes (the terrain branch of gamemd's test, 0x70EF00).
 		bool terrain_target = false;
+		if (!ctrldown && Terrain_Is_Passable(object) && House->Is_Player_Control() && Can_Player_Move()) {
+			return(ACTION_MOVE);
+		}
 		if (object->RTTI == RTTI_TERRAIN) {
 			WeaponTypeClass const * terrain_weapon = Get_Class_Weapon_Data(weapon_index_for_object())->Weapon;
 			terrain_target = Rule->IsTreeTarget || (terrain_weapon != NULL && terrain_weapon->IsTerrainFire);
@@ -8650,8 +8665,8 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	 * orders and sets it hunting (TechnoClass::ReceiveDamage, 0x701900).
 	 */
 	if (warhead != NULL && warhead->IsPsychedelic && !forced && !negative) {
-		// Phobos, whose rules come with those of Ares, asks the house that an explosion without an attacker belongs to.
-		HouseClass const * const attacker = source != NULL ? source->House : Are_Ares_Rules() ? sourcehouse : NULL;
+		// With Phobos rules the game asks the house that an explosion without an attacker belongs to.
+		HouseClass const * const attacker = source != NULL ? source->House : Are_Phobos_Rules() ? sourcehouse : NULL;
 		bool const ally = attacker != NULL && House->Is_Ally(attacker) && !Rule->PhobosGeneral.IsBerzerkOnAllies;
 		if (!ally && !Is_Immune_To_Berserk() && RTTI != RTTI_BUILDING) {
 			// Zero frames would never run out.
@@ -8670,7 +8685,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 					((FootClass *)this)->Team->Remove((FootClass *)this);
 				}
 				Assign_Target(NULL);
-				if (Are_Ares_Rules()) {
+				if (Are_Phobos_Rules()) {
 					Assign_Destination(NULL);
 				}
 				Assign_Mission(Rule->PhobosGeneral.BerzerkMission);
@@ -14872,7 +14887,7 @@ int TechnoClass::Level_Brightness(double multiplier, bool over_bridge) const
 bool FootClass::Jumpjet_Brightness(int & brightness) const
 {
 	std::optional<double> const multiplier = Rule->PhobosGeneral.JumpjetLevelLight;
-	if ((!multiplier && !Are_Ares_Rules()) || Locomotion_Class_ID(Locomotion.get()) != ClassID_JumpjetLocomotion) {
+	if ((!multiplier && !Are_Phobos_Rules()) || Locomotion_Class_ID(Locomotion.get()) != ClassID_JumpjetLocomotion) {
 		return(false);
 	}
 	CellClass const & cell = Map[Get_Coord()];

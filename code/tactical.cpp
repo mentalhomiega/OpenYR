@@ -44,6 +44,9 @@
 #include "builtype.h"
 #include "actionline.h"
 #include "_uicontrol.h"
+#include "interfaceoverlay.h"
+#include "objectdisplay.h"
+#include "phobosplayer.h"
 #include "uicontrol.h"
 #include "ccrand.h"
 #include "cell.h"
@@ -1891,6 +1894,9 @@ void Tactical::Draw_Placement(bool drawtrans)
 	}
 
 	RTTIType rtti = Map.PendingObject->Fetch_RTTI();
+	if (drawtrans) {
+		Draw_Placement_Preview();
+	}
 
 	/*
 	 * The map editor moves the real object under the cursor and draws it there, so that
@@ -2002,6 +2008,7 @@ void Tactical::Draw_Placement_Range(void)
 	}
 
 	BuildingTypeClass const * type = (BuildingTypeClass const *)Map.PendingObject;
+	Draw_Enhancer_Ranges(*type);
 	double const range = type->Radial_Indicator_Range();
 	if (range < 1) {
 		return;
@@ -2061,6 +2068,7 @@ void Tactical::Draw_Super_Range(void)
 	}
 
 	SuperWeaponTypeClass const * type = SuperWeaponTypes[Map.IsTargettingMode];
+	Draw_Designator_Ranges(*type);
 	if (type->Range <= 0.0f) {
 		return;
 	}
@@ -2145,7 +2153,7 @@ void Tactical::Draw_Fence_Placement(bool drawtrans, Cell cell)
 				break;
 			}
 			CellClass * cellptr = &Map[scan];
-			if (cellptr->Cell_Terrain(false) != NULL) {
+			if (cellptr->Cell_Terrain(false) != NULL && Buildable_Terrain(*cellptr) == NULL) {
 				break;
 			}
 			if (cellptr->Ramp > 0) {
@@ -3675,6 +3683,13 @@ void Tactical::Draw_Objects(bool forced)
 					 */
 					if (Fog_Hides(soldier_from_item ? soldier_item->IsFogged : Scen->Special.IsFogOfWar && Map.Is_Fogged(obj->PositionCoord))) {
 						continue;
+					}
+				}
+
+				if (obj->IsSelected && PhobosPlayer.IsSelectBox && obj->Is_Techno()) {
+					Point2D below;
+					if (Coord_To_Pixel(obj->Center_Coord(), below)) {
+						Draw_Select_Box(*(TechnoClass *)obj, below + obj->Render_Blend_Offset(), TacticalRect, false);
 					}
 				}
 
@@ -5287,7 +5302,7 @@ std::vector<Tactical::SuperTimerLine> Tactical::Super_Timer_Lines(void) const
 	**	once it runs down to the warning time.
 	*/
 	if (Scen->MissionTimer.Is_Active() && PlayerPtr != NULL) {
-		int const seconds = (int)Scen->MissionTimer / TICKS_PER_SECOND;
+		int const seconds = Timer_Seconds(Scen->MissionTimer);
 		std::string const label = Scen->MissionTimerText[0] != '\0' ? StringTable.Find_UTF8(Scen->MissionTimerText) : std::string();
 		char buffer[160];
 		Format_Mission_Timer_Line(buffer, sizeof(buffer), label.c_str(), seconds);
@@ -5297,6 +5312,13 @@ std::vector<Tactical::SuperTimerLine> Tactical::Super_Timer_Lines(void) const
 		lines.push_back({buffer, scheme});
 	}
 
+	// The lines of a weapon with a higher ShowTimer.Priority come first.
+	struct WeaponLine
+	{
+		int Priority;
+		SuperTimerLine Line;
+	};
+	std::vector<WeaponLine> weapons;
 	for (int h = 0; h < Houses.Count(); h++) {
 		HouseClass * house = Houses[h];
 		if (house == NULL || house->Class->IsMultiplayPassive) continue;
@@ -5307,10 +5329,15 @@ std::vector<Tactical::SuperTimerLine> Tactical::Super_Timer_Lines(void) const
 			int const left = super->Control;
 			if (super->Is_Suspended() && Session.Type == GAME_NORMAL && left == super->Get_Recharge_Time()) continue;
 
-			int const seconds = left / 15;
+			int const seconds = Timer_Seconds(left);
 			char buffer[96];
 			char const * name = super->Class->Full_Name() != NULL && super->Class->Full_Name()[0] != '\0' ? super->Class->Full_Name() : super->Class->Name();
-			Format_Timer_Line(buffer, sizeof(buffer), name, seconds);
+			if (super->Class->InterfaceKeys.IsTimerPercentage.value_or(Rule->InterfaceKeys.Visual.IsTimerPercentage)) {
+				int const whole = super->Get_Recharge_Time();
+				std::snprintf(buffer, sizeof(buffer), "%s  %.2f%%", name, whole > 0 ? std::min((whole - left) * 100.0 / whole, 100.0) : 100.0);
+			} else {
+				Format_Timer_Line(buffer, sizeof(buffer), name, seconds);
+			}
 			// A ready weapon's timer blinks once a second between the house colour and a grey (the original blinks
 			// between the house colour and a palette entry of its scheme).
 			ColorScheme * scheme = ColorSchemes[House_Display_Scheme(house)];
@@ -5318,8 +5345,12 @@ std::vector<Tactical::SuperTimerLine> Tactical::Super_Timer_Lines(void) const
 			if (left <= 0 && ((Frame / TICKS_PER_SECOND) & 1) && grey != NULL) {
 				scheme = grey;
 			}
-			lines.push_back({buffer, scheme});
+			weapons.push_back({super->Class->InterfaceKeys.TimerPriority, {buffer, scheme}});
 		}
+	}
+	std::ranges::stable_sort(weapons, std::ranges::greater(), &WeaponLine::Priority);
+	for (WeaponLine const & weapon : weapons) {
+		lines.push_back(weapon.Line);
 	}
 
 	// A house in a power blackout shows the time left to every player, above the superweapons (gamemd 0x6D4A7E).
@@ -5327,7 +5358,7 @@ std::vector<Tactical::SuperTimerLine> Tactical::Super_Timer_Lines(void) const
 		HouseClass const * house = Houses[h];
 		if (house != NULL && house->Is_Power_Blackout()) {
 			char buffer[96];
-			Format_Timer_Line(buffer, sizeof(buffer), Fetch_String_UTF8("MSG:BlackoutTimer").c_str(), house->PowerBlackout / TICKS_PER_SECOND);
+			Format_Timer_Line(buffer, sizeof(buffer), Fetch_String_UTF8("MSG:BlackoutTimer").c_str(), Timer_Seconds(house->PowerBlackout));
 			lines.push_back({buffer, ColorSchemes[House_Display_Scheme(house)]});
 		}
 	}

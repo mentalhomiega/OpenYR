@@ -300,8 +300,8 @@ static FootClass * _Create_Group(TeamTypeClass const * teamtype)
 			last = static_cast<FootClass *>(static_cast<ObjectClass *>(last->Next));
 		}
 		transport->Cargo.Attach_Group(object);
-		// With Phobos, whose maps come with Ares rules, the vehicle takes its weapon from the gunner it arrives with.
-		if (Are_Ares_Rules() && transport->TClass->IsGunner) {
+		// With Phobos rules the vehicle takes its weapon from the gunner it arrives with.
+		if (Are_Phobos_Rules() && transport->TClass->IsGunner) {
 			transport->Receive_Gunner(last);
 		}
 

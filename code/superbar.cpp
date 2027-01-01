@@ -26,6 +26,7 @@
 #include "hud.h"
 #include "mouse.hh"
 #include "msglist.h"
+#include "phobosplayer.h"
 #include "rect.h"
 #include "rules.h"
 #include "scheme.h"
@@ -104,6 +105,10 @@ Surface const * Side_Picture(std::string SideClass::* name)
 
 bool Is_Listed(SuperWeaponTypeClass const & type)
 {
+	// The player's file can leave out the weapons the mod marks as less important.
+	if (type.InterfaceKeys.Significance < PhobosPlayer.SuperBarSignificance) {
+		return(false);
+	}
 	bool const allowed = type.SuperBarAllow >= 0 ? type.SuperBarAllow != 0 : Rule->IsSuperBarAllowByDefault;
 	if (!allowed) {
 		return(false);

@@ -1,6 +1,7 @@
 ; Soviet 5 City of Lights (Red Alert 2) won by orders: no trigger is run and nothing is granted.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-ra2-sov05.txt -Map SOV05U.MAP -Mods tests/autotest/ra2-campaigns -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
-; The Tesla Troopers charge the Eiffel Tower, and the city falls.
+; The Tesla Troopers charge the Eiffel Tower, and the city falls. The mission is won once the last enemy soldier is dead:
+; the Crazy Ivans watch the barracks, where the final attack ends, and the Conscripts hunt the GIs that are left.
 ; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
 ; Expected: "Game end: Player House win" near frame 5700 by trigger 0A67AC6C.
 ui briefing
@@ -207,31 +208,105 @@ ui briefing
 965 strikeobj GAPILL 52 23 1 all SHK
 966 waitgone GAPILL 52 23 1 900
 968 move SHK 47 34
+968 move IVAN 82 69
+968 strikeobj E1 81 66 100 all E2
 968 killhouse BadGuy1_House 3
 968 killhouse BadGuy2_House 3
 968 killhouse Other2_House 3
 1268 move SHK 47 34
+1268 move IVAN 82 69
+1268 strikeobj E1 81 66 100 all E2
 1268 killhouse BadGuy1_House 3
 1268 killhouse BadGuy2_House 3
 1268 killhouse Other2_House 3
 1568 move SHK 47 34
+1568 move IVAN 82 69
+1568 strikeobj E1 81 66 100 all E2
 1568 killhouse BadGuy1_House 3
 1568 killhouse BadGuy2_House 3
 1568 killhouse Other2_House 3
 1868 move SHK 47 34
+1868 move IVAN 82 69
+1868 strikeobj E1 81 66 100 all E2
 1868 killhouse BadGuy1_House 3
 1868 killhouse BadGuy2_House 3
 1868 killhouse Other2_House 3
 2168 move SHK 47 34
+2168 move IVAN 82 69
+2168 strikeobj E1 81 66 100 all E2
 2168 killhouse BadGuy1_House 3
 2168 killhouse BadGuy2_House 3
 2168 killhouse Other2_House 3
 2468 move SHK 47 34
+2468 move IVAN 82 69
+2468 strikeobj E1 81 66 100 all E2
 2468 killhouse BadGuy1_House 3
 2468 killhouse BadGuy2_House 3
 2468 killhouse Other2_House 3
 2768 move SHK 47 34
+2768 move IVAN 82 69
+2768 strikeobj E1 81 66 100 all E2
 2768 killhouse BadGuy1_House 3
 2768 killhouse BadGuy2_House 3
 2768 killhouse Other2_House 3
-3253 quit
+3068 move SHK 47 34
+3068 move IVAN 82 69
+3068 strikeobj E1 81 66 100 all E2
+3068 killhouse BadGuy1_House 3
+3068 killhouse BadGuy2_House 3
+3068 killhouse Other2_House 3
+3368 move SHK 47 34
+3368 move IVAN 82 69
+3368 strikeobj E1 81 66 100 all E2
+3368 killhouse BadGuy1_House 3
+3368 killhouse BadGuy2_House 3
+3368 killhouse Other2_House 3
+3668 move SHK 47 34
+3668 move IVAN 82 69
+3668 strikeobj E1 81 66 100 all E2
+3668 killhouse BadGuy1_House 3
+3668 killhouse BadGuy2_House 3
+3668 killhouse Other2_House 3
+3968 move SHK 47 34
+3968 move IVAN 82 69
+3968 strikeobj E1 81 66 100 all E2
+3968 killhouse BadGuy1_House 3
+3968 killhouse BadGuy2_House 3
+3968 killhouse Other2_House 3
+4268 move SHK 47 34
+4268 move IVAN 82 69
+4268 strikeobj E1 81 66 100 all E2
+4268 killhouse BadGuy1_House 3
+4268 killhouse BadGuy2_House 3
+4268 killhouse Other2_House 3
+4568 move SHK 47 34
+4568 move IVAN 82 69
+4568 strikeobj E1 81 66 100 all E2
+4568 killhouse BadGuy1_House 3
+4568 killhouse BadGuy2_House 3
+4568 killhouse Other2_House 3
+4868 move SHK 47 34
+4868 move IVAN 82 69
+4868 strikeobj E1 81 66 100 all E2
+4868 killhouse BadGuy1_House 3
+4868 killhouse BadGuy2_House 3
+4868 killhouse Other2_House 3
+5168 move SHK 47 34
+5168 move IVAN 82 69
+5168 strikeobj E1 81 66 100 all E2
+5168 killhouse BadGuy1_House 3
+5168 killhouse BadGuy2_House 3
+5168 killhouse Other2_House 3
+5468 move SHK 47 34
+5468 move IVAN 82 69
+5468 strikeobj E1 81 66 100 all E2
+5468 killhouse BadGuy1_House 3
+5468 killhouse BadGuy2_House 3
+5468 killhouse Other2_House 3
+5768 move SHK 47 34
+5768 move IVAN 82 69
+5768 strikeobj E1 81 66 100 all E2
+5768 killhouse BadGuy1_House 3
+5768 killhouse BadGuy2_House 3
+5768 killhouse Other2_House 3
+6253 quit

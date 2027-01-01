@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include "interfacekeys.h"
 #include "playercolor.h"
 #include "point.h"
 #include "rgb.h"
@@ -173,6 +174,11 @@ class UIControlsClass
 		// [Sidebar] SupportPowersTab: 1 puts superweapons and support powers on a tab of their own for every player, 0 leaves them on the
 		// defence tab, and FORCE_NONE lets the player's SupportPowersTab option decide. The rules and a map can say it too, and win.
 		int SupportPowersTabForce = FORCE_NONE;
+
+		// The keys that Phobos adds to [ToolTips] and [Sidebar].
+		ToolTipInterfaceKeys ToolTipKeys;
+		SidebarInterfaceKeys SidebarKeys;
+		LoadingInterfaceKeys LoadingKeys;
 
 		// [Sidebar] CameoLabelPlates: 1 sets the queued unit count and the Hold and Ready labels on a dark plate for every player, 0 draws them
 		// bare, and FORCE_NONE lets the player's CameoLabelPlates option decide. The rules and a map can say it too, and win.

@@ -31,6 +31,8 @@ class ShapeSet;
 #include "forceweapon.h"
 #include "interceptor.h"
 #include "lasertrail.h"
+#include "interfacekeys.h"
+#include "objectdisplay.h"
 #include "passengerdeletion.h"
 #include "phobosinsignia.h"
 #include "objtype.h"
@@ -860,6 +862,8 @@ class TechnoTypeClass : public ObjectTypeClass
 
 		// The keys that Phobos adds for objects of every kind (phobostechno.h).
 		Boxed<PhobosTechnoKeys> TechnoKeys;
+		ObjectDisplayKeys Display;
+		TechnoInterfaceKeys InterfaceKeys;
 		WarheadVictimKeys WarheadVictim;
 		DebrisKeys Debris;
 		UnitKeys Unit;

@@ -10,6 +10,7 @@
 #pragma once
 
 #include <optional>
+#include <string>
 #include <type_traits>
 #include <vector>
 
@@ -19,6 +20,7 @@
 #include "optionalkeys.h"
 #include "mission.h"
 #include "phobostarget.h"
+#include "point.h"
 #include "rgb.h"
 #include "suprkeys.h"
 #include "typelist.h"
@@ -247,6 +249,20 @@ namespace KeyTable
 				value = Ini.Get_RGBClass(Section, key, value.value_or(RGBClass(0, 0, 0)));
 			}
 		}
+		void operator()(char const * key, RGBClass & value) const {value = Ini.Get_RGBClass(Section, key, value);}
+		void operator()(char const * key, TPoint2D<int> & value) const {value = Ini.Get_Point(Section, key, value);}
+		void operator()(char const * key, std::optional<TPoint2D<int>> & value) const
+		{
+			if (Ini.Is_Present(Section, key)) {
+				value = Ini.Get_Point(Section, key, value.value_or(TPoint2D<int>(0, 0)));
+			}
+		}
+		void operator()(char const * key, std::string & value) const
+		{
+			if (Ini.Is_Present(Section, key)) {
+				value = Ini.Get_String(Section, key);
+			}
+		}
 		void operator()(char const * key, TargetFlags & value) const {value.Flags = Get_Affected_Targets(Ini, Section, key, value.Flags);}
 		void operator()(char const * key, HouseFlags & value) const {value.Flags = Get_Affected_Houses(Ini, Section, key, value.Flags);}
 		void operator()(char const * key, Sound & value) const {value.Voc = Ini.Get_VocType(Section, key, (VocType)value.Voc);}
@@ -302,6 +318,8 @@ namespace KeyTable
 		static void Add(CRCEngine & crc, int value) {crc(value);}
 		static void Add(CRCEngine & crc, double value) {crc(value);}
 		static void Add(CRCEngine & crc, RGBClass const & value) {crc((int)value.Get_Red()); crc((int)value.Get_Green()); crc((int)value.Get_Blue());}
+		static void Add(CRCEngine & crc, TPoint2D<int> const & value) {crc(value.X); crc(value.Y);}
+		static void Add(CRCEngine & crc, std::string const & value) {crc(value.c_str());}
 		static void Add(CRCEngine & crc, TargetFlags const & value) {crc((int)value.Flags);}
 		static void Add(CRCEngine & crc, HouseFlags const & value) {crc((int)value.Flags);}
 		static void Add(CRCEngine & crc, Sound const & value) {crc(value.Voc);}

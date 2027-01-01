@@ -1,0 +1,9 @@
+; Overlay types with a number above 254 on a map with NewINIFormat=5, which keeps two bytes for each cell (Phobos).
+; Expected: the first line may have differences, as the map refuses some of its own overlays a second time; the second has none. With format 5 the last type reads back as its own number and no cell is different. With format 4 the same type comes back as
+; another number or as none, as one byte cannot hold it, and only its cell is different.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-overlay-limit.txt -Mods src-agent125/tests/autotest/phobos-overlay-limit -Width 640 -Height 480 -Seconds 60 -Filter "overlaypack|Exception"
+20 overlaypack 4 GASAND 60 34
+25 overlaypack 5 GASAND 60 34
+30 overlaypack 5 TESTOV70 60 34
+35 overlaypack 4 TESTOV70 60 34
+40 quit

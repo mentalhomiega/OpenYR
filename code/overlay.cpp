@@ -69,6 +69,8 @@
 #include "scheme.h"
 #include "surface.h"
 #include "tactical.h"
+#include "terrain.h"
+#include "terrtype.h"
 #include "tiberium.h"
 #include "tracker.h"
 #include "tube.h"
@@ -117,7 +119,7 @@ OverlayClass::OverlayClass(OverlayTypeClass const * ttype, Cell const & pos, Hou
 		Coord const coord(pos);
 
 		// Only this constructor holds a refused overlay, so it is queued for deletion, as Mark queues the overlays it marks down.
-		if (Map[coord].Cell_Terrain() != NULL) {
+		if (Map[coord].Cell_Terrain() != NULL && Buildable_Terrain(Map[coord]) == NULL) {
 			Delete_Me();
 		} else {
 			Unlimbo(coord);
@@ -151,7 +153,12 @@ OverlayClass::~OverlayClass(void)
 bool OverlayClass::Unlimbo(Coord const & coord, Dir256 facing)
 {
 	if (Map[coord].Cell_Terrain() != NULL) {
-		return(false);
+		// A wall replaces a terrain object that has CanBeBuiltOn (Phobos).
+		TerrainClass * const terrain = Buildable_Terrain(Map[coord]);
+		if (terrain == NULL) {
+			return(false);
+		}
+		Remove_Terrain(terrain);
 	}
 	return(BASECLASS::Unlimbo(coord, facing));
 }
@@ -439,18 +446,18 @@ void OverlayClass::Read_INI(CCINIClass const & ini)
 
 					OverlayType classid;
 					bool is_empty;
-					if (NewINIFormat >= 5) {
+					if (NewINIFormat >= WIDE_OVERLAY_FORMAT) {
 						unsigned short value = 0xFFFF;
 						uncomp.Get(&value, sizeof(value));
-						classid = OverlayType(Overlay_Index_From_Word(value, OverlayTypes.Count()));
 						is_empty = value == 0xFFFF;
+						classid = OverlayType(Overlay_Index_From_Word(value, OverlayTypes.Count()));
 					} else {
 						unsigned char value = 0xFF;
 						uncomp.Get(&value, sizeof(value));
-						classid = OverlayType(Overlay_Index_From_Byte(value, OverlayTypes.Count()));
 						is_empty = value == 0xFF;
+						classid = OverlayType(Overlay_Index_From_Byte(value, OverlayTypes.Count()));
 					}
-					if (classid == OVERLAY_NONE && !is_empty) {
+					if (!is_empty && classid == OVERLAY_NONE) {
 						rejected++;
 					}
 
@@ -529,7 +536,8 @@ void OverlayClass::Write_INI(CCINIClass & ini)
 	int y;
 	for (y = 0; y < MAP_CELL_H; y++) {
 		for (int x = 0; x < MAP_CELL_W; x++) {
-			total += comppipe.Put(&(char&)(Map[Cell(x, y)].Overlay), sizeof(char));
+			unsigned short const value = static_cast<unsigned short>(Map[Cell(x, y)].Overlay);
+			total += comppipe.Put(&value, NewINIFormat >= WIDE_OVERLAY_FORMAT ? sizeof(value) : sizeof(char));
 		}
 	}
 	if (total) {

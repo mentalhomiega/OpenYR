@@ -60,7 +60,7 @@ With any of these keys in the rules, they say which objects keep a player in the
 | `AutoTarget.InsignificantWhenMindControlled` | `[CombatDamage]` | `yes` | `no` spares mind-controlled objects with `Insignificant=yes`, which are automatic targets otherwise. |
 | `AllowBerzerkOnAllies` | `[CombatDamage]` | `no` | `yes` lets berserk units attack their own side by choice, and not only what is nearest. |
 | `BerzerkMission` | `[CombatDamage]` | `Hunt` | The mission a unit gets when it goes berserk. |
-| `IvanBombAttachToCenter` | `[CombatDamage]` | `no` | `yes` puts an Ivan bomb at the centre of what carries it. |
+| `IvanBombAttachToCenter` | `[CombatDamage]` | `no` | `yes` puts an Ivan bomb at the center of what carries it. |
 | `NoWobbles`, `Crash` | `[JumpjetControls]` | `no`, `5` | The defaults of `JumpjetNoWobbles` and `JumpjetCrash` for every type. |
 | `VeteranDefenses` | country |  | Defenses that the country builds as veterans. Without the key they follow `VeteranBuildings`. |
 
@@ -72,8 +72,8 @@ With any of these keys in the rules, they say which objects keep a player in the
 | `VoxelLightSource` | `[AudioVisual]` |  | Where the light of voxels comes from, as three numbers. |
 | `UseFixedVoxelLighting` | `[AudioVisual]` | `no` | `yes` has the highlight of a voxel follow the light alone. |
 | `IronCurtain.ExtraTintIntensity`, `ForceShield.ExtraTintIntensity` | `[AudioVisual]` | `0` | Brightness added to objects under these effects. A negative number darkens them. |
-| `ColorAddUse8BitRGB` | `[AudioVisual]` | `no` | `yes` reads the colours of `[ColorAdd]` with parts from 0 to 255. |
-| `AnimRemapDefaultColorScheme` | `[AudioVisual]` |  | The colour scheme, by name, of an `AltPalette=yes` animation without an owner. The first of `[Colors]` when omitted. |
+| `ColorAddUse8BitRGB` | `[AudioVisual]` | `no` | `yes` reads the colors of `[ColorAdd]` with parts from 0 to 255. |
+| `AnimRemapDefaultColorScheme` | `[AudioVisual]` |  | The color scheme, by name, of an `AltPalette=yes` animation without an owner. The first of `[Colors]` when omitted. |
 | `Anim.ShouldUseCellDrawer` | `[AudioVisual]` | `yes` | The `ShouldUseCellDrawer` of animation types that do not set it. |
 | `PoseDir.Production`, `PoseDir.Field` | `[AudioVisual]` | `PoseDir` | The facing of an aircraft that leaves its factory, and of one that lands in the field. |
 | `ChronoSparkleDisplayDelay` | `[General]` | `24` | Frames between two sparkles over an object that is being warped. |

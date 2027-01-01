@@ -95,6 +95,7 @@
 #include "building.h"
 #include "builtype.h"
 #include "combat.h"
+#include "custompalette.h"
 #include "dbgprint.h"
 #include "draw.h"
 #include "dsurface.h"
@@ -106,6 +107,7 @@
 #include "incdec.h"
 #include "infatype.h"
 #include "inline.h"
+#include "interfaceoverlay.h"
 #include "ion.h"
 #include "isotype.h"
 #include "light.h"
@@ -130,6 +132,7 @@
 #include "tactical.h"
 #include "tag.h"
 #include "terrain.h"
+#include "terrtype.h"
 #include "tiberium.h"
 #include "tracker.h"
 #include "tube.h"
@@ -486,7 +489,7 @@ RGBClass CellClass::Cell_Color(void) const
 	 */
 	TerrainClass * tptr = Cell_Terrain();
 	if (tptr != NULL) {
-		return(RGBClass(200, 200, 160));
+		return(tptr->Class->PhobosKeys.MinimapColor.value_or(RGBClass(200, 200, 160)));
 	}
 
 	/*
@@ -516,6 +519,11 @@ RGBClass CellClass::Cell_Color(void) const
 				return(OverlayTypes[overlay]->Get_Radar_Color(OverlayData));
 			}
 		} else {
+			TiberiumType const kind = Which_Tiberium_Type(overlay);
+			if (kind != TIBERIUM_NONE && Tiberiums[kind]->PhobosKeys.MinimapColor) {
+				return(*Tiberiums[kind]->PhobosKeys.MinimapColor);
+			}
+
 			/*
 			 * Tiberium overlays that have a cell animation use the animation's palette color.
 			 */
@@ -527,7 +535,7 @@ RGBClass CellClass::Cell_Color(void) const
 			}
 
 			// Ore and gems without a cell animation draw in one fixed light olive, whatever their artwork or RadarColor says (0x47C204).
-			if (Which_Tiberium_Type(overlay) != TIBERIUM_NONE) {
+			if (kind != TIBERIUM_NONE) {
 				return(RGBClass(170, 170, 130));
 			}
 		}
@@ -763,13 +771,16 @@ bool CellClass::Is_Clear_To_Build(SpeedType loco, BuildingTypeClass * what, Hous
 	if (ScenarioInit) return(true);
 
 	if (what) {
+		// A structure may replace a terrain object that has CanBeBuiltOn (Phobos).
+		bool const over_terrain = Buildable_Terrain(*this) != NULL;
+
 		if (what->IsLaserFence) {
 
 			if (Cell_Building() != NULL) {
 				return(false);
 			}
 
-			if (Cell_Terrain() != NULL) {
+			if (Cell_Terrain() != NULL && !over_terrain) {
 				return(false);
 			}
 
@@ -779,11 +790,12 @@ bool CellClass::Is_Clear_To_Build(SpeedType loco, BuildingTypeClass * what, Hous
 				/*
 				**	If there is an object there, then don't allow building.
 				*/
-				if (Cell_Object() != NULL) {
+				ObjectClass const * const blocker = Cell_Object();
+				if (blocker != NULL && !(over_terrain && blocker->RTTI == RTTI_TERRAIN)) {
 					return(false);
 				}
 
-				if ((Flag.Composite & 0x3F) != 0) {
+				if ((Flag.Composite & 0x3F) != 0 && !over_terrain) {
 					return(false);
 				}
 
@@ -805,7 +817,7 @@ bool CellClass::Is_Clear_To_Build(SpeedType loco, BuildingTypeClass * what, Hous
 			 * on top of an existing laser fence section owned by the same house.
 			 */
 			ObjectClass * obj = Cell_Object();
-			if (obj != NULL) {
+			if (obj != NULL && !(over_terrain && obj->RTTI == RTTI_TERRAIN)) {
 				if (obj->RTTI != RTTI_BUILDING) {
 					return(false);
 				}
@@ -814,7 +826,7 @@ bool CellClass::Is_Clear_To_Build(SpeedType loco, BuildingTypeClass * what, Hous
 				}
 			}
 
-			if ((Flag.Composite & 0x3F) != 0) {
+			if ((Flag.Composite & 0x3F) != 0 && !over_terrain) {
 				return(false);
 			}
 		}
@@ -2034,6 +2046,7 @@ bool CellClass::Draw_Placement_Cursor(Point2D const & xpoint, Rect const & clipr
 		ShapeFlags_Type flags = ShapeFlags_Type(zeroalpha
 			? SHAPE_ZERO_ALPHA|SHAPE_WIN_REL|SHAPE_CENTER|SHAPE_TRANSLUCENT50
 			: SHAPE_NONZERO_ALPHA|SHAPE_WIN_REL|SHAPE_CENTER|SHAPE_TRANSLUCENT50);
+		flags = ShapeFlags_Type(flags | Placement_Grid_Flags());
 
 		if (ok) {
 			Draw_Shape(*LogicalSurface, *NormalDrawer, (ShapeSet *)DisplayClass::PlacementShapes,
@@ -2305,6 +2318,20 @@ void CellClass::Draw_Overlay_Shadow(Point2D const & xpoint, Rect const & cliprec
 }
 
 
+// The converter a wall is drawn with. One with a Palette in its art takes the colors of the house that owns it (Phobos).
+static ConvertClass & Wall_Drawer(OverlayTypeClass const & type, HousesType owner)
+{
+	if (!type.PaletteName.empty()) {
+		HouseClass const * const house = owner != HOUSE_NONE ? Houses[owner] : PlayerPtr;
+		ConvertClass * const drawer = Palette_Scheme_Drawer(type.PaletteName, *ColorSchemes[House_Display_Scheme(house != NULL ? house : PlayerPtr)]);
+		if (drawer != NULL) {
+			return(*drawer);
+		}
+	}
+	return(*ColorSchemes[House_Display_Scheme(PlayerPtr)]->Converter);
+}
+
+
 /// <summary>
 /// Draws the overlay that sits on this cell.
 /// This routine handles every flavor of overlay -- bridge decks, tiberium, walls, veins and
@@ -2341,7 +2368,7 @@ void CellClass::Draw_Overlay(Point2D const & xpoint, Rect const & cliprect)
 	Point2D point = Overlay_Draw_Offset();
 
 	point = point + xpoint;
-	int yoffset = LEVEL_PIXEL_H_1 * (Height + (IsBridgeDeck ? BRIDGE_CELL_HEIGHT : 0));
+	int yoffset = LEVEL_PIXEL_H_1 * (Height + (IsBridgeDeck ? BRIDGE_CELL_HEIGHT : 0)) - otype->ZAdjust;
 	point -= cliprect.Top_Left();
 
 	if (Drawer == NULL) {
@@ -2392,7 +2419,7 @@ void CellClass::Draw_Overlay(Point2D const & xpoint, Rect const & cliprect)
 			Draw_Shape(*LogicalSurface, *TerrainDrawer, tibshape, OverlayData, point, cliprect, (ShapeFlags_Type)(SHAPE_CENTER | SHAPE_WIN_REL | SHAPE_ALPHA | SHAPE_ZWRITE), 0, -2 - yoffset, ZGRAD_GROUND, NORMAL_LIGHT);
 		}
 	} else if (otype->IsWall) {
-		Draw_Shape(*LogicalSurface, *ColorSchemes[House_Display_Scheme(PlayerPtr)]->Converter, shape, OverlayData, point, cliprect, (ShapeFlags_Type)(SHAPE_CENTER | SHAPE_WIN_REL | SHAPE_ALPHA | SHAPE_ZWRITE), 0, -2 - yoffset, ZGRAD_90DEG, Brightness);
+		Draw_Shape(*LogicalSurface, Wall_Drawer(*otype, Owner), shape, OverlayData, point, cliprect, (ShapeFlags_Type)(SHAPE_CENTER | SHAPE_WIN_REL | SHAPE_ALPHA | SHAPE_ZWRITE), 0, -2 - yoffset, ZGRAD_90DEG, Brightness);
 	} else if (otype->HeapID == OVERLAY_VEINS) {
 		ConvertClass *drawer = ColorSchemes[House_Display_Scheme(PlayerPtr)]->Converter;
 		if (Ramp != RAMP_NONE) {
@@ -3649,7 +3676,7 @@ bool CellClass::Goodie_Check(FootClass * object)
 				**	Possibly force it to be an MCV if there is
 				**	sufficient money and no buildings left.
 				*/
-				if ((Rule->IsFreeMCV || !Are_Ares_Rules()) && object->House->CurBuildings == 0 &&
+				if ((Rule->IsFreeMCV || !Are_Phobos_Rules()) && object->House->CurBuildings == 0 &&
 						object->House->Available_Money() > Rule->PhobosGeneral.FreeMCVCredits &&
 						object->House->Count_Owned(object->House->UQuantity, Rule->BaseUnit) == 0 &&
 						Session.Options.Bases) {
@@ -4333,10 +4360,10 @@ bool CellClass::Can_Tiberium_Grow(void) const
 
 	if (tiberium == TIBERIUM_NONE) return(false);
 
-	// Tiberium never grows on a slope, as gamemd 0x483620 does.
-	if (Ramp != RAMP_NONE) return(false);
-
 	TiberiumClass *tptr = Tiberiums[tiberium];
+
+	// Tiberium without AllowRamps (Phobos) never grows on a slope, as gamemd 0x483620 does.
+	if (!Ore_Allowed_On_Ramp(tptr, (RampType)Ramp)) return(false);
 
 	if (OverlayData >= tptr->FrameCount - 1) return(false);
 
@@ -4373,7 +4400,7 @@ bool CellClass::Can_Tiberium_Spread(void) const
 
 	if (OverlayData <= tiberium / 2) return(false);
 
-	if (Ramp != RAMP_NONE) return(false);
+	if (!Ore_Allowed_On_Ramp(Tiberiums[tiberium], (RampType)Ramp)) return(false);
 
 	if (Tiberiums[tiberium]->SpreadPercentage < 0.00001) return(false);
 
@@ -4486,7 +4513,7 @@ bool CellClass::Can_Tiberium_Germinate(TiberiumClass const * tiberium) const
 
 	if (Overlay != OVERLAY_NONE) return(false);
 
-	if (Ramp != RAMP_NONE) return(false);
+	if (!Ore_Allowed_On_Ramp(tiberium, (RampType)Ramp)) return(false);
 
 	if (ITType >= ISOTILE_FIRST && ITType < IsometricTileTypes.Count() && !IsometricTileTypes[ITType]->IsAllowTiberium) return(false);
 
@@ -4718,6 +4745,10 @@ void CellClass::Recalc_Passability(void)
 				break;
 
 			case RTTI_TERRAIN:
+				if (Terrain_Is_Passable(occupier)) {
+					Passability = PASSABLE_LAND;
+					return;
+				}
 				if (((TerrainClass *)occupier)->Occupation_Bits() != 7) {
 					Passability = PASSABLE_PARTIALLY_BLOCKED;
 					return;

@@ -896,6 +896,8 @@ class HouseClass : public AbstractClass
 
 		// The frame in which a finished computer player may sell its base (Phobos AIFireSaleDelay), or -1 before it is finished.
 		int FireSaleFrame = -1;
+		// Do the structures of a person repair themselves, under ExtendedPlayerRepair (Phobos)? The repair button changes it.
+		bool IsAutoRepair = true;
 		CDTimerClass<FrameTimerClass> PickEnemyTimer;
 
 		/*

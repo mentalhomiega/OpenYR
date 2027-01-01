@@ -11,8 +11,9 @@
 
 #include "uicolors.h"
 
-#include "_palette.h"
+
 #include "ccini.h"
+
 #include "palette.h"
 
 #include <cstdio>
@@ -68,11 +69,20 @@ void UIDialogColorsType::Read(CCINIClass const & ini)
 }
 
 
+static PaletteClass TextPalette;
+
+
+void UITextColorScope::Set_Palette(PaletteClass const & palette)
+{
+	TextPalette = palette;
+}
+
+
 UITextColorScope::UITextColorScope(std::optional<RGBClass> const & color) :
 	Previous(ActiveEntry)
 {
 	if (color.has_value()) {
-		ActiveEntry = GamePalette.Closest_Color(*color);
+		ActiveEntry = TextPalette.Closest_Color(*color);
 	}
 }
 

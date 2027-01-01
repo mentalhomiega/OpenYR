@@ -17,6 +17,7 @@ version: 1
 records:
   # Our own keys.
   added-usecameosortorder: OpenYR
+  phobos-rules-switch: OpenYR
   added-stockartfixes: OpenYR
   effects-over-buildings: OpenYR
   computer-ai-option: OpenYR
@@ -507,6 +508,10 @@ records:
   added-phobos-anim-impacts: Phobos
   added-phobos-anim-places: Phobos
   added-phobos-anim-systems: Phobos
+  added-phobos-laser-trail-kinds: Phobos
+  added-phobos-interface-keys: Phobos
+  added-phobos-object-displays: Phobos
+  added-phobos-terrain-keys: Phobos
   phobos-more-mo-keys: Phobos
 
 # Records whose keys gamemd reads. The index leaves them out.

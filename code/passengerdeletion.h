@@ -83,3 +83,6 @@ struct PassengerDeletionTimer
 
 
 void Passenger_Deletion_AI(TechnoClass * transport);
+
+// The frames the countdown takes for the passenger that is next, or 0 without one.
+int Passenger_Deletion_Time(TechnoClass const * transport);

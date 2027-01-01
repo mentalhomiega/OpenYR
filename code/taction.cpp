@@ -52,6 +52,7 @@
 #include "_tactica.h"
 #include "_weapon.h"
 #include "anim.h"
+#include "messageboard.h"
 #include "savemgr.h"
 #include "blight.h"
 #include "building.h"
@@ -1469,6 +1470,9 @@ void Show_Trigger_Text(char const * message)
 		}
 	}
 	AgentBridge_Note_Message(message);
+	if (Message_Board_Add(message, Rule->MessageDelay * TICKS_PER_MINUTE)) {
+		return;
+	}
 	Session.Messages.Add_Message(NULL, 0, message, color, TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), Rule->MessageDelay * TICKS_PER_MINUTE);
 }
 
@@ -3306,7 +3310,7 @@ static bool Force_Create_Building(BuildingClass * building, Coord const & coord)
 /// Places the building the action names for the trigger's house at the action's waypoint, as
 /// Yuri's Revenge's action 125 does. The building goes straight up without a build-up. Soldiers
 /// and vehicles that stand on its foundation are moved aside; any other object there stops it.
-/// With Phobos, whose maps come with Ares rules, the building does build up unless the third parameter is above 0, and a fourth
+/// With Phobos rules the building does build up unless the third parameter is above 0, and a fourth
 /// one above 0 has a computer house of a mission keep it repaired and build it again.
 /// </summary>
 /// <returns>bool; Was the building placed?</returns>
@@ -3329,7 +3333,7 @@ bool TActionClass::TAction_CREATE_BUILDING(HouseClass * house, ObjectClass * , T
 		return(false);
 	}
 	if (building->IsActive) {
-		if (Are_Ares_Rules() && TriggerRect.X <= 0) {
+		if (Are_Phobos_Rules() && TriggerRect.X <= 0) {
 			building->Start_Buildup();
 		}
 		if (Session.Type == GAME_NORMAL && !house->Is_Human_Player()) {

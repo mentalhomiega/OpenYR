@@ -88,6 +88,7 @@
 #include "numparse.h"
 #include "optionsettings.h"
 #include "packetlog.h"
+#include "phobosplayer.h"
 #include "playerdisplay.h"
 #include "queue.h"
 #include "rules.h"
@@ -767,6 +768,7 @@ void OptionsClass::Load_Settings(void)
 	PrioritySelectionFiltering = ConfigINI.Get_Bool("Options", "PrioritySelectionFiltering", PrioritySelectionFiltering);
 	PriorityDeployFiltering = ConfigINI.Get_Bool("Options", "PriorityDeployFiltering", ConfigINI.Get_Bool("Phobos", "PriorityDeployFiltering", PriorityDeployFiltering));
 	ShowSidebarCounters = ConfigINI.Get_Bool("Options", "ShowSidebarCounters", ShowSidebarCounters);
+	PhobosPlayer.Load();
 
 	SimulateWhileUnfocused = ConfigINI.Get_Bool("Options", "SimulateWhileUnfocused", SimulateWhileUnfocused);
 	DebugString("SimulateWhileUnfocused is %s\n", On_Off(SimulateWhileUnfocused));

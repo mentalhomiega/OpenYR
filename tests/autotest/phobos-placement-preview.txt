@@ -1,0 +1,25 @@
+; The picture of a structure at the placement cursor, the see-through placement grid, and the circles of designators and of power plant
+; enhancers (Phobos: PlacementPreview and its keys, PlacementGrid.Translucency, ShowDesignatorRange, ShowPowerPlantEnhancerRange).
+; Expected: in the first picture a half see-through power plant stands at the cursor over a faint green grid, and a circle of 5 cells
+; around the construction yard shows where the plant gets its bonus. In the second the missile is aimed and a circle of 6 cells
+; stands around the barracks. The enemy missile silo is hidden under the shroud, so no circle shows it; once the map is revealed the third
+; picture has its circle of 4 cells.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-placement-preview.txt -Width 640 -Height 480 -Seconds 90 -Settings "[Phobos]`r`nShowPlacementPreview=yes`r`nShowDesignatorRange=yes`r`nShowPowerPlantEnhancerRange=yes" -Filter "placement|Exception"
+9 rules phobos-placement-preview.ini
+20 own GACNST 60 34
+21 own GAPILE 66 34
+25 view 62 36
+30 cameopress GAPOWR left
+110 cameopress GAPOWR left
+114 windowcell move 60 39
+120 placement
+122 windowshot phobos-preview
+130 windowrightclick 200 200
+140 supercameo NukeSpecial
+144 cameopress NukeSpecial left
+150 windowshot phobos-designators
+240 enemy NAMISL 60 48
+242 windowshot phobos-hidden-inhibitors
+250 reveal
+256 windowshot phobos-inhibitors
+270 quit

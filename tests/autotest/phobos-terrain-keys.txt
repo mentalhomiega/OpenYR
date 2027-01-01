@@ -1,0 +1,58 @@
+; The Phobos keys of terrain objects and of kinds of ore. The rules overlay phobos-terrain-keys.ini gives them to the
+; stock trees, and no artwork is needed, as AnimationLength says how the frames of TIBTRE03 are shared out.
+; Expected:
+;   frame 60:  TREE01 occupies no spot of its cell and is radar color 10,200,30; TREE03 occupies some and is 200,200,160.
+;   frame 160: one tank stands at 62,30 on TREE01, and the one ordered to 66,30 finds no way onto TREE03.
+;   frame 200: TIBTRE03 draws frame 0 to 2 while whole and 3 to 5 when hurt to 50 of 200. The third hit makes it crumble,
+;              with frames from 6 on, the fourth does nothing, and then the cell holds none and "plays its DestroyAnim" is
+;              logged.
+;   TIBTRE01 puts two patches at a time of ore 1, stage 5 to 7, within 2 cells of itself, in "terrain TIBTRE01 at 70,36
+;              puts ore" lines.
+;   frame 640: GAPOWR cannot be placed on TREE03 ("not legal") and is placed on TREE02, where the two trees under it are
+;              logged as removed.
+;   pictures:  the walls from 64,40 have the wrong colors of anim.pal, which the art overlay names as their Palette.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/phobos-terrain-keys.txt -Country 0 -Width 640 -Height 480 -Seconds 90 -Filter "AUTOTEST|terrain T|Exception"
+9 art phobos-terrain-keys-art.ini
+10 rules phobos-terrain-keys.ini
+11 own GACNST 50 30
+12 own GAPOWR 56 40
+13 own GAPILE 56 46
+20 terrainat TREE01 62 30
+22 terrainat TREE03 66 30
+23 terrainat TREE02 60 36
+24 terrainat TREE02 61 37
+25 terrainat TIBTRE03 56 34
+26 terrainat TIBTRE01 70 36
+27 grantunit MTNK 60 30
+27 grantunit HTNK 68 28
+28 reveal
+29 wall GAWALL 64 40
+29 wall GAWALL 65 40
+29 wall GAWALL 66 40
+30 view 63 33
+60 terrainstate 62 30
+61 terrainstate 66 30
+70 move MTNK 62 30
+70 move HTNK 66 30
+75 produce GAPOWR
+160 where MTNK
+160 where HTNK
+200 terrainstate 56 34
+204 terrainstate 56 34
+208 treehit HE 56 34
+209 treehit HE 56 34
+210 terrainstate 56 34
+214 terrainstate 56 34
+216 windowshot phobos-terrain-hurt
+220 treehit HE 56 34
+221 treehit HE 56 34
+222 terrainstate 56 34
+223 terrainstate 56 34
+226 terrainstate 56 34
+260 terrainstate 56 34
+640 placeat GAPOWR 65 29
+645 placeat GAPOWR 60 36
+660 count GAPOWR
+661 terrainstate 60 36
+680 windowshot phobos-terrain-ore
+700 quit

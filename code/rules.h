@@ -40,8 +40,11 @@
 #include "face.h"
 #include "flyingtext.h"
 #include "mission.hh"
+#include "objectdisplay.h"
 #include "phobosgeneral.h"
 #include "phobosglobals.h"
+#include "interfacekeys.h"
+#include "terrainkeys.h"
 #include "projectilekeys.h"
 #include "weaponkeys.h"
 #include "radtype.h"
@@ -3465,6 +3468,9 @@ class RulesClass
 
 		// The superweapon and structure keys that Phobos adds to the rules' own sections.
 		PhobosGlobalKeys PhobosKeys;
+		TerrainGlobalKeys TerrainKeys;
+		ObjectDisplayDefaults ObjectDisplay;
+		RulesInterfaceKeys InterfaceKeys;
 
 		// The values of the Phobos keys for objects that apply to the types without their own (phobostechno.h).
 		Boxed<PhobosTechnoGlobals> TechnoKeys;

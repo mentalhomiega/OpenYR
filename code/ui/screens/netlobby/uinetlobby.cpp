@@ -535,7 +535,7 @@ void UINetLobbyPresenterClass::Show_People(void)
 		if (!found && !player.Computer && (player.Own || player.Name == State.Handle)) {
 			found = true;
 			row.Own = true;
-			row.Edit = true;
+			row.Edit = !State.RowLocked;
 			row.Key = "0";
 			row.Side = State.Side + static_cast<int>(Room.Sides.size() - State.Sides.size());
 			row.Team = State.Team;
