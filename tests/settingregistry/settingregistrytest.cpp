@@ -291,6 +291,7 @@ struct Old_Gpu
 	bool GlyphFallback = true;
 	bool AutoSaveObjectives = true;
 	bool ShowBriefing = true;
+	int CampaignDefaultGameSpeed = -1;
 	bool KeepMoviesPlaying = false;
 	bool ShowDefenceRange = true;
 	bool CombatSelectionFirst = false;
@@ -357,6 +358,7 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.GlyphFallback = ini.Get_Bool("Options", "GlyphFallback", old.GlyphFallback);
 	old.AutoSaveObjectives = ini.Get_Bool("Options", "AutoSaveObjectives", old.AutoSaveObjectives);
 	old.ShowBriefing = ini.Get_Bool("Phobos", "ShowBriefing", old.ShowBriefing);
+	old.CampaignDefaultGameSpeed = ini.Get_Int("Phobos", "CampaignDefaultGameSpeed", old.CampaignDefaultGameSpeed);
 	old.KeepMoviesPlaying = ini.Get_Bool("Options", "KeepMoviesPlaying", old.KeepMoviesPlaying);
 	old.ShowDefenceRange = ini.Get_Bool("Options", "ShowDefenceRange", old.ShowDefenceRange);
 	old.CombatSelectionFirst = ini.Get_Bool("Options", "CombatSelectionFirst", old.CombatSelectionFirst);
@@ -422,6 +424,7 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Bool("Options", "GlyphFallback", old.GlyphFallback);
 	ini.Put_Bool("Options", "AutoSaveObjectives", old.AutoSaveObjectives);
 	ini.Put_Bool("Phobos", "ShowBriefing", old.ShowBriefing);
+	ini.Put_Int("Phobos", "CampaignDefaultGameSpeed", old.CampaignDefaultGameSpeed);
 	ini.Put_Bool("Options", "KeepMoviesPlaying", old.KeepMoviesPlaying);
 	ini.Put_Bool("Options", "ShowDefenceRange", old.ShowDefenceRange);
 	ini.Put_Bool("Options", "CombatSelectionFirst", old.CombatSelectionFirst);
@@ -503,7 +506,7 @@ void Test_Real_Table(void)
 
 	std::vector<std::string> const old_order = {
 		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "GpuVoxelBatching", "GpuKeptFrames", "GpuKeptDraws", "GpuTerrain", "RenderItems", "SteadyVoxelPlacement", "ShadowStacking", "EffectsOverBuildings", "StockArtFixes",
-		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "AnnouncerText", "MinimapRightClick", "LiveMenuBackground", "OriginalGameFont", "GlyphFallback", "AutoSaveObjectives", "ShowBriefing", "KeepMoviesPlaying", "ShowDefenceRange", "CombatSelectionFirst", "FlatPlacementGrid", "SupportPowersTab", "CameoLabelPlates", "SidebarSorting", "MenuBattle", "HudFramework",
+		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "AnnouncerText", "MinimapRightClick", "LiveMenuBackground", "OriginalGameFont", "GlyphFallback", "AutoSaveObjectives", "ShowBriefing", "CampaignDefaultGameSpeed", "KeepMoviesPlaying", "ShowDefenceRange", "CombatSelectionFirst", "FlatPlacementGrid", "SupportPowersTab", "CameoLabelPlates", "SidebarSorting", "MenuBattle", "HudFramework",
 		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds", "HudSeparateParts", "PanelArt", "HudScale", "MessageSize", "SpectatorPage",
 		"SoundMix", "DuckEffects", "LobbyAlerts",
 	};

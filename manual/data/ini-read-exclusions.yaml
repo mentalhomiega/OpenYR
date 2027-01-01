@@ -555,6 +555,13 @@ site_exclusions:
     classification: duplicate
     canonical_key: Image
     reason: With ArtImageSwap the Image of an art section names the file of the picture; the INI checker's own list holds the art scope.
+  - path: code/phobosgeneral.cpp
+    function: Locomotor_By_Name
+    keys: [Locomotor]
+    classification: duplicate
+    canonical_key: Locomotor
+    reason: The readers of the types and of warheads own the key; this one only compares its text with the names Phobos gives locomotors.
+
   - path: code/phobosscenario.cpp
     function: PhobosScenarioState::Read
     keys: [NumberStartingPoints]

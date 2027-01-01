@@ -10,13 +10,15 @@
 
 #pragma once
 
+#include "classid.h"
 #include "phobosbanner.h"
+#include "phobosinsignia.h"
+#include "nettiming.h"
 #include "mission.hh"
 
 #include <array>
 #include <optional>
 #include <string>
-#include <optional>
 #include <vector>
 
 class CCINIClass;
@@ -171,6 +173,28 @@ struct PhobosGeneralKeys
 	bool IsArtImageSwapped = false;
 	void Read_Before_Types(CCINIClass const & ini);
 
+	// SaveVariablesOnScenarioEnd: are the variables of a map written to files when it ends?
+	bool IsVariablesSavedAtEnd = false;
+
+	// CustomGS: the speed numbers that the frames of a game without other players take turns in, for each game speed from 0 for
+	// the fastest. Every so many frames one has the changed speed and the others the default one. An interval below 1 has none.
+	struct CustomSpeedType
+	{
+		int Interval = -1;
+		int Changed = -1;
+		int Default = -1;
+	};
+	static constexpr int GAME_SPEEDS = 7;
+	bool IsCustomSpeed = false;
+	std::array<CustomSpeedType, GAME_SPEEDS> CustomSpeeds;
+
+	// The length of a frame at a game speed with CustomGS, and that of an average frame.
+	NetTiming::FramePeriod Custom_Frame_Period(int speed, int frame) const;
+	NetTiming::FramePeriod Custom_Average_Period(int speed) const;
+
+	// The types of [InsigniaTypes]. Each object type copies what it uses as it is read, so they need no saving.
+	std::vector<InsigniaTypeEntry> InsigniaTypes;
+
 	// The types of [BannerTypes].
 	std::vector<PhobosBannerType> BannerTypes;
 };
@@ -181,3 +205,7 @@ PhobosGeneralKeys::TeamDelayKind Team_Delay_Kind_From_Name(char const * text, Ph
 
 // Reads the list of ChronoSparkleBuildingDisplayPositions. A list with an unknown word, or an empty one, keeps the fallback.
 int Sparkle_Places_From_Names(char const * text, int fallback);
+
+// The locomotor that the Locomotor key of a type or a warhead names with one of the words of Phobos, such as Drive or Jumpjet. Any
+// other text, a class identifier included, gives the fallback.
+ClassID Locomotor_By_Name(CCINIClass const & ini, char const * section, ClassID const & fallback);

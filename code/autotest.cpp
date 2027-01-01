@@ -5613,9 +5613,14 @@ static void Factories_Step(StepType const &)
 
 
 // command <name>: runs the keyboard command with that unique name, whatever key it is bound to; an unknown name does nothing.
+// The words of the step from that one on, with a space between two.
+static std::string Words_From(StepType const & step, size_t first);
+
+
+// command <name>: runs a command as its key would. A name may have spaces.
 static void Command_Step(StepType const & step)
 {
-	Execute_Command(step.Argument.c_str());
+	Execute_Command(Words_From(step, 2).c_str());
 }
 
 
@@ -12783,6 +12788,21 @@ static void Flyingtexts_Step(StepType const &)
 }
 
 
+// insignia <type>: the frame of the insignia that each object of the type shows at its rank, and whether it comes from a file of its own.
+static void Insignia_Step(StepType const & step)
+{
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass const & techno = *Technos[index];
+		if (techno.IsInLimbo || stricmp(techno.TClass->Name(), step.Argument.c_str()) != 0) {
+			continue;
+		}
+		InsigniaPicture const picture = techno.Insignia_Shown(techno.Veterancy.Is_Elite() ? 2 : techno.Veterancy.Is_Veteran() ? 1 : 0);
+		DebugString("AUTOTEST insignia %s weapon %d passengers %d: %s frame %d\n", techno.TClass->Name(), techno.CurrentWeaponNumber,
+			techno.Cargo.How_Many(), picture.Shapes != NULL ? "own file" : "stock pips", picture.Frame);
+	}
+}
+
+
 // sidebarcounters <0|1>: turns the Sidebar counters option off or on, as the options screen does.
 static void Sidebarcounters_Step(StepType const & step)
 {
@@ -14651,6 +14671,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"sceneheight", Sceneheight_Step},
 		{"defencerange", Defencerange_Step},
 		{"flyingtexts", Flyingtexts_Step},
+		{"insignia", Insignia_Step},
 		{"sidebarcounters", Sidebarcounters_Step},
 		{"supportpowerstab", Supportpowerstab_Step},
 		{"cameoplates", Cameoplates_Step},

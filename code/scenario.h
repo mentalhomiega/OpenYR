@@ -55,7 +55,9 @@
 #include "vq.hh"
 #include "waypoint.hh"
 
+#include <algorithm>
 #include <cstdlib>
+#include <iterator>
 #include <optional>
 #include <string>
 #include <utility>
@@ -95,6 +97,25 @@ class ScenarioClass {
 		struct ScenarioFlagType;
 		bool Fetch_Variable(bool is_global, int index, int & value) const;
 		bool Set_Variable(bool is_global, int index, int value);
+
+		// Calls the function with the name and the value of every variable that [VariableNames] declares.
+		template<typename F>
+		void For_Each_Variable(bool is_global, F && function) const
+		{
+			auto const visit = [&](ScenarioFlagType const & variable) {
+				if (variable.VariableName[0] != '\0') {
+					function(variable.VariableName, variable.Value);
+				}
+			};
+			if (is_global) {
+				std::for_each(std::begin(GlobalFlags), std::end(GlobalFlags), visit);
+			} else {
+				std::for_each(std::begin(LocalFlags), std::end(LocalFlags), visit);
+			}
+			for (auto const & [number, variable] : ExtraVariables[is_global]) {
+				visit(variable);
+			}
+		}
 
 		bool Fetch_Global_Value(int global, bool & value);
 		bool Fetch_Global_Value(char const * variable_name, bool & value);

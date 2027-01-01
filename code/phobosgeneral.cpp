@@ -15,6 +15,7 @@
 #include "_voxel.h"
 #include "builtype.h"
 #include "ccini.h"
+#include "classids.h"
 #include "dbgprint.h"
 #include "mission.h"
 #include "nametable.h"
@@ -87,12 +88,58 @@ int Sparkle_Places_From_Names(char const * text, int fallback)
 }
 
 
+ClassID Locomotor_By_Name(CCINIClass const & ini, char const * section, ClassID const & fallback)
+{
+	static constexpr struct {char const * Name; ClassID const * Identifier;} NAMES[] = {
+		{"Drive", &ClassID_DriveLocomotion}, {"Hover", &ClassID_HoverLocomotion}, {"Tunnel", &ClassID_TunnelLocomotion},
+		{"Walk", &ClassID_WalkLocomotion}, {"DropPod", &ClassID_BallisticLocomotion}, {"Fly", &ClassID_FlyerLocomotion},
+		{"Teleport", &ClassID_TeleportLocomotion}, {"Mech", &ClassID_MechLocomotion}, {"Ship", &ClassID_ShipLocomotion},
+		{"Jumpjet", &ClassID_JumpjetLocomotion}, {"Rocket", &ClassID_RocketLocomotion}};
+
+	std::string const text = ini.Get_String(section, "Locomotor");
+	for (auto const & name : NAMES) {
+		if (stricmp(name.Name, text.c_str()) == 0) {
+			return(*name.Identifier);
+		}
+	}
+	return(fallback);
+}
+
+
 /// <summary>
 /// Reads the keys that the object types need while they are read themselves.
 /// </summary>
 void PhobosGeneralKeys::Read_Before_Types(CCINIClass const & ini)
 {
 	IsArtImageSwapped = ini.Get_Bool("General", "ArtImageSwap", IsArtImageSwapped);
+
+	static char const * const INSIGNIA_TYPES = "InsigniaTypes";
+	for (int index = 0; index < ini.Entry_Count(INSIGNIA_TYPES); index++) {
+		std::string const name = ini.Get_String(INSIGNIA_TYPES, ini.Get_Entry(INSIGNIA_TYPES, index));
+		if (!name.empty() && std::ranges::none_of(InsigniaTypes, [&](InsigniaTypeEntry const & entry) {return(stricmp(entry.Name.c_str(), name.c_str()) == 0);})) {
+			InsigniaTypes.push_back(InsigniaTypeEntry{name, InsigniaSet()});
+		}
+	}
+	for (InsigniaTypeEntry & entry : InsigniaTypes) {
+		entry.Pictures.Read(ini, entry.Name.c_str(), "");
+	}
+}
+
+
+NetTiming::FramePeriod PhobosGeneralKeys::Custom_Frame_Period(int speed, int frame) const
+{
+	speed = std::clamp(speed, 0, GAME_SPEEDS - 1);
+	CustomSpeedType const & custom = CustomSpeeds[speed];
+	bool const is_changed = custom.Interval > 0 && frame % custom.Interval == 0;
+	int const own = is_changed ? custom.Changed : custom.Default;
+	return(NetTiming::Solo_Game_Speed_Frame_Period(own >= 0 ? own : speed));
+}
+
+
+NetTiming::FramePeriod PhobosGeneralKeys::Custom_Average_Period(int speed) const
+{
+	int const interval = std::max(CustomSpeeds[std::clamp(speed, 0, GAME_SPEEDS - 1)].Interval, 1);
+	return(NetTiming::FramePeriod{Custom_Frame_Period(speed, 0).Nanoseconds + Custom_Frame_Period(speed, 1).Nanoseconds * (interval - 1), (unsigned)interval});
 }
 
 
@@ -118,6 +165,25 @@ void PhobosGeneralKeys::Read(CCINIClass const & ini)
 	static char const * const COMBAT_DAMAGE = "CombatDamage";
 
 	TeamDelaysCounted = Team_Delay_Kind_From_Name(ini.Get_String(GENERAL, "TeamDelays.DynamicType").c_str(), TeamDelaysCounted);
+	IsVariablesSavedAtEnd = ini.Get_Bool(GENERAL, "SaveVariablesOnScenarioEnd", IsVariablesSavedAtEnd);
+	IsCustomSpeed = ini.Get_Bool(GENERAL, "CustomGS", IsCustomSpeed);
+	for (int speed = 0; speed < GAME_SPEEDS; speed++) {
+		// The keys count the speeds the other way around, as the slider does.
+		int const number = GAME_SPEEDS - 1 - speed;
+		std::string const prefix = "CustomGS" + std::to_string(number);
+		int const changed = ini.Get_Int(GENERAL, (prefix + ".ChangeDelay").c_str(), -1);
+		if (changed >= 0 && changed < GAME_SPEEDS) {
+			CustomSpeeds[speed].Changed = GAME_SPEEDS - 1 - changed;
+		}
+		int const standard = ini.Get_Int(GENERAL, (prefix + ".DefaultDelay").c_str(), -1);
+		if (standard >= 0 && standard < GAME_SPEEDS) {
+			CustomSpeeds[speed].Default = GAME_SPEEDS - 1 - standard;
+		}
+		int const interval = ini.Get_Int(GENERAL, (prefix + ".ChangeInterval").c_str(), -1);
+		if (interval >= 1) {
+			CustomSpeeds[speed].Interval = interval;
+		}
+	}
 	for (int index = 0; index < TEAM_DELAY_COUNTS; index++) {
 		char entry[32];
 		std::snprintf(entry, sizeof(entry), "TeamDelays.Count%d", index + 1);

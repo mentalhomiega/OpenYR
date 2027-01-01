@@ -82,3 +82,34 @@ With any of these keys in the rules, they say which objects keep a player in the
 | `ArtImageSwap` | `[General]` | `no` | `yes` lets `Image` in the art section of a soldier, vehicle or aircraft name the file of its picture. |
 | `AdjustTargetCoordsOnRotation` | particle system | `yes` | `no` keeps a stream of particles on its target while the firer turns. |
 | `Gas.MaxDriftSpeed` | particle | `2` | The fastest sideways drift of a gas particle, in leptons a frame. |
+
+## Game speed
+
+These keys go in `[General]` and count in campaign missions and skirmish games. A speed is a number from `0` for the slowest to `6`.
+
+| Key | Default | Effect |
+| --- | --- | --- |
+| `CustomGS` | `no` | `yes` takes the length of each frame from the keys below. |
+| `CustomGS0.DefaultDelay` to `CustomGS6.DefaultDelay` | the speed itself | The speed at which the frames of that game speed run. |
+| `CustomGS0.ChangeDelay` to `CustomGS6.ChangeDelay` | the speed itself | The speed of every so many frames. |
+| `CustomGS0.ChangeInterval` to `CustomGS6.ChangeInterval` | `-1` | How many frames these are. `1` is every frame, and below it there are none. |
+
+A frame at speed `5` takes 16 ms, and each speed below it 16 ms more. Speed `6` has no limit.
+
+```ini title="rulesmd.ini"
+[General]
+CustomGS=yes
+CustomGS4.ChangeInterval=2 ; every second frame
+CustomGS4.ChangeDelay=3 ; takes 48 ms
+CustomGS4.DefaultDelay=5 ; and the others 16 ms, which makes about 31 frames a second
+```
+
+The player's settings file can hold `CampaignDefaultGameSpeed` in its `[Phobos]` section: the speed, counted the same way, at which each campaign mission starts. Without it a mission starts at the player's own speed.
+
+## For mod makers
+
+| Key | Section | Default | Effect |
+| --- | --- | --- | --- |
+| `SaveVariablesOnScenarioEnd` | `[General]` | `no` | `yes` writes the local variables of a map to `locals.ini` and the global ones to `globals.ini` in the user folder when it is won or lost. |
+
+The commands [Display Damage Numbers](/commands/display-damage-numbers/), [Dump ObjectInfo](/commands/dump-objectinfo/), [Save Variables to File](/commands/save-variables-to-file/) and [FrameByFrame](/commands/framebyframe/) help with the making of a mod or a map.

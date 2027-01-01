@@ -205,6 +205,7 @@
 #include "navalweapon.h"
 #include "overtype.h"
 #include "partsys.h"
+#include "phobosdebug.h"
 #include "phobosobject.h"
 #include "phobosteamtarget.h"
 #include "phobostarget.h"
@@ -8783,6 +8784,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 	}
 
 	ResultType result = (ResultType)ObjectClass::Take_Damage(damage, distance, warhead, source, forced, no_crew, sourcehouse);
+	Show_Damage_Number(damage, DamageNumberType::OBJECT, this, Center_Coord());
 	trace("taken");
 	if (AutoTest_Active() && !negative && ((source != NULL ? source->House : sourcehouse) == House || (source == NULL && warhead != NULL && warhead == Rule->RadSiteWarhead))) {
 		AutoTest_Note_Own_Damage(House, std::max(0, strength_before - Strength));
@@ -12934,6 +12936,13 @@ static void Draw_House_Label(HouseClass const * house, char const * text, Point2
 }
 
 
+InsigniaPicture TechnoClass::Insignia_Shown(int rank) const
+{
+	int const passengers = TClass->IsPassengersBySize ? Cargo.Total_Size() : Cargo.How_Many();
+	return(Insignia_Picture(TClass->Insignia, TClass->InsigniaByState, rank, passengers, CurrentWeaponNumber));
+}
+
+
 /// <summary>
 /// Draws the rank insignia of a veteran, an elite or a below-rookie object. It is drawn
 /// whether or not the object is selected, so the caller is responsible for testing that the
@@ -12966,13 +12975,12 @@ void TechnoClass::Draw_Insignia(Point2D const & bottomleft, Point2D const & cent
 		rank = -1;
 	}
 	if (rank >= 0) {
-		// A custom file without a frame number shows its first frame, which also gives a rookie an insignia.
-		if (TClass->InsigniaShapes[rank] != NULL) {
-			pips1 = TClass->InsigniaShapes[rank];
-			veterancy_shape = 0;
+		InsigniaPicture const picture = Insignia_Shown(rank);
+		if (picture.Shapes != NULL) {
+			pips1 = picture.Shapes;
 		}
-		if (TClass->InsigniaFrame[rank] >= 0) {
-			veterancy_shape = TClass->InsigniaFrame[rank];
+		if (picture.Frame >= 0) {
+			veterancy_shape = picture.Frame;
 		}
 	}
 	if (veterancy_shape != PIP_NONE) {

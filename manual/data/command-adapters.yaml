@@ -613,6 +613,22 @@ launch_options:
     availability: *all
     sites:
       - { file: code/init.cpp, function: Parse_Launch_Option, expression: 'literal:-AUTOTEST-STOP-AFTER-STEPS' }
+  - id: launch:include
+    title: Phobos include sections
+    syntax: -Include
+    description: Reads the files listed in the [$Include] section of an INI file after it, as Phobos does, in place of those in [#include].
+    audience: developer
+    availability: *all
+    sites:
+      - { file: code/init.cpp, function: Parse_Launch_Option, expression: 'literal:-INCLUDE' }
+  - id: launch:inheritance
+    title: Phobos section inheritance
+    syntax: -Inheritance
+    description: Lets a section of an INI file take the entries it lacks from the sections that its $Inherits entry names, as Phobos does.
+    audience: developer
+    availability: *all
+    sites:
+      - { file: code/init.cpp, function: Parse_Launch_Option, expression: 'literal:-INHERITANCE' }
   - id: launch:spawn
     title: Client launch
     syntax: -SPAWN
@@ -737,6 +753,22 @@ launch_options:
     availability: *all
     sites:
       - { file: code/init.cpp, function: Parse_Debug_Option, expression: 'literal:-DESYNCTEST=' }
+  - id: launch:exception-handler
+    title: Crash handler
+    syntax: -ExceptionHandler=<yes|no>
+    description: With no, a crash is left to Windows and no crash folder is written. Without the option the game writes one.
+    audience: developer
+    availability: *all
+    sites:
+      - { file: code/init.cpp, function: Parse_Debug_Option, expression: 'literal:-EXCEPTIONHANDLER' }
+  - id: launch:full-crash-dump
+    title: Full crash dump
+    syntax: -FullCrashDump
+    description: Makes the minidump that a crash writes hold the whole address space of the game.
+    audience: developer
+    availability: *all
+    sites:
+      - { file: code/init.cpp, function: Parse_Debug_Option, expression: 'literal:-FULLCRASHDUMP' }
   - id: launch:sync-log
     title: Sync log
     syntax: -SYNCLOG

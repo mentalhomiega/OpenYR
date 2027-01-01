@@ -330,6 +330,10 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Tip = "Shows the briefing page when a mission that asks for it starts. Off goes straight into the mission. The briefing stays on the pause menu.",
 	},
 	{
+		.Section = "Phobos", .Key = "CampaignDefaultGameSpeed",
+		.Number = &OptionsClass::CampaignDefaultGameSpeed, .Default = -1,
+	},
+	{
 		.Section = "Options", .Key = "KeepMoviesPlaying",
 		.Flag = &OptionsClass::KeepMoviesPlaying, .Default = false,
 		.Page = DEBUG, .Group = "Movies", .Label = "Background playback",

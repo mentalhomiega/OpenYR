@@ -59,6 +59,7 @@
 #include "init.h"
 #include "sidebargrid.h"
 #include "superbar.h"
+#include "phobosdebug.h"
 #include "playerdisplay.h"
 #include "rulescheck.h"
 #include "rulesreload.h"
@@ -266,6 +267,8 @@
 #include "scrnsel.hh"
 
 #include <algorithm>
+#include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <map>
 #include <memory>
@@ -1698,6 +1701,17 @@ static bool Parse_Launch_Option(char const * string, char * original)
 		return(true);
 	}
 
+	// The INI options of Phobos.
+	if (stricmp(string, "-INCLUDE") == 0) {
+		INIClass::Set_Dollar_Includes(true);
+		return(true);
+	}
+
+	if (stricmp(string, "-INHERITANCE") == 0) {
+		INIClass::Set_Inheritance(true);
+		return(true);
+	}
+
 	if (stricmp(string, "-AUTOTEST-STOP-AFTER-STEPS") == 0) {
 		AutoTest_Set_Stop_After_Steps();
 		return(true);
@@ -1810,6 +1824,13 @@ static bool Parse_Debug_Option(char const * string)
 	 */
 	if (stricmp(string, "-SYNCLOG") == 0) {
 		Debug_SyncLog = true;
+		return(true);
+	}
+
+	/*
+	 * The crash options of Phobos. The crash handler is up before the command line is parsed, so except.cpp reads them itself.
+	 */
+	if (strnicmp(string, "-EXCEPTIONHANDLER", strlen("-EXCEPTIONHANDLER")) == 0 || strnicmp(string, "-FULLCRASHDUMP", strlen("-FULLCRASHDUMP")) == 0) {
 		return(true);
 	}
 
@@ -5843,6 +5864,135 @@ class MapSnapshotCommandClass : public CommandClass
 };
 
 
+// The commands of Phobos for mod makers. They keep its names, so that a keyboard file made for it works here too.
+class DamageNumbersCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const {
+			return("Display Damage Numbers");
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return("Display Damage Dealt");
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String((TXT_INTERFACE)));
+		}
+		virtual char const * Get_Description(void) const {
+			return("Shows the damage and the repair that each unit and structure takes as a number over it, in a game without other players.");
+		}
+
+		virtual void Execute(void) const {
+			if (Debug_Command_Allowed(Get_Display_Name())) {
+				Toggle_Damage_Numbers();
+			}
+		}
+};
+
+
+class ObjectInfoCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const {
+			return("Dump ObjectInfo");
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return("Dump Object Info");
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String((TXT_INTERFACE)));
+		}
+		virtual char const * Get_Description(void) const {
+			return("Shows what the object under the mouse or the selected one is doing and writes it to the debug log, in a game without other players.");
+		}
+
+		virtual void Execute(void) const {
+			if (Debug_Command_Allowed(Get_Display_Name())) {
+				Dump_Object_Info();
+			}
+		}
+};
+
+
+class SaveVariablesCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const {
+			return("Save Variables to File");
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return("Save Variables to File");
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String((TXT_INTERFACE)));
+		}
+		virtual char const * Get_Description(void) const {
+			return("Writes the local and global variables of the map to locals.ini and globals.ini in the user folder.");
+		}
+
+		virtual void Execute(void) const {
+			if (Debug_Command_Allowed(Get_Display_Name())) {
+				Save_Variables_To_Files();
+				Post_Player_Message("Variables saved.", TICKS_PER_SECOND * 5);
+			}
+		}
+};
+
+
+class FrameByFrameCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const {
+			return("FrameByFrame");
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return("Toggle Frame By Frame");
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String((TXT_INTERFACE)));
+		}
+		virtual char const * Get_Description(void) const {
+			return("Stops the game between frames, or lets it run again, in a game without other players.");
+		}
+
+		virtual void Execute(void) const {
+			if (Debug_Command_Allowed(Get_Display_Name())) {
+				Toggle_Frame_Step();
+			}
+		}
+};
+
+
+class FrameStepCommandClass : public CommandClass
+{
+	public:
+		FrameStepCommandClass(char const * name, char const * title) : Name(name), Title(title) {}
+
+		virtual char const * Get_Unique_Name(void) const {
+			return(Name);
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return(Title);
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String((TXT_INTERFACE)));
+		}
+		virtual char const * Get_Description(void) const {
+			return("Lets that many frames run while the game stands still between frames.");
+		}
+
+		virtual void Execute(void) const {
+			if (Debug_Command_Allowed(Get_Display_Name())) {
+				// The number of frames stands in the name.
+				Step_Frames(std::atoi(Name + std::strcspn(Name, "0123456789")));
+			}
+		}
+
+	private:
+		char const * Name;
+		char const * Title;
+};
+
+
 class FollowCommandClass : public CommandClass
 {
 	public:
@@ -7828,6 +7978,16 @@ static void Init_Commands(void)
 	AllCommands.Add(new DumpTypesCommandClass);
 	AllCommands.Add(new DumpAIBasePlanCommandClass);
 	AllCommands.Add(new MapSnapshotCommandClass);
+	AllCommands.Add(new DamageNumbersCommandClass);
+	AllCommands.Add(new ObjectInfoCommandClass);
+	AllCommands.Add(new SaveVariablesCommandClass);
+	AllCommands.Add(new FrameByFrameCommandClass);
+	AllCommands.Add(new FrameStepCommandClass("Step1Frames", "Step Forward 1 Frame"));
+	AllCommands.Add(new FrameStepCommandClass("Step5Frames", "Step Forward 5 Frames"));
+	AllCommands.Add(new FrameStepCommandClass("Step10Frames", "Step Forward 10 Frames"));
+	AllCommands.Add(new FrameStepCommandClass("Step15Frames", "Step Forward 15 Frames"));
+	AllCommands.Add(new FrameStepCommandClass("Step30Frames", "Step Forward 30 Frames"));
+	AllCommands.Add(new FrameStepCommandClass("Step60Frames", "Step Forward 60 Frames"));
 	CommandClass * reloadcmd = new ReloadRulesCommandClass;
 	AllCommands.Add(reloadcmd);
 

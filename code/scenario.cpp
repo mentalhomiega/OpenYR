@@ -64,6 +64,7 @@
 #include "lobbycolor.h"
 #include "pathahead.h"
 #include "renderscene.h"
+#include "phobosdebug.h"
 #include "playerdisplay.h"
 #include "scenario.h"
 #include "layerfade.h"
@@ -523,6 +524,10 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 	}
 	if (campaign == CAMPAIGN_NONE && Session.Type != GAME_NORMAL && !Session.Play && stricmp(name, RANDOM_MAP_FILE_NAME) != 0) {
 		UI_Map_Played(name);
+	}
+	if (Session.Type == GAME_NORMAL && Options.CampaignDefaultGameSpeed != -1) {
+		int const speed = Options.CampaignDefaultGameSpeed;
+		Options.Play_Match_At(6 - (speed >= 0 && speed <= 6 ? speed : 4));
 	}
 	// Yuri's Revenge prints a campaign mission's briefing on its loading screen and has no page for it.
 	bool const briefing_on_loading_screen = LoadScreen.Shows_Campaign_Briefing();
@@ -1405,6 +1410,7 @@ void Clear_Scenario(void)
 
 	// A zoom kept for a scripted scene does not outlive the scenario it belongs to.
 	Forget_Scene_View_Zoom();
+	Reset_Debug_Tools();
 	Forget_Chrono_Screen_Effect();
 	// It holds a frame of this game, which would keep the order lines on for as long in the next one. gamemd leaves it.
 	TechnoClass::ActionLineTimer = 0;
@@ -1618,6 +1624,9 @@ void Do_Win(void)
 	TacticalActive = false;
 
 	Scen->ElapsedTimer.Stop();
+	if (Rule->PhobosGeneral.IsVariablesSavedAtEnd) {
+		Save_Variables_To_Files();
+	}
 	UI_Stats_Match_Ended(UI_STATS_WON);
 	Stop_Ingame_Movie();
 
@@ -1860,6 +1869,9 @@ void Do_Lose(void)
 	TacticalActive = false;
 
 	Scen->ElapsedTimer.Stop();
+	if (Rule->PhobosGeneral.IsVariablesSavedAtEnd) {
+		Save_Variables_To_Files();
+	}
 	UI_Stats_Match_Ended(UI_STATS_LOST);
 	Stop_Ingame_Movie();
 

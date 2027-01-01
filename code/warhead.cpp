@@ -372,7 +372,7 @@ bool WarheadTypeClass::Read_INI(CCINIClass const & ini)
 		IsAirstrike = ini.Get_Bool(Name(), "Airstrike", IsAirstrike);
 		IsLocomotor = ini.Get_Bool(Name(), "IsLocomotor", IsLocomotor);
 		IsPenetratesBunker = ini.Get_Bool(Name(), "PenetratesBunker", IsPenetratesBunker);
-		Locomotor = ini.Get_ClassID(Name(), "Locomotor", Locomotor);
+		Locomotor = ini.Get_ClassID(Name(), "Locomotor", Locomotor_By_Name(ini, Name(), Locomotor));
 		IsPoison = ini.Get_Bool(Name(), "Poison", IsPoison);
 		ShakeXlo = ini.Get_Int(Name(), "ShakeXlo", ShakeXlo);
 		ShakeXhi = ini.Get_Int(Name(), "ShakeXhi", ShakeXhi);

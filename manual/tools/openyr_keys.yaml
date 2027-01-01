@@ -125,6 +125,13 @@ records:
   added-phobos-structure-look: Phobos
   added-phobos-structure-exits: Phobos
   added-phobos-structure-behaviour: Phobos
+  added-phobos-team-keys: Phobos
+  added-phobos-mission-keys: Phobos
+  added-phobos-banners: Phobos
+  added-phobos-general-keys: Phobos
+  added-weed-charged-superweapons: Phobos
+  added-insignia-types: Phobos
+  added-variables-and-speeds-of-phobos: Phobos
   rank-insignia-keys: Ares, Phobos
   tiberium-spread-queue-original: Phobos
   phobos-opentopped-values: Phobos
