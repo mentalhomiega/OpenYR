@@ -53,6 +53,7 @@ ADJUDICATIONS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
 INI_FILES = {
     "ini": None,            # the file passed in -- resolved per class, see TYPE_FILE
     "ArtINI": "art.ini",
+    "art": "art.ini",
     "ConfigINI": "ra2md.ini",
     "FSRuleINI": "firestrm.ini",
     "RuleINI": "rules.ini",
@@ -65,6 +66,10 @@ VALUE_TYPES = {
     "Int": "integer",
     "Float": "floating point",
     "Double": "floating point",
+    # The readers of phobosbuilding.cpp, which keep a missing key apart from any value.
+    "Switch": "boolean",
+    "Number": "integer",
+    "Decimal": "floating point",
     "String": "string",
     # Get_Point and Get_Offset are overloaded on the default's type, so the
     # accessor suffix alone cannot tell a two- from a three-component read.
@@ -1200,6 +1205,20 @@ GLOBAL_UNITS = [
     ("effecttype.cpp", "EffectTypeClass", ["Read_INI"],
      {"group": "AttachEffectType",
       "section_vars": {"section": section_selectors.identifier("object-type")}}),
+    # The Phobos keys of superweapon and structure types, which their Read_INI hands to these readers.
+    ("suprphobos.cpp", "PhobosSuperKeys", ["Read"],
+     {"group": "SuperWeaponType",
+      "section_vars": {"section": section_selectors.identifier("object-type")}}),
+    ("typeconvert.cpp", "TypeConvertRules", ["Read"],
+     {"group": "SuperWeaponType",
+      "section_vars": {"section": section_selectors.identifier("object-type")}}),
+    ("phobosbuilding.cpp", "PhobosBuildingKeys", ["Read"],
+     {"group": "BuildingType",
+      "section_vars": {"section": section_selectors.identifier("object-type")}}),
+    ("phobosbuilding.cpp", "PhobosBuildingKeys", ["Read_Art"],
+     {"file": "art.ini", "group": "BuildingType",
+      "section_vars": {"section": section_selectors.identifier("object-type")}}),
+    ("phobosglobals.cpp", "PhobosGlobalKeys", ["Read"], None),
     ("themeini.cpp", "ThemeControl", ["Fill_In"],
      {"file": "theme01.ini", "group": "Themes",
       "section_vars": {"Name": section_selectors.identifier("theme"),

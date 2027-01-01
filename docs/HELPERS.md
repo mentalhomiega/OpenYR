@@ -543,6 +543,9 @@ a default and returns it when the section or entry is missing.
 | `TechnoClass::Is_Line_Below_Ground(source, target, weapon)` | `techno.h` | The `SubjectToGround` test: whether the straight line from the predicted muzzle to the target dips below the ground. |
 | `Phobos_Cell_And_Objects_Allowed` | `phobostarget.h` | Whether a cell and every object in it pass a Phobos affected-target list, and with an owner the affected-house list, as Phobos tests the cell an AreaFire shot strikes. |
 | `Get_Int_Vector`, `Get_Percent_List`, `Get_Switch_List` | `phobostarget.h` | Read a Phobos per-item list of whole numbers, chances (`50%` or `0.5`) or switches into a `std::vector`. |
+| `Get_Random_Weights(ini, section, entry, format, fallback)` | `phobostarget.h` | Read the numbered weight lists of a Phobos roll, such as `SW.Next.RandomWeights0`, with the list without a number as the first. |
+| `Limbo_Deliver`, `Limbo_Kill`, `Limbo_Kill_All`, `Remove_Limbo_Delivered` | `limbobuilding.h` | Give a house a structure that is not on the map, and take such structures away by their ID, all at once, or one by one. |
+| `Convert_Foot(object, to)` | `typeconvert.h` | Change a unit, soldier or aircraft into another type of its kind where it stands. |
 | `PhobosRules::List_Entry(list, index, fallback)`, `Weight_Sum`, `Weighted_Index` | `phobosrules.h` | Take a per-item list's entry for an item (the last entry past the end), and pick a place by weights. |
 | `PhobosRules::Set_Or(value, fallback)` | `phobosrules.h` | Resolves a switch stored as 1 or 0 when a type sets it and -1 when it does not, such as a warhead key that defaults to a `[General]` key. |
 | `PhobosRules::FrameTimer` | `phobosrules.h` | A countdown in game frames that can be paused and resumed and is saved as two ints; a stopped timer that resumes completes at once, as Phobos timers do. |
