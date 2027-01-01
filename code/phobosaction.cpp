@@ -246,7 +246,7 @@ void Undeploy_To_Waypoint(PhobosParams const & params)
 
 	for (int index = 0; index < Buildings.Count(); index++) {
 		BuildingClass * building = Buildings[index];
-		if (building->House != house || !building->IsActive || building->IsInLimbo || building->Strength <= 0
+		if (building->House != house || !building->IsActive || building->IsInLimbo || building->IsLimboDelivered || building->Strength <= 0
 			|| building->CurrentMission == MISSION_DECONSTRUCTION || building->Class->UndeploysInto == NULL
 			|| (!is_all && stricmp(building->Class->Name(), params.Text) != 0)) {
 			continue;
