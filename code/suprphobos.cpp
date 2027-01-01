@@ -523,8 +523,11 @@ void PhobosSuperKeys::Compute_CRC(CRCEngine & crc) const
 	crc(AuxTechnos.Count());
 	crc(NegTechnos.Count());
 	crc(TechLevel);
-	crc(IsWeedUsed);
-	crc(WeedAmount);
+	// Only where the keys are used, so the checksums of a game without them stay as they were.
+	if (IsWeedUsed || WeedAmount != -1) {
+		crc(IsWeedUsed);
+		crc(WeedAmount);
+	}
 	crc(LimboTypes.Count());
 	crc((int)LimboKillIDs.size());
 	crc(DetonateWarhead != NULL ? DetonateWarhead->Fetch_Heap_ID() : -1);
