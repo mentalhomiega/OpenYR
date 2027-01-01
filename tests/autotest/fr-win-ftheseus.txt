@@ -336,6 +336,14 @@
 37458 killhouse HQ3_House 3 NAMISL YAHIVE
 37458 killhouse PsiCorps_House 3 NAMISL YAHIVE
 37698 strikeobj YAHIVE 136 327 2 all
+; The same rule holds for the first base.
+37698 waitgone YAHIVE 136 327 3 3000
+37698 strikeobj YAAIRF 175 294 4 all
+37698 waitgone YAAIRF 175 294 4 3000
+37698 strikeobj YAAIRF 151 319 4 all
+37698 waitgone YAAIRF 151 319 4 3000
+37698 strikeobj YAWEAP 157 327 4 all
+37698 waitgone YAWEAP 157 327 4 3000
 37699 waittrigger 01001122 3102
 37717 killhouse PsiCorps_House 3 NAMISL YAHIVE
 37777 killhouse Headquaters_House 3 NAMISL YAHIVE
