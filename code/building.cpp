@@ -7154,7 +7154,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 
 			case DURING:
 				BuildingStage.Graphic_Logic();
-				if (BuildingStage.Fetch_Stage() >= (Rule->IRepairRate * TICKS_PER_MINUTE)) {
+				if (BuildingStage.Fetch_Stage() >= (Class->PhobosKeys.UnitsRepairRate.value_or(Rule->IRepairRate) * TICKS_PER_MINUTE)) {
 					IsReadyToCommence = false;
 					BuildingStage.Set_Stage(0);
 					RadioMessageType radio = Transmit_Message(RADIO_REPAIR);
@@ -7368,7 +7368,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 				**	unit is not doing something else. If these conditions are favorable,
 				**	the repair can proceed another step.
 				*/
-				if (BuildingStage.Fetch_Stage() >= (Rule->URepairRate * TICKS_PER_MINUTE)) {
+				if (BuildingStage.Fetch_Stage() >= (Class->PhobosKeys.UnitsRepairRate.value_or(Rule->URepairRate) * TICKS_PER_MINUTE)) {
 					bool stepped = false;
 					for (int slot = 0; slot < repair_slots; slot++) {
 						TechnoClass * docked = Link(slot);
@@ -7460,7 +7460,19 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 				own_rate_docked = true;
 			}
 		}
-		bool const pass = !own_rate_docked || Frame >= PadPassFrame;
+		bool const pass = (!own_rate_docked && !(Class->PhobosKeys.UnitsRepairRate.value_or(-1.0) >= 0.0)) || Frame >= PadPassFrame;
+		// With Units.RepairRate (Phobos) the pad repairs at that rate instead of on its reloading passes, or not at all below zero.
+		bool const own_repairs = Class->PhobosKeys.UnitsRepairRate.has_value();
+		int const repair_rate = own_repairs && *Class->PhobosKeys.UnitsRepairRate >= 0.0 ? std::max(1, (int)(*Class->PhobosKeys.UnitsRepairRate * TICKS_PER_MINUTE)) : 0;
+		if (repair_rate > 0 && Frame >= PhobosState.PadRepairFrame) {
+			PhobosState.PadRepairFrame = (Frame / repair_rate + 1) * repair_rate;
+			for (int slot = 0; slot < Link_Count(); slot++) {
+				TechnoClass * docked = Link(slot);
+				if (docked != NULL && !docked->In_Air() && docked->Strength < docked->TClass->MaxStrength && Transmit_Message(RADIO_NEED_TO_MOVE, docked) == RADIO_ROGER) {
+					Transmit_Message(RADIO_REPAIR, docked);
+				}
+			}
+		}
 		int next_reload = std::numeric_limits<int>::max();
 		bool serving = false;
 		for (int slot = 0; slot < Link_Count(); slot++) {
@@ -7473,6 +7485,13 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 				serving = true;
 				continue;
 			}
+			// What the pass does for an object that is full: with repairs at a rate of their own, it waits for them to finish.
+			auto Needs_Repair = [&](void) {
+				if (!own_repairs) {
+					return(Transmit_Message(RADIO_REPAIR, docked) == RADIO_ROGER);
+				}
+				return(repair_rate > 0 && docked->Strength < docked->TClass->MaxStrength);
+			};
 			bool release = Transmit_Message(RADIO_PREPARED, docked) == RADIO_ROGER && docked->Strength == docked->TClass->MaxStrength;
 			if (!release && docked->Get_Mission() != MISSION_ENTER && Transmit_Message(RADIO_NEED_TO_MOVE, docked) == RADIO_ROGER) {
 				serving = true;
@@ -7482,14 +7501,14 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 						own_rate->PadReloadFrame = Frame + Own_Reload_Delay(own_rate);
 					}
 				} else if (own_rate == NULL) {
-					release = Transmit_Message(RADIO_RELOAD, docked) != RADIO_ROGER && Transmit_Message(RADIO_REPAIR, docked) != RADIO_ROGER;
+					release = Transmit_Message(RADIO_RELOAD, docked) != RADIO_ROGER && !Needs_Repair();
 				} else if (own_rate->Ammo < own_rate->Class->MaxAmmo) {
 					if (Frame >= own_rate->PadReloadFrame) {
 						Transmit_Message(RADIO_RELOAD, docked);
 						own_rate->PadReloadFrame = Frame + Own_Reload_Delay(own_rate);
 					}
 				} else if (pass) {
-					release = Transmit_Message(RADIO_REPAIR, docked) != RADIO_ROGER;
+					release = !Needs_Repair();
 				}
 				if (own_rate != NULL && own_rate->Ammo < own_rate->Class->MaxAmmo) {
 					next_reload = std::min(next_reload, own_rate->PadReloadFrame - Frame);
@@ -7509,10 +7528,11 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 			if (pass) {
 				PadPassFrame = Frame + pass_delay;
 			}
-			if (!own_rate_docked) {
+			if (!own_rate_docked && repair_rate == 0) {
 				return(pass_delay);
 			}
-			return(std::max(std::min(next_reload, PadPassFrame - Frame), 1));
+			int const next_repair = repair_rate > 0 ? PhobosState.PadRepairFrame - Frame : std::numeric_limits<int>::max();
+			return(std::max(std::min({next_reload, next_repair, PadPassFrame - Frame}), 1));
 		}
 		Assign_Mission(MISSION_GUARD);
 		return(3);

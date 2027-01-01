@@ -94,6 +94,11 @@ void PhobosBuildingKeys::Read(CCINIClass const & ini, char const * section)
 	BunkerWallsUpSound = ini.Get_VocType(section, "BunkerWallsUpSound", BunkerWallsUpSound);
 	BunkerWallsDownSound = ini.Get_VocType(section, "BunkerWallsDownSound", BunkerWallsDownSound);
 	Read_Number(ini, section, "BunkerStateUpdateDelay", BunkerStateUpdateDelay);
+	Read_Decimal(ini, section, "Units.RepairRate", UnitsRepairRate);
+	Read_Number(ini, section, "Units.RepairStep", UnitsRepairStep);
+	Read_Decimal(ini, section, "Units.RepairPercent", UnitsRepairPercent);
+	Read_Switch(ini, section, "Units.UseRepairCost", UnitsUseRepairCost);
+	BuildingRepairedSound = ini.Get_VocType(section, "BuildingRepairedSound", BuildingRepairedSound);
 }
 
 
@@ -134,6 +139,11 @@ void PhobosBuildingKeys::Serialize(SaveStreamClass & stream)
 	stream.Serialize(BunkerWallsUpSound);
 	stream.Serialize(BunkerWallsDownSound);
 	stream.Serialize(BunkerStateUpdateDelay);
+	stream.Serialize(UnitsRepairRate);
+	stream.Serialize(UnitsRepairStep);
+	stream.Serialize(UnitsRepairPercent);
+	stream.Serialize(UnitsUseRepairCost);
+	stream.Serialize(BuildingRepairedSound);
 }
 
 
@@ -157,6 +167,22 @@ void PhobosBuildingState::Serialize(SaveStreamClass & stream)
 {
 	stream.Serialize(GrindingCredits);
 	stream.Serialize(GrindingShotFrame);
+	stream.Serialize(PadRepairFrame);
+}
+
+
+RepairStepType Repair_Step_By(BuildingClass const & building, TechnoClass const & object, int step, int cost)
+{
+	PhobosBuildingKeys const & keys = building.Class->PhobosKeys;
+	if (!keys.UnitsRepairStep && !keys.UnitsRepairPercent && !keys.UnitsUseRepairCost) {
+		return{step, cost};
+	}
+	step = std::max(1, keys.UnitsRepairStep.value_or(step));
+	if (!keys.UnitsUseRepairCost.value_or(object.RTTI != RTTI_INFANTRY)) {
+		return{step, 0};
+	}
+	double const steps = object.TClass->MaxStrength / (double)step;
+	return{step, std::max(1, (int)(object.TClass->Raw_Cost() / steps * keys.UnitsRepairPercent.value_or(Rule->RepairPercent)))};
 }
 
 

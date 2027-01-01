@@ -1415,6 +1415,11 @@ RadioMessageType TechnoClass::Receive_Message(RadioClass * from, RadioMessageTyp
 				int cost = TClass->Repair_Cost();
 				int step = TClass->Repair_Step();
 				step = std::max(step, 1);
+				if (from->RTTI == RTTI_BUILDING) {
+					RepairStepType const by_building = Repair_Step_By(*static_cast<BuildingClass const *>(from), *this, step, cost);
+					step = by_building.Step;
+					cost = by_building.Cost;
+				}
 
 				/*
 				**	If there is sufficient money to repair the unit one step, then do so.
@@ -7857,11 +7862,11 @@ bool TechnoClass::Restore_Mission(void)
  * HISTORY:                                                                                    *
  *   04/15/1996 BWG : Created.                                                                 *
  *=============================================================================================*/
-void TechnoClass::Renovate(void)
+void TechnoClass::Renovate(InfantryTypeClass const * engineer)
 {
 	Mark(MARK_CHANGE);
 	bool const damaged = Strength < TClass->MaxStrength;
-	Strength = TClass->MaxStrength;
+	Strength = engineer == NULL ? TClass->MaxStrength : PhobosRules::Engineer_Repaired(Strength, TClass->MaxStrength, TClass->EngineerRepairAmount, engineer->EngineerRepairAmount);
 	EstimatedHealth = Strength;
 	if (RTTI == RTTI_BUILDING) {
 		((BuildingClass *)this)->Repair(0);
@@ -7869,7 +7874,8 @@ void TechnoClass::Renovate(void)
 
 		// An engineer reaching a structure that is already whole is not an OnFinishRepair call (0x701410), so it makes no sound.
 		if (damaged) {
-			Sound_Effect(Rule->BuildingRepairedSound, Center_Coord());
+			VocType const own = ((BuildingClass *)this)->Class->PhobosKeys.BuildingRepairedSound;
+			Sound_Effect(own != VOC_NONE ? own : Rule->BuildingRepairedSound, Center_Coord());
 		}
 	}
 }

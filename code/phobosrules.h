@@ -76,6 +76,22 @@ namespace PhobosRules
 		return(sum);
 	}
 
+	// The strength an engineer leaves a structure with: the lesser of what the structure's and the engineer's
+	// EngineerRepairAmount allow. 0 repairs it whole, above zero adds points and below zero adds a percentage.
+	inline int Engineer_Repaired(int strength, int full, int by_structure, int by_engineer)
+	{
+		auto repaired = [strength, full](int amount) {
+			if (amount == 0) {
+				return(full);
+			}
+			double const wanted = amount > 0 ? (double)strength + amount : full * ((double)strength / full - amount / 100.0) + 0.5;
+			return(wanted >= full ? full : (int)wanted);
+		};
+		int const first = repaired(by_structure);
+		int const second = repaired(by_engineer);
+		return(first < second ? first : second);
+	}
+
 	// What a power plant at this health, from 0 to 1, makes under PowerPlant.DamageFactor.
 	inline int Damaged_Output(int power, double factor, double health)
 	{

@@ -1,0 +1,41 @@
+; The repair keys of Phobos, with the rules in tests/autotest/phobos-unit-repair/. GADEPT repairs 30 health a step for the full price, NADEPT 60
+; a step for nothing, both every 9 frames. An engineer gives GAPOWR 100 health and NAPOWR a quarter of its strength.
+; Expected:
+;   300: MTNK at 300 health, and 9650 credits left, half the price of the tank. 340: GAPOWR at 250 and NAPOWR at 337, from 150 each.
+;   "Sound: MIGMissionAborted" as the first engineer enters GAPOWR; NAPOWR plays BuildingRepaired.
+;   HTNK rises from 200 to 400 in steps of 60, and the credits stay at 9650.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-unit-repair.txt -Mods src-agent150/tests/autotest/phobos-unit-repair -Seconds 120 -Uncapped -Filter "where|house Am|Sound: [^CD]|Exception"
+20 reveal
+30 own GADEPT 60 50
+31 own NADEPT 70 56
+32 own GAPOWR 56 34
+33 own NAPOWR 62 34
+40 own MTNK 60 55
+41 own HTNK 70 61
+42 own ENGINEER 56 37
+50 hurt MTNK 50
+51 hurt HTNK 50
+52 hurt GAPOWR 20
+53 hurt NAPOWR 20
+60 sounds 1
+70 houses
+71 where GAPOWR
+71 where NAPOWR
+80 select MTNK
+81 clickon MTNK 60 50
+90 capture ENGINEER 56 34
+220 own ENGINEER 62 37
+225 capture ENGINEER 62 34
+300 where MTNK
+300 houses
+340 where GAPOWR
+340 where NAPOWR
+350 select HTNK
+351 clickon HTNK 70 56
+440 where HTNK
+500 where HTNK
+518 where HTNK
+528 where HTNK
+600 where HTNK
+600 houses
+610 quit

@@ -1461,6 +1461,7 @@ void TechnoTypeClass::Read_Abilities_INI(CCINIClass const & ini)
 	DrainAmount = ini.Get_Int(Name(), "Drain.Amount", DrainAmount);
 	IsBunkerable = ini.Get_Bool(Name(), "Bunkerable", IsBunkerable);
 	IsBunkerableAnyway = ini.Get_Bool(Name(), "BunkerableAnyway", IsBunkerableAnyway);
+	EngineerRepairAmount = ini.Get_Int(Name(), "EngineerRepairAmount", EngineerRepairAmount);
 	IsLightningRod = ini.Get_Bool(Name(), "LightningRod", IsLightningRod);
 	IsTrainable = ini.Get_Bool(Name(), "Trainable", IsTrainable);
 	IsCrew = ini.Get_Bool(Name(), "Crewed", IsCrew);
@@ -3265,6 +3266,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	// EnemyUINameText -- a text cache, filled on first use.
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		stream.Serialize(IsBunkerableAnyway);
+		stream.Serialize(EngineerRepairAmount);
 	}
 }
 

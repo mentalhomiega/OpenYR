@@ -1283,7 +1283,7 @@ bool InfantryClass::Engineer_Arrival(TechnoClass * tech)
 			return(false);
 		}
 		if (tech->RTTI != RTTI_BUILDING || ((BuildingClass *)tech)->Class->IsEngineerRepairable || ((BuildingClass *)tech)->Class->IsMobileWar) {
-			tech->Renovate();
+			tech->Renovate(Class);
 		}
 	} else {
 		bool iscapturable = false;

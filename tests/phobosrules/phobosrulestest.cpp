@@ -129,6 +129,17 @@ void Test_Extra_Warhead_Lists(void)
 }
 
 
+void Test_Engineer_Repaired(void)
+{
+	using namespace PhobosRules;
+	Check(Engineer_Repaired(100, 1000, 0, 0) == 1000, "an engineer repairs everything by default");
+	Check(Engineer_Repaired(100, 1000, 250, 0) == 350, "a positive amount adds points");
+	Check(Engineer_Repaired(100, 1000, 0, -25) == 350, "a negative amount adds a percentage");
+	Check(Engineer_Repaired(100, 1000, 300, -25) == 350, "the lesser amount counts");
+	Check(Engineer_Repaired(900, 1000, 250, -25) == 1000, "the result stops at the full strength");
+}
+
+
 void Test_Damaged_Output(void)
 {
 	using namespace PhobosRules;
@@ -539,6 +550,7 @@ int main(void)
 	Test_Target_Filters();
 	Test_Set_Or();
 	Test_Area_Fire_Target();
+	Test_Engineer_Repaired();
 	Test_Damaged_Output();
 	Test_Superweapon_Rolls();
 	Test_Capture_Allowed();

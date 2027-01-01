@@ -89,6 +89,13 @@ struct PhobosBuildingKeys
 	VocType BunkerWallsUpSound = VOC_NONE;
 	VocType BunkerWallsDownSound = VOC_NONE;
 	std::optional<int> BunkerStateUpdateDelay;
+
+	// Units: how a hospital, depot or reloading pad repairs. The rate is in minutes; below zero a pad repairs nothing.
+	std::optional<double> UnitsRepairRate;
+	std::optional<int> UnitsRepairStep;
+	std::optional<double> UnitsRepairPercent;
+	std::optional<bool> UnitsUseRepairCost;
+	VocType BuildingRepairedSound = VOC_NONE;
 };
 
 
@@ -103,6 +110,14 @@ PlantPowerType Enhanced_Power(BuildingTypeClass const & type, int output, Buildi
 
 // The house's working factories that count for no MultipleFactory bonus.
 int Factories_Without_Bonus(HouseClass const & house, RTTIType product, bool naval);
+
+// What one repair step by the structure gives and costs, in place of the object's own step and cost.
+struct RepairStepType
+{
+	int Step;
+	int Cost;
+};
+RepairStepType Repair_Step_By(BuildingClass const & building, TechnoClass const & object, int step, int cost);
 
 // The multiplier of the bunker that holds the object, which its type sets or else the rules.
 double Bunker_Multiplier(TechnoClass const & bunkered, std::optional<double> PhobosBuildingKeys::* key, double fallback);
@@ -128,4 +143,7 @@ struct PhobosBuildingState
 	// Grinding.Weapon: what the grinder earned since its last shot, and the frame of that shot.
 	int GrindingCredits = 0;
 	int GrindingShotFrame = INT_MIN / 2;
+
+	// Units.RepairRate: the frame on which a reloading pad next repairs what stands on it.
+	int PadRepairFrame = 0;
 };
