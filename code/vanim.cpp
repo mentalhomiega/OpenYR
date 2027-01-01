@@ -10,6 +10,8 @@
 #include "always.h"
 
 #include "playerdisplay.h"
+#include "autotest.h"
+#include "computerai.h"
 #include "vanim.h"
 
 #include "_convert.h"
@@ -439,7 +441,10 @@ void VoxelAnimClass::AI(void)
 	 * Emit the trailer animation every other frame.
 	 */
 	if (Class->TrailerAnim != NULL) {
-		if ((Frame % 2) == 0) {
+		bool const is_due = Class->TrailerDelay.has_value() ? Frame >= NextTrailerFrame : (Frame % 2) == 0;
+		if (is_due) {
+			NextTrailerFrame = Frame + Class->TrailerDelay.value_or(0);
+			if (Class->TrailerDelay.has_value()) AUTOTEST_LOG("trail of %s on frame %d\n", Class->Name(), (int)Frame);
 			new AnimClass(Class->TrailerAnim, Coord(MyCoord.X, MyCoord.Y, (MyCoord.Z * CELL_LEPTON_DIAG / (ISO_TILE_PIXEL_W * 0.8660254037844) + 0.5)), 1, 1, ShapeFlags_Type(SHAPE_WIN_REL|SHAPE_CENTER), 0);
 		}
 	}
@@ -522,6 +527,9 @@ void VoxelAnimClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsToDie);
 	stream.Serialize(IsInvisible);
 	stream.Serialize(ECCounter);
+	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
+		stream.Serialize(NextTrailerFrame);
+	}
 }
 
 

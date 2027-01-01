@@ -45,6 +45,7 @@
 class BuildingClass;
 class BulletClass;
 class ConvertClass;
+class ParticleSystemClass;
 struct AnimRenderItem;
 
 
@@ -134,6 +135,11 @@ class AnimClass : public ObjectClass, public StageClass
 
 		// Does HideIfNoOre hide the animation now?
 		bool Is_Hidden_By_Type(void) const {return(IsInvisible);}
+
+		// The particle system of the type's AttachedSystem key, which goes with the animation (Phobos).
+		ParticleSystemClass * AttachedSystem = NULL;
+		void Update_Attached_System(void);
+		void Delete_Attached_System(void);
 
 		// Does the person at the screen see the animation, by its type's VisibleTo and RestrictVisibilityIfCloaked (Phobos)?
 		bool Is_Shown_To_View(void) const;

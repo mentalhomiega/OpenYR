@@ -307,6 +307,11 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 	if (!Delay) {
 		Start();
 	}
+
+	// A piece in flight gets its system with its first update.
+	if (Class != NULL && Class->AttachedSystem != NULL && !IsBouncing && IsActive) {
+		Update_Attached_System();
+	}
 }
 
 
@@ -377,6 +382,7 @@ AnimClass::AnimClass(void) :
 AnimClass::~AnimClass(void)
 {
 	StartSoundHandle.End_Looping();
+	Delete_Attached_System();
 	Detach_This_From_All(this, true);
 	if (GameActive) {
 
@@ -1125,6 +1131,9 @@ void AnimClass::AI(void)
 	}
 
 	if (IsBouncing) {
+		if (Class->AttachedSystem != NULL && AttachedSystem == NULL) {
+			Update_Attached_System();
+		}
 		BounceResultType bounce_result = Bounce_AI();
 		if (bounce_result == BOUNCE_SETTLED || bounce_result == BOUNCE_IMPACT) {
 			bool water = Map[(Coord const &)PositionCoord].Land_Type() == LAND_WATER;
@@ -1407,6 +1416,9 @@ void AnimClass::AI(void)
 						}
 						Set_Stage(Class->Start);
 						Start();
+						if (AttachedSystem != NULL || Class->AttachedSystem != NULL) {
+							Update_Attached_System();
+						}
 					} else {
 						if (Class->CreateUnit.Type != NULL) {
 							Mark_Infantry_Spot(false);
@@ -1802,6 +1814,9 @@ void AnimClass::Middle(void)
 void AnimClass::Detach(AbstractClass const * target, bool all)
 {
 	BASECLASS::Detach(target, all);
+	if (AttachedSystem != NULL && (AbstractClass const *)AttachedSystem == target) {
+		Set_Ref(this, AttachedSystem, NULL);
+	}
 	if (Invoker == target && all) {
 		Set_Ref(this, Invoker, NULL);
 	}
@@ -1949,6 +1964,7 @@ void AnimClass::Serialize(SaveStreamClass & stream)
 		stream.Serialize(Invoker);
 		stream.Serialize(InvokerHouse);
 		stream.Serialize(IsTechnoTrailer);
+		stream.Serialize(AttachedSystem);
 		stream.Serialize(FirepowerMultiplier);
 	}
 }

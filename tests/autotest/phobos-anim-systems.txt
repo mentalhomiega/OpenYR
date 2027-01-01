@@ -1,0 +1,15 @@
+; The Phobos keys for the particle system of an animation and for the trail of voxel debris, with the files named after this one.
+; Expected: RING1 makes the system SmallGreySSys at 50, whose particles are listed at 70 on the cell of the animation. After killanims at 80 the system makes
+; no more of them. The PIECE of the MTNK that is destroyed at 100 leaves a puff every 5 frames. Without the keys there are no such lines.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/phobos-anim-systems.txt -Seconds 90 -Uncapped -Filter "AUTOTEST *(attached system|trail of|frame [0-9]+: part|particle)|Exception"
+10 rules phobos-anim-systems.ini
+10 art phobos-anim-systems-art.ini
+30 command CenterBase
+35 reveal
+40 own MTNK 56 40
+50 playanim RING1 50 40
+70 particles
+80 killanims RING1
+100 damage MTNK 5000
+160 particles
+180 quit

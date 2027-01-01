@@ -55,6 +55,7 @@
 #include "mission.h"
 #include "mixfile.h"
 #include "overtype.h"
+#include "psystype.h"
 #include "ptype.h"
 #include "rules.h"
 #include "savestream.h"
@@ -654,6 +655,7 @@ bool AnimTypeClass::Read_INI(CCINIClass const & ini)
 		IsTiled = ini.Get_Bool(Name(), "Tiled", IsTiled);
 		IsShouldUseCellDrawer = ini.Get_Bool(Name(), "ShouldUseCellDrawer", IsShouldUseCellDrawer);
 		IsUseNormalLight = ini.Get_Bool(Name(), "UseNormalLight", IsUseNormalLight);
+		AttachedSystem = TGet_Class(ini, Name(), "AttachedSystem", AttachedSystem);
 		KeyTable::Read(Visibility, ini, Name());
 		Visibility.Translucency.Read(ini, Name(), "Translucency");
 		Note_Invoker_Keys();
@@ -840,6 +842,7 @@ void AnimTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsEmissiveKeyed);
 	if (stream.Revision() >= PHOBOS_KEYS_REVISION) {
 		KeyTable::Serialize(Visibility, stream);
+		stream.Serialize(AttachedSystem);
 		KeyTable::Serialize(Place, stream);
 		KeyTable::Serialize(Fires, stream);
 		KeyTable::Serialize(Impact, stream);
@@ -933,6 +936,9 @@ void AnimTypeClass::Detach(AbstractClass const * target, bool all)
 	}
 	KeyTable::Detach(Impact, target);
 	KeyTable::Detach(Fires, target);
+	if (target == AttachedSystem) {
+		AttachedSystem = NULL;
+	}
 	if (Weapon == (WeaponTypeClass *)target) {
 		Weapon = NULL;
 	}

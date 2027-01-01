@@ -24,6 +24,7 @@
 #include "typelist.h"
 #include "particle.hh"
 
+class ParticleSystemTypeClass;
 class WarheadTypeClass;
 class WeaponTypeClass;
 class OverlayTypeClass;
@@ -543,6 +544,9 @@ class AnimTypeClass : public ObjectTypeClass
 
 		// Who sees the animation (Phobos).
 		AnimVisibilityKeys Visibility;
+
+		// AttachedSystem (Phobos): a particle system that goes along with each animation of the type.
+		ParticleSystemTypeClass const * AttachedSystem = NULL;
 
 		// Does any animation type ask who made its animations? They are not noted otherwise. Set once, it stays for the session.
 		static bool AreInvokersUsed;

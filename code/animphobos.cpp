@@ -380,3 +380,29 @@ Point2D AnimClass::Offset_By_Keys(void) const
 	}
 	return(offset);
 }
+
+
+/// <summary>
+/// Gives the animation the particle system its type names with AttachedSystem (Phobos), in place of that of another type.
+/// </summary>
+void AnimClass::Update_Attached_System(void)
+{
+	if (AttachedSystem != NULL && AttachedSystem->Class != Class->AttachedSystem) {
+		Delete_Attached_System();
+	}
+	if (AttachedSystem == NULL && Class->AttachedSystem != NULL) {
+		Set_Ref(this, AttachedSystem, new ParticleSystemClass(Class->AttachedSystem, Center_Coord(), &Map[Center_Coord()], this, COORD_NONE));
+		AttachedSystem->IsNamedByAnim = true;
+		AUTOTEST_LOG("attached system %s on %s\n", Class->AttachedSystem->Name(), Class->Name());
+	}
+}
+
+
+void AnimClass::Delete_Attached_System(void)
+{
+	if (AttachedSystem != NULL) {
+		// The system goes when its source does, after its last particle.
+		AttachedSystem->Detach(this);
+		Set_Ref(this, AttachedSystem, NULL);
+	}
+}
