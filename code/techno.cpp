@@ -9532,6 +9532,10 @@ void TechnoClass::Do_Cloak(bool silent)
 {
 	if (Cloak == UNCLOAKED || Cloak == UNCLOAKING) {
 		Detach_All(false);
+		// The parasite inside is thrown out (FootClass::PointerExpired, 0x4D99B9).
+		if (ParasiteEatingMe != NULL && ParasiteEatingMe->ParasiteImUsing && !Cloak_Keeps_Parasite(*this)) {
+			ParasiteEatingMe->ParasiteImUsing->Victim_Removed();
+		}
 		Cloak = CLOAKING;
 		CloakingDevice.Set_Stage(0);
 		CloakingDevice.Set_Rate(TClass->CloakingSpeed);
